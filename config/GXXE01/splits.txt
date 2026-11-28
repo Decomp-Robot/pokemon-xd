@@ -3820,6 +3820,14 @@ game/GSAPI/GSsysdolphin_baselib/baselib/id.c:
 	.bss        start:0x804B20C0 end:0x804B2280
 	.sdata2     start:0x804EEF18 end:0x804EEF28
 
+game/GSAPI/GSsysdolphin_baselib/baselib/initialize.c:
+	.text       start:0x8024C43C end:0x8024C9E4
+	.rodata     start:0x802F9AD8 end:0x802F9C90
+	.bss        start:0x804B2280 end:0x804B2298
+	.sdata      start:0x804E8600 end:0x804E8608
+	.sbss       start:0x804EBA10 end:0x804EBA30
+	.sdata2     start:0x804EEF28 end:0x804EEF90
+
 game/GSAPI/GSsysdolphin_baselib/baselib/jobj.c:
 	.text       start:0x8024F6D8 end:0x8024F6F0
 

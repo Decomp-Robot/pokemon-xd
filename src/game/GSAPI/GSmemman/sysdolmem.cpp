@@ -7,6 +7,7 @@
 #include <dolphin/os.h>
 
 #include <GSmemman.h>
+#include <hsd/initialize.h>
 
 /* Allocation size classes served by the sysdol pools. */
 #define SYS_ALLOC_SIZE_8 8
@@ -23,16 +24,11 @@
 
 #define SYS_ALLOC_MAX_SIZE 64
 
-/* Parameter id of the memory callbacks in the renderer's init parameters. */
-#define HSD_INIT_MEMORY_CALLBACKS 2
-
 GSmemPoolAllocator* _Sysdol8Allocator;
 GSmemPoolAllocator* _Sysdol12Allocator;
 GSmemPoolAllocator* _Sysdol20Allocator;
 GSmemPoolAllocator* _Sysdol28Allocator;
 GSmemPoolAllocator* _Sysdol48Allocator;
-
-extern "C" void HSD_SetInitParameter(s32 type, ...);
 
 BOOL _memCheckOwnCallback(void* ptr) {
     return TRUE;

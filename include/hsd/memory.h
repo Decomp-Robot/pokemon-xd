@@ -3,12 +3,18 @@
 
 #include <types.h>
 
+typedef void *(*HSD_MemAllocFunc)(u32 size, s32 alignment, s32 type);
+typedef void (*HSD_MemFreeFunc)(void *ptr);
+typedef void (*HSD_MemClearFunc)(void);
+typedef s32 (*HSD_MemGetRemainFunc)(void);
+typedef s32 (*HSD_MemCheckOwnFunc)(void *ptr);
+
 typedef struct _HSD_MemCallbacks {
-    void *(*alloc)(u32 size, s32 alignment, s32 type);
-    void (*free)(void *ptr);
-    void (*clear)(void);
-    s32 (*get_remain)(void);
-    s32 (*check_own)(void *ptr);
+    HSD_MemAllocFunc alloc;
+    HSD_MemFreeFunc free;
+    HSD_MemClearFunc clear;
+    HSD_MemGetRemainFunc get_remain;
+    HSD_MemCheckOwnFunc check_own;
 } HSD_MemCallbacks;
 
 #ifdef __cplusplus

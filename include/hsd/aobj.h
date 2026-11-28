@@ -91,6 +91,7 @@ void HSD_ForeachAnim(void *object, HSD_ObjType objectType, HSD_TypeMask animatio
                      void (*callback)(), AObjArgType argumentType, ...);
 void HSD_AObjInitAllocData(void);
 HSD_ObjAllocData *HSD_AObjGetAllocData(void);
+void _HSD_AObjForgetMemory(void);
 void HSD_AObjInitEndCallBack(void);
 void HSD_AObjInvokeCallBacks(void);
 void HSD_AObjReqAnim(HSD_AObj *aobj, f32 frame);

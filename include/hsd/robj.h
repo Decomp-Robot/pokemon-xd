@@ -49,6 +49,7 @@ HSD_RObj *HSD_RObjGetByType(HSD_RObj *robj, u32 type, u32 sub_type);
 HSD_ObjAllocData *HSD_RvalueObjGetAllocData(void);
 HSD_ObjAllocData *HSD_RObjGetAllocData(void);
 void HSD_RObjInitAllocData(void);
+void _HSD_RObjForgetMemory(void);
 #ifdef __cplusplus
 }
 #endif

@@ -10,7 +10,7 @@ typedef struct HSD_ObjAllocData {
     u8 flags;
     u8 unknown_01[7];
     u32 allocated_count;
-    u32 unknown_0C;
+    u32 freed_count;
     u32 peak_count;
     u32 allocation_limit;
     u32 unknown_18;
