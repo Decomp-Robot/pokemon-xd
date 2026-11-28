@@ -187,7 +187,7 @@ extern FIGHT_TRAINER_AI_VALUE_ADDSUB_DATA *fight_trainer_ai_value_addsub_data;
 u16 *fightTrainerGetPrefixNamePtr(FIGHT_TRAINER *trainer);
 u16 *fightTrainerGetNamePtr(FIGHT_TRAINER *trainer);
 void fightTrainerCallEffect(FIGHT_TRAINER *trainer, u8 operation);
-u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, FightOutPokemon *target, u16 fightType);
+u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, void *target, u16 fightType);
 void fightTrainerToMenuBallStatus(FIGHT_TRAINER *trainer, u8 *ballStatus);
 void fightTrainerInitEnemyPokemonFightOutStatus(FIGHT_TRAINER *trainer, u8 validOnly);
 FightOutPokemon *fightTrainerGetNoActionFightOutPokemonPtr(FIGHT_TRAINER *trainer, u16 slot);

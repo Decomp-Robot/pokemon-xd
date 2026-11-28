@@ -26,7 +26,9 @@ enum FightAiRate {
 };
 
 enum FightAiZokuseiAisyouMode {
-    FIGHT_AI_ZOKUSEI_AISYOU_MODE_WEAKNESS = 2
+    FIGHT_AI_ZOKUSEI_AISYOU_MODE_NONE,
+    FIGHT_AI_ZOKUSEI_AISYOU_MODE_RESISTANCE,
+    FIGHT_AI_ZOKUSEI_AISYOU_MODE_WEAKNESS
 };
 
 enum AI_ADDSUB_ID {
@@ -1819,13 +1821,25 @@ u16 fightTrainerAiGetFightOutPokemonUsedItemDataId(FIGHT_TRAINER *trainer, Fight
 u8 fightTrainerAiIsFightOutPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 tokuseiDataId);
 u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId);
 u16 fightTrainerAiGetFightPokemonSubayasa(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
-s32 fightTrainerAiGetFightPokemonZokuseiAisyouValue(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 mode);
+s32 fightTrainerAiGetFightPokemonZokuseiAisyouValue(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 mode);
 u16 fightTrainerAiGetFightPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 *wazaDataIdAry, s16 *wazaBanmeAry, u8 checkCanUse);
 s32 fightTrainerAiWazaDoWazaDamageFightPokemonFunc(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId, FightPokemon *target, u8 checkFlag);
 s32 fightTrainerAiReviseValueByAddsubDataId(s32 value, u8 reviseValue, FIGHT_TRAINER *trainer, u16 addsubDataId);
 u8 fightTrainerAiGetFightPokemonKeyPlayerFlag(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u8 fightTrainerAiIsFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId);
 u8 fightTrainerAiIsFightPokemonNokoriHpHikui(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightPokemonMaxHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightPokemonNowHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u8 fightTrainerAiGetFightPokemonLevel(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 index);
+u16 fightTrainerAiGetFightPokemonZokuseiDataIdAry(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 *zokuseiDataIdAry);
+u8 fightTrainerAiIsFightPokemonNokoriWazaPpHikui(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex);
+u8 fightTrainerAiGetFightPokemonWazaMaxPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex);
+u8 fightTrainerAiGetFightPokemonWazaNowPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex);
+u16 fightTrainerAiGetFightPokemonWazaDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex);
+u16 fightTrainerAiGetFightPokemonSoubiItemSoubiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightPokemonFriend(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u8 fightTrainerAiIsWazaTypeId(FIGHT_TRAINER *trainer, u16 wazaDataId, u8 typeId);
 u16 fightTrainerAiGetFightPokemonZokuseiDataIdWazaJoutaiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId, s16 iryoku);
 u8 fightTrainerAiIrekae_SelComboPartner(FIGHT_TRAINER *trainer, FightPokemon *pokemon, FightOutPokemon *partner);

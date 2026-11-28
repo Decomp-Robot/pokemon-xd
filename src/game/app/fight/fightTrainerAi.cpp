@@ -4,7 +4,236 @@
 #include <fightTrainerAi.h>
 #include <fightTrainerDB.h>
 #include <hsdRandom.h>
+#include <PokemonData.h>
+#include <pokemonDB.h>
 #include <waza.h>
+#include <zokusei.h>
+
+u16 _fightTrainerAiGetFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+
+u8 fightTrainerAiIsFightPokemonNokoriHpHikui(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    u16 nowHp = fightTrainerAiGetFightPokemonNowHp(trainer, pokemon);
+    u16 maxHp = fightTrainerAiGetFightPokemonMaxHp(trainer, pokemon);
+    u8 value = fightTrainerAiDB_GetNokoriHpValue(aiDataId);
+    s32 percent = nowHp * FIGHT_AI_RATE_PERCENT / maxHp;
+
+    if (percent <= value) {
+        return 1;
+    }
+    return 0;
+}
+
+u16 fightTrainerAiGetFightPokemonMaxHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return pokemon_GetMaxHp(fightPokemonGetPokemonPtr(pokemon));
+}
+
+u16 fightTrainerAiGetFightPokemonNowHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return pokemon_GetHp(fightPokemonGetPokemonPtr(pokemon));
+}
+
+u8 fightTrainerAiGetFightPokemonLevel(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return figthPokemonGetLevel(pokemon);
+}
+
+u16 fightTrainerAiGetFightPokemonPokemonDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return figthPokemonGetPokemonDataId(pokemon);
+}
+
+s32 fightTrainerAiGetFightPokemonZokuseiAisyouValue(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 mode)
+{
+    u8 i;
+    s32 aisyouValue;
+    u16 lastZokuseiDataId;
+
+    lastZokuseiDataId = ZOKUSEI_DATA_ID_MYSTERY;
+    aisyouValue = 0;
+    for (i = 0; i < POKEMON_DATA_TYPE_COUNT; i++) {
+        u16 zokuseiDataId = fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, i);
+
+        if (zokuseiDataId == ZOKUSEI_DATA_ID_MYSTERY) {
+            continue;
+        }
+        if (lastZokuseiDataId == zokuseiDataId) {
+            break;
+        }
+        lastZokuseiDataId = zokuseiDataId;
+        aisyouValue += zokuseiGetAisyouValue(zokuseiDataId, ZOKUSEI_AISYOU_DIRECTION_DEFENDER, mode);
+    }
+    return aisyouValue;
+}
+
+u16 fightTrainerAiGetFightPokemonZokuseiDataIdWazaJoutaiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId, s16 iryoku)
+{
+    u16 zokuseiDataIdAry[POKEMON_DATA_TYPE_COUNT];
+    u16 joutaiDataId;
+    u16 count;
+
+    if (zokuseiDataId == ZOKUSEI_DATA_ID_MYSTERY) {
+        return JOUTAI_MOVE_RESULT_NORMAL;
+    }
+    if (fightTrainerAiIsFightPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_LEVITATE) == 1
+        && zokuseiDataId == ZOKUSEI_DATA_ID_GROUND) {
+        return JOUTAI_MOVE_RESULT_NO_EFFECT;
+    }
+    count = fightTrainerAiGetFightPokemonZokuseiDataIdAry(trainer, pokemon, zokuseiDataIdAry);
+    if (count == 0) {
+        return JOUTAI_MOVE_RESULT_NORMAL;
+    }
+    joutaiDataId = zokuseiGetWazaJoutaiAsDefenseZokuseiAry(zokuseiDataId, zokuseiDataIdAry, count);
+    if (fightTrainerAiIsFightPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_WONDER_GUARD) == 1
+        && joutaiDataId != JOUTAI_MOVE_RESULT_SUPER_EFFECTIVE && iryoku > 0) {
+        return JOUTAI_MOVE_RESULT_NO_EFFECT;
+    }
+    return joutaiDataId;
+}
+
+u16 fightTrainerAiGetFightPokemonZokuseiDataIdAry(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 *zokuseiDataIdAry)
+{
+    u16 count = 0;
+    u8 i;
+
+    for (i = 0; i < POKEMON_DATA_TYPE_COUNT; i++) {
+        u16 zokuseiDataId = fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, i);
+        if (zokuseiDataId != ZOKUSEI_DATA_ID_MYSTERY) {
+            zokuseiDataIdAry[count++] = zokuseiDataId;
+        }
+    }
+    return count;
+}
+
+u8 fightTrainerAiIsFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    if (fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, 0) == zokuseiDataId
+        || fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, 1) == zokuseiDataId) {
+        return 1;
+    }
+    return 0;
+}
+
+u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    if (tokuseiDataId == TOKUSEI_DATA_ID_NONE) {
+        return 0;
+    }
+    return _fightTrainerAiGetFightPokemonTokuseiDataId(trainer, pokemon) == tokuseiDataId;
+}
+
+u16 _fightTrainerAiGetFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+    s16 entryId = fightPokemon_GetEntryId(pokemon);
+
+    if (fightTrainerAiDB_GetTokuseiCheckFlag(aiDataId) == true) {
+        FIGHT_TRAINER *owner = fightFloorGetFightPokemonPtrToFightTrainerPtr(0, pokemon);
+        if (owner != trainer) {
+            return fightTrainer_GetEnemyStoreTokuseiData(trainer, entryId);
+        }
+        return pokemonGetTokuseiDataId(pokemonPtr);
+    }
+    return TOKUSEI_DATA_ID_NONE;
+}
+
+u16 fightTrainerAiGetFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 index)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    u16 pokemonDataId = pokemon_GetPokemonDataId(fightPokemonGetPokemonPtr(pokemon));
+    u16 zokuseiDataId;
+
+    if (fightTrainerAiDB_GetZokuseiCheckFlag(aiDataId) == true) {
+        if (fightTrainerIsAllyFightTargetPtr(trainer, pokemon, fightType) == 0) {
+            zokuseiDataId = pokemonDB_GetZokuseiDataId(pokemonDataId, index);
+        } else {
+            zokuseiDataId = pokemonDB_GetZokuseiDataId(pokemonDataId, index);
+        }
+        return zokuseiDataId;
+    }
+    return ZOKUSEI_DATA_ID_MYSTERY;
+}
+
+u8 fightTrainerAiIsFightPokemonNokoriWazaPpHikui(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    u8 nowPp = fightTrainerAiGetFightPokemonWazaNowPp(trainer, pokemon, wazaIndex);
+    u8 maxPp = fightTrainerAiGetFightPokemonWazaMaxPp(trainer, pokemon, wazaIndex);
+    u8 value = fightTrainerAiDB_GetWazaNokoriPpValue(aiDataId);
+    s32 percent = nowPp * FIGHT_AI_RATE_PERCENT / maxPp;
+
+    if (percent <= value) {
+        return 1;
+    }
+    return 0;
+}
+
+u8 fightTrainerAiGetFightPokemonWazaMaxPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+
+    return pokemonWazaGetMaxPP(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
+}
+
+u8 fightTrainerAiGetFightPokemonWazaNowPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+
+    return pokemon_GetPokemonWazaPp(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
+}
+
+u16 fightTrainerAiGetFightPokemonWazaDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+
+    return pokemon_GetPokemonWazaDataId(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
+}
+
+u16 fightTrainerAiGetFightPokemonSoubiItemSoubiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return fightPokemonGetSoubiItemSoubiDataId(pokemon);
+}
+
+u16 fightTrainerAiGetFightPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return fightPokemonGetSoubiItemDataId(pokemon);
+}
+
+u16 fightTrainerAiGetFightPokemonFriend(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+
+    return pokemon_GetFriend(fightPokemonGetPokemonPtr(pokemon));
+}
 
 AI_ALLWAZA_VALID_WORK ai_allwaza_valid_work;
 

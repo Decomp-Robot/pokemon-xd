@@ -320,7 +320,7 @@ s32 fightTrainerGetHikaeFightPokemonNum(
 }
 
 // Whether the target stands on the same side as the trainer.
-u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, FightOutPokemon *target, u16 fightType)
+u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, void *target, u16 fightType)
 {
     void *trainerSide;
     void *targetSide;

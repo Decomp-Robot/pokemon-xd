@@ -80,6 +80,7 @@ u8 fightPokemonIsJoutaiDataId(FightPokemon *pokemon, u16 dataId);
 void fightPokemonInitJoutaiDataId(FightPokemon *pokemon, u16 dataId);
 Pokemon *fightOutPokemonGetPokemonPtr(FightOutPokemon *pokemon);
 u8 figthPokemonGetLevel(FightPokemon *pokemon);
+u16 figthPokemonGetPokemonDataId(FightPokemon *pokemon);
 u8 fightPokemonCheckValid(FightPokemon *pokemon);
 u8 fightPokemonCheckFightOut(FightPokemon *pokemon);
 u8 fightPokemonCheckMotoFightPokemon(FightPokemon *pokemon, FightOutPokemon *fightoutPokemon);

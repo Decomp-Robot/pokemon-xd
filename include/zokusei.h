@@ -7,6 +7,11 @@ struct POKEMON_DATA_dd_;
 
 enum { ZOKUSEI_DATA_ID_COUNT = 18 };
 
+enum ZokuseiAisyouDirection {
+    ZOKUSEI_AISYOU_DIRECTION_DEFENDER,
+    ZOKUSEI_AISYOU_DIRECTION_ATTACKER
+};
+
 typedef struct ZokuseiData {
     u8 wazaKind;
     u16 spriteID;
