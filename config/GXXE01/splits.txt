@@ -2406,7 +2406,7 @@ game/app/floor/floorFieldCamera.cpp:
 	.sdata2     start:0x804ED8E0 end:0x804ED910
 
 game/app/floor/floorFieldCameraEditor.cpp:
-	.text       start:0x80124A70 end:0x8012530C
+	.text       start:0x80124A70 end:0x80125678
 	.bss        start:0x80447030 end:0x80447058
 	.sdata2     start:0x804ED928 end:0x804ED948
 

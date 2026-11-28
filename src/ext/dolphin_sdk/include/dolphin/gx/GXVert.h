@@ -4,6 +4,10 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 
+#if DEBUG
+#include <dolphin/gx/GXParam.h>
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -70,13 +74,17 @@ FUNC_1PARAM(GXCmd, u16)
 FUNC_1PARAM(GXCmd, u32)
 
 // GXParam
+#if !DEBUG
 FUNC_1PARAM(GXParam, u8)
+#endif
 FUNC_1PARAM(GXParam, u16)
 FUNC_1PARAM(GXParam, u32)
 FUNC_1PARAM(GXParam, s8)
 FUNC_1PARAM(GXParam, s16)
 FUNC_1PARAM(GXParam, s32)
+#if !DEBUG
 FUNC_1PARAM(GXParam, f32)
+#endif
 FUNC_3PARAM(GXParam, f32)
 FUNC_4PARAM(GXParam, f32)
 

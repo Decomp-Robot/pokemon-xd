@@ -1,4 +1,5 @@
 #include <floorFieldCameraEditor.h>
+
 #include <floorFieldCamera.h>
 #include <floorDataBios.h>
 #include <floorManager.h>
@@ -7,6 +8,7 @@
 #include <GSmem.h>
 #include <GSinput.h>
 #include <GScamera.h>
+#include <GSgfxCore.h>
 #include <app/camera/camera.h>
 #include <dbgMenu.h>
 #include <menu.h>
@@ -15,6 +17,7 @@
 #include <math.h>
 #include <dolphin/pad.h>
 #include <dolphin/gx/GXEnum.h>
+#include <dolphin/gx/GXParam.h>
 #include <app/camera/CameraType.h>
 
 struct FieldCameraEditorData {
@@ -213,4 +216,32 @@ void floorFieldCameraEditorStopTest(void)
 u32 floorFieldCameraEditorGetFloorID(void)
 {
     return gFieldCameraEditorData.floorID;
+}
+
+void GSgfxLayer::color4u8(u8 red, u8 green, u8 blue, u8 alpha)
+{
+    GXParam1u8(red);
+    GXParam1u8(green);
+    GXParam1u8(blue);
+    GXParam1u8(alpha);
+}
+
+void GSgfxLayer::vertex3f(f32 x, f32 y, f32 z)
+{
+    GXParam1f32(x);
+    GXParam1f32(y);
+    GXParam1f32(z);
+}
+
+void GSgfxLayer::primitiveType(GSgfxPrimType type)
+{
+    mPrimitiveType = type;
+}
+
+#include <GSgfxLayer.inl>
+
+void GXParam1u8(u8 value)
+{
+    u8 *const fifo = (u8 *)GSGFX_FIFO_ADDRESS;
+    *fifo = value;
 }

@@ -1,9 +1,11 @@
 #ifndef GS_CAMERA_H
 #define GS_CAMERA_H
 
-#include <GSgfx.h>
+#include <GSgfxTypes.h>
+#include <GSvec.h>
 #include <hsd/cobjtypes.h>
 
+class GSgfxLayer;
 struct _HSD_CObj;
 struct _HSD_CameraAnim;
 
