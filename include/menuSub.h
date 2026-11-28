@@ -74,6 +74,8 @@ u8 menuSubOpenNumberInputID(u32 value, u32 *out, u16 *(*getName)(u32));
 void menuSubDrawTile(s32 layerID, s32 x, s32 y, s32 width, s32 height, GXColor color);
 // Framed window the list screens draw their rows in.
 void menuSubDrawSimpleWindow(s32 layerID, s32 x, s32 y, s32 width, s32 height);
+u32 menuSubGetKaiwaCloseWindowID(void);
+u32 menuSubGetKaiwaCsrID(void);
 // Normal window frame.
 void menuSubDrawNormalWindow2(s32 layer, s32 x, s32 y, s32 width, s32 height,
                               u8 alpha);
