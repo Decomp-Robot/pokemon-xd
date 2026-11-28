@@ -5,7 +5,27 @@
 
 struct POKEMON_DATA_dd_;
 
-enum { ZOKUSEI_DATA_ID_COUNT = 18 };
+typedef enum ZokuseiDataId {
+    ZOKUSEI_DATA_ID_NORMAL,
+    ZOKUSEI_DATA_ID_FIGHTING,
+    ZOKUSEI_DATA_ID_FLYING,
+    ZOKUSEI_DATA_ID_POISON,
+    ZOKUSEI_DATA_ID_GROUND,
+    ZOKUSEI_DATA_ID_ROCK,
+    ZOKUSEI_DATA_ID_BUG,
+    ZOKUSEI_DATA_ID_GHOST,
+    ZOKUSEI_DATA_ID_STEEL,
+    ZOKUSEI_DATA_ID_MYSTERY,
+    ZOKUSEI_DATA_ID_FIRE,
+    ZOKUSEI_DATA_ID_WATER,
+    ZOKUSEI_DATA_ID_GRASS,
+    ZOKUSEI_DATA_ID_ELECTRIC,
+    ZOKUSEI_DATA_ID_PSYCHIC,
+    ZOKUSEI_DATA_ID_ICE,
+    ZOKUSEI_DATA_ID_DRAGON,
+    ZOKUSEI_DATA_ID_DARK,
+    ZOKUSEI_DATA_ID_COUNT
+} ZokuseiDataId;
 
 enum ZokuseiAisyouDirection {
     ZOKUSEI_AISYOU_DIRECTION_DEFENDER,
@@ -23,7 +43,7 @@ typedef struct ZokuseiData {
 #ifdef __cplusplus
 extern "C" {
 #endif
-u16 zokuseiGetPokemonSpriteID(POKEMON_DATA_dd_ *data, u16 index);
+u16 zokuseiGetPokemonSpriteID(struct POKEMON_DATA_dd_ *data, u16 index);
 u8 zokuseiBiosGetWazaKind(u16 zokuseiDataId);
 u16 zokuseiBiosGetWazaJoutai(u32 zokuseiDataId, u32 defenseZokuseiDataId);
 u16 zokuseiGetWazaJoutai_PokemonId(u16 zokusei, u16 pokemonID);

@@ -1818,6 +1818,7 @@ u8 fightTrainerAiIsFightOutPokemonJoutaiDataId(FIGHT_TRAINER *trainer, FightOutP
 u8 fightTrainerAiIsFightOutPokemonJoutaiKaragenki(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonJoutaiNormal(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonUsedItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 tokuseiDataId);
 u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId);
 u16 fightTrainerAiGetFightPokemonSubayasa(FIGHT_TRAINER *trainer, FightPokemon *pokemon);

@@ -362,6 +362,7 @@ void WS_ITEM_CONDITION_RECOVER(void);
 void fightSeqVanishOff(FightOutPokemon *pokemon);
 void fightSeqEventKurein(u8 index);
 void fightSeq_ClearUserWork(void);
+u8 fightSeqIsDoItemGetWaza(FightOutPokemon *pokemon);
 
 #ifdef __cplusplus
 }

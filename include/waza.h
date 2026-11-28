@@ -3,6 +3,7 @@
 
 #include <types.h>
 #include <bool.h>
+#include <zokusei.h>
 
 typedef struct FIGHT_WAZA FIGHT_WAZA;
 typedef struct FightOutPokemon FightOutPokemon;
@@ -502,19 +503,6 @@ enum WAZA_FIGHT_EFFECT_ID {
 
 enum { WAZA_ID_MASK = 0xFFFF };
 enum { WAZA_DATA_TYPE_ID_COUNT = 3 };
-enum {
-    ZOKUSEI_DATA_ID_NORMAL = 0,
-    ZOKUSEI_DATA_ID_GROUND = 4,
-    ZOKUSEI_DATA_ID_ROCK = 5,
-    ZOKUSEI_DATA_ID_GRASS = 12,
-    ZOKUSEI_DATA_ID_MYSTERY = 9,
-    ZOKUSEI_DATA_ID_FLYING = 2,
-    ZOKUSEI_DATA_ID_STEEL = 8,
-    ZOKUSEI_DATA_ID_FIRE = 10,
-    ZOKUSEI_DATA_ID_WATER = 11,
-    ZOKUSEI_DATA_ID_ICE = 15,
-    ZOKUSEI_DATA_ID_ELECTRIC = 13
-};
 
 enum {
     WAZA_STATUS_TYPE = 26,
