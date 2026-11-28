@@ -3023,6 +3023,11 @@ completed = true
 extra_cflags = ["-str reuse,readonly"]
 
 [[lib.object]]
+name = "game/app/pokemon/darkPokemon.cpp"
+completed = true
+extra_cflags = ["-O4,s", "-inline noauto,deferred"]
+
+[[lib.object]]
 name = "game/app/pokemon/pokemonBios.cpp"
 completed = true
 extra_cflags = ["-O4,s", "-inline noauto"]

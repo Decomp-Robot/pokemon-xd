@@ -1,13 +1,9 @@
 #include <darkPokemon.h>
 #include <deck.h>
 #include <fightFloor.h>
+#include <floorManager.h>
 #include <hero.h>
 #include <savedata.h>
-
-// Floor ID the script capture command stamps when it registers a Shadow
-// Pokemon.  That path already assigns the meet index, so a record carrying
-// this floor must not be handed a second one here.
-const u16 DARK_POKEMON_CAPTURE_FLOOR_ID = 181;
 
 extern "C" {
 
@@ -131,7 +127,7 @@ void darkPokemonBiosSetFightFlag(u16 darkID)
     catchFloorID = darkPokemon->getCatchFloorId();
 
     if (darkPokemon->getStatus() == DARK_POKEMON_STATUS_NONE &&
-        catchFloorID != DARK_POKEMON_CAPTURE_FLOOR_ID) {
+        catchFloorID != FLOOR_ID_DARK_POKEMON_CAPTURE) {
         hero = (Hero *)savedataGetStatus(0, SAVE_DATA_HERO);
         index = hero->getMeetDarkPokemonCount();
         hero->setMeetDarkPokemonCount(index + 1);
@@ -140,7 +136,7 @@ void darkPokemonBiosSetFightFlag(u16 darkID)
         darkPokemon->setCatchFloorId(floorID);
         darkPokemon->setUpdate(true);
     }
-    if (catchFloorID == DARK_POKEMON_CAPTURE_FLOOR_ID) {
+    if (catchFloorID == FLOOR_ID_DARK_POKEMON_CAPTURE) {
         darkPokemon->addStatus(DARK_POKEMON_STATUS_FIGHT);
         darkPokemon->setCatchFloorId(floorID);
         darkPokemon->setUpdate(true);

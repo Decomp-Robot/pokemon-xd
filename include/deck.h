@@ -2,6 +2,7 @@
 #define DECK_H
 
 #include <types.h>
+#include <darkPokemon.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -331,6 +332,8 @@ extern "C" {
 
 /* Number of Shadow Pokemon entries the deck holds. */
 u32 deckGetDarkPokemonSize(void);
+
+void deckInitDarkPokemon(DarkPokemon *pokemon);
 
 /* The deck's Shadow Pokemon entry for a dark pokemon ID, or NULL when the
  * deck has no entry with that ID. */

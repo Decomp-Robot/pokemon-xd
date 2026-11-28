@@ -1465,8 +1465,7 @@ int AppScript::cmpDarkPokemon(int cmd, GSscript::tigaVariant* args, GSscript::ti
         trainer->setMeetDarkPokemonCount((u8)(order + 1));
         pokemon->setSnatchIndex(order);
         pokemon->addStatus(DARK_POKEMON_STATUS_FIGHT);
-        const u16 CaptureFloor = 181;
-        pokemon->setCatchFloorId(CaptureFloor);
+        pokemon->setCatchFloorId(FLOOR_ID_DARK_POKEMON_CAPTURE);
         pokemon->setUpdate(true);
         break;
     }

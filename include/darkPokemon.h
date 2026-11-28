@@ -209,6 +209,7 @@ extern "C" {
 #endif
 
 DarkPokemon *darkPokemonGetDarkPokemon(u32 darkID);
+void darkpokemonValInit(void *save);
 u16 darkPokemonBiosGetDarkPoint(u16 darkID);
 u16 darkPokemonBiosGetTemotiDarkWaza(u16 darkID, u16 slot);
 u32 darkPokemonGetSnatchSuccessNum(void);
