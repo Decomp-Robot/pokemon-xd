@@ -351,7 +351,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attack
     u16 defenderAbility = fightOutPokemonGetTokuseiDataId(defender);
     u16 power = wazaDB_GetIryoku(wazaDataId);
     u16 moveType = fightOutPokemonGetWazaZokuseiDataId(attacker);
-    u8 tameWazaFlag = fightOutPokemon_GetTameWazaFlag(attacker);
+    u8 passPpdecFlag = fightOutPokemon_GetPassPpdecFlag(attacker);
     u8 result = TOKUSEI_WAZA_HIT_RESULT_NONE;
     FIGHT_WAZA *waza = fightOutPokemon_GetFightWazaPtr(attacker);
 
@@ -361,7 +361,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attack
         switch (defenderAbility) {
         case TOKUSEI_DATA_ID_VOLT_ABSORB:
             if (moveType == ZOKUSEI_DATA_ID_ELECTRIC && power != 0) {
-                if (tameWazaFlag)
+                if (passPpdecFlag)
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbPpDecOn);
                 else
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbPpDecOff);
@@ -370,7 +370,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attack
             break;
         case TOKUSEI_DATA_ID_WATER_ABSORB:
             if (moveType == ZOKUSEI_DATA_ID_WATER && power != 0) {
-                if (tameWazaFlag)
+                if (passPpdecFlag)
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbPpDecOn);
                 else
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbPpDecOff);
@@ -386,7 +386,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attack
                 } else {
                     fightSeqWazaWork[SEQ_MULTIPLE_STATUS] = 1;
                 }
-                if (tameWazaFlag)
+                if (passPpdecFlag)
                     fightSeq_JumpWazaSeq(seqTokuseiFlashFirePpDecOn);
                 else
                     fightSeq_JumpWazaSeq(seqTokuseiFlashFirePpDecOff);
@@ -396,7 +396,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attack
         }
         if (result == TOKUSEI_WAZA_HIT_RESULT_ABSORB_HP) {
             if (fightOutPokemonIsHpMantan(defender) == 1) {
-                if (tameWazaFlag)
+                if (passPpdecFlag)
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbFullHpPpDecOn);
                 else
                     fightSeq_JumpWazaSeq(seqTokuseiAbsorbFullHpPpDecOff);
@@ -422,7 +422,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
     u8 contact = wazaDB_GetDageki(move);
     FIGHT_WAZA *waza = fightOutPokemon_GetFightWazaPtr(attacker);
     u8 hit = fightWazaIsHit(waza);
-    u8 damageSpeTargetId = fightOutPokemon_GetDamageSpeTargetId(attacker);
+    u8 konranMyselfAttackFlag = fightOutPokemon_GetKonranMyselfAttackFlag(attacker);
     u8 effectSporeStatuses[3] = {SEQ_STATUS_SLEEP, SEQ_STATUS_POISON, SEQ_STATUS_PARALYSIS};
     u8 result = 0;
     u8 attackerSex = fightOutPokemonGetSex(attacker);
@@ -443,7 +443,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_ROUGH_SKIN:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             (physicalDamage || specialDamage) && contact) {
             fightWaza_SetDamage(waza, fightOutPokemonMaxHpWaruValue(attacker, 16));
             fightSeq_CallWazaSeq(seqTokuseiRoughSkin);
@@ -451,7 +451,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_EFFECT_SPORE:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             (physicalDamage || specialDamage) && contact && (u16)HSD_Rand() % 10 == 0) {
             u8 choice = (u16)HSD_Rand() % 3U;
             ServerStatusFlag |= SEQ_SYNCHRONIZE_ACTIVE;
@@ -462,7 +462,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_POISON_POINT:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             (physicalDamage || specialDamage) && contact && (u16)HSD_Rand() % 3 == 0) {
             fightSeqWazaWork[SEQ_STATUS_PARAMETER] = SEQ_STATUS_POISON + SEQ_DEFENDER_STATUS;
             ServerStatusFlag |= SEQ_SYNCHRONIZE_ACTIVE;
@@ -471,7 +471,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_STATIC:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             (physicalDamage || specialDamage) && contact && (u16)HSD_Rand() % 3 == 0) {
             fightSeqWazaWork[SEQ_STATUS_PARAMETER] = SEQ_STATUS_PARALYSIS + SEQ_DEFENDER_STATUS;
             ServerStatusFlag |= SEQ_SYNCHRONIZE_ACTIVE;
@@ -480,7 +480,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_FLAME_BODY:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             contact && (physicalDamage || specialDamage) && (u16)HSD_Rand() % 3 == 0) {
             fightSeqWazaWork[SEQ_STATUS_PARAMETER] = SEQ_STATUS_BURN + SEQ_DEFENDER_STATUS;
             ServerStatusFlag |= SEQ_SYNCHRONIZE_ACTIVE;
@@ -489,7 +489,7 @@ extern "C" u8 fightSeqFightOutPokemonTokuseiCheckWazaHitAfter(FightOutPokemon *a
         }
         break;
     case TOKUSEI_CUTE_CHARM:
-        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !damageSpeTargetId &&
+        if (hit == 1 && fightOutPokemonCheckFightOut(attacker) == 1 && !konranMyselfAttackFlag &&
             contact && (physicalDamage || specialDamage) &&
             fightOutPokemonCheckFightOut(defender) == 1 && (u16)HSD_Rand() % 3 == 0 &&
             attackerAbility != TOKUSEI_OBLIVIOUS && attackerSex != defenderSex &&

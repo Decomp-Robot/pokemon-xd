@@ -1114,4 +1114,183 @@ void pokemonDB_SetMitaFlag(u16 species, u32 value)
     GSflagSet(data->mMitaFlagId, value);
 }
 
+u8 fightOutPokemon_GetFixAiDef(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mFixAiDef;
+}
+
+u8 fightOutPokemon_GetFixAiWaza(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mFixAiWaza;
+}
+
+u8 fightOutPokemon_GetComboFuncId(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mComboFuncId;
+}
+
+u16 fightOutPokemon_GetOumuWazaAllyDataId(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mOumuWazaAllyDataId;
+}
+
+FightOutPokemonEnemy *fightOutPokemon_GetFightOutPokemonEnemyPtr(FightOutPokemon *pokemon, u16 index)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    if (index >= FIGHT_OUT_POKEMON_ENEMY_MAX) {
+        return 0;
+    }
+    return &pokemon->mEnemyAry[index];
+}
+
+s16 fightOutPokemon_GetIrekaeTargetEntryId(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return FIGHT_OUT_POKEMON_IREKAE_TARGET_NONE;
+    }
+    return pokemon->mIrekaeTargetEntryId;
+}
+
+u8 fightOutPokemon_GetExpProcessedFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mExpProcessedFlag;
+}
+
+u8 fightOutPokemon_GetKizetuFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mKizetuFlag;
+}
+
+s16 fightOutPokemon_GetMyselfDamageSpeValue(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mMyselfDamageSpeValue;
+}
+
+s16 fightOutPokemon_GetMyselfDamageAtkValue(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mMyselfDamageAtkValue;
+}
+
+s32 fightOutPokemon_GetKaigaraDamageValue(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mKaigaraDamageValue;
+}
+
+u8 fightOutPokemon_GetItemKoraetaFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mItemKoraetaFlag;
+}
+
+u8 fightOutPokemon_GetIrekaetaFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mIrekaetaFlag;
+}
+
+u8 fightOutPokemon_GetNoPressureFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mNoPressureFlag;
+}
+
+u8 fightOutPokemon_GetDoTraceFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mDoTraceFlag;
+}
+
+u8 fightOutPokemon_GetDoIkakuFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mDoIkakuFlag;
+}
+
+u8 fightOutPokemon_GetVanishoffFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mVanishoffFlag;
+}
+
+u8 fightOutPokemon_GetReceivesWazaHiraishinFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mReceivesWazaHiraishinFlag;
+}
+
+u8 fightOutPokemon_GetDoClearbodyFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mDoClearbodyFlag;
+}
+
+u8 fightOutPokemon_GetFightActionFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mFightActionFlag;
+}
+
+u8 fightOutPokemon_GetPassPpdecFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mPassPpdecFlag;
+}
+
+u8 fightOutPokemon_GetTameWazaFlag(FightOutPokemon *pokemon)
+{
+    if (pokemon == 0) {
+        return 0;
+    }
+    return pokemon->mTameWazaFlag;
+}
+
 }
