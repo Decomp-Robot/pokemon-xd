@@ -48,8 +48,70 @@ enum GSgfxRenderPhase {
     GSGFX_RENDER_PHASE_XFB_COPY = 1
 };
 
+enum GSgfxBPDirtyFlag {
+    GSGFX_BP_DIRTY_FOG_COEFFICIENTS = 0x8000,
+    GSGFX_BP_DIRTY_FOG_CONTROL = 0x10000
+};
+
+struct GSgfxFogRegisters {
+    struct {
+        u32 id : 8;
+        u32 unused : 4;
+        u32 coefficient : 20;
+    } a;
+    struct {
+        u32 id : 8;
+        u32 mantissa : 24;
+    } b;
+    struct {
+        u32 id : 8;
+        u32 shift : 24;
+    } bShift;
+    struct {
+        u32 id : 8;
+        u32 function : 3;
+        u32 projection : 1;
+        u32 coefficient : 20;
+    } c;
+};
+
+struct GSgfxTevIndirectRegister {
+    u32 id : 8;
+    u32 unused : 3;
+    u32 addPrev : 1;
+    u32 utcLod : 1;
+    u32 wrapT : 3;
+    u32 wrapS : 3;
+    u32 matrix : 4;
+    u32 alpha : 2;
+    u32 bias : 3;
+    u32 format : 2;
+    u32 indStage : 2;
+};
+
+enum GSgfxTevStageType {
+    GSGFX_TEV_STAGE_DIRECT = 1,
+    GSGFX_TEV_STAGE_INDIRECT,
+    GSGFX_TEV_STAGE_INVALID = 254
+};
+
 struct GSgfxState {
-    u8 reserved[3136];
+    u32 bpDirty;
+    u8 reserved0[40];
+    u32 tevIndirectDirty;
+    u8 reserved1[692];
+    GSgfxFogRegisters fogRegisters;
+    u8 reserved2[28];
+    GSgfxTevIndirectRegister tevInd[GX_MAX_TEVSTAGE];
+    u8 reserved3[2068];
+    u8 stageType[GX_MAX_TEVSTAGE];
+    u8 reserved4[128];
+    GXFogType fogType;
+    f32 fogStartZ;
+    f32 fogEndZ;
+    f32 fogNearZ;
+    f32 fogFarZ;
+    u8 reserved5[56];
     GSgfxLayer *activeLayer;
     void *pendingXFB;
     GSgfxRenderPhase renderPhase;
@@ -1201,6 +1263,12 @@ extern u16 _tokenMaximum;
 
 u16 GSgfxTokenMark_Sub(void);
 extern "C" void GSgfx_GCReset(void);
+extern "C" void GSgfx_GCWriteFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ);
+extern "C" void GSgfx_GCWriteTevIndBumpST(GXTevStageID tevStage, GXIndTexStageID indStage, GXIndTexMtxID matrix);
+extern "C" void GSgfx_GCWriteTevIndTile(GXTevStageID tevStage, GXIndTexStageID indStage,
+                                     u16 sizeS, u16 sizeT, u16 spacingS, u16 spacingT,
+                                     GXIndTexFormat format, GXIndTexMtxID matrix,
+                                     GXIndTexBiasSel bias, GXIndTexAlphaSel alpha);
 extern "C" void GSgfx_GCWriteIndTexMtx(GXIndTexMtxID id, f32 (*matrix)[3], signed char scaleExponent);
 
 // EFB-to-texture copy parameters used by the GameCube copy writer.

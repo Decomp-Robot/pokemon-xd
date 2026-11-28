@@ -4198,6 +4198,10 @@ game/GSAPI/GSgfx/layerEffect.cpp:
 	.sdata2     start:0x804EFB70 end:0x804EFB88
 	.sbss2      start:0x804EFD58 end:0x804EFD60
 
+game/GSAPI/GSgfx/gamecube/gamecube.cpp:
+	.text       start:0x802BA508 end:0x802BAD0C
+	.sdata2     start:0x804EFB90 end:0x804EFBC0
+
 game/GSAPI/GSgfx/screenshot.cpp:
 	.text       start:0x802C0084 end:0x802C0098
 	.sdata2     start:0x804EFBD8 end:0x804EFBE0

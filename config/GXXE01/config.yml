@@ -37,6 +37,19 @@ block_relocations:
   - source: ".text:0x802E39D0"
   # Extracted consumers retain the pokemon TU's compiler-local literals.
   - source: ".text:0x80141B40"
+  # Extracted consumers retain the original SDA2 displacements of the
+  # compiler-local 0.0f, 1.0f and 0.5f literals supplied by gamecube.cpp.
+  - source: ".text:0x802BCB64"
+  - source: ".text:0x802BCB6C"
+  - source: ".text:0x802BDEE4"
+  - source: ".text:0x802BDFC4"
+  - source: ".text:0x802BE00C"
+  - source: ".text:0x802BE01C"
+  - source: ".text:0x802BE064"
+  - source: ".text:0x802BF258"
+  # Retained GSgfx_GCWriteIndTexMtx keeps the original SDA2 displacement of
+  # the 1024.0f literal emitted by gamecube.cpp.
+  - source: ".text:0x802BAD48"
   # Extracted consumer of the compiler-local pokecolo zero literal.
   # Retain its original SDA2 displacement until the consumer is recovered.
   - source: ".text:0x8005C768"
