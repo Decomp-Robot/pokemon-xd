@@ -452,7 +452,7 @@ void cameraSetOffsetRotation(GSvec* rotation) { cameraCopyVector(&pCamWork->offs
 
 void cameraSetOffsetScale(GSvec* scale) { cameraCopyVector(&pCamWork->offsetScale, scale); }
 
-void cameraSetMirrorFlag(u8 flags)
+void cameraSetMirrorFlag(u32 flags)
 {
     pCamWork->flags &= CAMERA_LOCK_TARGET_HEIGHT | CAMERA_CAPTURE_TARGET_HEIGHT;
     pCamWork->flags |= flags;

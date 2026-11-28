@@ -5,6 +5,7 @@
 
 struct ModelSequence;
 struct NullSequence;
+struct GSvec;
 
 // One position of the battle grid: the sequence that drives the model of the
 // trainer standing there and the sequences of the two Pokemon deployed on it.
@@ -20,7 +21,7 @@ struct battleGridPosition {
 struct battleGrid {
     struct battleGridPosition position[4];      // 0x00
     u16 trainerNum;                             // 0x40
-    u8 _42[2];                                  // 0x42
+    u16 pokemonNum;                             // 0x42
 };
 
 #ifdef __cplusplus
@@ -42,6 +43,9 @@ void battleGridHideModelsExcept(struct NullSequence *sequence);
 void battleGridReplacePokemon(void *oldSequence, void *newSequence);
 void battleGridUpdate(void);
 void battleGridReset(void);
+f32 battleGridGetUnscaledDistance(bool pokemon);
+f32 battleGridGetDistance(bool pokemon);
+void battleGridGetNormalisedScale(struct GSvec *scale);
 
 #ifdef __cplusplus
 }

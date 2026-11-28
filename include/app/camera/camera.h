@@ -12,7 +12,7 @@ void cameraInit();
 
 void cameraLockYTarget(u8 lock);
 void cameraLockTargetHeight(u8 lock);
-void cameraSetMirrorFlag(u8 flags);
+void cameraSetMirrorFlag(u32 flags);
 void cameraSetOffsetScale(GSvec* scale);
 void cameraSetOffsetRotation(GSvec* rotation);
 void cameraSetOffsetPosition(GSvec* position);

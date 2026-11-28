@@ -183,6 +183,7 @@ void fightOutPokemonSetIdBuffJoutaiDataId(FightOutPokemon *pokemon, u16 dataId, 
 void fightOutPokemonSetVisibility(FightOutPokemon *pokemon, s32 visibility);
 void fightOutPokemonSetOumuWazaDataId(FightOutPokemon *defender, FightOutPokemon *attacker, u16 wazaDataId);
 void fightPokemonSetNonTrainerPokemonIsActiveFlag(u8 flag);
+u8 fightPokemonGetNonTrainerPokemonIsActiveFlag(void);
 
 u16 fightOutPokemon_GetStockItemDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetStockItemDataId(FightOutPokemon *pokemon, u16 item);

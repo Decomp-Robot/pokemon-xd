@@ -5,8 +5,11 @@
 #include <GSmodel.h>
 
 enum TemplateExpFlags {
-    TEMPLATE_EXP_LOCK_TARGET_HEIGHT = 0x10
+    TEMPLATE_EXP_LOCK_TARGET_HEIGHT = 0x10,
+    TEMPLATE_EXP_CAMERA_PART_OVERRIDE = 0x20
 };
+
+static const u8 MODEL_WAZA_CAMERA_ROOT_OFFSET_Y = 0x1;
 
 /*
  * Motion a model plays, the index of the timing template its move sequence is
@@ -23,7 +26,7 @@ struct TemplateExpFileHeader {
     u8 _04[4];
     u32 flags;
     f32 times[16];
-    u8 _4C[132];
+    u32 cameraParts[33];
 };
 
 /*
@@ -49,6 +52,8 @@ public:
     virtual void SetScale(GSvec *scale);
     virtual void SetVisibility(bool visible);
 
+    f32 GetModelScale(bool useRootScale) const;
+
     // Hand the data of the model the sequence was read from back to the systems
     // that own its parts once the resource it was read into is released.
     static bool Load(u8 *data, u32 group, u32 res);
@@ -61,7 +66,10 @@ public:
     s8 modelSize;
     u8 _51;
     u8 motionType;
-    u8 _53[4];
+    u8 _53;
+    u8 wazaCameraFlags;
+    u8 flipWazaCameraYaw;
+    u8 useExtendedWazaCameraShots;
     bool shiny;                 // 0x57: shiny state supplied when creating the model.
     u8 _58[0x06];               // 0x58: other model-sequence state.
     bool colorSwapEnabled;      // 0x5E: enable model color swapping.

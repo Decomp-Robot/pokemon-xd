@@ -3314,8 +3314,11 @@ game/app/battleGrid/wazaSequenceCameraData.cpp:
 	.sdata2     start:0x804EE380 end:0x804EE388
 
 game/app/battleGrid/battleCamera.cpp:
-	.text       start:0x801A594C end:0x801A5978
+	.text       start:0x801A594C end:0x801A7684
+	.data       start:0x8040B990 end:0x8040B9C0
+	.sdata      start:0x804E84C8 end:0x804E84D8
 	.sbss       start:0x804EB690 end:0x804EB698
+	.sdata2     start:0x804EE388 end:0x804EE418
 
 game/app/fade/fade.cpp:
 	.text       start:0x801A7684 end:0x801A8164

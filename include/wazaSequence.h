@@ -7,6 +7,34 @@
 
 class SequenceEntry;
 
+static const u32 WAZA_SEQUENCE_RESOURCE_GROUP_EFFECT = 20000;
+static const u32 WAZA_SEQUENCE_CAMERA_PART_CENTER = 16;
+
+enum WazaSequenceCategory {
+    WAZA_SEQUENCE_CATEGORY_NONE,
+    WAZA_SEQUENCE_CATEGORY_ATTACK,
+    WAZA_SEQUENCE_CATEGORY_DEFENSE,
+    WAZA_SEQUENCE_CATEGORY_SPECIAL,
+    WAZA_SEQUENCE_CATEGORY_GENERIC
+};
+
+enum WazaSequenceFlags {
+    WAZA_SEQUENCE_FLAG_ZERO_OFFSET = 0x00000004,
+    WAZA_SEQUENCE_FLAG_MIRROR = 0x00000080,
+    WAZA_SEQUENCE_FLAG_WIDE_FRAME = 0x00000200,
+    WAZA_SEQUENCE_FLAG_CLOSE_FRAME = 0x00000400,
+    WAZA_SEQUENCE_FLAG_MEDIUM_FRAME = 0x00000800,
+    WAZA_SEQUENCE_FLAG_WIDE_FRAME_ALT = 0x00001000,
+    WAZA_SEQUENCE_FLAG_CENTER_BOUNDS = 0x00004000,
+    WAZA_SEQUENCE_FLAG_OVERVIEW = 0x00200000,
+    WAZA_SEQUENCE_FLAG_TARGET_HEIGHT = 0x00400000,
+    WAZA_SEQUENCE_FLAG_NORMALISED_SCALE = 0x00800000,
+    WAZA_SEQUENCE_FLAG_FORCE_SCALE_Y = 0x01000000,
+    WAZA_SEQUENCE_FLAG_FLIP_ROTATION = 0x02000000,
+    WAZA_SEQUENCE_FLAG_UNIT_SCALE = 0x20000000,
+    WAZA_SEQUENCE_FLAG_SKIP_TARGET_OFFSET = 0x40000000
+};
+
 /*
  * A waza sequence plays back the move sequence that was loaded for it on the
  * stage of a Pokemon. The move data of the sequence is read into the resource
@@ -36,7 +64,7 @@ public:
     u8 motionType;            // motion type the timing tables are selected by.
     u8 playing;               // set while the sequence is playing back.
     u8 unk15;
-    u8 unk16;
+    u8 cameraPartIndex;
     u8 stopRequested;         // set when the sequence has been asked to stop.
     f32 duration;             // length of the sequence, derived from the move data.
     u32 cameraID;             // id of the camera resource the sequence is rendered
