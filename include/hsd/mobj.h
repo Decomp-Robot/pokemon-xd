@@ -11,7 +11,8 @@ struct _HSD_MatAnim {
 };
 
 struct _HSD_MObj {
-    u8 _00[8];
+    u8 _00[4];
+    u32 mFlags;
     _HSD_TObj *mTObj;
     u8 _0C[8];
     _HSD_AObj *mAObj;

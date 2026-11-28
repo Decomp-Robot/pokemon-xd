@@ -704,10 +704,10 @@ _GSmodel *_modelLoad(_HSD_SceneModelSet *resource, _HSD_Joint *joint,
     model->mDistortionPrimitive = 0;
     model->mDistortionTexture = 0;
     model->mDistortionVF = 0;
-    model->_5E8[0] = 0;
-    model->_5E8[1] = 0;
-    model->_5E8[2] = 0;
-    model->_5F4 = 0.0f;
+    model->mShadowSurfaceCount = 0;
+    model->mShadowSurfaces = NULL;
+    model->mShadowLight = NULL;
+    model->mGroundPlane = 0.0f;
     model->mAttachmentType = GS_ATTACH_NONE;
     model->mAttachedModel = 0;
     model->mAttachedPartIndex = 0;

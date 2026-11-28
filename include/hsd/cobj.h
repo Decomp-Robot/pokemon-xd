@@ -89,6 +89,8 @@ MtxPtr HSD_CObjGetViewingMtxPtr(_HSD_CObj *camera);
 void HSD_CObjGetEyePosition(_HSD_CObj *camera, Vec *position);
 BOOL HSD_CObjGetUpVector(_HSD_CObj *camera, Vec *up);
 void HSD_CObjGetInterest(_HSD_CObj *camera, Vec *interest);
+f32 HSD_CObjGetEyeDistance(_HSD_CObj *camera);
+void HSD_CObjSetInterest(_HSD_CObj *camera, Vec *interest);
 void HSD_CObjSetEyePosition(_HSD_CObj *camera, Vec *position);
 void HSD_CObjRemoveAnim(_HSD_CObj *camera);
 void HSD_CObjAddAnim(_HSD_CObj *camera, _HSD_CameraAnim *animation);

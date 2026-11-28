@@ -30,6 +30,11 @@ struct GSgfxVF;
 struct _GSparticleBank;
 struct GSboundAnimHeader;
 
+enum GSmodelShadowFlags {
+    GS_MODEL_SHADOW_ENABLED = 1,
+    GS_MODEL_SHADOW_UPDATED = 4
+};
+
 enum GSmodelDistortionWarpFlags {
     GS_MODEL_WARP_S = 1,
     GS_MODEL_WARP_T = 2,
@@ -126,8 +131,10 @@ struct _GSmodel {
     GSattachMode mParticleLinkAttachMode;
     struct GSmaterial *mMaterials;
     u32 mMaterialCount;
-    u32 _5E8[3];
-    f32 _5F4;
+    u32 mShadowSurfaceCount;
+    _GSmodel **mShadowSurfaces;
+    struct GSlight *mShadowLight;
+    f32 mGroundPlane;
     _GSparticleBank *mDustParticleBank;
     GSmodelDustEntry mDust[2];
     f32 mDustScale;
@@ -186,9 +193,18 @@ void GSmodelSetRenderLayer(_GSmodel *model, s32 count, GSgfxLayerID *layers);
 void GSmodelSetRenderCamera(_GSmodel *model, _GScamera *camera);
 void GSmodelSetBoundCheck(_GSmodel *model, bool enabled);
 void GSmodelSetShadowFlags(_GSmodel *model, u32 flags);
+void GSmodelClearShadowFlags(_GSmodel *model, u32 flags);
 void GSmodelSetShadowLight(_GSmodel *model, GSlight *light);
 void GSmodelSetShadowSurface(_GSmodel *model, s32 count, _GSmodel **surfaces);
 void GSmodelSetShadowDebug(bool enabled);
+void GSmodelSetShadowToCameraHeightCheck(bool check);
+void GSmodelSetGroundPlane(_GSmodel *model, f32 height, bool animated);
+void GSmodelSetMarukageTexture(GStexture *texture);
+void GSmodelSetShadowDistLimits(f32 marukageDistance, f32 offDistance);
+void GSmodelFreeAllShadowTextures(void);
+void GSmodelSetShadowBoundExpansion(f32 expansion);
+void GSmodelSetShadowCutoffDist(f32 distance);
+void GSmodelSetShadowTextureSize(s32 width, s32 height);
 f32 GSmodelGetAnimRate(_GSmodel *model);
 void GSmodelUpdateAnimation(_GSmodel *model);
 f32 GSmodelGetAnimFrameCount(_GSmodel *model, s32 index);

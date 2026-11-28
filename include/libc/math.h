@@ -7,6 +7,7 @@ extern "C" {
 
 double sin(double x);
 double tan(double x);
+double ceil(double x);
 double fmod(double numerator, double denominator);
 
 #ifdef __cplusplus

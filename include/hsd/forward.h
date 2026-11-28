@@ -40,6 +40,8 @@ typedef struct _HSD_CObj _HSD_CObj;
 typedef struct _HSD_CObj HSD_CObj;
 typedef struct _HSD_CObjDesc _HSD_CObjDesc;
 typedef struct _HSD_CObjDesc HSD_CObjDesc;
+typedef struct _HSD_Shadow _HSD_Shadow;
+typedef struct _HSD_Shadow HSD_Shadow;
 typedef struct _HSD_CameraAnim _HSD_CameraAnim;
 typedef struct _HSD_CameraAnim HSD_CameraAnim;
 typedef struct _HSD_Fog _HSD_Fog;

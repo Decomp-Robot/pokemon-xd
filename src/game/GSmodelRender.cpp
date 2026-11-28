@@ -1,8 +1,5 @@
 #include <GSmodelInternal.h>
 
-/* Set while the model carries the joint its own bound is measured from. */
-#define MODEL_FLAG_CENTER_NULL 0x10000u
-
 /* Counts the models that currently render with an environment map; the layer's
  * shared framebuffer copy is dropped when the last one of them turns it off. */
 extern u8 gsEnvMapUserCount;

@@ -235,6 +235,7 @@ enum GSgfxRenderFlag {
     GSGFX_RENDER_FLAG_TEXTURE_COPY = 0x200,
     GSGFX_RENDER_FLAG_ZDRAW_BANK = 0x08000000,      // particle bank started
     GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE = 0x10000000, // invalidate all textures before drawing
+    GSGFX_RENDER_FLAG_TEXTURE_COPY_DONE = 0x20000000,
 };
 
 // Groups of layer state that must be sent to the GPU before drawing.
