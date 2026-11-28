@@ -204,7 +204,7 @@ extra_cflags = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly", "-i 
 [[lib.object]]
 name = "game/app/floor/floorManager.cpp"
 completed = true
-extra_cflags = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+extra_cflags = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]
 name = "game/window.cpp"

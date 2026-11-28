@@ -1,8 +1,13 @@
 #include <app/floor/floorManager.h>
 #include <app/floor/floorModule.h>
+#include <app/tableRes/tableResBios.h>
 #include <floor.h>
 #include <GSmem.h>
 #include <savedata.h>
+#include <GSthread.h>
+#include <string.h>
+
+#define TIGA_SCRIPT_SIGNATURE "TCOD"
 
 FloorManager* _floorManager;
 
@@ -70,28 +75,28 @@ void floorMemoryCardSaveCallback(void)
     floorExecScriptIntegerByName("anywaysave_callback", GSfloorGetCurrentFloorGroupID(), 0, 0, 0);
 }
 
-bool floorMakeSaveData(unsigned char** data, unsigned long* size)
+bool floorMakeSaveData(u8** data, u32* size)
 {
     _floorManager->makeSaveData(data, size);
     return true;
 }
 
-void floorFreeResource(unsigned long groupID, unsigned long resourceID)
+void floorFreeResource(u32 groupID, u32 resourceID)
 {
     _floorManager->freeResource(groupID, resourceID);
 }
 
-void FloorManager::freeResource(unsigned long groupID, unsigned long resourceID)
+void FloorManager::freeResource(u32 groupID, u32 resourceID)
 {
     stackList->freeResource(groupID, resourceID);
 }
 
-void floorAddResource(unsigned long groupID, unsigned long resourceID)
+void floorAddResource(u32 groupID, u32 resourceID)
 {
     _floorManager->addResource(groupID, resourceID);
 }
 
-void FloorManager::addResource(unsigned long groupID, unsigned long resourceID)
+void FloorManager::addResource(u32 groupID, u32 resourceID)
 {
     stackList->addResource(groupID, resourceID);
 }
@@ -120,36 +125,36 @@ GSthread* floorCreateThread(s32 priority, u32 stackSize, s32 terminateOnExit, GS
     return GSthreadCreate(priority, floorGetCurrentFloorGroupID(), stackSize, 1, terminateOnExit, entry);
 }
 
-void floorUnblockModule(unsigned long moduleHandle)
+void floorUnblockModule(u32 moduleHandle)
 {
     if (_floorManager) {
         _floorManager->unblockModule(moduleHandle);
     }
 }
 
-void FloorManager::unblockModule(unsigned long moduleHandle)
+void FloorManager::unblockModule(u32 moduleHandle)
 {
     if (moduleList) {
         moduleList->unblockModule(moduleHandle);
     }
 }
 
-void floorBlockModule(unsigned long moduleHandle)
+void floorBlockModule(u32 moduleHandle)
 {
     if (_floorManager) {
         _floorManager->blockModule(moduleHandle);
     }
 }
 
-void FloorManager::blockModule(unsigned long moduleHandle)
+void FloorManager::blockModule(u32 moduleHandle)
 {
     if (moduleList) {
         moduleList->blockModule(moduleHandle);
     }
 }
 
-unsigned long floorRegisterScriptModule(unsigned char priority, unsigned long groupID,
-    unsigned long preID, unsigned long updateID, unsigned long postID)
+u32 floorRegisterScriptModule(u8 priority, u32 groupID,
+    u32 preID, u32 updateID, u32 postID)
 {
     if (_floorManager == 0) {
         return 0;
@@ -157,8 +162,8 @@ unsigned long floorRegisterScriptModule(unsigned char priority, unsigned long gr
     return _floorManager->registerScriptModule(priority, groupID, preID, updateID, postID);
 }
 
-unsigned long FloorManager::registerScriptModule(unsigned char priority, unsigned long groupID,
-    unsigned long preID, unsigned long updateID, unsigned long postID)
+u32 FloorManager::registerScriptModule(u8 priority, u32 groupID,
+    u32 preID, u32 updateID, u32 postID)
 {
     if (moduleList == 0) {
         return 0;
@@ -166,7 +171,7 @@ unsigned long FloorManager::registerScriptModule(unsigned char priority, unsigne
     return moduleList->registerScriptModule(priority, groupID, preID, updateID, postID);
 }
 
-unsigned long floorRegisterModule(unsigned char priority, unsigned long groupID, FloorModuleInterface* interface)
+u32 floorRegisterModule(u8 priority, u32 groupID, FloorModuleInterface* interface)
 {
     if (_floorManager == 0) {
         return 0;
@@ -174,10 +179,199 @@ unsigned long floorRegisterModule(unsigned char priority, unsigned long groupID,
     return _floorManager->registerModule(priority, groupID, interface);
 }
 
-unsigned long FloorManager::registerModule(unsigned char priority, unsigned long groupID, FloorModuleInterface* interface)
+u32 FloorManager::registerModule(u8 priority, u32 groupID, FloorModuleInterface* interface)
 {
     if (moduleList == 0) {
         return 0;
     }
     return moduleList->registerModule(priority, groupID, interface);
+}
+
+FloorState floorGetFloorState(void)
+{
+    return _floorManager->getFloorState();
+}
+
+void floorMappingCommonScript(void* data)
+{
+    char* common = (char*)tableResBiosGetResPtr(tableResBiosGetCommonScriptIndex());
+    if (!common) {
+        return;
+    }
+    if (!_floorManager) {
+        return;
+    }
+    if (memcmp(common, TIGA_SCRIPT_SIGNATURE, sizeof(TIGA_SCRIPT_SIGNATURE) - 1) == 0) {
+        _floorManager->mappingCommonScript(common);
+    } else {
+        _floorManager->mappingCommonScript(0);
+    }
+}
+
+void floorUnmappingScript(void* data)
+{
+    if (!_floorManager) {
+        return;
+    }
+    if (memcmp(data, TIGA_SCRIPT_SIGNATURE, sizeof(TIGA_SCRIPT_SIGNATURE) - 1) != 0) {
+        return;
+    }
+    _floorManager->unmappingScript(0);
+}
+
+void floorMappingScript(void* data)
+{
+    if (!_floorManager) {
+        return;
+    }
+    if (memcmp(data, TIGA_SCRIPT_SIGNATURE, sizeof(TIGA_SCRIPT_SIGNATURE) - 1) == 0) {
+        _floorManager->mappingScript((char*)data);
+    } else {
+        _floorManager->mappingScript(0);
+    }
+}
+
+u8 floorIsCurentScriptMode(void)
+{
+    GSscript::Tiga* script = _floorManager->getCurrentScript();
+    if (script != 0) {
+        if (script->isMapping() != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int floorGetCurentScriptMode(void)
+{
+    return _floorManager->getCurrentScriptMode();
+}
+
+GSscript::Tiga* floorGetCommonScript(void)
+{
+    return _floorManager->getCommonScript();
+}
+
+GSscript::Tiga* FloorManager::getCommonScript()
+{
+    return &commonScript;
+}
+
+GSscript::Tiga* floorGetCurentScript(void)
+{
+    return _floorManager->getCurrentScript();
+}
+
+u8 floorIsFloorPushed(void)
+{
+    return _floorManager->isFloorPushed();
+}
+
+u8 floorIsPop(void)
+{
+    return _floorManager->isPop();
+}
+
+u8 floorIsPush(void)
+{
+    return _floorManager->isPush();
+}
+
+u32 floorGetCurrentFloorGroupID(void)
+{
+    return _floorManager->getCurrentFloorGroupID();
+}
+
+u32 floorGetNextChangeID(void)
+{
+    return _floorManager->getNextFloorID();
+}
+
+u32 floorGetCurrent(void)
+{
+    return _floorManager->getCurrentFloorID();
+}
+
+void floorChange(u32 floorID)
+{
+    _floorManager->change(floorID);
+}
+
+void floorPopAndChange(u32 floorID)
+{
+    _floorManager->popAndChange(floorID);
+}
+
+void floorPop(void)
+{
+    _floorManager->pop();
+}
+
+void floorPush(u32 floorID)
+{
+    _floorManager->push(floorID);
+}
+
+void floorOpen(u32 floorID)
+{
+    _floorManager->open(floorID);
+}
+
+void GSfloorInit(u32 stackCount, u32 moduleSlots, u32 extraModuleSlots, u32 additionalModuleSlots)
+{
+    FloorManager* manager = new FloorManager;
+    _floorManager = manager;
+    manager->init(stackCount, moduleSlots + extraModuleSlots + additionalModuleSlots);
+}
+
+void _floorScriptThread(void)
+{
+    while (true) {
+        if (_floorManager) {
+            _floorManager->scriptUpdate();
+        }
+        floorDelayPostFunc();
+        GSthreadSwitch();
+    }
+}
+
+extern "C" void floorMainThreadEntry(void)
+{
+    _floorManager->mainThread();
+}
+
+FloorState FloorManager::getFloorState()
+{
+    FloorStack* stack = stackList->getCurrentStack();
+    if (stack != 0) {
+        if (getTaskMode() == FLOOR_TASK_UPDATE) {
+            return stack->getUpdateState();
+        }
+        return FloorStateUnused;
+    }
+    return FloorStateUnused;
+}
+
+floorTask FloorManager::getTaskMode() const
+{
+    return taskMode;
+}
+
+AnywaySaveHeader* FloorManager::getStateData(StateDataPtr* data)
+{
+    AnywaySaveHeader* header = (AnywaySaveHeader*)savedataGetStatus(0, SAVE_DATA_ANYWAY);
+    if (data != 0) {
+        data->header = header;
+        if (data->header->size == 0) {
+            header = 0;
+        } else {
+            data->scriptState = (u8*)(data->header + 1);
+            data->moduleState = data->scriptState + data->header->scriptStateSize;
+            if (anywaySaveMaxSize < data->header->maxSize) {
+                anywaySaveMaxSize = data->header->maxSize;
+                anywaySaveMaxFloorID = data->header->maxSizeFloorID;
+            }
+        }
+    }
+    return header;
 }

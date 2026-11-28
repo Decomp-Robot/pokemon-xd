@@ -9,6 +9,18 @@ enum FloorId {
     FLOOR_ID_VS_LOBBY = 917
 };
 
+typedef enum FloorState {
+    FloorStateUnused,
+    FloorStateCreate,
+    FloorStatePre,
+    FloorStatePreWait,
+    FloorStateNormal,
+    FloorStateNormalWait,
+    FloorStatePost,
+    FloorStatePostWait,
+    FloorStateFree
+} FloorState;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -22,9 +34,14 @@ u32 GSfloorGetCurrentFloorGroupID(void);
 u8 GSfloorIsPop(void);
 u8 GSfloorIsFloorPushed(void);
 u8 GSfloorIsPush(void);
+u8 floorIsCurentScriptMode(void);
 u8 floorIsPush(void);
 void floorUnmappingScript(void *data);
-void floorMappingScript(char *data);
+void floorMappingScript(void *data);
+void floorMappingCommonScript(void *data);
+FloorState floorGetFloorState(void);
+u32 floorGetNextChangeID(void);
+void GSfloorInit(u32 stackCount, u32 moduleSlots, u32 extraModuleSlots, u32 additionalModuleSlots);
 void GSfloorPush(u32 floorID);
 void GSfloorChange(u32 floorID);
 void GSfloorPop(void);
@@ -37,16 +54,17 @@ void floorOpen(u32 floorID);
 #ifdef __cplusplus
 bool floorCheckAnywaySaveData(void);
 void floorMemoryCardSaveCallback(void);
-bool floorMakeSaveData(unsigned char** data, unsigned long* size);
+bool floorMakeSaveData(u8** data, u32* size);
 #endif
-unsigned long floorRegisterScriptModule(unsigned char priority, unsigned long groupID,
-    unsigned long preID, unsigned long updateID, unsigned long postID);
-unsigned long floorRegisterModule(unsigned char priority, unsigned long groupID, struct FloorModuleInterface* interface);
-void floorFreeResource(unsigned long groupID, unsigned long resourceID);
-void floorAddResource(unsigned long groupID, unsigned long resourceID);
+u32 floorRegisterScriptModule(u8 priority, u32 groupID,
+    u32 preID, u32 updateID, u32 postID);
+u32 floorRegisterModule(u8 priority, u32 groupID, struct FloorModuleInterface* interface);
+void floorFreeResource(u32 groupID, u32 resourceID);
+void floorAddResource(u32 groupID, u32 resourceID);
 void floorWaitForChange(void);
-void floorUnblockModule(unsigned long moduleHandle);
-void floorBlockModule(unsigned long moduleHandle);
+void floorUnblockModule(u32 moduleHandle);
+void floorBlockModule(u32 moduleHandle);
+void floorMainThreadEntry(void);
 #ifdef __cplusplus
 }
 #endif

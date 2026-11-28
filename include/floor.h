@@ -33,6 +33,7 @@ u32 floorReadMakeLightResID(u32 resource);
 u32 floorReadMakeObjResID(u32 resource);
 void floorSetLightInfo(u32 resource, long count);
 void floorInitMap(u32 group, u32 res);
+void floorDelayPostFunc(void);
 void floorExecSoundScript(void);
 s32 floorEventExecScript(s8 kind, s32 scriptID);
 

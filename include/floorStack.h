@@ -20,6 +20,7 @@ public:
     void reallocPushData();
     void setPushState(void* data, unsigned long size);
     void setUpdateState(FloorState state);
+    FloorState getUpdateState();
     FloorEnterMode getObjective();
     unsigned long getFloorID() const;
     void setFloorID(unsigned long floorID);

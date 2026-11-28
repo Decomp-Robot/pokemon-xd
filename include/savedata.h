@@ -32,9 +32,9 @@ typedef struct AnywaySaveHeader {
     u32 size;
     u32 scriptStateSize;
     u32 moduleStateSize;
-    u32 unknown_10;
+    u32 reservedWord;
     u32 maxSize;
-    u16 unknown_18;
+    u16 maxSizeFloorID;
     u8 reserved[6];
 } AnywaySaveHeader;
 

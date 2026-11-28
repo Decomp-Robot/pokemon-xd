@@ -2420,9 +2420,10 @@ game/app/floor/floorOffscreen.cpp:
 	.sbss       start:0x804EB138 end:0x804EB150
 
 game/app/floor/floorManager.cpp:
-	.text       start:0x80125AE0 end:0x80126048
+	.text       start:0x80125AE0 end:0x801265C8
 	.rodata     start:0x802F32A8 end:0x802F32BC
 	.sbss       start:0x804EB150 end:0x804EB154
+	.sdata2     start:0x804ED948 end:0x804ED950
 
 game/app/floor/floorModule.cpp:
 	.text       start:0x80128108 end:0x801286F0

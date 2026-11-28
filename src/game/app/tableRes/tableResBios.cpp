@@ -1,4 +1,4 @@
-#include <types.h>
+#include <app/tableRes/tableResBios.h>
 #include <GSlog.h>
 
 extern "C" {

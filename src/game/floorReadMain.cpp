@@ -34,8 +34,6 @@ extern char floorSceneDataName[];
 void deckRegister(u32 group, u32 res);
 void deckUnRegister(u32 group, u32 res);
 
-void floorDelayPostFunc(void);
-
 }
 
 // The callback the IDEX read of a stage archive hands over once the read is

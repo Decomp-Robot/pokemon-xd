@@ -10,17 +10,6 @@ enum FloorStateMode {
     FLOOR_STATE_MODE_FIGHT = 2,
     FLOOR_STATE_MODE_SAVE = 3
 };
-enum FloorState {
-    FloorStateUnused = 0,
-    FloorStateCreate = 1,
-    FloorStatePre = 2,
-    FloorStatePreWait = 3,
-    FloorStateNormal = 4,
-    FloorStateNormalWait = 5,
-    FloorStatePost = 6,
-    FloorStatePostWait = 7,
-    FloorStateFree = 8
-};
 enum FloorModuleType {
     FLOOR_MODULE_TYPE_NONE = 0,
     FLOOR_MODULE_TYPE_ALL = 255
