@@ -292,3 +292,5 @@ force_active:
   - menuToolBattleMain
   - menuToolBattleExit
   - psNumTexGroup
+  - __THPLCWork512
+  - __THPLCWork672

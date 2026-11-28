@@ -5,8 +5,7 @@
 
 #include <GSmovie.h>
 #include <GSAPI/GSfsys/GSfsys.h>
-
-extern "C" s32 THPVideoDecode(void *src, void *yBuffer, void *uBuffer, void *vBuffer, void *workBuffer);
+#include <GSAPI/GSmovie/THPDec.h>
 
 enum { MOVIE_STREAM_PRIORITY = 255 };
 

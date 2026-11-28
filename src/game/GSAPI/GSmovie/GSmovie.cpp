@@ -7,15 +7,12 @@
 #include <GSAPI/GSfsys/GSfsys.h>
 #include <GSAPI/GSgapp/GSgapp.h>
 #include <GSgfx.h>
+#include <GSAPI/GSmovie/THPDec.h>
 #include <GSAPI/GSmovie/THPDraw.h>
 #include <GSgfxVideo.h>
 #include <GSmem.h>
 #include <GSscratch.h>
 #include <GSthread.h>
-
-extern "C" {
-BOOL THPInit(void);
-}
 
 static GSgfxLayerID _movieLayerID = GSGFX_LAYER_INVALID;
 static u8 _movieInitialized;
