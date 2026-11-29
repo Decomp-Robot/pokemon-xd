@@ -23,16 +23,7 @@
 #include <waza.h>
 #include <fightWaza.h>
 #include <hsdRandom.h>
-// Item-effect sequence selectors.
-enum FightSeqItemType {
-    FIGHT_SEQ_ITEM_TYPE_NONE = 7,
-    FIGHT_SEQ_ITEM_TYPE_SPECIAL = 1,
-    FIGHT_SEQ_ITEM_TYPE_HP_UP = 2,
-    FIGHT_SEQ_ITEM_TYPE_STATUS_CURE = 3,
-    FIGHT_SEQ_ITEM_TYPE_CRITICAL = 4,
-    FIGHT_SEQ_ITEM_TYPE_STAT_UP = 5,
-    FIGHT_SEQ_ITEM_TYPE_GUARD = 6
-};
+
 enum { FIGHT_BATTLE_TYPE_ESCAPE = 12 };
 
 /*

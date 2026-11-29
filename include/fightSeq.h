@@ -348,6 +348,18 @@ void fightSeqTurnCheck(void);
 void fightSeqClearOneSelfTurnCount(void);
 void SCA_End(void);
 void SCA_EndCheck(void);
+
+enum FightSeqItemType {
+    FIGHT_SEQ_ITEM_TYPE_DEFAULT,
+    FIGHT_SEQ_ITEM_TYPE_SPECIAL,
+    FIGHT_SEQ_ITEM_TYPE_HP_UP,
+    FIGHT_SEQ_ITEM_TYPE_STATUS_CURE,
+    FIGHT_SEQ_ITEM_TYPE_CRITICAL,
+    FIGHT_SEQ_ITEM_TYPE_STAT_UP,
+    FIGHT_SEQ_ITEM_TYPE_GUARD,
+    FIGHT_SEQ_ITEM_TYPE_NONE
+};
+
 u8 fightSeqGetItemType(u16 itemID, FightOutPokemon *pokemon);
 void fightSeqLoopInitAct(FIGHT_WAZA *waza);
 void WS_CRITICAL_CHECK(void);

@@ -3667,6 +3667,9 @@ game/app/fight/fightActionData_kaisi.cpp:
 game/app/fight/fightActionData_turn.cpp:
 	.data       start:0x80413C20 end:0x80413C60
 
+game/app/fight/fightActionData_item.cpp:
+	.data       start:0x80413C60 end:0x80413C70
+
 game/app/fight/fightActionData_syuuryou.cpp:
 	.data       start:0x80413C70 end:0x80413CC0
 
@@ -4231,6 +4234,9 @@ game/app/fight/fightTrainerAiCombo.cpp:
 	.data       start:0x8041F828 end:0x8041F924
 	.sdata      start:0x804E8740 end:0x804E87B0
 	.sbss2      start:0x804EFD78 end:0x804EFD84
+
+game/app/fight/fightTrainerAiItem.cpp:
+	.text       start:0x802CAB84 end:0x802CB068
 
 game/app/fight/fightTrainerAiIrekae.cpp:
 	.text       start:0x802CB068 end:0x802CC6E4

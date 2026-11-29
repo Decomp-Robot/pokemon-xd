@@ -82,6 +82,12 @@ typedef struct FIGHT_TRAINER_POKEMON_PART_DATA {
     u8 _16[2];
 } FIGHT_TRAINER_POKEMON_PART_DATA;
 
+enum FightTrainerPokemonPartDataId {
+    FIGHT_TRAINER_POKEMON_PART_DATA_ID_UNK_0,
+    FIGHT_TRAINER_POKEMON_PART_DATA_ID_UNK_1,
+    FIGHT_TRAINER_POKEMON_PART_DATA_ID_CRITICAL
+};
+
 // Trainer AI data record: the decision switches and the weights the AI of one
 // of the trainer's pokemon fights with. The debug menu keeps a copy of the
 // whole record while it is edited.
@@ -169,6 +175,9 @@ enum FightTrainerMenuBallStatus {
 };
 
 void fightTrainerSetNameHearFlag(u16 encountNo);
+
+static const u16 FIGHT_TRAINER_TEMOTI_ITEM_MAX = 30;
+
 u16 fightTrainerGetTemotiNormalItemDataIdAry(FIGHT_TRAINER *trainer,
                                              u16 *itemDataIdAry,
                                              u16 capacity,

@@ -1818,6 +1818,7 @@ u8 fightTrainerAiIsFightOutPokemonJoutaiDataId(FIGHT_TRAINER *trainer, FightOutP
 u8 fightTrainerAiIsFightOutPokemonJoutaiKaragenki(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonJoutaiNormal(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonUsedItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerAiGetFightOutPokemonPartDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 tokuseiDataId);
 u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId);
@@ -1856,6 +1857,8 @@ u8 fightTrainerAiIsFightOutPokemonNokoriHpHikui(FIGHT_TRAINER *trainer, FightOut
 u8 fightTrainerAiGetFightOutPokemonKeyPlayerFlag(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonJoutaiKie(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonAllAbiCntHikui(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+static const u16 FIGHT_AI_FIGHT_POKEMON_MAX = 24;
+s32 fightTrainerAiSelectFightActionItem(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
 
 #ifdef __cplusplus
 }

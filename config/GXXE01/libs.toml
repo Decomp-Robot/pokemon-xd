@@ -24,6 +24,11 @@ completed = true
 extra_cflags = ["-O4,s"]
 
 [[lib.object]]
+name = "game/app/fight/fightTrainerAiItem.cpp"
+completed = true
+extra_cflags = ["-O4,s"]
+
+[[lib.object]]
 name = "game/app/fight/fightTrainerAiIrekae.cpp"
 completed = true
 extra_cflags = ["-O4,s"]
@@ -337,6 +342,10 @@ completed = true
 
 [[lib.object]]
 name = "game/app/fight/fightActionData_turn.cpp"
+completed = true
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_item.cpp"
 completed = true
 
 [[lib.object]]
