@@ -2401,12 +2401,12 @@ game/app/floor/floorDataBios.cpp:
 	.sdata2     start:0x804ED8D0 end:0x804ED8E0
 
 game/app/floor/floorFieldCamera.cpp:
-	.text       start:0x8012324C end:0x8012476C
+	.text       start:0x8012324C end:0x80124A70
 	.rodata     start:0x802F3250 end:0x802F32A8
 	.bss        start:0x80447000 end:0x80447030
 	.sdata      start:0x804E8388 end:0x804E8398
 	.sbss       start:0x804EB100 end:0x804EB138
-	.sdata2     start:0x804ED8E0 end:0x804ED910
+	.sdata2     start:0x804ED8E0 end:0x804ED928
 
 game/app/floor/floorFieldCameraEditor.cpp:
 	.text       start:0x80124A70 end:0x80125678

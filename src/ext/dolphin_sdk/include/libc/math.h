@@ -1,39 +1,10 @@
 #ifndef _MATH_H_
 #define _MATH_H_
 
-#define M_PI 3.14159265358979323846f
+#include <msl/math_api.h>
 
-#define NAN       (0.0f / 0.0f)
-#define HUGE_VALF (1.0f / 0.0f)
-#define INFINITY  (1.0f / 0.0f)
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-double acos(double x);
-double fabs(double x);
-double sin(double x);
-double cos(double x);
-double tan(double x);
-
-float sinf(float x);
-float cosf(float x);
-float tanf(float x);
-float acosf(float x);
-float powf(float base, float exponent);
-
-double ldexp(double x, int exp);
-
-double scalbn(double x, int n);
-
-double copysign(double x, double y);
-
-double floor(double x);
-
-#ifdef __cplusplus
-}
-#endif
+#include <libc/fpclassify.h>
+#include <msl/math_special.h>
 
 static inline float sqrtf(float x)
 {
@@ -60,16 +31,7 @@ static inline float sqrtf(float x)
 #ifdef __MWERKS__
 #define fabs(x) __fabs(x)
 #define fabsf(x) __fabsf(x)
-#else
-double fabs(double x);
-float fabsf(float x);
 #endif
-
-#include <libc/fpclassify.h>
-long __fpclassifyd(double x);
-
-#define fpclassify(x) (sizeof(x) == sizeof(float) ? __fpclassifyf((float)(x)) : __fpclassifyd((double)(x)))
-#define isfinite(x) ((fpclassify(x) > FP_INFINITE))
 
 inline float fmodf(float x, float m)
 {

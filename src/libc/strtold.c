@@ -177,9 +177,9 @@ long double __strtold(int max_width, int (*ReadProc)(void *, int, int), void *Re
                     }
 
                     if (sig_negative) {
-                        result = -__float_nan[0];
+                        result = -NAN;
                     } else {
-                        result = __float_nan[0];
+                        result = NAN;
                     }
 
                     *chars_scanned = spaces + i + j + sign_detected;

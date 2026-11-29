@@ -238,7 +238,8 @@ void floorUpdateFieldCamera()
                     bool secondHalf = false;
                     blend *= 2.0f;
                     if (blend > 1.0f) { secondHalf = true; blend = 2.0f - blend; }
-                    blend = 1.0f - std::cosf(1.57079637f * blend);
+                    const f32 halfPi = M_PI / 2.0f;
+                    blend = 1.0f - std::cosf(halfPi * blend);
                     blend = std::pow(blend, gPowValue);
                     if (secondHalf) blend = 2.0f - blend;
                     blend *= 0.5f;
@@ -460,3 +461,4 @@ void _floorFieldCameraDetectMode()
 }
 
 #include <GSBinStreamImpl.h>
+#include <GSmathImpl.h>
