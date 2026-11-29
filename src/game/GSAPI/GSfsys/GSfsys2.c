@@ -10,7 +10,13 @@
  */
 
 #include <GSAPI/GSfsys/fsys.h>
+#include <GSmemman.h>
 #include <GSAPI/GSgapp/GSgapp.h>
+#include <GSdvd.h>
+#include <GSfsys.h>
+#include <GSmovie.h>
+#include <GSres.h>
+#include <GSsnd.h>
 #include <GSthread.h>
 #include <string.h>
 
@@ -89,6 +95,7 @@ u8 _fsysAddQueManage(FsysQueManage* queue, s32 queueRoot);
 void _fsysDelQueManage(FsysQueManage* queue);
 u8 _fsysQueExecSub(FsysQueManage* queue);
 void _fsysQueExec(void);
+u8 _fsysWait(unsigned long groupID, u8 waitPolicy);
 void _fsysFreeStatus(unsigned long groupID);
 void _fsysBackgroundTaskNormalType(FsysBGWork* task, u8 copy);
 void _fsysBackgroundTaskCompressType(FsysBGWork* task);
@@ -97,7 +104,304 @@ void _fsysForegroundTask(FsysFile* work);
 
 void GSfsysDaemonBackground(unsigned long appID, unsigned long userData);
 void GSfsysDaemonForeground(unsigned long appID, unsigned long userData);
+u8 GSfsysInit2(u32 blockPoolSize, u32 cacheHeapSize, u32 cacheCount);
+void GSfsysOSUnLink(unsigned long groupID, unsigned long resourceID, u8 flag);
+bool _fsysOSUnLink(void* resource, unsigned long groupID, unsigned long resourceID);
 
+unsigned long GSfsysStreamGetCacheSize(void)
+{
+    return _fsysStreamGetCacheSize();
+}
+
+unsigned long GSfsysGetInvalidID(void)
+{
+    return FSYS_INVALID_ID;
+}
+
+void GSfsysStreamSetLoopPoint(unsigned long groupID, unsigned long resourceID,
+                              unsigned long loopStart, unsigned long loopEnd)
+{
+    FsysFile* file;
+    FsysResHeader* header;
+
+    if (!_fsysInitialized) {
+        return;
+    }
+    file = _fsysGetWork(groupID, 0);
+    if (file == NULL) {
+        return;
+    }
+    if (resourceID == FSYS_STREAM_ID) {
+        header = _fsysGetResHeader(file, FSYS_STREAM_RES_INDEX);
+    } else {
+        header = _fsysGetResHeader(file, _fsysID2Index(file, resourceID));
+    }
+    if (header == NULL) {
+        return;
+    }
+    header->loopStart = loopStart;
+    header->loopEnd = loopEnd;
+}
+
+void GSfsysStreamSetLoopFlag(unsigned long groupID, unsigned long resourceID, u8 loopFlag)
+{
+    FsysFile* file;
+    FsysResHeader* header;
+
+    if (!_fsysInitialized) {
+        return;
+    }
+    file = _fsysGetWork(groupID, 0);
+    if (file == NULL) {
+        return;
+    }
+    if (resourceID == FSYS_STREAM_ID) {
+        header = _fsysGetResHeader(file, FSYS_STREAM_RES_INDEX);
+    } else {
+        header = _fsysGetResHeader(file, _fsysID2Index(file, resourceID));
+    }
+    if (header == NULL) {
+        return;
+    }
+    if (loopFlag == 0) {
+        header->status |= FSYS_RES_STATUS_NO_LOOP;
+    } else {
+        header->status &= ~FSYS_RES_STATUS_NO_LOOP;
+    }
+}
+
+u8 GSfsysStreamGetData(unsigned long groupID, unsigned long resourceID, void* buffer,
+                       unsigned long size, unsigned long offset, GSfsysReadCallback callback,
+                       void* context, long argument)
+{
+    FsysFile* file;
+
+    if (!_fsysInitialized) {
+        return 0;
+    }
+    file = _fsysGetWork(groupID, 0);
+    if (file == NULL) {
+        _fsysMemSet(buffer, 0, size);
+        return 0;
+    }
+    return _fsysStreamGetData(file, resourceID, buffer, size, offset, callback, context,
+                              argument);
+}
+
+void* GSfsysStreamMoviePreFunc(unsigned long groupID, unsigned long resourceID,
+                               unsigned long size)
+{
+    FsysFile* file;
+
+    if (!_fsysInitialized) {
+        return NULL;
+    }
+    file = _fsysGetWork(groupID, 0);
+    if (file == NULL) {
+        return NULL;
+    }
+    GSmovieStreamPostFunc(groupID, file->doneArgument);
+    return NULL;
+}
+
+void* GSfsysStreamMovieHeaderPostFunc(unsigned long groupID, unsigned long resourceID,
+                                      unsigned long size)
+{
+    if (!_fsysInitialized) {
+        return NULL;
+    }
+    return NULL;
+}
+
+void* GSfsysStreamMovieHeaderPreFunc(unsigned long groupID, unsigned long resourceID,
+                                     unsigned long size)
+{
+    if (_fsysInitialized == 0) {
+        return NULL;
+    } else {
+        return GSmovieStreamPreFunc(groupID);
+    }
+}
+
+void* GSfsysStreamPreFunc(unsigned long groupID, unsigned long resourceID,
+                          unsigned long size)
+{
+    FsysFile* file;
+
+    if (!_fsysInitialized) {
+        return NULL;
+    }
+    file = _fsysGetWork(groupID, 0);
+    if (file == NULL) {
+        return NULL;
+    }
+    GSsndStreamPostFunc(groupID, file->doneArgument);
+    return NULL;
+}
+
+void* GSfsysStreamHeaderPostFunc(unsigned long groupID, unsigned long resourceID,
+                                 unsigned long size)
+{
+    if (!_fsysInitialized) {
+        return NULL;
+    }
+    return NULL;
+}
+
+void* GSfsysStreamHeaderPreFunc(unsigned long groupID, unsigned long resourceID,
+                                unsigned long size)
+{
+    if (_fsysInitialized == 0) {
+        return NULL;
+    } else {
+        return GSsndStreamPreFunc(groupID);
+    }
+}
+
+u8 GSfsysInit(u32 maxDvdFiles, u32 blockPoolSize, u32 cacheHeapSize, u32 cacheCount)
+{
+    u8 result;
+
+    GSdvdInit(maxDvdFiles);
+    result = GSfsysInit2(0, 0, 0);
+    if (result) {
+        return (u8)result;
+    }
+    return (u8)result;
+}
+
+long GSfsysGetDriveStatus(void)
+{
+    if (_fsysInitialized == 0) {
+        return -1;
+    } else {
+        return GSdvdGetDriveStatus();
+    }
+}
+
+void GSfsysFreeCache(unsigned long groupID)
+{
+    if (!_fsysInitialized) {
+        return;
+    }
+    while (_fsysMemFreeCacheGroup((u32)groupID)) {
+    }
+}
+
+void GSfsysFree(unsigned long groupID)
+{
+    FsysFile* file;
+    FsysHeader* header;
+    s32 index;
+    BOOL interrupts;
+
+    if (!_fsysInitialized) {
+        return;
+    }
+    interrupts = OSDisableInterrupts();
+    _fsysFreeStatus(groupID);
+    file = _fsysGetWork(groupID, 0);
+    if (file != NULL) {
+        header = _fsysGetHeader(file);
+        if (header != NULL) {
+            for (index = 0; index < header->resCount; index++) {
+                FsysResHeader* resHeader = _fsysGetResHeader(file, index);
+                if (resHeader != NULL) {
+                    resHeader->status &= ~FSYS_RES_STATUS_EXPANDED;
+                }
+            }
+        }
+    }
+    OSRestoreInterrupts(interrupts);
+}
+
+void* GSfsysOSLinkPreFunc(unsigned long groupID, unsigned long resourceID,
+                          unsigned long size)
+{
+    void* buffer;
+
+    buffer = GSresAllocResourceAlign(size, ALIGNMENT, groupID, resourceID, _fsysOSUnLink);
+    if (buffer == NULL) {
+        return NULL;
+    }
+    return buffer;
+}
+
+void* GSfsysOSLinkPostFunc(unsigned long groupID, unsigned long resourceID,
+                           unsigned long size)
+{
+    OSModuleHeader* module;
+
+    module = GSresGetResource(groupID, resourceID);
+    if (module == NULL) {
+        return NULL;
+    }
+    if (module->info.version < OS_MODULE_VERSION) {
+        return NULL;
+    }
+    OSLinkFixed((OSModuleInfo*)module,
+                (void*)((((u32)module + ALIGNMENT - 1) + module->fixSize * sizeof(OSModuleHeader)) &
+                        ~(ALIGNMENT - 1)));
+    if (module->prolog != 0) {
+        ((void (*)(void))module->prolog)();
+    }
+    return module;
+}
+
+bool _fsysOSUnLink(void* resource, unsigned long groupID, unsigned long resourceID)
+{
+    if (!_fsysInitialized) {
+        return 0;
+    }
+    GSfsysOSUnLink(groupID, resourceID, 0);
+    return 1;
+}
+
+void GSfsysOSUnLink(unsigned long groupID, unsigned long resourceID, u8 flag)
+{
+    OSModuleHeader* module;
+
+    if (!_fsysInitialized) {
+        return;
+    }
+    module = GSresGetResource(groupID, resourceID);
+    if (module == NULL) {
+        return;
+    }
+    if (module->epilog != 0) {
+        ((void (*)(void))module->epilog)();
+    }
+    OSUnlink((OSModuleInfo*)module);
+}
+
+u8 GSfsysReadIDEXWait(unsigned long groupID, unsigned long resourceID,
+                      GSfsysReadCallback callback, void* context, long argument)
+{
+    if (!_fsysInitialized) {
+        return 0;
+    }
+    while (1) {
+        if (GSfsysReadIDEX(groupID, resourceID, callback, context, argument) == 1) {
+            break;
+        }
+        GSthreadSwitch();
+    }
+    return _fsysWait(groupID, FSYS_WAIT_REQUIRE_WORK);
+}
+
+u8 GSfsysReadIDWait(unsigned long groupID, unsigned long resourceID)
+{
+    if (!_fsysInitialized) {
+        return 0;
+    }
+    while (1) {
+        if (GSfsysReadID(groupID, resourceID) == 1) {
+            break;
+        }
+        GSthreadSwitch();
+    }
+    return _fsysWait(groupID, FSYS_WAIT_REQUIRE_WORK);
+}
 
 /*! File a pre-read request for a group. */
 u8 _fsysPreReadExec(unsigned long groupID, u8 options, GSfsysReadCallback callback,
@@ -110,8 +414,6 @@ u8 _fsysExec(unsigned long groupID, unsigned long resourceID, s32 fileMode, u8 k
              FsysStreamCallback callback, void* context, long argument);
 /*! File every read of a group as a stream. */
 u8 _fsysReadStreamingExec(unsigned long groupID, unsigned long resourceID, long argument);
-/*! Wait for the work filed on a group to run. */
-u8 _fsysWait(unsigned long groupID, u8 waitPolicy);
 
 /*! Read one resource of a group, handing the callback, context and argument of the
  *  caller to the file system so it can run them when the read completes. */

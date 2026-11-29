@@ -474,7 +474,8 @@ u8 _fsysCheckExpandComplete(FsysFile* file, u32 index);
 u8 _fsysInitTOC(void);
 
 /* Resource data-type hooks used by the TOC table and filesystem task engine. */
-typedef void* (*FsysDataTypeFunc)(u32 groupID, u32 resourceID, u32 size);
+typedef void* (*FsysDataTypeFunc)(unsigned long groupID, unsigned long resourceID,
+                                  unsigned long size);
 typedef struct FsysDataType {
     u32 priority;
     u32 typeID;
@@ -519,13 +520,20 @@ void* floorReadAntPreFunc(u32 groupID, u32 resourceID, u32 size);
 void* floorReadAntPostFunc(u32 groupID, u32 resourceID, u32 size);
 void* floorReadDeckPreFunc(u32 groupID, u32 resourceID, u32 size);
 void* floorReadDeckPostFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysOSLinkPreFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamHeaderPreFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamHeaderPostFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamMovieHeaderPreFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamMovieHeaderPostFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamPreFunc(u32 groupID, u32 resourceID, u32 size);
-void* GSfsysStreamMoviePreFunc(u32 groupID, u32 resourceID, u32 size);
+void* GSfsysOSLinkPreFunc(unsigned long groupID, unsigned long resourceID,
+                          unsigned long size);
+void* GSfsysStreamHeaderPreFunc(unsigned long groupID, unsigned long resourceID,
+                                unsigned long size);
+void* GSfsysStreamHeaderPostFunc(unsigned long groupID, unsigned long resourceID,
+                                 unsigned long size);
+void* GSfsysStreamMovieHeaderPreFunc(unsigned long groupID, unsigned long resourceID,
+                                     unsigned long size);
+void* GSfsysStreamMovieHeaderPostFunc(unsigned long groupID, unsigned long resourceID,
+                                      unsigned long size);
+void* GSfsysStreamPreFunc(unsigned long groupID, unsigned long resourceID,
+                          unsigned long size);
+void* GSfsysStreamMoviePreFunc(unsigned long groupID, unsigned long resourceID,
+                               unsigned long size);
 
 extern FsysDataType fsys_datatype[];
 extern u32 fsys_datatype_number;
