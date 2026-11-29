@@ -306,7 +306,6 @@ public:
     u8 getLevel() const;
     u16 getPokemonID() const;
 
-private:
     u16 mPokemonID;
     u8 mLevel;
     u8 mFriendLevel;
@@ -345,6 +344,7 @@ struct DeckDarkPokemon *deckGetDeckDarkPokemon(u32 darkID);
 #endif
 
 #ifdef __cplusplus
+DeckPokemon *getDeckPokemonObj(u32 index);
 }
 #endif
 

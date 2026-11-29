@@ -1,6 +1,7 @@
 #include "app/fight/fightTrainerBios.h"
 #include "deck.h"
 #include "fightTrainer.h"
+#include "menuCBTrainer.h"
 
 // BGM sound id of the trainer kind.
 u32 fightTrainerKindDataBiosGetBgmSndId(void *kindData) {
@@ -160,29 +161,20 @@ FIGHT_TRAINER_AI_DATA *fightTrainerAiDataBiosGetPtr(u16 index) {
 }
 
 DeckTrainer *fightTrainerDataBiosGetPtr(u16 trainerDataId) {
-    enum VersusTrainerDataId {
-        VS_PLAYER_TRAINER_DATA_ID = 5000,
-        VS_TRAINER_DATA_ID_1 = 5001,
-        VS_TRAINER_DATA_ID_2 = 5002,
-        VS_TRAINER_DATA_ID_3 = 5003,
-        VS_TRAINER_DATA_ID_4 = 5004,
-        VS_TRAINER_DATA_ID_5 = 5005,
-        VS_TRAINER_DATA_ID_6 = 5006
-    };
     enum VersusTrainerDeckIndex { VS_DECK_INDEX_PLAYER = 1, VS_DECK_INDEX_MALE = 2, VS_DECK_INDEX_FEMALE = 3 };
     u16 deckIndex = trainerDataId;
     switch (trainerDataId) {
-    case VS_PLAYER_TRAINER_DATA_ID:
+    case MENU_CB_TRAINER_DEFAULT_PLAYER:
         deckIndex = VS_DECK_INDEX_PLAYER;
         break;
-    case VS_TRAINER_DATA_ID_1:
-    case VS_TRAINER_DATA_ID_3:
-    case VS_TRAINER_DATA_ID_5:
+    case MENU_CB_TRAINER_RUBY_SAPPHIRE_MALE:
+    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_MALE:
+    case MENU_CB_TRAINER_EMERALD_MALE:
         deckIndex = VS_DECK_INDEX_MALE;
         break;
-    case VS_TRAINER_DATA_ID_2:
-    case VS_TRAINER_DATA_ID_4:
-    case VS_TRAINER_DATA_ID_6:
+    case MENU_CB_TRAINER_RUBY_SAPPHIRE_FEMALE:
+    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_FEMALE:
+    case MENU_CB_TRAINER_EMERALD_FEMALE:
         deckIndex = VS_DECK_INDEX_FEMALE;
         break;
     }

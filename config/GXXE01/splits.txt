@@ -3586,7 +3586,8 @@ game/app/fight/fightTrainerBios.cpp:
 	.data       start:0x80413710 end:0x8041372C
 
 game/app/fight/fightTrainerDB.cpp:
-	.text       start:0x801FDA48 end:0x801FF374
+	.text       start:0x801FDA48 end:0x802000F0
+	.data       start:0x80413730 end:0x8041374C
 
 game/app/fight/fightTrainerEnemy.cpp:
 	.text       start:0x802000F0 end:0x802004EC
