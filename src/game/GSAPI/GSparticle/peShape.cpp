@@ -286,7 +286,7 @@ void peShapeContainer::Render()
             particleEngineSetupTexture(0, shape->texture, 0, 0,
                 (flags & PE_SHAPE_MIN_FILTER_LINEAR) ? GS_TEXTURE_FILTER_LINEAR : GS_TEXTURE_FILTER_NEAREST,
                 (flags & PE_SHAPE_MAG_FILTER_LINEAR) ? GS_TEXTURE_FILTER_LINEAR : GS_TEXTURE_FILTER_NEAREST);
-            particleEngineSetupBlendMode(2);
+            particleEngineSetupBlendMode(PE_BLEND_MODE_ALPHA_INVERSE);
             if (flags & PE_SHAPE_LIGHTING) {
                 GSgfxLight *diffuse = shape->diffuseLight;
                 GSgfxLight *specular;

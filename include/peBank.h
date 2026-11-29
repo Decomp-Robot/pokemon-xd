@@ -129,9 +129,5 @@ extern u16 g_bank_token;
 extern _EmitParams *g_emitParams;
 extern u16 g_maxEmitParams;
 extern _peBank *g_emitParamsBank;
-extern _peBank *g_particleBanks;
-extern GSmtx *g_CameraMatrix;
-extern GSgfxLayer *g_current_layer;
-extern GSgfxLayerPass g_render_pass;
 
 #endif

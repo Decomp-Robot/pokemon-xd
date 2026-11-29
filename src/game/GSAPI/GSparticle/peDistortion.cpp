@@ -60,7 +60,7 @@ void peDistortionContainer::Render()
     g_current_layer->alphaCompare(false, GSGFX_A_COMPARE_ALWAYS, 0,
                                   GSGFX_ALPHA_AND, GSGFX_A_COMPARE_ALWAYS, 0);
 
-    particleEngineSetupBlendMode(0);
+    particleEngineSetupBlendMode(PE_BLEND_MODE_ALPHA);
     particleEngineSetupTevStages(0, false, false);
 
     u32 magFilter = PE_TEXTURE_NEAREST;

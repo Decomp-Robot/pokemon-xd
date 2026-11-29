@@ -1,6 +1,7 @@
 #ifndef PE_DISTORTION_H
 #define PE_DISTORTION_H
 
+#include <particleEngine.h>
 #include <peBankData.h>
 #include <peParticle.h>
 #include <hsdRandom.h>

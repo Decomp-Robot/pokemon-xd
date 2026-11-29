@@ -1,6 +1,7 @@
 #ifndef PEPARTICLESTRIP_H
 #define PEPARTICLESTRIP_H
 
+#include <particleEngine.h>
 #include <peParticle.h>
 #include <peBankData.h>
 #include <hsdRandom.h>

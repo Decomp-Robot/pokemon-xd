@@ -149,7 +149,7 @@ void peParticleStripContainer::Render()
     u32 flags = mStrip->mFlags;
     bool extended = (flags & PE_STRIP_SECOND_COLOR_SPLINE) != 0;
     g_current_layer->cullMode(GSGFX_CULL_NONE);
-    particleEngineSetupBlendMode(flags & PE_STRIP_BLEND_MASK);
+    particleEngineSetupBlendMode(static_cast<ParticleEngineBlendMode>(flags & PE_STRIP_BLEND_MASK));
 
     char *renderData = mRenderData[mBufferIndex];
     GSgfxVF *format = mDisplayLists[mBufferIndex].VertexFormat();

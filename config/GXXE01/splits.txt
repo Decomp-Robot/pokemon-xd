@@ -2505,9 +2505,11 @@ game/GSAPI/GSparticle/peSpline.cpp:
 	.sdata2     start:0x804EDB00 end:0x804EDB10
 
 game/GSAPI/GSparticle/particleEngine.cpp:
-	.text       start:0x8013A678 end:0x8013A67C
+	.text       start:0x80138B7C end:0x8013A67C
 	.ctors      start:0x802E9FCC end:0x802E9FD0
+	.data       start:0x803FC378 end:0x803FC398
 	.bss        start:0x804470E8 end:0x804479BC
+	.sbss       start:0x804EB1A8 end:0x804EB1C8
 
 game/GSAPI/GSparticle/peShape.cpp:
 	.text       start:0x8013A67C end:0x8013C2D4

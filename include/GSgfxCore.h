@@ -295,23 +295,32 @@ enum GSgfxCunitSrc { GSGFX_CUNIT_REGISTER, GSGFX_CUNIT_VERTEX_COLOR = 1 };
 enum GSgfxLightType { GSGFX_LIGHT_SPECULAR, GSGFX_LIGHT_SPOT, GSGFX_LIGHT_DIFFUSE };
 enum GSgfxDiffuseFunc { GSGFX_DIFFUSE_NONE, GSGFX_DIFFUSE_SIGN, GSGFX_DIFFUSE_CLAMP };
 enum GSgfxTunitCArg {
-    GSGFX_TUNIT_C_PREV = 0,
-    GSGFX_TUNIT_C_APREV = 1,
-    GSGFX_TUNIT_C_C0 = 2,
-    GSGFX_TUNIT_C_TEXC = 8,
-    GSGFX_TUNIT_C_TEXA = 9,
-    GSGFX_TUNIT_C_RASC = 10,
-    GSGFX_TUNIT_C_ONE = 12,
-    GSGFX_TUNIT_C_KONST = 14,
-    GSGFX_TUNIT_C_ZERO = 15
+    GSGFX_TUNIT_C_PREV,
+    GSGFX_TUNIT_C_APREV,
+    GSGFX_TUNIT_C_C0,
+    GSGFX_TUNIT_C_A0,
+    GSGFX_TUNIT_C_C1,
+    GSGFX_TUNIT_C_A1,
+    GSGFX_TUNIT_C_C2,
+    GSGFX_TUNIT_C_A2,
+    GSGFX_TUNIT_C_TEXC,
+    GSGFX_TUNIT_C_TEXA,
+    GSGFX_TUNIT_C_RASC,
+    GSGFX_TUNIT_C_RASA,
+    GSGFX_TUNIT_C_ONE,
+    GSGFX_TUNIT_C_HALF,
+    GSGFX_TUNIT_C_KONST,
+    GSGFX_TUNIT_C_ZERO
 };
 enum GSgfxTunitAArg {
-    GSGFX_TUNIT_A_PREV = 0,
-    GSGFX_TUNIT_A_A0 = 1,
-    GSGFX_TUNIT_A_TEXA = 4,
-    GSGFX_TUNIT_A_RASA = 5,
-    GSGFX_TUNIT_A_KONST = 6,
-    GSGFX_TUNIT_A_ZERO = 7
+    GSGFX_TUNIT_A_PREV,
+    GSGFX_TUNIT_A_A0,
+    GSGFX_TUNIT_A_A1,
+    GSGFX_TUNIT_A_A2,
+    GSGFX_TUNIT_A_TEXA,
+    GSGFX_TUNIT_A_RASA,
+    GSGFX_TUNIT_A_KONST,
+    GSGFX_TUNIT_A_ZERO
 };
 enum GSgfxKColorSelection { GSGFX_KCOLOR_K0 = 12, GSGFX_KCOLOR_K1 = 13, GSGFX_KCOLOR_K2 = 14, GSGFX_KCOLOR_K3 = 15 };
 enum GSgfxKAlphaSelection { GSGFX_KALPHA_K0 = 28, GSGFX_KALPHA_K1 = 29, GSGFX_KALPHA_K2 = 30, GSGFX_KALPHA_K3 = 31 };
@@ -336,7 +345,7 @@ enum GSgfxAlphaOp { GSGFX_ALPHA_AND = 0 , GS_GFX_ALPHA_AND = 0 };
 enum GSgfxTunitOp { GSGFX_TUNIT_OP_ADD = 0, GSGFX_TUNIT_OP_SUBTRACT = 1 };
 enum GSgfxTunitBias { GSGFX_TUNIT_BIAS_ZERO = 0 };
 enum GSgfxTunitScale { GSGFX_TUNIT_SCALE_ONE = 0, GSGFX_TUNIT_SCALE_TWO = 1 };
-enum GSgfxTunitReg { GSGFX_TUNIT_REG_PREV = 0, GSGFX_TUNIT_REG0 = 1 };
+enum GSgfxTunitReg { GSGFX_TUNIT_REG_PREV, GSGFX_TUNIT_REG0, GSGFX_TUNIT_REG1, GSGFX_TUNIT_REG2 };
 
 
 // Layer selected for a primitive submission.
@@ -352,7 +361,24 @@ enum GSgfxPrimType {
     GSGFX_PRIM_LINE_STRIP = 0xB0,
     GSGFX_PRIM_POINTS = 0xB8
 };
-enum GSgfxLogicOp { GSGFX_LOGIC_NOOP = 5 };
+enum GSgfxLogicOp {
+    GSGFX_LOGIC_CLEAR,
+    GSGFX_LOGIC_AND,
+    GSGFX_LOGIC_REVAND,
+    GSGFX_LOGIC_COPY,
+    GSGFX_LOGIC_INVAND,
+    GSGFX_LOGIC_NOOP,
+    GSGFX_LOGIC_XOR,
+    GSGFX_LOGIC_OR,
+    GSGFX_LOGIC_NOR,
+    GSGFX_LOGIC_EQUIV,
+    GSGFX_LOGIC_INV,
+    GSGFX_LOGIC_REVOR,
+    GSGFX_LOGIC_INVCOPY,
+    GSGFX_LOGIC_INVOR,
+    GSGFX_LOGIC_NAND,
+    GSGFX_LOGIC_SET
+};
 enum GSgfxBlendType { GSGFX_BLEND_NONE, GSGFX_BLEND_BLEND, GSGFX_BLEND_LOGIC, GSGFX_BLEND_SUBTRACT , GS_GFX_BLEND_NONE = 0, GS_GFX_BLEND_ALPHA = 1 };
 enum GSgfxBlendFactor { GSGFX_BLEND_ZERO, GSGFX_BLEND_ONE, GSGFX_BLEND_SRC_COLOR, GSGFX_BLEND_INV_SRC_COLOR, GSGFX_BLEND_SRC_ALPHA, GSGFX_BLEND_INV_SRC_ALPHA, GSGFX_BLEND_DST_ALPHA, GSGFX_BLEND_INV_DST_ALPHA , GS_GFX_FACTOR_ZERO = 0, GS_GFX_FACTOR_ONE = 1 };
 enum GSgfxLayerPass {
@@ -813,6 +839,8 @@ public:
     inline void SetRenderPass(GSgfxLayerPass pass);
 
     inline void blendMode(GSgfxBlendType type, GSgfxBlendFactor src, GSgfxBlendFactor dst, bool selectPass);
+    inline void blendMode(GSgfxBlendType type, GSgfxBlendFactor src, GSgfxBlendFactor dst,
+                          GSgfxLogicOp logic, bool selectPass);
 
     void tunitSwapMode(u8 stage, GXTevSwapSel raster, GXTevSwapSel texture) {
         mTunitSwapMode[stage].raster = raster;

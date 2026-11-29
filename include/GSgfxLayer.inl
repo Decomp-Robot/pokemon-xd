@@ -29,6 +29,32 @@ inline void GSgfxLayer::blendMode(GSgfxBlendType type, GSgfxBlendFactor src,
     mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
 }
 
+inline void GSgfxLayer::blendMode(GSgfxBlendType type, GSgfxBlendFactor src,
+                                  GSgfxBlendFactor dst, GSgfxLogicOp logic, bool selectPass)
+{
+    if (type == GSGFX_BLEND_NONE) {
+        if (selectPass == true) {
+            SetRenderPass(GSGFX_LAYER_PASS_OPAQUE);
+        }
+        mBlendType = GSGFX_BLEND_NONE;
+        mBlendSrc = GSGFX_BLEND_ONE;
+        mBlendDst = GSGFX_BLEND_ONE;
+        mBlendLogic = logic;
+    } else {
+        if (selectPass == true) {
+            SetRenderPass(GSGFX_LAYER_PASS_XLU);
+        }
+        mBlendType = type;
+        mBlendSrc = src;
+        mBlendDst = dst;
+        mBlendLogic = logic;
+    }
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_BLEND;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_BLEND;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+}
+
 inline void GSgfxLayer::SetRenderPass(GSgfxLayerPass pass)
 {
     if (mCurrentPass != pass) {

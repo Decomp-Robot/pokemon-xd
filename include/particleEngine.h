@@ -7,21 +7,38 @@
 
 #include <peBank.h>
 
+enum ParticleEngineBlendMode {
+    PE_BLEND_MODE_ALPHA,
+    PE_BLEND_MODE_SUBTRACT,
+    PE_BLEND_MODE_ALPHA_INVERSE,
+    PE_BLEND_MODE_OPAQUE,
+    PE_BLEND_MODE_LOGIC_INVAND,
+    PE_BLEND_MODE_LOGIC_OR,
+    PE_BLEND_MODE_LOGIC_AND,
+    PE_BLEND_MODE_LOGIC_XOR
+};
+
 extern "C" {
 
 void particleEngineSetupTexture(u8 slot, GStexture *texture, u32 wrapS, u32 wrapT,
                                 u32 minFilter, u32 magFilter);
-void particleEngineSetupBlendMode(u32 mode);
+void particleEngineSetupBlendMode(ParticleEngineBlendMode mode);
 void particleEngineSetupTevStages(u8 forceUpdate, bool extended, bool modulate);
 bool particleEnginePrepareRender(_GScamera *camera);
 bool particleEnginePrepareUpdate(_GScamera *camera);
-void particleEngineSetDefaultRenderState(bool restore);
+void particleEngineSetDefaultRenderState(u8 restore);
 void particleEngineInit(void);
 void particleEngineUpdate(f32 delta);
 void particleEnginePostUpdate(void);
 void particleEngineRender(GSgfxLayer *layer);
 
 }  // extern "C"
+
+extern _peBank *g_particleBanks;
+extern _GScamera *g_Camera;
+extern GSmtx *g_CameraMatrix;
+extern GSgfxLayer *g_current_layer;
+extern GSgfxLayerPass g_render_pass;
 
 struct peMemoryStats {
     u32 emitParameterBytes;

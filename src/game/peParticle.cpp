@@ -165,7 +165,7 @@ void peParticleContainer::Render()
         g_current_layer->cullMode(GSGFX_CULL_BACK);
     else
         g_current_layer->cullMode(GSGFX_CULL_NONE);
-    particleEngineSetupBlendMode(flags & PE_PARTICLE_BLEND_MASK);
+    particleEngineSetupBlendMode(static_cast<ParticleEngineBlendMode>(flags & PE_PARTICLE_BLEND_MASK));
     char *renderData = mRenderData[mBufferIndex];
     GSgfxVF *format = mDisplayLists[mBufferIndex].VertexFormat();
     if (extended) {
