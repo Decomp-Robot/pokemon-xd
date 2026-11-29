@@ -12,26 +12,6 @@ struct PokemonGrowData {
     u32 mExp[101];
 };
 
-// Ribbon word of a Pokemon record (0x7C). Each of the twelve contest ribbons
-// takes one flag in the top twelve bits of the word; the amari ribbon count
-// follows at bit 12 and spans eight bits, so it shares the second and third
-// byte of the word.
-typedef struct PokemonRibbon {
-    u8 champ : 1;
-    u8 winning : 1;
-    u8 victory : 1;
-    u8 bromide : 1;
-    u8 ganba : 1;
-    u8 marine : 1;
-    u8 land : 1;
-    u8 sky : 1;
-    u8 country : 1;
-    u8 national : 1;
-    u8 earth : 1;
-    u8 world : 1;
-    u32 amari : 8;
-} PokemonRibbon;
-
 #ifdef __cplusplus
 extern "C" {
 #endif

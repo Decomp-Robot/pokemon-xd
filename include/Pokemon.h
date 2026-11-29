@@ -26,7 +26,22 @@ typedef struct PokemonExpandStatus {
 // Pokemon -- party/battle pokemon record.
 typedef struct Pokemon Pokemon;
 typedef struct POKEMON_DATA_dd_ PokemonData;
-typedef struct PokemonRibbon PokemonRibbon;
+
+typedef struct PokemonRibbon {
+    u8 champ : 1;
+    u8 winning : 1;
+    u8 victory : 1;
+    u8 bromide : 1;
+    u8 ganba : 1;
+    u8 marine : 1;
+    u8 land : 1;
+    u8 sky : 1;
+    u8 country : 1;
+    u8 national : 1;
+    u8 earth : 1;
+    u8 world : 1;
+    u32 amari : 8;
+} PokemonRibbon;
 
 // Move record of a Pokemon. The move data ID names the move in the slot, the
 // PP is what the slot has left and the PP count is the number of PP ups the
@@ -36,6 +51,30 @@ typedef struct PokemonWaza {
     u8 pp; // 0x2
     u8 ppCount; // 0x3
 } PokemonWaza;
+
+typedef struct PokemonStatusRnd {
+    u8 mMaxHp;
+    u8 mPhyAtk;
+    u8 mPhyDef;
+    u8 mSpeAtk;
+    u8 mSpeDef;
+    u8 mNimbleness;
+
+#ifdef __cplusplus
+    void setNimbleness(u8 value);
+    u8 getNimbleness() const;
+    void setSpeDef(u8 value);
+    u8 getSpeDef() const;
+    void setSpeAtk(u8 value);
+    u8 getSpeAtk() const;
+    void setPhyDef(u8 value);
+    u8 getPhyDef() const;
+    void setPhyAtk(u8 value);
+    u8 getPhyAtk() const;
+    void setMaxHp(u8 value);
+    u8 getMaxHp() const;
+#endif
+} PokemonStatusRnd;
 
 enum PokemonLimit {
     POKEMON_LEVEL_LIMIT = 100,
@@ -53,7 +92,8 @@ struct Pokemon {
     u16 mHp; // 0x04: current HP.
     u16 mFriendLevel; // 0x06: friendship.
     u16 mCatchFloorId; // 0x08: floor where the Pokemon was caught.
-    u8 _0A[4];
+    u16 mAmari;
+    u16 mPara1Amari;
     u8 mCatchLevel; // 0x0E: level when caught.
     u8 mCatchBallId; // 0x0F: ball used to catch it.
     u8 mCatchTrainerSex; // 0x10: sex of the catching trainer.
@@ -83,7 +123,7 @@ struct Pokemon {
     u16 mNickname[11]; // 0x4E: nickname copy buffer.
     u16 mOriginalNickname[11]; // 0x64: original nickname copy buffer.
     u8 _7A[2];
-    u32 mRibbonData; // 0x7C
+    PokemonRibbon mRibbonData;
     PokemonWaza mWaza[4]; // 0x80: four move records.
     u16 mHpStat; // 0x90
     u16 mAttackStat; // 0x92
@@ -97,7 +137,7 @@ struct Pokemon {
     u16 mSpecialAttackEffort; // 0xA2
     u16 mSpecialDefenseEffort; // 0xA4
     u16 mSpeedEffort; // 0xA6
-    u8 _A8[6];
+    PokemonStatusRnd mStatusRnd;
     PokemonExpandStatus mExpandStatus[POKEMON_EXPAND_STATUS_COUNT]; // 0xAE: contest values and medals.
     u16 mFightTrainerPokemonDataId; // 0xB8: trainer Pokemon record ID.
     u16 mDarkPokemonDataId; // 0xBA
@@ -111,7 +151,24 @@ struct Pokemon {
     bool isHatena() const;
     bool isFuseiFlag() const;
     GamedataAttest *getAttest();
+    void setConditionTurnNow(u8 value);
+    u8 getConditionTurnNow() const;
+    void setConditionTurn(u8 value);
+    u8 getConditionTurn() const;
+    void setConditionCount(u8 value);
+    u8 getConditionCount() const;
+    void setCondition(u8 value);
+    u8 getCondition() const;
+    void setPara1Amari(u16 value);
+    void setAmari(u16 value);
+    void setPcboxMark(u8 value);
     void setFriendLevel(u16 level);
+    void setNimblenessRnd(u16 value);
+    void setSpeDefRnd(u16 value);
+    void setSpeAtkRnd(u16 value);
+    void setPhyDefRnd(u16 value);
+    void setPhyAtkRnd(u16 value);
+    void setMaxHpRnd(u16 value);
     void setExp(unsigned long exp);
     void setMaxHpEffort(u16 value);
     void setPhyAtkEffort(u16 value);
@@ -125,12 +182,16 @@ struct Pokemon {
     void setSpeAtk(u16 value);
     void setSpeDef(u16 value);
     void setNimbleness(u16 value);
+    void setHp(u16 hp);
+    void setItemDataId(u16 id);
+    void setNicknameOrgPtr(u16 *name);
     void setNicknamePtr(u16 *name);
     void setCatchTrainerNamePtr(u16 *name);
     void setCatchFloorId(u16 catchFloorId);
     void setCatchLevel(u8 catchLevel);
     void setCatchBallId(u8 catchBallId);
-    void setCatchTrainerSex(unsigned char sex);
+    void setCatchTrainerSex(u8 sex);
+    void setRnd(unsigned long rnd);
     void clear();
     bool checkValid() const;
     void setPoolFriendLevel(u16 level);
@@ -154,6 +215,7 @@ struct Pokemon {
     PokemonData* getPokemonDataPtr() const;
     u16 getItemDataId() const;
     u16 getFriendLevel() const;
+    u8 getPcboxMark() const;
     u16 getNimblenessRnd() const;
     u16 getSpeDefRnd() const;
     u16 getSpeAtkRnd() const;
@@ -174,6 +236,10 @@ struct Pokemon {
     u16 getMaxHp() const;
     bool isLegend() const;
     bool isRare() const;
+    u8 getSeikaku() const;
+    void initCondition();
+    void copyCondition(const Pokemon *other);
+    PokemonWaza *getPokemonWaza(u16 index);
     bool isDarkPokemon() const;
     unsigned long getRnd() const;
     unsigned long getCatchTrainerRnd() const;
