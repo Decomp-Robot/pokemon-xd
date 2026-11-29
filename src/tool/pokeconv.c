@@ -29,12 +29,6 @@ static const u8 GBA_GAME_EMERALD = 3;
 static const u8 GBA_GAME_FIRERED = 4;
 static const u8 GBA_GAME_LEAFGREEN = 5;
 
-// The GameCube side keeps three home places, so the games share them in
-// groups.
-static const u8 HERO_HOME_PLACE_SAPPHIRE_RUBY = 1;
-static const u8 HERO_HOME_PLACE_EMERALD_FIRERED = 2;
-static const u8 HERO_HOME_PLACE_LEAFGREEN = 3;
-
 struct GbaPokemon;
 
 extern "C" {

@@ -31,6 +31,13 @@ enum HeroFollowerID {
     HERO_FOLLOWER_KLEIN = 3
 };
 
+enum HeroHomePlace {
+    HERO_HOME_PLACE_GAMECUBE,
+    HERO_HOME_PLACE_SAPPHIRE_RUBY,
+    HERO_HOME_PLACE_EMERALD_FIRERED,
+    HERO_HOME_PLACE_LEAFGREEN
+};
+
 // Object IDs of the hero and companion models.
 enum HeroObjID {
     HERO_OBJ_ID_STYLE0 = 0x16C90400,

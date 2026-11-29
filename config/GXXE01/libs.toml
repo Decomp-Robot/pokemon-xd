@@ -2634,7 +2634,7 @@ cflags = [
     "-nosyspath",
     "-RTTI off",
     "-fp_contract on",
-    "-str reuse",
+    "-str reuse,readonly",
     "-multibyte",
     "-i include",
     "-i src/ext/dolphin_sdk/include",

@@ -43,6 +43,10 @@
 #include <toolentry.h>
 #include <pcbox.h>
 
+extern "C" {
+#include <libc/stdio.h>
+}
+
 enum {
     menuCBDisplayEntryError = 2,
     menuCBMsgConfirmHeldItemReplacement = 0x3ACA,
@@ -59,7 +63,6 @@ enum {
     menuCBMsgSpeedLabel = 0x43F9,
     menuCBMsgEggName = 0x56B,
     menuCBMsgInvalidPokemonName = 0x56C,
-    menuCBMsgCompactSexMark = 0x4278,
     menuCBMsgCompactPokemonName = 0x4279,
     menuCBMsgLargePanelNumber = 0x427B,
     menuCBMsgPanelNumber = 0x427C,
@@ -310,7 +313,7 @@ u32 menuCBRegionMsgID(u32 msgID)
     case 1:
     case 2:
         switch (msgID) {
-        case menuCBMsgCompactSexMark:
+        case MSG_FIGHT_STATUS_TEXT:
             return menuCBMsgCompactPokemonName;
         case MSG_PRINT_TEXT:
             return MSG_POKEMON_NAME;
@@ -2252,7 +2255,7 @@ void menuCBPokemonItemName(tagWINDOW_WORK *window, unsigned long bank, unsigned 
     }
     msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(message));
     switch ((s32)mode) {
-    case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(menuCBMsgCompactSexMark)); break;
+    case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(MSG_FIGHT_STATUS_TEXT)); break;
     case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(MSG_PRINT_TEXT)); break;
     }
 }
@@ -2428,7 +2431,7 @@ void menuCBPokemonSexOnly(tagWINDOW_WORK *window, unsigned long bank, unsigned l
         if (message != 1) {
             msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(message));
             switch ((s32)mode) {
-            case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactSexMark); break;
+            case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_FIGHT_STATUS_TEXT); break;
             case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_PRINT_TEXT); break;
             }
         }
@@ -2483,13 +2486,13 @@ void _menuCBPokemonName(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
         switch (pokecoloGetCountryCode()) {
         case 0:
             switch ((s32)mode) {
-            case 0: GSmsgPrint2(window->mLayerID,70,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactSexMark); break;
+            case 0: GSmsgPrint2(window->mLayerID,70,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_FIGHT_STATUS_TEXT); break;
             case 1: GSmsgPrint2(window->mLayerID,90,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_PRINT_TEXT); break;
             }
             break;
         case 1: case 2:
             switch ((s32)mode) {
-            case 0: GSmsgPrint2(window->mLayerID,90,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactSexMark); break;
+            case 0: GSmsgPrint2(window->mLayerID,90,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_FIGHT_STATUS_TEXT); break;
             case 1: GSmsgPrint2(window->mLayerID,110,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_PRINT_TEXT); break;
             }
             break;
@@ -3136,4 +3139,167 @@ void menuCB_ShowPartyErrors(Hero *hero, s32 entry)
     menuCloseCustom(MENU_ID_TOOL_ERROR00, 0, 1);
     menuCBPokemonEntryPokemonFaceFree();
     heroBiosCopy(&_CB.mTrainer[entry].mBattleHero, &_CB.mHeroBackup);
+}
+
+extern "C" {
+
+void menuCBtrainerFaceReadWait(void)
+{
+    while (true) {
+        if (_menuCBBattleStartWork.faceIndex == _menuCBBattleStartWork.faceNum) {
+            break;
+        }
+        GSthreadSwitch();
+    }
+}
+
+void menuCBpokemonFaceReadWait(void)
+{
+    while (true) {
+        if (menuCBPokemonEntryGetReadFlag() != 0) {
+            break;
+        }
+        GSthreadSwitch();
+    }
+}
+
+void menuCBBattleHeroNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer)
+{
+    Hero *hero = &_CB.mTrainer[trainer].mBattleHero;
+
+    switch (pokecoloGetCountryCode()) {
+    case POKECOLO_COUNTRY_CODE_JAPAN:
+        _drawStrings(window, heroBiosGetNamePtr(hero), 0, 0,
+                     menuCBRegionMsgID(MSG_PRINT_TEXT));
+        break;
+    case POKECOLO_COUNTRY_CODE_USA:
+    case POKECOLO_COUNTRY_CODE_EUROPE:
+        menuCBDrawStringCenter(window, sprite, heroBiosGetNamePtr(hero), 0, 0,
+                               menuCBRegionMsgID(MSG_PRINT_TEXT));
+        break;
+    }
+}
+
+void toobattle_drawHeroNames(tagWINDOW_WORK *window, s32 trainer)
+{
+    _drawStrings(window, heroBiosGetNamePtr(&_CB.mTrainer[trainer].mBattleHero), 0, 0,
+                 menuCBRegionMsgID(MSG_FIGHT_STATUS_TEXT));
+}
+
+void toobattle_drawHeroName(tagWINDOW_WORK *window, s32 trainer)
+{
+    _drawStrings(window, heroBiosGetNamePtr(&_CB.mTrainerImmediately[trainer].mBattleHero), 0, 0,
+                 menuCBRegionMsgID(MSG_PRINT_TEXT));
+}
+
+void toolbattle_drawHeroID(tagWINDOW_WORK *window, s32 trainer)
+{
+    char buffer[128];
+    u16 text[128];
+    u16 trainerID = heroBiosGetRnd(&_CB.mTrainerImmediately[trainer].mBattleHero);
+    u8 digits[5];
+    u8 digit;
+
+    digit = (u32)trainerID % 10;
+    digits[0] = digit;
+    digit = (u32)trainerID / 10 % 10;
+    digits[1] = digit;
+    digit = (u32)trainerID / 100 % 10;
+    digits[2] = digit;
+    digit = (u32)trainerID / 1000 % 10;
+    digits[3] = digit;
+    digit = (u32)trainerID / 10000 % 10;
+    digits[4] = digit;
+
+    sprintf(buffer, "%1d%1d%1d%1d%1d", digits[4], digits[3], digits[2], digits[1], digits[0]);
+    GScharMakeFromSJIS(text, buffer);
+    _drawStrings(window, text, 0, 0, MSG_TRAINER_ID_TEXT);
+}
+
+ToolBattleTrainerFaceIndex toolbattle_trainerFace(s32 trainer)
+{
+    _MENUCBTRAINER *trainerData = menuCBBios_GetTrainerOrgImmediately(trainer);
+
+    switch (menuCBTrainerBios_GetHomePlace(trainerData)) {
+    case HERO_HOME_PLACE_GAMECUBE:
+        return TOOLBATTLE_FACE_GAMECUBE;
+    case HERO_HOME_PLACE_SAPPHIRE_RUBY:
+        switch (heroBiosGetSexDataId(&trainerData->mBattleHero)) {
+        case POKEMON_SEX_MALE:
+            return TOOLBATTLE_FACE_SAPPHIRE_RUBY_MALE;
+        case POKEMON_SEX_FEMALE:
+            return TOOLBATTLE_FACE_SAPPHIRE_RUBY_FEMALE;
+        case POKEMON_SEX_NONE:
+            break;
+        }
+        break;
+    case HERO_HOME_PLACE_EMERALD_FIRERED:
+        switch (heroBiosGetSexDataId(&trainerData->mBattleHero)) {
+        case POKEMON_SEX_MALE:
+            return TOOLBATTLE_FACE_EMERALD_FIRERED_MALE;
+        case POKEMON_SEX_FEMALE:
+            return TOOLBATTLE_FACE_EMERALD_FIRERED_FEMALE;
+        case POKEMON_SEX_NONE:
+            break;
+        }
+        break;
+    case HERO_HOME_PLACE_LEAFGREEN:
+        switch (heroBiosGetSexDataId(&trainerData->mBattleHero)) {
+        case POKEMON_SEX_MALE:
+            return TOOLBATTLE_FACE_LEAFGREEN_MALE;
+        case POKEMON_SEX_FEMALE:
+            return TOOLBATTLE_FACE_LEAFGREEN_FEMALE;
+        case POKEMON_SEX_NONE:
+            break;
+        }
+        break;
+    }
+    return TOOLBATTLE_FACE_SAPPHIRE_RUBY_MALE;
+}
+
+u8 menuCBPokemonGetDataId_NULL(s32 port, s32 slot)
+{
+    Pokemon *pokemon;
+
+    if (menuCBBattleStartGetStatus() == MENU_CB_BATTLE_START_PARTY) {
+        pokemon = toolentryTaisenGetPokemonPtr(port, slot);
+    } else {
+        if (toolentryTaisenGetEntryPokemonNum(port) <= slot) {
+            pokemon = 0;
+        } else {
+            pokemon = toolentryTaisenGetEntryPokemonPtr(port, slot);
+        }
+    }
+    if (pokemon != 0) {
+        return pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIES, 0) != 0;
+    }
+    return 0;
+}
+
+u8 menuCBPokemonGetDataId(s32 port, s32 slot)
+{
+    Pokemon *pokemon;
+
+    if (menuCBBattleStartGetStatus() == MENU_CB_BATTLE_START_PARTY) {
+        pokemon = toolentryTaisenGetPokemonPtr(port, slot);
+    } else {
+        if (toolentryTaisenGetEntryPokemonNum(port) <= slot) {
+            pokemon = 0;
+        } else {
+            pokemon = toolentryTaisenGetEntryPokemonPtr(port, slot);
+        }
+    }
+    if (pokemon != 0) {
+        return pokemonCheckValid(pokemon) != 0;
+    }
+    return 0;
+}
+
+u8 menuCBPokemonGetItemDataId(s32 port, s32 slot)
+{
+    Pokemon *pokemon = toolentryTaisenGetPokemonPtr(port, slot);
+
+    return pokemonGetSoubiItemDataId(pokemon) != 0;
+}
+
 }

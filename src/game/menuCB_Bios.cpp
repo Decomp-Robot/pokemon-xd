@@ -4,13 +4,10 @@
 #include <menuCB.h>
 #include <menuCBItemList.h>
 #include <fightTrainer.h>
+#include <heroBios.h>
 #include <string.h>
 
 extern "C" {
-void heroBiosCopy(Hero *dst, Hero *src);
-void heroBiosSetHizukiFlag(Hero *hero, s32 flag);
-u8 heroBiosGetHomePlace(Hero *hero);
-u8 heroBiosGetSexDataId(Hero *hero);
 u8 menuCBRule_IsBlankPokemon(Pokemon *pokemon);
 }
 
@@ -39,13 +36,12 @@ u16 menuCBTrainerBios_GetPlayerID(_MENUCBTRAINER *trainer)
     return trainer->mPlayerID;
 }
 
-void menuCBTrainerBios_SetHomePlace(_MENUCBTRAINER *trainer,
-                                               u32 homePlace)
+void menuCBTrainerBios_SetHomePlace(_MENUCBTRAINER *trainer, HeroHomePlace homePlace)
 {
     trainer->mHomePlace = homePlace;
 }
 
-s32 menuCBTrainerBios_GetHomePlace(_MENUCBTRAINER *trainer)
+HeroHomePlace menuCBTrainerBios_GetHomePlace(_MENUCBTRAINER *trainer)
 {
     return trainer->mHomePlace;
 }
@@ -72,42 +68,42 @@ void menuCBBios_InitVersusTrainer(_MENUCBTRAINER *trainer,
     u16 dataId = 0x1388;
 
     switch (heroBiosGetHomePlace(hero)) {
-    case 0:
+    case HERO_HOME_PLACE_GAMECUBE:
         dataId = 0x1388;
         break;
-    case 1:
+    case HERO_HOME_PLACE_SAPPHIRE_RUBY:
         switch (heroBiosGetSexDataId(hero)) {
-        case 0:
+        case POKEMON_SEX_MALE:
             dataId = 0x1389;
             break;
-        case 1:
+        case POKEMON_SEX_FEMALE:
             dataId = 0x138A;
             break;
-        case 2:
+        case POKEMON_SEX_NONE:
             break;
         }
         break;
-    case 2:
+    case HERO_HOME_PLACE_EMERALD_FIRERED:
         switch (heroBiosGetSexDataId(hero)) {
-        case 0:
+        case POKEMON_SEX_MALE:
             dataId = 0x138B;
             break;
-        case 1:
+        case POKEMON_SEX_FEMALE:
             dataId = 0x138C;
             break;
-        case 2:
+        case POKEMON_SEX_NONE:
             break;
         }
         break;
-    case 3:
+    case HERO_HOME_PLACE_LEAFGREEN:
         switch (heroBiosGetSexDataId(hero)) {
-        case 0:
+        case POKEMON_SEX_MALE:
             dataId = 0x138D;
             break;
-        case 1:
+        case POKEMON_SEX_FEMALE:
             dataId = 0x138E;
             break;
-        case 2:
+        case POKEMON_SEX_NONE:
             break;
         }
         break;
@@ -162,7 +158,7 @@ void menuCBBios_InitTrainer(_MENUCBTRAINER *trainer, u16 dataId)
     trainer->mPlayerID = dataId;
 }
 
-s32 menuCBBios_FightTrainerDataIDToHomePlace(u16 dataId)
+HeroHomePlace menuCBBios_FightTrainerDataIDToHomePlace(u16 dataId)
 {
     switch (dataId) {
     case 1:
@@ -172,21 +168,21 @@ s32 menuCBBios_FightTrainerDataIDToHomePlace(u16 dataId)
     case 5:
     case 0x1389:
     case 0x138A:
-        return 1;
+        return HERO_HOME_PLACE_SAPPHIRE_RUBY;
 
     case 0x138B:
     case 0x138C:
-        return 2;
+        return HERO_HOME_PLACE_EMERALD_FIRERED;
 
     case 0x138D:
     case 0x138E:
-        return 3;
+        return HERO_HOME_PLACE_LEAFGREEN;
 
     case 0x1388:
-        return 0;
+        return HERO_HOME_PLACE_GAMECUBE;
 
     default:
-        return 0;
+        return HERO_HOME_PLACE_GAMECUBE;
     }
 }
 

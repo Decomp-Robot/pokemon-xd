@@ -561,7 +561,7 @@ extern "C" void menuCBPokemonEntryTexWorkInit(void)
     }
 }
 
-extern "C" u32 menuCBPokemonEntryGetReadFlag(void)
+extern "C" u8 menuCBPokemonEntryGetReadFlag(void)
 {
     return _menuCBPokemonWork.mReadFlag;
 }

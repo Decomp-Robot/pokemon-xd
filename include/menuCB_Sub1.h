@@ -40,6 +40,18 @@ enum {
     MENU_CB_HELD_ITEMS_FORBIDDEN = 1,
 };
 
+enum ToolBattleTrainerFace {
+    TOOLBATTLE_FACE_GAMECUBE,
+    TOOLBATTLE_FACE_EMERALD_FIRERED_MALE,
+    TOOLBATTLE_FACE_EMERALD_FIRERED_FEMALE,
+    TOOLBATTLE_FACE_SAPPHIRE_RUBY_MALE,
+    TOOLBATTLE_FACE_SAPPHIRE_RUBY_FEMALE,
+    TOOLBATTLE_FACE_LEAFGREEN_MALE,
+    TOOLBATTLE_FACE_LEAFGREEN_FEMALE
+};
+
+typedef u32 ToolBattleTrainerFaceIndex;
+
 #ifdef __cplusplus
 class Hero;
 u8 _menuCBPokemon_ErrorDispSet(long slot);
@@ -83,7 +95,8 @@ u8 menuCBPokemon_ErrorDispSet(tagSPRITE_WORK *sprite, long slot);
 void menuCBPokemon_ErrorListDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, long slot, long column);
 void menuCBBattleHeroNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer);
 void toobattle_drawHeroName(tagWINDOW_WORK *window, s32 trainer);
-u32 toolbattle_trainerFace(s32 trainer);
+void toobattle_drawHeroNames(tagWINDOW_WORK *window, s32 trainer);
+ToolBattleTrainerFaceIndex toolbattle_trainerFace(s32 trainer);
 void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer);
 void menuCB_RuleDispColorChenge_flag(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned char flag);
 void menuCB_RuleDispColorChenge(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 value);

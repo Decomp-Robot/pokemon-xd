@@ -134,15 +134,15 @@ enum CbMessageId {
 struct MenuCBTunaideSelect {
     /* 0x00 */ s32 battleMode;
     /* 0x04 */ s32 battleKind;
-    /* 0x08 */ s32 homePlace;
+    /* 0x08 */ HeroHomePlace homePlace;
     /* 0x0C */ s8 controlerId[4];
 };
 
 extern const MenuCBTunaideSelect tunaide_select[4] = {
-    { 0, 0, 0, { 1, 2, 0, 0 } },
-    { 0, 0, 1, { 2, 3, 0, 0 } },
-    { 2, 2, 0, { 1, 2, 3, 4 } },
-    { 2, 2, 1, { 1, 2, 3, 4 } },
+    { 0, 0, HERO_HOME_PLACE_GAMECUBE, { 1, 2, 0, 0 } },
+    { 0, 0, HERO_HOME_PLACE_SAPPHIRE_RUBY, { 2, 3, 0, 0 } },
+    { 2, 2, HERO_HOME_PLACE_GAMECUBE, { 1, 2, 3, 4 } },
+    { 2, 2, HERO_HOME_PLACE_SAPPHIRE_RUBY, { 1, 2, 3, 4 } },
 };
 
 extern const s32 tunaide_select_field[6] = { 0, 1, 2, 3, 4, 5 };
@@ -954,7 +954,7 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
             menuCBTrainerBios_SetControlerID(&_CB.mTrainerImmediately[0],
                                              tunaide_select[_CB.mVersus.mTunaideOpponents].controlerId[0]);
             for (j = 1; j < 4; j++) {
-                menuCBTrainerBios_SetHomePlace(&_CB.mTrainerImmediately[j], 1);
+                menuCBTrainerBios_SetHomePlace(&_CB.mTrainerImmediately[j], HERO_HOME_PLACE_SAPPHIRE_RUBY);
                 menuCBTrainerBios_SetControlerID(&_CB.mTrainerImmediately[j],
                                                  tunaide_select[_CB.mVersus.mTunaideOpponents].controlerId[j]);
             }

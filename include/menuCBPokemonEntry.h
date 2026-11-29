@@ -60,6 +60,7 @@ u16 menuCBPokemonEntryPokemonNumMin(long port);
 void menuCBPokemonEntryPokemonFaceFree(void);
 void menuCBPokemonEntryLoadTex(void);
 void menuCBpokemonFaceReadWait(void);
+u8 menuCBPokemonEntryGetReadFlag(void);
 
 #ifdef __cplusplus
 }

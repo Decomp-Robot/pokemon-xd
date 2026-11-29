@@ -75,7 +75,7 @@ struct _MENUCBTRAINER {
 
     u16 mDataId;
     u16 mPlayerID;
-    s32 mHomePlace;
+    HeroHomePlace mHomePlace;
     s32 mEntryList[6];
     s32 mEntryCount;
     s32 mControlerID;
@@ -314,8 +314,8 @@ s32 menuCB_GetToolBattleModeFlag(void);
 s32 menuCB_GetBattleController2P(void);
 u16 *menuCB_RuleTitleNameGet(s32 ruleId);
 u16 menuCBTrainerBios_GetPlayerID(_MENUCBTRAINER *trainer);
-void menuCBTrainerBios_SetHomePlace(_MENUCBTRAINER *trainer, u32 homePlace);
-s32 menuCBTrainerBios_GetHomePlace(_MENUCBTRAINER *trainer);
+void menuCBTrainerBios_SetHomePlace(_MENUCBTRAINER *trainer, HeroHomePlace homePlace);
+HeroHomePlace menuCBTrainerBios_GetHomePlace(_MENUCBTRAINER *trainer);
 void menuCBBios_CopyTrainer(_MENUCBTRAINER *dst, const _MENUCBTRAINER *src);
 s32 menuCBTrainerBios_GetControlerID(_MENUCBTRAINER *trainer);
 void menuCBTrainerBios_SetControlerID(_MENUCBTRAINER *trainer, s32 controlerID);
@@ -324,7 +324,7 @@ void menuCBBios_InitTrainerFromHero(_MENUCBTRAINER *trainer, Hero *hero, u16 dat
 void menuCBBios_InitTrainerFromDataID(_MENUCBTRAINER *trainer, u16 dataId, u16 battleId);
 void menuCBBios_ClearTrainer(_MENUCBTRAINER *trainer);
 void menuCBBios_InitTrainer(_MENUCBTRAINER *trainer, u16 dataId);
-s32 menuCBBios_FightTrainerDataIDToHomePlace(u16 dataId);
+HeroHomePlace menuCBBios_FightTrainerDataIDToHomePlace(u16 dataId);
 _MENUCBTRAINER *menuCBBios_GetTrainerFromVersusBattleID(s32 battleId);
 s32 menuCBBios_GetToolBattleTrainerKind(void);
 Hero *menuCBBios_GetRegisteredHero(void);

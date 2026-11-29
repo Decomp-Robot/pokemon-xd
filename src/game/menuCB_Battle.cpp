@@ -281,7 +281,7 @@ s32 menuCB_InitBattle(_MENUCBWORK *work)
         }
         menuCBTrainerBios_SetControlerID(&work->mTrainer[0],
             menuCBBios_PortIDtoControlerID(0));
-        menuCBTrainerBios_SetHomePlace(&work->mTrainer[0], 0);
+        menuCBTrainerBios_SetHomePlace(&work->mTrainer[0], HERO_HOME_PLACE_GAMECUBE);
         break;
     case LINK_BATTLE:
         switch (work->battleMode) {
