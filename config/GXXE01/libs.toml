@@ -3614,7 +3614,7 @@ completed = true
 [[lib.object]]
 name = "game/app/msgctrl/msgctrl.cpp"
 completed = true
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-opt nopeephole"]
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-opt nopeephole", "-inline auto,deferred"]
 
 [[lib]]
 name = "fade.a"

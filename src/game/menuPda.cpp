@@ -640,14 +640,14 @@ extern "C" s32 menuPdaBackDrawTitleText(tagWINDOW_WORK *window, tagSPRITE_WORK *
     switch (sprite->mItemID) {
     case 7: {
         u32 playTime = pokecoloGetPlayTimeValue();
-        msgctrlSetValue(0x4C, playTime);
+        msgctrlSetValue(MSGCTRL_VALUE_PLAY_TIME, playTime);
         break;
     }
     case 9:
-        msgctrlSetValue(0x69, _menuPdaGetPokecoupon());
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY_H, _menuPdaGetPokecoupon());
         break;
     case 11:
-        msgctrlSetValue(0x69, _menuPdaGetMoney());
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY_H, _menuPdaGetMoney());
         break;
     case 14:
     case 15:
@@ -662,7 +662,7 @@ extern "C" s32 menuPdaBackDrawTitleText(tagWINDOW_WORK *window, tagSPRITE_WORK *
         for (digit = 0; digit < 5; digit++) {
             u32 digitValue = trainerID % 10;
             trainerID /= 10;
-            msgctrlSetValue(0x34, digitValue);
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, digitValue);
             GSmsgPrint2(window->mLayerID, x, 0, window->mRgba.mColorA | 0xFFFFFF00, 0x426F);
             x -= GSmsgGetMessageSize(0x426F) >> 16;
         }

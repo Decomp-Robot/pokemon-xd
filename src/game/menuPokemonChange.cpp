@@ -277,10 +277,6 @@ enum PokemonExchangeResource {
     EXCHANGE_MESSAGE_FIRST_DEPARTURE = 0xC49A,
     EXCHANGE_MESSAGE_SECOND_DEPARTURE = 0xC49B,
     EXCHANGE_MESSAGE_COMPLETE = 0xC49C,
-    EXCHANGE_TEXT_TRAINER = 0x4D,
-    EXCHANGE_TEXT_OTHER_TRAINER = 0x57,
-    EXCHANGE_TEXT_FIRST_POKEMON = 0x32,
-    EXCHANGE_TEXT_SECOND_POKEMON = 0x33,
     EXCHANGE_SOUND_ACCEPT = 0x11,
     EXCHANGE_SOUND_CANCEL = 0x12,
     EXCHANGE_SOUND_ANIMATION = 0x462,
@@ -405,8 +401,6 @@ enum PokemonChangeDisplayConstant {
     CHANGE_MSG_ACTION_CANCEL = 0xC4AC,
     CHANGE_MSG_ACTION_EXCHANGE = 0xC495,
     CHANGE_MSG_NOT_READY_DETAIL = 0x4295,
-    CHANGE_VALUE_STRING = 0x37,
-    CHANGE_VALUE_LEVEL = 0x34,
     CHANGE_LARGE_MODEL_SPECIES = 0x18E,
     CHANGE_MENU_SELECT_POKEMON = 0xD6,
 };
@@ -1144,7 +1138,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
             break;
         }
         if (message) {
-            msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(message));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(message));
             GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_SMALL_STRING);
             winSpriteSetDisp(sprite, true);
         } else {
@@ -1158,10 +1152,10 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         unsigned long message = CHANGE_MSG_STRING;
         switch (_getPokemonState(pokemon, player)) {
         case POKEMON_CORRUPT:
-            msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(CHANGE_MSG_CORRUPT));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(CHANGE_MSG_CORRUPT));
             break;
         case POKEMON_EGG:
-            msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(CHANGE_MSG_EGG));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(CHANGE_MSG_EGG));
             break;
         case POKEMON_INVALID:
             message = 0;
@@ -1169,7 +1163,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         default:
             {
                 u16* nickname = pokemon_GetNickname(pokemon);
-                msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)nickname);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)nickname);
             }
             break;
         }
@@ -1185,7 +1179,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
     }
     case CHANGE_ITEM_TRAINER_NAME: {
         u16* name = heroBiosGetNamePtr(hero);
-        msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)name);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
         GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_STRING);
         break;
     }
@@ -1271,11 +1265,11 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         selectItemHookPrime(window, sprite, CHANGE_ITEM_TRAINER_NAME);
         break;
     case CHANGE_ITEM_DETAIL_LEVEL:
-        msgctrlSetValue(CHANGE_VALUE_LEVEL, selectedPokemon->getLevel());
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, selectedPokemon->getLevel());
         GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_LEVEL);
         break;
     case CHANGE_ITEM_DETAIL_NICKNAME:
-        msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)selectedPokemon->getNicknamePtr());
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)selectedPokemon->getNicknamePtr());
         switch (pokecoloGetCountryCode()) {
         case 0:
             GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_SMALL_STRING);
@@ -1294,7 +1288,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         default: message = 0; break;
         }
         if (message) {
-            msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(message));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(message));
             GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_SMALL_STRING);
             winSpriteSetDisp(sprite, true);
         } else {
@@ -1303,7 +1297,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         break;
     }
     case CHANGE_ITEM_DETAIL_SPECIES:
-        msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(pokemonDataBiosGetName(selectedPokemon->getPokemonDataPtr())));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(pokemonDataBiosGetName(selectedPokemon->getPokemonDataPtr())));
         switch (pokecoloGetCountryCode()) {
         case 0:
             GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_SMALL_STRING);
@@ -1319,7 +1313,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
         if (pokemonWazaCheckValid(selectedPokemon, slot)) {
             unsigned long message = wazaGetStatus(0, move, 1, 0);
             if (message) {
-                msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(message));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(message));
                 GSmsgPrintRect(window->mLayerID, 0, 0, sprite->mWidth, sprite->mHeight, textColor, CHANGE_MSG_STRING);
                 winSpriteSetDisp(sprite, true);
             } else {
@@ -1333,7 +1327,7 @@ void CMenuPokemonChange::selectItemHookPrime(tagWINDOW_WORK* window, tagSPRITE_W
     case CHANGE_ITEM_DETAIL_ITEM: {
         u16 heldItem = pokemonGetSoubiItemDataId(selectedPokemon);
         if (heldItem) {
-            msgctrlSetValue(CHANGE_VALUE_STRING, (unsigned long)GSmsgGetStringPtr(itemDataBiosGetName(itemDataBiosGetPtr(heldItem))));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(itemDataBiosGetName(itemDataBiosGetPtr(heldItem))));
             GSmsgPrint2(window->mLayerID, 0, 0, textColor, CHANGE_MSG_STRING);
             winSpriteSetDisp(sprite, true);
         } else {
@@ -1652,10 +1646,10 @@ void CMenuPokemonChange::stateFunctionExChangeStart()
     const u16* gbaName = (const u16*)heroGetStatus(&mGbaHero, HERO_STATUS_NAME, 0);
     u16* firstNickname = pokemon_GetNickname(getPokemon(mCursor[0]));
     u16* secondNickname = pokemon_GetNickname(getPokemon(mCursor[1]));
-    msgctrlSetValue(EXCHANGE_TEXT_TRAINER, (unsigned long)gbaName);
-    msgctrlSetValue(EXCHANGE_TEXT_OTHER_TRAINER, (unsigned long)localName);
-    msgctrlSetValue(EXCHANGE_TEXT_FIRST_POKEMON, (unsigned long)firstNickname);
-    msgctrlSetValue(EXCHANGE_TEXT_SECOND_POKEMON, (unsigned long)secondNickname);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)gbaName);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING2, (unsigned long)localName);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)firstNickname);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON2, (unsigned long)secondNickname);
     winMsgOpen(2, EXCHANGE_MESSAGE_FIRST_DEPARTURE, 1, 0);
     winMsgOpen(2, EXCHANGE_MESSAGE_SECOND_DEPARTURE, 1, 0);
     winMsgClose(1);
@@ -1708,10 +1702,10 @@ void CMenuPokemonChange::stateFunctionExChangeOK()
     const u16* gbaName = (const u16*)heroGetStatus(&mGbaHero, HERO_STATUS_NAME, 0);
     u16* firstNickname = pokemon_GetNickname(getPokemon(mCursor[0]));
     u16* secondNickname = pokemon_GetNickname(getPokemon(mCursor[1]));
-    msgctrlSetValue(EXCHANGE_TEXT_TRAINER, (unsigned long)localName);
-    msgctrlSetValue(EXCHANGE_TEXT_OTHER_TRAINER, (unsigned long)gbaName);
-    msgctrlSetValue(EXCHANGE_TEXT_FIRST_POKEMON, (unsigned long)firstNickname);
-    msgctrlSetValue(EXCHANGE_TEXT_SECOND_POKEMON, (unsigned long)secondNickname);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)localName);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING2, (unsigned long)gbaName);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)firstNickname);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON2, (unsigned long)secondNickname);
     winMsgOpen(2, EXCHANGE_MESSAGE_COMPLETE, 1, 0);
     winMsgClose(1);
     mState.mNextState = STATE_EVOLUTION;
@@ -1856,7 +1850,7 @@ void CMenuPokemonChange::stateFunctionCheckNext()
 void CMenuPokemonChange::stateFunctionError(Pokemon* pokemon, unsigned long message)
 {
     u16* nickname = pokemon_GetNickname(pokemon);
-    msgctrlSetValue(EXCHANGE_TEXT_FIRST_POKEMON, reinterpret_cast<unsigned long>(nickname));
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, reinterpret_cast<unsigned long>(nickname));
     _setInfo(message);
     GSsndPlayNow(CHANGE_SOUND_ERROR);
     _menuWait(1.5f);

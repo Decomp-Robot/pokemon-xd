@@ -101,7 +101,7 @@ extern "C" s32 menuCBResultMain(_MENUCBWORK *work)
             if (_menuCB_BattleResultGetHomePlace() == 0) {
                 s32 gbaPort = _menuCBResultCheckGBAPort();
 
-                msgctrlSetValue(0x2F, gbaPort);
+                msgctrlSetValue(MSGCTRL_VALUE_DIGIT, gbaPort);
                 winMsgOpen(2, 0x442B, 1, 1);
                 winMsgClose(1);
                 shown = 1;

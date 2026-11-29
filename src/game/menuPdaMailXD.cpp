@@ -209,7 +209,7 @@ long _mailSender(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 
     if (sender != 0) {
         u16 *text = GSmsgGetStringPtr(sender);
-        msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)text);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
         sprite->mMsgID = MSG_MAIL_TEXT;
     } else {
         sprite->mMsgID = 0;
@@ -227,7 +227,7 @@ long _mailSubject(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 
     if (subject != 0) {
         u16 *text = GSmsgGetStringPtr(subject);
-        msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)text);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
         sprite->mMsgID = MSG_MAIL_TEXT;
     } else {
         sprite->mMsgID = 0;

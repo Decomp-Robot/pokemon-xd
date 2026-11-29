@@ -119,15 +119,6 @@ enum {
     SE_DOUGU_PAGE = 0x444,
 };
 
-// Values the drawer substitutes into the text of its messages: the item a
-// message names, how many of it the message acts on, and the number the count
-// format of the item list prints.
-enum {
-    MSG_VALUE_ITEM_ID = 0x2D,    // the item a message names.
-    MSG_VALUE_ITEM_COUNT = 0x2F, // how many of the item the message acts on.
-    MSG_VALUE_NUMBER = 0x34,     // the number the count format prints.
-};
-
 // Message ids the drawer prints with.
 enum {
     MSG_DOUGU_EMPTY_ROW = 0x3BBA,
@@ -217,7 +208,7 @@ extern "C" s32 menuPcBoxDouguNumDrawNum(tagWINDOW_WORK *window, tagSPRITE_WORK *
     }
     num = sNumValue / divisor;
     num = num % 10;
-    msgctrlSetValue(MSG_VALUE_NUMBER, num);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, num);
 
     GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mColor, MSG_DOUGU_COUNT_FORMAT);
@@ -457,7 +448,7 @@ int printItemListDougu(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned 
     nb = getNbItemSlot();
     row = sListTop;
 
-    msgctrlSetValue(MSG_VALUE_NUMBER, ITEM_COUNT_MAX);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, ITEM_COUNT_MAX);
     s16 wNum = GSmsgGetMessageSize(MSG_DOUGU_COUNT_FORMAT) >> 16;
     s16 wSep = GSmsgGetMessageSize(MSG_DOUGU_SEPARATOR) >> 16;
 
@@ -489,7 +480,7 @@ int printItemListDougu(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned 
 
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), ITEM_LIST_COUNT_RIGHT - countColumnWidth,
                         rowPix, col, MSG_DOUGU_SEPARATOR);
-            msgctrlSetValue(MSG_VALUE_NUMBER, getItemNumFromMenuPos(row));
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, getItemNumFromMenuPos(row));
             w = GSmsgGetMessageSize(MSG_DOUGU_COUNT_FORMAT) >> 16;
 
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), ITEM_LIST_COUNT_RIGHT - w, rowPix, col,
@@ -795,8 +786,8 @@ void suteru(int menuPos)
         return;
     }
 
-    msgctrlSetValue(MSG_VALUE_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VALUE_ITEM_COUNT, count);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
     setExplanationMsgID(MSG_DOUGU_THROW_AWAY_NUM);
 
     if (menuPcBoxDouguConfirm() == 0) {
@@ -804,8 +795,8 @@ void suteru(int menuPos)
     }
 
     pcboxDelItem(0, itemID, (u16)count);
-    msgctrlSetValue(MSG_VALUE_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VALUE_ITEM_COUNT, count);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
     winMsgOpen(2, MSG_DOUGU_THROW_AWAY_DONE, 1, 0);
     winMsgClose(1);
 }
@@ -837,8 +828,8 @@ void hikidasu(int menuPos)
 
     heroItemAddItemDataId(0, itemID, (u16)count, -1);
     pcboxDelItem(0, itemID, (u16)count);
-    msgctrlSetValue(MSG_VALUE_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VALUE_ITEM_COUNT, count);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
     winMsgOpen(2, MSG_DOUGU_TAKE_OUT_DONE, 1, 0);
     winMsgClose(1);
 }

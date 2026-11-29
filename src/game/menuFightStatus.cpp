@@ -227,13 +227,13 @@ s32 menuFightDrawDarkPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
     s16 x;
 
     if (pokemon != NULL && pokemon->isDarkPokemon()) {
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)GSmsgGetStringPtr(MSG_SHADOW_LEVEL_TEXT));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(MSG_SHADOW_LEVEL_TEXT));
         rightMsgWidth = GSmsgGetMessageSize(MSG_FIGHT_STATUS_TEXT) >> 16;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite),
                     (s16)(sprite->mWidth - rightMsgWidth), 0,
                     window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_TEXT);
 
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, deckGetDeckDarkPokemon(
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, deckGetDeckDarkPokemon(
                                 pokemon->getDarkPokemon()->getDarkPokemonID())
                                 ->getPlayerLevel());
         x = sprite->mWidth - rightMsgWidth - (GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16);
@@ -285,10 +285,10 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
             if (!hp && value > 0.0f) hp = 1;
         } else hp = status->mHp;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 32, 0, color, MSG_PP_SLASH);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, hp);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, hp);
         s16 x = 24 - (s16)(GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 1, color, MSG_FIGHT_STATUS_NUMBER);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->mMaxHp);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->mMaxHp);
         x = GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), (s16)(sprite->mWidth - x), 1, color, MSG_FIGHT_STATUS_NUMBER);
         break;
@@ -331,14 +331,14 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
                 }
             }
         }
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->mLevel);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->mLevel);
         s16 width = GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), (s16)(sprite->mWidth - width), 1, window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_NUMBER);
         break;
     }
     case STATUS_ITEM_NAME:
     case STATUS_ITEM_NAME_MIRRORED: {
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)status->mName);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)status->mName);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 1, color, MSG_TEXT_IN_RECT);
         s16 x = (GSmsgGetMessageSize(MSG_TEXT_IN_RECT) >> 16) + 4;
         MenuPokemonMessage message;
@@ -348,7 +348,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         case POKEMON_SEX_NONE: default: message = MSG_NONE; break;
         }
         if ((u32)message != MSG_NONE) {
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)GSmsgGetStringPtr(message));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(message));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color, MSG_FIGHT_STATUS_TEXT);
         }
         break;

@@ -76,9 +76,6 @@ enum BattleDiskMenuID {
     kItemAllyTrainerName = 0x74E,
     kItemResultBackground = 0x7F2,
     kItemResultAnimation = 0x7F3,
-    kControlText = 0x37,
-    kControlNumber = 0x34,
-    kControlHeldItem = 0x2D,
     kMessageSexMale = 0x9C5,
     kMessageSexFemale = 0x9C6,
     kMessageTextAtPosition = 0x4277,
@@ -442,7 +439,7 @@ extern "C" long menuBattleDiskPokemonInfoDraw(tagWINDOW_WORK* window, tagSPRITE_
     Pokemon* pokemon = target->getPokemon(slot);
     switch (sprite->mItemID) {
     case kItemPokemonNickname:
-        msgctrlSetValue(kControlText, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_NICKNAME, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_NICKNAME, 0));
         GSmsgPrintRect(layer, 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtPosition);
         break;
@@ -462,18 +459,18 @@ extern "C" long menuBattleDiskPokemonInfoDraw(tagWINDOW_WORK* window, tagSPRITE_
             break;
         }
         if (msg != 0) {
-            msgctrlSetValue(kControlText, (unsigned long)GSmsgGetStringPtr(msg));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(msg));
             GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);
         }
         break;
     }
     case kItemPokemonLevel:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_LEVEL, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_LEVEL, 0));
         GSmsgPrintRect(layer, kLevelHPNumberXOffset, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageLevelOrHP);
         break;
     case kItemPokemonCurrentHP:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_CURRENT_HP, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_CURRENT_HP, 0));
         GSmsgPrintRect(layer, kLevelHPNumberXOffset, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageLevelOrHP);
         break;
@@ -552,7 +549,7 @@ extern "C" long menuBattleDiskPokemonInfoDraw(tagWINDOW_WORK* window, tagSPRITE_
     case kItemMoveName1: {
         u32 moveID = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_MOVE_ID, moveSlot);
         if (moveID != kMoveEmpty && wazaGetStatus(0, moveID, kMoveStatusName, 0) != 0) {
-            msgctrlSetValue(kControlText,
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                             (unsigned long)GSmsgGetStringPtr(wazaGetStatus(0, moveID, kMoveStatusName, 0)));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                         window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtPosition);
@@ -560,37 +557,37 @@ extern "C" long menuBattleDiskPokemonInfoDraw(tagWINDOW_WORK* window, tagSPRITE_
         break;
     }
     case kItemPokemonPhysicalAttack:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_PHYSICAL_ATTACK, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_PHYSICAL_ATTACK, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageStatNumber);
         break;
     case kItemPokemonPhysicalDefense:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_PHYSICAL_DEFENSE, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_PHYSICAL_DEFENSE, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageStatNumber);
         break;
     case kItemPokemonSpecialAttack:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIAL_ATTACK, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIAL_ATTACK, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageStatNumber);
         break;
     case kItemPokemonSpecialDefense:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIAL_DEFENSE, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIAL_DEFENSE, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageStatNumber);
         break;
     case kItemPokemonSpeed:
-        msgctrlSetValue(kControlNumber, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPEED, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPEED, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageStatNumber);
         break;
     case kItemPokemonHeldItem: {
         if (pokemonGetSoubiItemDataId(pokemon) != 0) {
-            msgctrlSetValue(kControlHeldItem, pokemonGetSoubiItemDataId(pokemon));
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, pokemonGetSoubiItemDataId(pokemon));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                         window->mRgba.mColorA | kMessageWhiteRGB, kMessageHeldItemName);
         } else {
-            msgctrlSetValue(kControlText, (unsigned long)GSmsgGetStringPtr(kMessageNoHeldItem));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(kMessageNoHeldItem));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                         window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtPosition);
         }
@@ -714,12 +711,12 @@ extern "C" long menuBattleDiskSpriteDraw(tagWINDOW_WORK* window, tagSPRITE_WORK*
         }
         break;
     case kItemEnemyTrainerName:
-        msgctrlSetValue(kControlText, (unsigned long)heroBiosGetNamePtr(&gBDisk.mHeroes[1]));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)heroBiosGetNamePtr(&gBDisk.mHeroes[1]));
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);
         break;
     case kItemAllyTrainerName:
-        msgctrlSetValue(kControlText, (unsigned long)heroBiosGetNamePtr(&gBDisk.mHeroes[0]));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)heroBiosGetNamePtr(&gBDisk.mHeroes[0]));
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0,
                     window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);
         break;
@@ -1094,28 +1091,28 @@ void drawPkmPanel(unsigned long panel, tagWINDOW_WORK* window, tagSPRITE_WORK* s
                 gBattleDiskPanelRects[(rect + kPanelBackground) * 4 + 2],
                 gBattleDiskPanelRects[(rect + kPanelBackground) * 4 + 3],
                 window->mRgba.mColorA | kMessageWhiteRGB, window, kPanelBackgroundTexture, 0, layer);
-            msgctrlSetValue(kControlText, nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, nickname);
             GSgfxLayerID textLayer = layer;
             GSmsgPrintRect(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelNickname) * 4 + 0],
                            gBattleDiskPanelRects[(rect + kPanelNickname) * 4 + 1],
                            sprite->mWidth, sprite->mHeight,
                            window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtPosition);
-            msgctrlSetValue(kControlText, (unsigned long)GSmsgGetStringPtr(kPanelLevelLabel));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(kPanelLevelLabel));
             GSmsgPrintRect(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelLevel) * 4 + 0],
                            gBattleDiskPanelRects[(rect + kPanelLevel) * 4 + 1],
                            sprite->mWidth, sprite->mHeight,
                            window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);
-            msgctrlSetValue(kControlNumber, level);
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, level);
             GSmsgPrintRect(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelLevel) * 4 + 0] + kPanelLevelNumberX,
                            gBattleDiskPanelRects[(rect + kPanelLevel) * 4 + 1],
                            sprite->mWidth, sprite->mHeight,
                            window->mRgba.mColorA | kMessageWhiteRGB, kMessageLevelOrHP);
-            msgctrlSetValue(kControlText, (unsigned long)GSmsgGetStringPtr(kPanelHPLabel));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(kPanelHPLabel));
             GSmsgPrintRect(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelHP) * 4 + 0],
                            gBattleDiskPanelRects[(rect + kPanelHP) * 4 + 1],
                            sprite->mWidth, sprite->mHeight,
                            window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);
-            msgctrlSetValue(kControlNumber, hp);
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, hp);
             GSmsgPrintRect(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelHP) * 4 + 0] + kPanelHPNumberX,
                            gBattleDiskPanelRects[(rect + kPanelHP) * 4 + 1],
                            sprite->mWidth, sprite->mHeight,
@@ -1129,7 +1126,7 @@ void drawPkmPanel(unsigned long panel, tagWINDOW_WORK* window, tagSPRITE_WORK* s
             default: sexMessage = 0; break;
             }
             if (sexMessage) {
-                msgctrlSetValue(kControlText, (unsigned long)GSmsgGetStringPtr(sexMessage));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(sexMessage));
                 GSmsgPrint2(textLayer, slideX + gBattleDiskPanelRects[(rect + kPanelSex) * 4 + 0],
                             gBattleDiskPanelRects[(rect + kPanelSex) * 4 + 1],
                             window->mRgba.mColorA | kMessageWhiteRGB, kMessageTextAtOrigin);

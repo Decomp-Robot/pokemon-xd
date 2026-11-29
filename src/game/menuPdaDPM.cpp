@@ -49,11 +49,6 @@ enum {
 enum { DPM_SE_CURSOR = 1104 };
 
 enum {
-    MSG_VAR_PLACE_NAME = 77,
-    MSG_VAR_TRAINER_NAME = 87,
-};
-
-enum {
     MSG_EMPTY = 1,
     MSG_SEX_UNKNOWN = 2503,
     MSG_DPM_INFO_SNATCHED = 15203,
@@ -333,8 +328,8 @@ void menuPdaDPM::DarkPokemonInfo(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
             placeMsgID = MSG_DPM_PLACE_UNKNOWN;
         }
         u16 *place = GSmsgGetStringPtr(placeMsgID);
-        msgctrlSetValue(MSG_VAR_PLACE_NAME, (unsigned long)place);
-        msgctrlSetValue(MSG_VAR_TRAINER_NAME, (unsigned long)darkPokemon->getTrainerName());
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)place);
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING2, (unsigned long)darkPokemon->getTrainerName());
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, msgID);
     }
 }
@@ -346,9 +341,9 @@ void menuPdaDPM::DarkPokemonPlace(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
     u32 msgID = menuPdaDPMListGetDarkPokemonPlaceMsgID(cursor->y + cursor->x, &number);
 
     if (msgID != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_INPUT, number + 1);
+        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, number + 1);
         u16 *place = GSmsgGetStringPtr(msgID);
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)place);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)place);
         GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, MSG_PRINT_STRING);
     }
 }
@@ -361,7 +356,7 @@ void menuPdaDPM::PokemonName(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, DPM
     if (name == 0) {
         name = GSmsgGetStringPtr(MSG_EMPTY);
     }
-    msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, MSG_PRINT_STRING);
 }
 
@@ -401,7 +396,7 @@ void menuPdaDPM::PokemonSex(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, DPM_
     if (darkPokemon->getCatchFloorId() == DPM_SPECIAL_FLOOR && sex != POKEMON_SEX_NONE) {
         str = GSmsgGetStringPtr(MSG_SEX_UNKNOWN);
     }
-    msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)str);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)str);
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, MSG_PRINT_STRING);
 }
 
@@ -461,7 +456,7 @@ extern "C" long menuPdaDPMListDispRelive(tagWINDOW_WORK *window, tagSPRITE_WORK 
     }
     case DARK_POKEMON_STATUS_RELIVED: {
         u16 *text = GSmsgGetStringPtr(MSG_DPM_STATUS_RELIVED);
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)text);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
         if (frame) {
             GSmsgPrint2(window->mLayerID, x, y, 0xEE444400 | alpha, MSG_PRINT_TEXT);
         } else {

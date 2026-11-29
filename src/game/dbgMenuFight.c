@@ -871,10 +871,10 @@ u16 *_dbgMenuFightGetFightTrainerAiAddsubValueDataIdSub(u32 id)
     if (category == 0) category = 0xeb63;
     if (name == 0) name = 0xeb63;
     if (comment == 0) comment = 0xeb63;
-    msgctrlSetValue(0xd, (u32)GSmsgGetStringPtr(name));
-    msgctrlSetValue(0xe, (u32)GSmsgGetStringPtr(comment));
-    msgctrlSetValue(0x4d, (u32)GSmsgGetStringPtr(category));
-    msgctrlSetValue(0x2f, value);
+    msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)GSmsgGetStringPtr(name));
+    msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_1, (u32)GSmsgGetStringPtr(comment));
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (u32)GSmsgGetStringPtr(category));
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, value);
     return GSmsgGetStringPtr(0xf159);
 }
 s32 dbgMenuFightGetFightTrainerPokemonPartDataId(u16 id)

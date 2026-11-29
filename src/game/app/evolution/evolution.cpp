@@ -397,27 +397,27 @@ extern "C" s32 evolutionWazaLearn(Pokemon *pokemon, u16 wazaID, u8 *outIndex,
     }
     if (slot >= EVOLUTION_WAZA_CAPACITY) {
         u16 *nickname = pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)nickname);
         msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, wazaID);
         while (true) {
             if (dispMsgYesNo(EVOLUTION_LEARN_MESSAGE_ID_FORGET_PROMPT, windowType) == EVOLUTION_DIALOG_ANSWER_YES) {
                 slot = forgetWazaSelect != 0 ? (s8)forgetWazaSelect(pokemon, wazaID, context) : 0;
                 if (slot >= 0) break;
             }
-            msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)nickname);
             msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, wazaID);
             if (dispMsgYesNo(EVOLUTION_LEARN_MESSAGE_ID_GIVE_UP_PROMPT, windowType) == EVOLUTION_DIALOG_ANSWER_YES) {
                 dispMsg(EVOLUTION_LEARN_MESSAGE_ID_GAVE_UP, windowType);
                 return 0;
             }
         }
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(pokemon));
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
         msgctrlSetValue(MSGCTRL_VALUE_SOUND_ID, SE_FORGET_WAZA);
         msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, pokemonBiosGetPokemonWazaDataId(pokemon, slot));
         openMsgWin(EVOLUTION_LEARN_MESSAGE_ID_FORGOT_MOVE, windowType);
     }
     soundOpenPlayME(ME_LEARN_WAZA, 0, SOUND_VOLUME_MAX);
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(pokemon));
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
     msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, wazaID);
     dispMsg(EVOLUTION_LEARN_MESSAGE_ID_LEARNED_MOVE, windowType);
     *outIndex = slot;
@@ -538,7 +538,7 @@ enum EVOLUTION_SOUND_PHASE {
 s32 evolutionDemo(WORK *work, int enableCancel, Pokemon *before, Pokemon *after) {
     toVisible(work, EVOLUTION_MODEL_BEFORE, true);
     u16 *nickname = pokemon_GetNickname(before);
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)nickname);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)nickname);
     openMsgWin(EVOLUTION_MESSAGE_ID_START, EVOLUTION_WINDOW_FIELD);
     int firstFrame;
     s32 voiceID;
@@ -605,7 +605,7 @@ s32 evolutionDemo(WORK *work, int enableCancel, Pokemon *before, Pokemon *after)
         doWazaSequence(work, CancelStep[index].step, false, FADE_CTRL_IN_WHITE);
         voiceID = playPokemonVoice(before);
         while (GSsndGetStatus(voiceID) == GSSND_PLAYING) GSthreadSwitch();
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(before));
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(before));
         dispMsg(EVOLUTION_MESSAGE_ID_CANCELLED, EVOLUTION_WINDOW_FIELD);
         fadeSet(FADE_OUT_BLACK, 0.5f);
         fadeCheck(true);
@@ -618,7 +618,7 @@ s32 evolutionDemo(WORK *work, int enableCancel, Pokemon *before, Pokemon *after)
     soundStop(EVOLUTION_SOUND_ID_LOOP, EVOLUTION_SOUND_FADE_TIME);
     voiceID = playPokemonVoice(after);
     while (GSsndGetStatus(voiceID) == GSSND_PLAYING) GSthreadSwitch();
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(before));
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(before));
     u16 species = pokemonBiosGetPokemonDataId(after);
     msgctrlSetValue(MSGCTRL_VALUE_POKEMON_ID, species);
     msgctrlSetValue(MSGCTRL_VALUE_SOUND_ID, EVOLUTION_SOUND_ID_COMPLETE);

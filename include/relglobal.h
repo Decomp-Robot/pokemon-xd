@@ -32,6 +32,9 @@ extern GSfloor_dd_* floordata;
 extern FloorListHeader* floordata_number;
 extern struct FloorTreasure* floor_tresure_list;
 
+extern u32 *msg_palette_number;
+extern u8 *msg_palette;
+
 struct MenuSeData;
 
 /* Count of records in the menu sound-effect table. */

@@ -192,9 +192,9 @@ void _SaveParameterSet(void)
     if (_PrevPlayTime != 0) {
         playTime = _PrevPlayTime;
     }
-    msgctrlSetValue(0x4C, playTime);
-    msgctrlSetValue(0x34, darkPokemonGetSnatchSuccessNum());
-    msgctrlSetValue(0x35, darkPokemonGetReliveNum());
+    msgctrlSetValue(MSGCTRL_VALUE_PLAY_TIME, playTime);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, darkPokemonGetSnatchSuccessNum());
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT2, darkPokemonGetReliveNum());
 }
 
 // Fill the message printer values for the report's save write.
@@ -205,9 +205,9 @@ void menuSaveload::SaveParameterSet()
     if (mPlayTime != 0) {
         playTime = mPlayTime;
     }
-    msgctrlSetValue(0x4C, playTime);
-    msgctrlSetValue(0x34, darkPokemonGetSnatchSuccessNum());
-    msgctrlSetValue(0x35, darkPokemonGetReliveNum());
+    msgctrlSetValue(MSGCTRL_VALUE_PLAY_TIME, playTime);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, darkPokemonGetSnatchSuccessNum());
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT2, darkPokemonGetReliveNum());
 }
 
 // Saving is disabled for this ROM version and until the save flag is set.

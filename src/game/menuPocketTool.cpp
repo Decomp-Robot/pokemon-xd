@@ -853,7 +853,7 @@ void CInfoWindow::draw()
     if (mOpen) {
         menuPtWindowWorkDraw(mMenuID);
         for (unsigned long i = 0; mMsgCtrls[i].mId != 0; ++i) {
-            msgctrlSetValue(mMsgCtrls[i].mId, mMsgCtrls[i].mValue);
+            msgctrlSetValue(static_cast<MSGCTRL_VALUE>(mMsgCtrls[i].mId), mMsgCtrls[i].mValue);
         }
         tagWINDOW_WORK *window = windowSearchID(mMenuID);
         tagSPRITE_WORK *sprite = menuPtSpriteWorkGetByItemID(window, mItemID, 0);

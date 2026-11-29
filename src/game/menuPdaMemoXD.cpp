@@ -127,9 +127,6 @@ enum {
 };
 
 enum {
-    MEMO_MSG_VAR_LABEL = 77,
-    MEMO_MSG_SIZE_WHOLE = 52,
-    MEMO_MSG_SIZE_FRACTION = 53,
     MSG_MEMO_SYUZOKU = 15259,
     MSG_MEMO_WEIGHT = 15265,
     MSG_MEMO_HEIGHT = 15266,
@@ -590,7 +587,7 @@ void menuPdaMemoXD::PokemonName(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, 
     if (name == NULL) {
         name = GSmsgGetStringPtr(1);
     }
-    msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_POKEMON_NAME);
 }
 
@@ -616,13 +613,13 @@ void menuPdaMemoXD::PokemonTokusei(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
     if (slot == 0) {
         if (tokusei != 0) {
             u16 *name = GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(tokusei)));
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
             GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_LABEL_TEXT);
         }
     } else {
         if (tokusei != 0 && tokusei != firstTokusei) {
             u16 *name = GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(tokusei)));
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
             GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_LABEL_TEXT);
         }
     }
@@ -729,7 +726,7 @@ void menuPdaMemoXD::PokemonTokuseiSetumei(tagWINDOW_WORK *window, tagSPRITE_WORK
         overflow = false;
         do {
             n = CopyMemoWords(line1, doc, wordCount++);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)line1);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line1);
             size = GSmsgGetMessageSize(MSG_MEMO_TEXT);
             if ((size >> 16) <= item->mWidth) {
                 fitCount = wordCount;
@@ -740,12 +737,12 @@ void menuPdaMemoXD::PokemonTokuseiSetumei(tagWINDOW_WORK *window, tagSPRITE_WORK
 
         if (overflow) {
             SplitMemoWords(line1, line2, doc, fitCount);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)line1);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line1);
             GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_TEXT);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)line2);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line2);
             GSmsgPrint2(window->mLayerID, 0, MEMO_TOKUSEI_LINE_HEIGHT, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_TEXT);
         } else {
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)doc);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)doc);
             GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_TEXT);
         }
         delete[] line1;
@@ -842,12 +839,12 @@ void menuPdaMemoXD::PokemonWeight(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
 
     if (pokecoloGetLanguage() == POKECOLO_LANGUAGE_ENGLISH) {
         u32 pound = 2.2045856f * weight + 0.5f;
-        msgctrlSetValue(MEMO_MSG_SIZE_WHOLE, pound / 10);
-        msgctrlSetValue(MEMO_MSG_SIZE_FRACTION, pound % 10);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pound / 10);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT2, pound % 10);
         GSmsgPrintRect(layer, 0, 0, item->mWidth, item->mHeight, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_WEIGHT);
     } else {
-        msgctrlSetValue(MEMO_MSG_SIZE_WHOLE, weight / 10);
-        msgctrlSetValue(MEMO_MSG_SIZE_FRACTION, weight % 10);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, weight / 10);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT2, weight % 10);
         GSmsgPrintRect(layer, 0, 0, item->mWidth, item->mHeight, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_WEIGHT);
     }
 }
@@ -889,11 +886,11 @@ void menuPdaMemoXD::PokemonHeight(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
                 _heightString[--pos] = '\'';
             }
         }
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)&_heightString[pos]);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)&_heightString[pos]);
         GSmsgPrintRight(layer, 0, 0, item->mWidth, item->mHeight, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_TEXT);
     } else {
-        msgctrlSetValue(MEMO_MSG_SIZE_WHOLE, height / 10);
-        msgctrlSetValue(MEMO_MSG_SIZE_FRACTION, height % 10);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, height / 10);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT2, height % 10);
         GSmsgPrintRect(layer, 0, 0, item->mWidth, item->mHeight, window->mRgba.mColorA | MEMO_TEXT_RGB, MSG_MEMO_HEIGHT);
     }
 }
@@ -1010,9 +1007,9 @@ extern "C" long menuPdaMemoXDHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
         break;
     case MEMO_STATUS_SPRITE_TOKUSEI_1_LABEL: {
         u16 *label = GSmsgGetStringPtr(MSG_MEMO_TOKUSEI_LABEL);
-        msgctrlSetValue(MEMO_MSG_VAR_LABEL, (unsigned long)label);
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)label);
         u16 *text = GSmsgGetStringPtr(MSG_MEMO_TOKUSEI_1);
-        msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)text);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
         GSmsgPrint2(window->mLayerID, 0, 0, MEMO_TEXT_RGB | window->mRgba.mColorA, MSG_MEMO_LABEL_TEXT);
         break;
     }
@@ -1027,9 +1024,9 @@ extern "C" long menuPdaMemoXDHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
         }
         if (second != 0) {
             u16 *label = GSmsgGetStringPtr(MSG_MEMO_TOKUSEI_LABEL);
-            msgctrlSetValue(MEMO_MSG_VAR_LABEL, (unsigned long)label);
+            msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)label);
             u16 *text = GSmsgGetStringPtr(MSG_MEMO_TOKUSEI_2);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)text);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
             GSmsgPrint2(window->mLayerID, 0, 0, MEMO_TEXT_RGB | window->mRgba.mColorA, MSG_MEMO_LABEL_TEXT);
         }
         break;

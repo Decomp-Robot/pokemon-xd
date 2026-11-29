@@ -700,7 +700,7 @@ extern "C" u8 menuPokemonCheckPokemonChange(FightOutPokemon *outgoing, FIGHT_TRA
     u8 irekaeCheck = fightFloorCheckFightActionFightOutPokemonIrekaeSelect(NULL, outgoing, &replacement);
 
     if (irekaeCheck == FIGHT_FLOOR_SWITCH_BLOCKED_BY_STATUS) {
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_NICKNAME, (u32)fightOutPokemonGetNicknamePtr(outgoing));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)fightOutPokemonGetNicknamePtr(outgoing));
         winMsgOpen(1, MSG_FIGHT_CHANGE_OUT_BLOCKED, 1, 0);
         _menuFightKeyWait(GS_INPUT_PORT_1);
         winMsgClose(1);
@@ -709,8 +709,8 @@ extern "C" u8 menuPokemonCheckPokemonChange(FightOutPokemon *outgoing, FIGHT_TRA
     if (irekaeCheck == FIGHT_FLOOR_SWITCH_BLOCKED_BY_ABILITY) {
         fightFloorSetStatus(NULL, 0, FIGHT_FLOOR_STATUS_APPOINT_TOKUSEI_DATA_ID, 0,
             fightOutPokemonGetTokuseiDataId(replacement));
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_NICKNAME, (u32)fightOutPokemonGetNicknamePtr(replacement));
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_OUTGOING_NICKNAME, (u32)fightOutPokemonGetNicknamePtr(outgoing));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)fightOutPokemonGetNicknamePtr(replacement));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_1, (u32)fightOutPokemonGetNicknamePtr(outgoing));
         winMsgOpen(1, MSG_FIGHT_CHANGE_REPLACE_SET, 1, 0);
         _menuFightKeyWait(GS_INPUT_PORT_1);
         winMsgClose(1);
@@ -728,21 +728,21 @@ extern "C" u8 menuPokemonCheckPokemonChange(FightOutPokemon *outgoing, FIGHT_TRA
 
     u8 canIrekae = fightTrainerCheckCanIrekaeFightPokemon(trainer, pokemon);
     if (canIrekae == FIGHT_TRAINER_IREKAE_CANNOT_FIGHT) {
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_NICKNAME, (u32)fightPokemonGetNicknamePtr(pokemon));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)fightPokemonGetNicknamePtr(pokemon));
         winMsgOpen(1, MSG_FIGHT_CHANGE_CANNOT_FIGHT, 1, 0);
         _menuFightKeyWait(GS_INPUT_PORT_1);
         winMsgClose(1);
         return 0;
     }
     if (canIrekae == FIGHT_TRAINER_IREKAE_FIGHT_OUT) {
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_NICKNAME, (u32)fightPokemonGetNicknamePtr(pokemon));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)fightPokemonGetNicknamePtr(pokemon));
         winMsgOpen(1, MSG_FIGHT_CHANGE_FIGHT_OUT, 1, 0);
         _menuFightKeyWait(GS_INPUT_PORT_1);
         winMsgClose(1);
         return 0;
     }
     if (canIrekae == FIGHT_TRAINER_IREKAE_REFUSED) {
-        msgctrlSetValue(MSGCTRL_FIGHT_CHANGE_NICKNAME, (u32)fightPokemonGetNicknamePtr(pokemon));
+        msgctrlSetValue(MSGCTRL_VALUE_EV_STRING_0, (u32)fightPokemonGetNicknamePtr(pokemon));
         winMsgOpen(1, MSG_FIGHT_CHANGE_REFUSED, 1, 0);
         _menuFightKeyWait(GS_INPUT_PORT_1);
         winMsgClose(1);
@@ -1012,7 +1012,7 @@ extern "C" void menuFightDrawCmdMsg(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
     switch (sprite->mItemID) {
     case BT_ITEM_COMMAND_NAME: {
         MENU_WAZA_STATUS *status = (MENU_WAZA_STATUS *)windowGetAllocPtr(window);
-        msgctrlSetValue(MSGCTRL_FIGHT_STATUS, (u32)status);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_POKEMON, (u32)status);
         messageID = MSG_FIGHT_STATUS_NAME;
         break;
     }
@@ -1021,7 +1021,7 @@ extern "C" void menuFightDrawCmdMsg(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
         FightWazaButtonWork *work = (FightWazaButtonWork *)windowGetFreeWork(window);
         switch (work->mSeq) {
         case FIGHT_WAZA_BUTTON_SEQ_SELECT:
-            msgctrlSetValue(MSGCTRL_FIGHT_STATUS, (u32)status->pokemonName);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_POKEMON, (u32)status->pokemonName);
             messageID = MSG_FIGHT_STATUS_NAME;
             break;
         case FIGHT_WAZA_BUTTON_SEQ_REPLACE:
@@ -1118,7 +1118,7 @@ extern "C" void menuFightDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
     if (index < 4) {
         if (status->moves[index].moveName == NULL)
             return;
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)status->moves[index].moveName);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)status->moves[index].moveName);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 23, 0,
             menuSubCalcColor(window, sprite), MSG_POKEMON_NAME);
     }
@@ -1250,9 +1250,9 @@ extern "C" void menuFightDrawPP(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PP_SPECIAL);
         break;
     default:
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->moves[row].currentPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->moves[row].currentPP);
         GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, x, sprite->mHeight, color, MSG_PRINT_NUMBER);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->moves[row].maxPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->moves[row].maxPP);
         GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PRINT_NUMBER);
         break;
     }
@@ -1268,9 +1268,9 @@ s32 _menuFightIsUse(MENU_WAZA_STATUS *status, u16 wazaIndex)
     s32 messageID;
 
     if (kind != WAZA_BAN_KIND_NONE) {
-        msgctrlSetValue(MSGCTRL_FIGHT_OUT_POKEMON, (u32)fightOutPokemon);
+        msgctrlSetValue(MSGCTRL_VALUE_CLIENT_MONS, (u32)fightOutPokemon);
         messageID = wazaGetStatus(0, wazaID, WAZA_FIELD_NAME, 0);
-        msgctrlSetValue(FIGHT_MSG_SLOT_MOVE_NAME, (u32)GSmsgGetStringPtr(messageID));
+        msgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME, (u32)GSmsgGetStringPtr(messageID));
         u16 itemId;
         itemId = fightOutPokemonGetSoubiItemDataId(fightOutPokemon);
         fightFloorSetStatus(0, 0, FIGHT_FLOOR_STATUS_APPOINT_ITEM_DATA_ID, 0, itemId);
@@ -1280,7 +1280,7 @@ s32 _menuFightIsUse(MENU_WAZA_STATUS *status, u16 wazaIndex)
         messageID = MSG_FIGHT_WAZA_BAN_SOUUBI_ITEM;
     }
     else if (kind == WAZA_BAN_KIND_FORCED_WAZA) {
-        msgctrlSetValue(FIGHT_MSG_SLOT_MOVE_NAME, (u32)GSmsgGetStringPtr(wazaGetStatus(0, out, WAZA_FIELD_NAME, 0)));
+        msgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME, (u32)GSmsgGetStringPtr(wazaGetStatus(0, out, WAZA_FIELD_NAME, 0)));
         messageID = MSG_FIGHT_WAZA_BAN_FORCED_WAZA;
     }
     else if (kind == WAZA_BAN_KIND_ARENA_TRAP) {
@@ -1896,10 +1896,10 @@ extern "C" void menuFightDrawSecretWazaSelect(tagWINDOW_WORK *window, tagSPRITE_
 
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color,
             MSG_SLASH_TEXT);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->moves[index].currentPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->moves[index].currentPP);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, x,
             sprite->mHeight, color, MSG_PRINT_NUMBER_WIDE);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, status->moves[index].maxPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, status->moves[index].maxPP);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0,
             sprite->mWidth, sprite->mHeight, color, MSG_PRINT_NUMBER_WIDE);
         break;
@@ -1908,7 +1908,7 @@ extern "C" void menuFightDrawSecretWazaSelect(tagWINDOW_WORK *window, tagSPRITE_
     case BT_ITEM_SECRET_WAZA_NAME_1:
     case BT_ITEM_SECRET_WAZA_NAME_2:
     case BT_ITEM_SECRET_WAZA_NAME_3:
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)status->moves[index].moveName);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)status->moves[index].moveName);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color,
             MSG_POKEMON_NAME);
         break;
@@ -1997,7 +1997,7 @@ extern "C" void menuFightDrawSecretWazaDoc(tagWINDOW_WORK *window, tagSPRITE_WOR
         if (accuracy <= 1) {
             GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_NO_VALUE_TEXT);
         } else {
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, accuracy);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, accuracy);
             GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PRINT_NUMBER);
         }
         return;
@@ -2008,14 +2008,14 @@ extern "C" void menuFightDrawSecretWazaDoc(tagWINDOW_WORK *window, tagSPRITE_WOR
         if (power <= 1) {
             GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_NO_VALUE_TEXT);
         } else {
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, power);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, power);
             GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PRINT_NUMBER);
         }
         return;
     }
 
     case BT_ITEM_WAZA_DOC_NAME: case BT_ITEM_WAZA_DOC_NAME_B: case BT_ITEM_WAZA_DOC_NAME_C:
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)work->moves[*pSelect].moveName);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)work->moves[*pSelect].moveName);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color, MSG_PRINT_TEXT);
         return;
 
@@ -2026,9 +2026,9 @@ extern "C" void menuFightDrawSecretWazaDoc(tagWINDOW_WORK *window, tagSPRITE_WOR
         s16 width2 = (s16)(GSmsgGetMessageSize(MSG_SLASH_TEXT) >> 16);
         half = (s16)((remaining1 - width2) / 2);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), width1 + half, 0, color, MSG_SLASH_TEXT);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, work->moves[*pSelect].currentPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, work->moves[*pSelect].currentPP);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), width1, 0, half, sprite->mHeight, color, MSG_PRINT_NUMBER_WIDE);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, work->moves[*pSelect].maxPP);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, work->moves[*pSelect].maxPP);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), width1, 0, remaining1, sprite->mHeight, color, MSG_PRINT_NUMBER_WIDE);
         return;
     }
@@ -2234,11 +2234,11 @@ extern "C" void menuFightDrawSecretPokemon(tagWINDOW_WORK *window, tagSPRITE_WOR
         gapWidth = (sprite->mWidth - labelWidth - slashWidth) / 2;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), labelWidth + gapWidth, 0, color, MSG_SLASH_TEXT);
 
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, labelWidth + gapWidth, sprite->mHeight,
                        color, MSG_PRINT_NUMBER_WIDE);
 
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                        color, MSG_PRINT_NUMBER_WIDE);
         break;
@@ -2246,7 +2246,7 @@ extern "C" void menuFightDrawSecretPokemon(tagWINDOW_WORK *window, tagSPRITE_WOR
 
     case BT_ITEM_SECRET_POKEMON_NICKNAME_0: case BT_ITEM_SECRET_POKEMON_NICKNAME_1: case BT_ITEM_SECRET_POKEMON_NICKNAME_2: case BT_ITEM_SECRET_POKEMON_NICKNAME_3: case BT_ITEM_SECRET_POKEMON_NICKNAME_4: case BT_ITEM_SECRET_POKEMON_NICKNAME_5: {
         u16 *nickname = (u16 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_NICKNAME, 0);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)nickname);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                        color, MSG_POKEMON_NAME);
 
@@ -2257,7 +2257,7 @@ extern "C" void menuFightDrawSecretPokemon(tagWINDOW_WORK *window, tagSPRITE_WOR
         case POKEMON_SEX_NONE: default: message = 0; break;
         }
         if (message) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(message));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(message));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 126, 0, color, MSG_PRINT_TEXT);
         }
         break;
@@ -2286,7 +2286,7 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
     switch (sprite->mItemID) {
     case BT_ITEM_SECRET_POKEMON_STATUS_HELD_ITEM_NAME: {
         if (pokemonGetSoubiItemDataId(pokemon) != 0) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(
                 itemDataBiosGetName(itemDataBiosGetPtr(pokemonGetSoubiItemDataId(pokemon)))));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
                 color, MSG_PRINT_TEXT);
@@ -2302,10 +2302,10 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
     }
     case BT_ITEM_SECRET_POKEMON_STATUS_ABILITY_NAME: {
         u16 *label = GSmsgGetStringPtr(MSG_ABILITY_LABEL);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)label);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)label);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color, MSG_PRINT_TEXT);
         u16 x = (u16)(GSmsgGetMessageSize(MSG_PRINT_TEXT) >> 16);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(
             pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr((u16)pokemonGetTokuseiDataId(pokemon)))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), x, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_PRINT_TEXT);
@@ -2405,10 +2405,10 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
         }
         s16 x = ((s16)sprite->mWidth - (s16)(GSmsgGetMessageSize(MSG_SLASH_TEXT) >> 16)) / 2;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color, MSG_SLASH_TEXT);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, slot));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, slot));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, x, sprite->mHeight,
             color, MSG_PRINT_NUMBER_WIDE);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonWazaGetMaxPP(pokemon, slot));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonWazaGetMaxPP(pokemon, slot));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_PRINT_NUMBER_WIDE);
         break;
@@ -2431,7 +2431,7 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
         if (name == 0) {
             break;
         }
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(name));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(name));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_POKEMON_NAME);
         break;
@@ -2443,9 +2443,9 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
         s16 slashWidth = (s16)(GSmsgGetMessageSize(MSG_SLASH_TEXT) >> 16);
         half = (((s16)sprite->mWidth - x) - slashWidth) / 2;
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), x + half, 0, color, MSG_SLASH_TEXT);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, x + half, sprite->mHeight, color, MSG_PRINT_NUMBER_WIDE);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_PRINT_NUMBER_WIDE);
         break;
@@ -2453,7 +2453,7 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
     case BT_ITEM_SECRET_POKEMON_STATUS_LEVEL: {
         s16 x = (s16)(GSmsgGetMessageSize(MSG_LEVEL_LABEL) >> 16);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color, MSG_LEVEL_LABEL);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, (u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_LEVEL, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_LEVEL, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), x, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_PRINT_NUMBER);
         break;
@@ -2467,7 +2467,7 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
         }
         unsigned long nameMsgID = pokemonDataBiosGetName(stats);
         if (nameMsgID != 0) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(nameMsgID));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(nameMsgID));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color, MSG_POKEMON_NAME);
             nameWidth = (s16)(GSmsgGetMessageSize(MSG_POKEMON_NAME) >> 16);
         }
@@ -2480,14 +2480,14 @@ extern "C" void menuFightDrawSecretPokemonStatus(tagWINDOW_WORK *window, tagSPRI
         default: sexMarkMsgID = 0; break;
         }
         if (sexMarkMsgID != 0) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(sexMarkMsgID));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(sexMarkMsgID));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), nameWidth, 0, color, MSG_PRINT_TEXT);
         }
         break;
     }
     case BT_ITEM_SECRET_POKEMON_STATUS_NICKNAME: {
         u16 *nickname = (u16 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_NICKNAME, 0);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)nickname);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_POKEMON_NAME);
         break;
@@ -2515,7 +2515,7 @@ extern "C" void menuFightDrawTargetI(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
             switch (sprite->mItemID) {
             case BT_ITEM_TARGET_I_TEXT_LEFT_B:
             case BT_ITEM_TARGET_I_TEXT_LEFT:
-                msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)data[i].mNickname);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)data[i].mNickname);
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0,
                                sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
                 return;
@@ -2533,7 +2533,7 @@ extern "C" void menuFightDrawTargetI(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
             switch (sprite->mItemID) {
             case BT_ITEM_TARGET_I_TEXT_DOWN_B:
             case BT_ITEM_TARGET_I_TEXT_DOWN:
-                msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)data[i].mNickname);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)data[i].mNickname);
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0,
                                sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
                 return;
@@ -2551,7 +2551,7 @@ extern "C" void menuFightDrawTargetI(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
             switch (sprite->mItemID) {
             case BT_ITEM_TARGET_I_TEXT_UP_B:
             case BT_ITEM_TARGET_I_TEXT_UP:
-                msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)data[i].mNickname);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)data[i].mNickname);
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0,
                                sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
                 return;
@@ -2569,7 +2569,7 @@ extern "C" void menuFightDrawTargetI(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
             switch (sprite->mItemID) {
             case BT_ITEM_TARGET_I_TEXT_RIGHT_B:
             case BT_ITEM_TARGET_I_TEXT_RIGHT:
-                msgctrlSetValue(MSGCTRL_VALUE_STRING, (u32)data[i].mNickname);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)data[i].mNickname);
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0,
                                sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
                 return;
@@ -2605,7 +2605,7 @@ void menuFightDrawIwaitStatusWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
         return;
     }
 
-    msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(nameID));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(nameID));
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth,
         sprite->mHeight, color, MSG_TEXT_IN_RECT);
 }
@@ -2670,7 +2670,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
 
     case BT_ITEM_IWAIT_POKEMON0_NAME: case BT_ITEM_IWAIT_POKEMON0_NAME_B:
         if (poke0 == 0) return;
-        msgctrlSetValue(MSGCTRL_TEXT, pokemonGetStatus(poke0, 0, POKEMON_STATUS_NICKNAME, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, pokemonGetStatus(poke0, 0, POKEMON_STATUS_NICKNAME, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_POKEMON_NAME);
         return;
@@ -2679,7 +2679,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
         if (poke0 == 0) return;
         {
             u16 tokuseiId = fightOutPokemon_GetTokuseiDataId(outPoke0);
-            msgctrlSetValue(MSGCTRL_TEXT,
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                 (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(
                     pokemonTokuseiDataBiosGetPtr((u32)tokuseiId))));
         }
@@ -2722,7 +2722,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
 
     case BT_ITEM_IWAIT_POKEMON1_NAME: case BT_ITEM_IWAIT_POKEMON1_NAME_B:
         if (poke1 == 0) return;
-        msgctrlSetValue(MSGCTRL_TEXT, pokemonGetStatus(poke1, 0, POKEMON_STATUS_NICKNAME, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, pokemonGetStatus(poke1, 0, POKEMON_STATUS_NICKNAME, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
             color, MSG_POKEMON_NAME);
         return;
@@ -2731,7 +2731,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
         if (poke1 == 0) return;
         {
             u16 tokuseiId = fightOutPokemon_GetTokuseiDataId(outPoke1);
-            msgctrlSetValue(MSGCTRL_TEXT,
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                 (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(
                     pokemonTokuseiDataBiosGetPtr((u32)tokuseiId))));
         }
@@ -2773,7 +2773,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
     case BT_ITEM_IWAIT_POKEMON0_HELD_NAME: case BT_ITEM_IWAIT_POKEMON0_HELD_NAME_B:
         if (poke0 == 0) return;
         if (pokemonGetSoubiItemDataId(poke0) == 0) return;
-        msgctrlSetValue(MSGCTRL_TEXT,
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
             (u32)GSmsgGetStringPtr(itemDataBiosGetName(
                 itemDataBiosGetPtr(pokemonGetSoubiItemDataId(poke0)))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
@@ -2783,7 +2783,7 @@ extern "C" void menuFightDrawIwaitStatus(tagWINDOW_WORK *window, tagSPRITE_WORK 
     case BT_ITEM_IWAIT_POKEMON1_HELD_NAME: case BT_ITEM_IWAIT_POKEMON1_HELD_NAME_B:
         if (poke1 == 0) return;
         if (pokemonGetSoubiItemDataId(poke1) == 0) return;
-        msgctrlSetValue(MSGCTRL_TEXT,
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
             (u32)GSmsgGetStringPtr(itemDataBiosGetName(
                 itemDataBiosGetPtr(pokemonGetSoubiItemDataId(poke1)))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight,
@@ -2809,7 +2809,7 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
     case BT_ITEM_IPOKEMON_STATUS_NICKNAME_B:
     {
         u16 *nickname = (u16 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_NICKNAME, 0);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)nickname);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
         break;
     }
@@ -2841,7 +2841,7 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
     case BT_ITEM_IPOKEMON_STATUS_ABILITY_B:
     {
         u16 tokuseiId = (u16)fightOutPokemon_GetTokuseiDataId(work->fightOutPokemon);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(tokuseiId))));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(tokuseiId))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), (s16)(GSmsgGetMessageSize(MSG_ABILITY_LABEL) >> 16), 0, sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
         break;
     }
@@ -2874,9 +2874,9 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
             s16 width = (s16)(GSmsgGetMessageSize(MSG_PP_SLASH) >> 16);
             s16 x = (sprite->mWidth - width) / 2;
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color, MSG_PP_SLASH);
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, wazaNo));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, wazaNo));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, x, sprite->mHeight, color, MSG_PP_NUMBER);
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonWazaGetMaxPP(pokemon, wazaNo));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonWazaGetMaxPP(pokemon, wazaNo));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PP_NUMBER);
         }
         break;
@@ -2893,7 +2893,7 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
         if (moveId != 0) {
             u32 nameMsgId = wazaGetStatus(0, moveId, WAZA_FIELD_NAME, 0);
             if (nameMsgId != 0) {
-                msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(nameMsgId));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(nameMsgId));
                 s16 height = (s16)(u16)GSmsgGetMessageSize(MSG_POKEMON_NAME);
                 s16 y = sprite->mHeight / 2 - height / 2;
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, y, sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
@@ -2930,9 +2930,9 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
             s16 width = (s16)(GSmsgGetMessageSize(MSG_PP_SLASH) >> 16);
             s16 x = (sprite->mWidth - width) / 2;
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color, MSG_PP_SLASH);
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, wazaNo));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, wazaNo));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, x, sprite->mHeight, color, MSG_PP_NUMBER);
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, pokemonWazaGetMaxPP(pokemon, wazaNo));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, pokemonWazaGetMaxPP(pokemon, wazaNo));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_PP_NUMBER);
         }
         break;
@@ -2949,7 +2949,7 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
         if (moveId != 0) {
             u32 nameMsgId = wazaGetStatus(0, moveId, WAZA_FIELD_NAME, 0);
             if (nameMsgId != 0) {
-                msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(nameMsgId));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(nameMsgId));
                 s16 height = (s16)(u16)GSmsgGetMessageSize(MSG_POKEMON_NAME);
                 s16 y = sprite->mHeight / 2 - height / 2;
                 GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, y, sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
@@ -2960,7 +2960,7 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
     case BT_ITEM_IPOKEMON_STATUS_HELD_ITEM_NAME:
     case BT_ITEM_IPOKEMON_STATUS_HELD_ITEM_NAME_B:
         if (pokemonGetSoubiItemDataId(pokemon) != 0) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(itemDataBiosGetName(itemDataBiosGetPtr(pokemonGetSoubiItemDataId(pokemon)))));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(itemDataBiosGetName(itemDataBiosGetPtr(pokemonGetSoubiItemDataId(pokemon)))));
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, MSG_POKEMON_NAME);
         }
         break;
@@ -3188,7 +3188,7 @@ void menuFightDrawTimer(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *sp
         buff[0] = half_digit_code[minutes / 10];
         buff[2] = 0;
         buff[1] = half_digit_code[minutes % 10];
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)buff);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)buff);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0,
             menuSubCalcColor(window, sprite), MSG_PRINT_TEXT);
         break;
@@ -3199,13 +3199,13 @@ void menuFightDrawTimer(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *sp
         buff[0] = half_digit_code[seconds / 10];
         buff[2] = 0;
         buff[1] = half_digit_code[seconds % 10];
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)buff);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)buff);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0,
             menuSubCalcColor(window, sprite), MSG_PRINT_TEXT);
         break;
     }
     case BT_ITEM_TIMER_COUNT:
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, windowGetParam(window, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, windowGetParam(window, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth,
             sprite->mHeight, menuSubCalcColor(window, sprite), MSG_PRINT_NUMBER_WIDE);
         break;
@@ -3286,7 +3286,7 @@ extern "C" void menuFightDrawKane(struct tagWINDOW_WORK *window, struct tagSPRIT
         return;
     }
     if (sprite->mItemID == BT_ITEM_KANE_VALUE) {
-        msgctrlSetValue(MSG_VAR_KANE, kane + heroGetStatus(NULL, HERO_STATUS_POKEDORU, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, kane + heroGetStatus(NULL, HERO_STATUS_POKEDORU, 0));
         width = (s16)(GSmsgGetMessageSize(MSG_KANE) >> 16);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), sprite->mWidth - width, 0, -1,
             MSG_KANE);
@@ -3298,7 +3298,7 @@ void menuFightDrawTurn(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *spr
 {
     switch (sprite->mItemID) {
     case BT_ITEM_TURN_NUMBER:
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, fightFloor_GetTurnCount(0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, fightFloor_GetTurnCount(0));
         if (fightFloor_GetTurnCount(0) > 9) {
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, -1, MSG_PRINT_NUMBER);
         } else {

@@ -469,24 +469,24 @@ void menuPokemonDrawItem(tagWINDOW_WORK *win, tagSPRITE_WORK *sprite)
     case PANEL_ITEM_HPTEXT_A:
     case PANEL_ITEM_HPTEXT_B:
         GSmsgPrint2(winSpriteGetLayerID(win, sprite), 44, 0, color, MSG_JOUTAI_LIST);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, info->mHp);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, info->mHp);
         GSmsgPrintRect(winSpriteGetLayerID(win, sprite), 0, 0, 42, sprite->mHeight, color,
                     MSG_PRINT_NUMBER_WIDE);
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, info->mMaxHp);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, info->mMaxHp);
         GSmsgPrintRect(winSpriteGetLayerID(win, sprite), 0, 0, sprite->mWidth - 2, sprite->mHeight,
                     color, MSG_PRINT_NUMBER_WIDE);
         return;
 
     case PANEL_ITEM_LEVEL_A:
     case PANEL_ITEM_LEVEL_B:
-        msgctrlSetValue(MSGCTRL_NUM_VALUE, info->mLevel);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, info->mLevel);
         GSmsgPrintRect(winSpriteGetLayerID(win, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color,
                     MSG_PRINT_NUMBER);
         return;
 
     case PANEL_ITEM_NAME_A:
     case PANEL_ITEM_NAME_B: {
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)info);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)info);
         GSmsgPrint2(winSpriteGetLayerID(win, sprite), 0, 0, color, MSG_POKEMON_NAME);
         width = (s16)((GSmsgGetMessageSize(MSG_POKEMON_NAME) >> 16) + 4);
 
@@ -503,7 +503,7 @@ void menuPokemonDrawItem(tagWINDOW_WORK *win, tagSPRITE_WORK *sprite)
         }
 
         if (sexId != 0) {
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(sexId));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(sexId));
             GSmsgPrint2(winSpriteGetLayerID(win, sprite), width - 2, 0, color, MSG_PRINT_TEXT);
         }
         return;
@@ -789,7 +789,7 @@ void menuPokemonDrawHelp(tagWINDOW_WORK *win, tagSPRITE_WORK *sprite)
         break;
 
     case PARTY_SUBMENU_COMMAND:
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME,
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON,
                         (u32)&_menuPokemonStatusAll.mStatus[_menuPokemon.mCursorIndex]);
         msgId = MSG_HELP_ITEM;
         break;
@@ -1277,7 +1277,7 @@ s32 _menuPokemonActionGive(s8 index, s16 bagSlot, u16 itemId, u16 *outItem)
     Pokemon *pokemon = _menuPokemonGetPokemonPtr((u16)index);
     Hero *hero;
 
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME,
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON,
                     (u32)&_menuPokemonStatusAll.mStatus[_menuPokemon.mCursorIndex]);
     held = pokemonGetSoubiItemDataId(pokemon);
     hero = _menuPokemonGetHeroPtr();
@@ -1296,14 +1296,14 @@ s32 _menuPokemonActionGive(s8 index, s16 bagSlot, u16 itemId, u16 *outItem)
                 if (outItem != 0)
                     *outItem = old;
 
-                msgctrlSetValue(MSGCTRL_NUM_ITEM, old);
+                msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, old);
                 winMsgOpen(2, MSG_ITEM_TOOK, 1, 1);
             }
         } else {
             winMsgOpen(2, MSG_ITEM_HELD_NONE, 1, 1);
         }
     } else if (held != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_ITEM, held);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, held);
         winMsgOpen(2, MSG_ITEM_PROMPT, 1, 0);
 
         answer = menuSubOpenYesNo(0, -1, -1, 0);
@@ -1325,14 +1325,14 @@ s32 _menuPokemonActionGive(s8 index, s16 bagSlot, u16 itemId, u16 *outItem)
                 *outItem = old;
 
             pokemonDoItemSoubi(pokemon, itemId, 1);
-            msgctrlSetValue(MSGCTRL_NUM_ITEM, old);
-            msgctrlSetValue(MSGCTRL_NUM_SWAP_ITEM, itemId);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, old);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID2, itemId);
             winMsgOpen(2, MSG_ITEM_SWAPPED, 1, 0);
         }
     } else {
         if (heroItemDecItemDataId(hero, itemId, 1, bagSlot) == 0) {
             pokemonDoItemSoubi(pokemon, itemId, 1);
-            msgctrlSetValue(MSGCTRL_NUM_ITEM, itemId);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemId);
             winMsgOpen(2, MSG_ITEM_GAVE, 1, 0);
         }
     }

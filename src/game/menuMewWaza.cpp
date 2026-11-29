@@ -9,9 +9,6 @@
 #include "menuMewWaza.h"
 #include "waza.h"
 
-// Message value slot the move name is written to before the window is printed.
-enum { MSG_VALUE_MOVE_NAME = 0x4D };
-
 // Item ids of the move rows, in the order the list shows the four generated moves.
 enum {
     MENU_ITEM_MOVE_NAME_0 = 0x2C,
@@ -55,25 +52,25 @@ extern "C" long menuMewWazaDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     switch (sprite->mItemID) {
     case MENU_ITEM_MOVE_NAME_0: {
         u32 name = (u32)GSmsgGetStringPtr(_GetMewWazaName(0));
-        msgctrlSetValue(MSG_VALUE_MOVE_NAME, name);
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, name);
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_0);
         break;
     }
     case MENU_ITEM_MOVE_NAME_1:
-        msgctrlSetValue(MSG_VALUE_MOVE_NAME,
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(1)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_1);
         break;
     case MENU_ITEM_MOVE_NAME_2:
-        msgctrlSetValue(MSG_VALUE_MOVE_NAME,
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(2)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_2);
         break;
     case MENU_ITEM_MOVE_NAME_3:
-        msgctrlSetValue(MSG_VALUE_MOVE_NAME,
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(3)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_3);

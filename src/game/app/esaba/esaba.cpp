@@ -296,7 +296,7 @@ extern "C" int esabaSet(int place)
     } else {
         msg = ESABA_MSG_SET_EMPTY;
     }
-    msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, number);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, number);
     winMsgOpen(WINMSG_WINDOW_MENU, msg, false, true);
     max = number + itemNum;
     if (max > ESABA_ESA_MAX) {
@@ -316,7 +316,7 @@ extern "C" int esabaSet(int place)
     if (diff != 0) {
         if (diff >= 0) {
             winMsgClose(true);
-            msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, diff);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, diff);
             winMsgOpen(WINMSG_WINDOW_MENU, ESABA_MSG_PUT, true, true);
             winMsgClose(true);
         } else {
@@ -328,12 +328,12 @@ extern "C" int esabaSet(int place)
                 _esabaSetEsaNum(place, (s16)esaNum);
             } else {
                 if (bagNum > 0) {
-                    msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, bagNum);
+                    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, bagNum);
                     winMsgOpen(WINMSG_WINDOW_MENU, ESABA_MSG_RETURN_BAG, true, true);
                     winMsgClose(true);
                 }
                 if (pcNum > 0) {
-                    msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, pcNum);
+                    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, pcNum);
                     winMsgOpen(WINMSG_WINDOW_MENU, ESABA_MSG_RETURN_PC, true, true);
                     winMsgClose(true);
                 }

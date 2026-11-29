@@ -227,7 +227,7 @@ u32 getCouponMsgID(u8 *soundEffect, int shopID, MENU_COUPON_MSG_CODE messageCode
     int messageSet;
     u32 *message;
     int value;
-    int selector;
+    enum MSGCTRL_VALUE selector;
     int isSelector;
     u16 itemID;
 
@@ -240,7 +240,7 @@ u32 getCouponMsgID(u8 *soundEffect, int shopID, MENU_COUPON_MSG_CODE messageCode
     isSelector = 1;
     for (; value >= 0; value = va_arg(args, int)) {
         if (isSelector) {
-            selector = value;
+            selector = static_cast<MSGCTRL_VALUE>(value);
             isSelector = 0;
         } else {
             isSelector = 1;
@@ -259,7 +259,7 @@ u32 getMsgID(u8 *soundEffect, int shopID, MENU_SHOP_MSG_CODE messageCode,
     int messageSet;
     u32 *message;
     int value;
-    int selector;
+    enum MSGCTRL_VALUE selector;
     int isSelector;
     u16 itemID;
 
@@ -272,7 +272,7 @@ u32 getMsgID(u8 *soundEffect, int shopID, MENU_SHOP_MSG_CODE messageCode,
     isSelector = 1;
     for (; value >= 0; value = va_arg(args, int)) {
         if (isSelector) {
-            selector = value;
+            selector = static_cast<MSGCTRL_VALUE>(value);
             isSelector = 0;
         } else {
             isSelector = 1;
@@ -418,7 +418,7 @@ extern "C" int menuPocketInputNumber(tagWINDOW_WORK *window, int value, int max,
 extern "C" s32 menuShopNumDrawPriceText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     ShopNumWinArg *arg = (ShopNumWinArg *)window->mArg;
-    msgctrlSetValue(MSG_VAR_KANE, arg->mUnitPrice * *arg->mValue);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, arg->mUnitPrice * *arg->mValue);
     ShopNumMessageID messageID = arg->mCouponPrice ? SHOP_NUM_MESSAGE_COUPON_PRICE : SHOP_NUM_MESSAGE_PRICE;
     int width = GSmsgGetMessageSize(messageID) >> 16;
     GSmsgPrint2(window->mLayerID, sprite->mWidth - width, 0, -1, messageID);

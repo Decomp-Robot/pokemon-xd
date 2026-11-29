@@ -258,7 +258,7 @@ bool _expRecover(Pokemon *pokemon, unsigned long exp)
             pokemonGetFriendFormPokemonFriendFilterId(pokemon, itemID, 0);
             newLevel = pokemonBiosGetLevel(pokemon);
             soundOpenPlayME(ME_WAZA_RETURN, 0, 255);
-            msgctrlSetValue(MSGCTRL_NUM_INPUT, newLevel);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, newLevel);
             winMsgOpenField(MSG_RELIVE_LEVEL_UP, true, false);
 
             after.mHp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0);
@@ -475,7 +475,7 @@ ModelSequence *reliveCeremonyAll(long pattern, Pokemon *pokemon, unsigned long s
 
     if (newWazaNum != 0) {
         u16 *name = pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)name);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)name);
         winMsgOpenField(MSG_RELIVE_WAZA_RETURN, true, false);
         for (i = 0; i < newWazaNum; i++) {
             soundOpenPlayME(ME_WAZA_RETURN, 0, 255);
@@ -489,7 +489,7 @@ ModelSequence *reliveCeremonyAll(long pattern, Pokemon *pokemon, unsigned long s
     exp = pokemonBiosGetPoolExp(pokemon);
     exp += DeckDarkPokemon::getDeckDarkPokemonObj(darkID)->getBonusExp();
     if (exp != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_INPUT, exp);
+        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, exp);
         winMsgOpenField(MSG_RELIVE_EXP, true, false);
         winMsgCloseField(true);
     }
@@ -514,9 +514,9 @@ ModelSequence *reliveCeremonyAll(long pattern, Pokemon *pokemon, unsigned long s
                 } else {
                     _reliveDisplayPokemon(pokemon);
                 }
-                msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(pokemon));
+                msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
             } else {
-                msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)pokemon_GetNickname(pokemon));
+                msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
                 if (keepRelivePatternIsHologram) {
                     menuHologramReloadDatas();
                     fadeSetToBlackInIfBlack(FADE_TIME);

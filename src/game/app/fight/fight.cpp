@@ -295,7 +295,7 @@ void _fightFinalize(unsigned int groupID, FloorEnterMode mode)
     fightSetFightFlag(0);
     fightFreeDeck(fightGetFightEncountDataId());
     fightSetFightEncountDataId(0);
-    msgctrlSetValue(MSG_VAR_CHARACTER_NAME, FIGHT_DEFAULT_CHARACTER_NAME_ID);
+    msgctrlSetValue(MSGCTRL_VALUE_NPC, FIGHT_DEFAULT_CHARACTER_NAME_ID);
     GSlogWrite("---------- fight end !! ---------- \n");
 }
 

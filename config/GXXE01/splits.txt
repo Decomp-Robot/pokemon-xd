@@ -2613,8 +2613,10 @@ game/app/sex/sex.cpp:
 	.text       start:0x80153550 end:0x80153564
 
 game/app/msgctrl/msgctrl.cpp:
-	.text       start:0x80154A50 end:0x80155144
-	.data       start:0x80404A88 end:0x80404AF4
+	.text       start:0x80153564 end:0x801553A0
+	.data       start:0x80404A88 end:0x80404C68
+	.bss        start:0x80448080 end:0x80448420
+	.sbss       start:0x804EB1F0 end:0x804EB2D8
 	.sdata2     start:0x804EDC70 end:0x804EDC78
 
 game/app/dbgMenu/dbgMenu.cpp:

@@ -582,7 +582,7 @@ s32 menuOrre::Hook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         break;
 
     case MENU_ITEM_PLAYER_CAPTION:
-        msgctrlSetValue(MSGCTRL_VALUE_STRING,
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                         (s32)heroBiosGetNamePtr(GetHeroPtr(0)));
         item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, sprite->mItemID);
         width = GSmsgGetMessageSize(MSG_PRINT_TEXT);
@@ -592,7 +592,7 @@ s32 menuOrre::Hook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         break;
 
     case MENU_ITEM_OPPONENT_CAPTION:
-        msgctrlSetValue(MSGCTRL_VALUE_STRING,
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                         (s32)GSmsgGetStringPtr(
                             fightTrainerDB_GetName(
                                 mTrainerDataID)));
@@ -773,7 +773,7 @@ void menuOrre::RightPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
                                                 MENU_ITEM_DECK_NAME);
     name = GetDeckPokemonName(i);
-    msgctrlSetValue(MSGCTRL_VALUE_STRING, (s32)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (s32)name);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite), item->mX, item->mY,
                 sprite->mWidth, sprite->mHeight,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_POKEMON_NAME);
@@ -784,7 +784,7 @@ void menuOrre::RightPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL_LABEL);
     width = GSmsgGetMessageSize(MSG_ROW_LEVEL_LABEL);
     level = GetDeckPokemonLevel(i);
-    msgctrlSetValue(MSGCTRL_VALUE_LEVEL, level);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, level);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite),
                 item->mX + 4 + (s16)(width >> 16), item->mY + 2,
                 sprite->mWidth, sprite->mHeight,
@@ -859,7 +859,7 @@ void menuOrre::LeftPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
                                                 MENU_ITEM_TEMOCHI_NAME);
     name = GetTemochiPokemonName(i);
-    msgctrlSetValue(MSGCTRL_VALUE_STRING, (s32)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (s32)name);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite), item->mX, item->mY,
                 sprite->mWidth, sprite->mHeight,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_POKEMON_NAME);
@@ -870,7 +870,7 @@ void menuOrre::LeftPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL_LABEL);
     width = GSmsgGetMessageSize(MSG_ROW_LEVEL_LABEL);
     level = GetTemochiPokemonLevel(i);
-    msgctrlSetValue(MSGCTRL_VALUE_LEVEL, level);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, level);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite),
                 item->mX + 4 + (s16)(width >> 16), item->mY + 2,
                 sprite->mWidth, sprite->mHeight,

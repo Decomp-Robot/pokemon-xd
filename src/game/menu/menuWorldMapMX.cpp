@@ -760,7 +760,7 @@ void WorldMap::MainSub2()
         menuCloseSync(MENU_ID_WORLD_MAP, 1);
         menuScriptSetOpenWorldMapFlag(0);
         /* Drop the speaker name the map script may have set. */
-        msgctrlSetValue(MSG_VAR_CHARACTER_NAME, worldMapUnnamedSpeakerMsgID);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, worldMapUnnamedSpeakerMsgID);
         GSfloorPop();
     }
 }
@@ -1325,7 +1325,7 @@ void WorldMap::SetInfo(long index, tagWINDOW_WORK* window, tagSPRITE_WORK* sprit
     if (mModelWork->mScriptFlag) {
         u32 name = charNameBiosGetNameID(GetNpcID(index));
         if (!name) name = worldMapUnnamedSpeakerMsgID;
-        msgctrlSetValue(MSG_VAR_CHARACTER_NAME, name);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, name);
     }
     GSmsgPrint2(window->mLayerID, 0, -4, 0xFFFFFF00 | sprite->mRgba.mAlpha, GetInfoMsgID(index));
 }

@@ -267,12 +267,12 @@ long _pdaMailListDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             u32 message = _getSubject(i);
             if (message) {
                 u32 text = (u32)GSmsgGetStringPtr(message);
-                msgctrlSetValue(MSGCTRL_TEXT, text);
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, text);
                 GSmsgPrint2(window->mLayerID, x, (s32)y, subjectColor | window->mRgba.mColorA, MAIL_LIST_TEXT_MESSAGE);
             } else GSmsgPrint2(window->mLayerID, x, (s32)y, subjectColor | window->mRgba.mColorA, 0);
             message = _getSenderName(i);
             if (message) {
-                msgctrlSetValue(MSGCTRL_TEXT, (u32)GSmsgGetStringPtr(message));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(message));
                 GSmsgPrint2(window->mLayerID, secondX, (s32)(MAIL_LIST_SECOND_LINE_Y + y), senderColor | window->mRgba.mColorA, MAIL_LIST_TEXT_MESSAGE);
             } else GSmsgPrint2(window->mLayerID, secondX, (s32)(MAIL_LIST_SECOND_LINE_Y + y), senderColor | window->mRgba.mColorA, 0);
         }
@@ -286,7 +286,7 @@ long _pdaMailListPageBunbo(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     s32 count = mailGetNbMailInMailbox();
     if (count != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_PANEL, count);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, count);
         s32 width = GSmsgGetMessageSize(MAIL_LIST_PAGE_MESSAGE) >> 16;
         GSmsgPrint2(window->mLayerID, sprite->mWidth - width, 0,
                     MAIL_LIST_PAGE_COLOR | window->mRgba.mColorA, MAIL_LIST_PAGE_MESSAGE);
@@ -298,7 +298,7 @@ long _pdaMailListPageBunshi(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     s32 count = mailGetNbMailInMailbox();
     if (count != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_PANEL, window->mCursor.x + window->mCursor.y + 1);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, window->mCursor.x + window->mCursor.y + 1);
         s32 width = GSmsgGetMessageSize(MAIL_LIST_PAGE_MESSAGE) >> 16;
         GSmsgPrint2(window->mLayerID, sprite->mWidth - width, 0,
                     MAIL_LIST_PAGE_COLOR | window->mRgba.mColorA, MAIL_LIST_PAGE_MESSAGE);

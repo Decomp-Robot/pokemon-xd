@@ -95,16 +95,6 @@ enum {
     ME_LEVEL_UP = 0x3C7,
 };
 
-/* Message-control slots the item-use messages fill in before printing. */
-enum {
-    MSG_CTRL_NICKNAME = 0x32,    // the target's nickname
-    MSG_CTRL_VALUE    = 0x2F,    // one stat the item raises
-    MSG_CTRL_VALUE2   = 0x30,    // the other stat it raises
-    MSG_CTRL_WAZA     = 0x39,    // the waza a machine teaches
-    MSG_CTRL_TEXT     = 0x4D,    // the text the message inserts: a place name or a built-up line
-    MSG_CTRL_ITEM     = 0x2D,    // the item being used
-};
-
 /* Flags the radar reads: the places the player has already locked in. */
 #define FLAG_RADAR_PLACE_FIRST 0x8ED
 #define FLAG_RADAR_PLACE_SECOND 0x8EE
@@ -397,9 +387,9 @@ void getLogMsgBattle(u16 *msg, int maxLength, ITEMUSE2POKEMON_LOG1 *log, s16 cou
     value = log[j].mValue;
     value2 = log[j].mValue2;
     nickname = (unsigned long)pokemon_GetNickname(pokemon);
-    msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
-    msgctrlSetValue(MSG_CTRL_VALUE, value);
-    msgctrlSetValue(MSG_CTRL_VALUE2, value2);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, value);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT2, value2);
     GSmsgMakeGScharStr(msg, maxLength + 1, effectMsg);
 }
 
@@ -467,9 +457,9 @@ void getLogMsgField(u16 *msg, int maxLength, ITEMUSE2POKEMON_LOG1 *log, s16 coun
         }
     }
     nickname = (unsigned long)pokemon_GetNickname(pokemon);
-    msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
-    msgctrlSetValue(MSG_CTRL_VALUE, value);
-    msgctrlSetValue(MSG_CTRL_VALUE2, value2);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, value);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT2, value2);
     GSmsgMakeGScharStr(msg, maxLength + 1, msgID);
 }
 
@@ -551,7 +541,7 @@ extern "C" int menuUseItemEventMirraboradar(unsigned long itemID, int *consumed)
     }
     if (msgID != 1) {
         placeName = (unsigned long)GSmsgGetStringPtr(msgID);
-        msgctrlSetValue(MSG_CTRL_TEXT, placeName);
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, placeName);
         dispMsg(MSG_RADAR_PLACE);
     }
     return ITEM_USE_EVENT;
@@ -675,7 +665,7 @@ extern "C" int menuUseItemStatusUp(unsigned long itemID, int *consumed)
     menuPocket2GetTemochiPokemon(menuPocket2GetCurrentTemochiPokemonSlotID(), &pokemon, &fightPokemon);
     if (pokemonIsJoutaiDataId(pokemon, JOUTAI_REVERSE_MODE)) {
         nickname = (unsigned long)pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
         dispMsg(MSG_POKEMON_REVERSE_MODE);
         return ITEM_USE_REFUSED;
     }
@@ -685,7 +675,7 @@ extern "C" int menuUseItemStatusUp(unsigned long itemID, int *consumed)
         menuPokemonUpdate();
     }
     getLogMsgBattle(msg, 0x40, log, count, pokemon);
-    msgctrlSetValue(MSG_CTRL_TEXT, (unsigned long)msg);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)msg);
     dispMsg(MSG_ITEM_RECOVERED);
     if (count > 0) {
         *consumed = 1;
@@ -760,15 +750,15 @@ s32 wazaMachineProc(Pokemon *pokemon, int itemID)
     }
     if (i < 4) {
         nickname = (unsigned long)pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
-        msgctrlSetValue(MSG_CTRL_WAZA, (unsigned long)wazaID);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, (unsigned long)wazaID);
         dispMsg(MSG_WAZA_MACHINE_KNOWN);
         return 0;
     }
     if (pokemonDataBiosGetWazaMcn(pokemonDataBiosGetPtr(pokemonBiosGetPokemonDataId(pokemon)), (u16)itemID) == 0) {
         nickname = (unsigned long)pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
-        msgctrlSetValue(MSG_CTRL_WAZA, (unsigned long)wazaID);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
+        msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, (unsigned long)wazaID);
         dispMsg(MSG_WAZA_MACHINE_NO);
         return 0;
     }
@@ -802,7 +792,7 @@ extern "C" int menuUseItemSkill(unsigned long itemID, int *consumed)
     } else {
         msgID = MSG_WAZA_MACHINE_TM;
     }
-    msgctrlSetValue(MSG_CTRL_WAZA, (unsigned long)wazaID);
+    msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, (unsigned long)wazaID);
     dispMsg(msgID);
     answer = dispMsgYesNo(MSG_WAZA_MACHINE_ASK);
     if (answer == 1 || answer == 2) {
@@ -851,8 +841,8 @@ extern "C" u32 menuUseItemScriptCologn(u32 itemID, s32 slot)
         return 1;
     }
     nickname = (unsigned long)pokemon_GetNickname(pokemon);
-    msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
-    msgctrlSetValue(MSG_CTRL_ITEM, (unsigned long)itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (unsigned long)itemID);
     dispMsg(table.mEntry[i].mMsgID);
     GSsndPlayVolume(SE_COLOGNE, 0, 0xFF, 0);
 
@@ -868,7 +858,7 @@ extern "C" u32 menuUseItemScriptCologn(u32 itemID, s32 slot)
     while (GSsndGetStatus(cryID) == GS_SOUND_PLAYING) {
         GSthreadSwitch();
     }
-    msgctrlSetValue(MSG_CTRL_NICKNAME, (unsigned long)pokemon_GetNickname(pokemon));
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
     dispMsg(MSG_COLOGNE_USED);
     if (pokemonIsJoutaiDataId(pokemon, JOUTAI_REVERSE_MODE)) {
         pokemonInitJoutaiDataId(pokemon, JOUTAI_REVERSE_MODE);
@@ -877,7 +867,7 @@ extern "C" u32 menuUseItemScriptCologn(u32 itemID, s32 slot)
     if (pokemonHasDarkPoints(pokemon)) {
         if ((u16)pokemon->getPokemonDataId() != SPECIES_COLOGNE_DP_EXEMPT) {
             pokemonAddDpFormPokemonDpFilterId(pokemon, (u16)itemID, DP_FILTER_NADENADE);
-            msgctrlSetValue(MSG_CTRL_NICKNAME, (unsigned long)pokemon_GetNickname(pokemon));
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)pokemon_GetNickname(pokemon));
             dispMsg(table.mEntry[i].mEffectMsg);
             dp = pokemonGetDp(pokemon);
             if (!dp) {
@@ -976,7 +966,7 @@ extern "C" int menuUseItemWPointUp(unsigned long itemID, int *consumed)
     if (slot >= 0) {
         if (reverseMode) {
             nickname = (unsigned long)pokemon_GetNickname(pokemon);
-            msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
             dispMsg(MSG_POKEMON_REVERSE_MODE);
             count = 0;
         } else {
@@ -990,8 +980,8 @@ extern "C" int menuUseItemWPointUp(unsigned long itemID, int *consumed)
                     playRecoverSE(itemID);
                     menuPokemonUpdate();
                 }
-                msgctrlSetValue(MSG_CTRL_TEXT, (unsigned long)msg);
-                msgctrlSetValue(MSG_CTRL_WAZA, (unsigned long)wazaDataID);
+                msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)msg);
+                msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, (unsigned long)wazaDataID);
                 getLogMsgField(msg, 0x40, log, count, pokemon);
                 dispMsg(MSG_ITEM_RECOVERED);
             }
@@ -1084,9 +1074,9 @@ extern "C" int menuUseItemListLVUp(unsigned long itemID, int *consumed)
             menuOffScreenSetPriority(0);
             soundOpenPlayME(ME_LEVEL_UP, 0, 0xFF);
             nickname = (unsigned long)pokemon_GetNickname(pokemon);
-            msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
             level = pokemonBiosGetLevel(pokemon);
-            msgctrlSetValue(MSG_CTRL_VALUE, (unsigned char)level);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, (unsigned char)level);
             dispMsg(MSG_ITEM_USE_LEVEL_UP);
             getPokemonLvupStatus(&after, pokemon);
             getDifLvupStatus(&diff, &after, &before);
@@ -1157,7 +1147,7 @@ extern "C" int menuUseItemAlldeathRcv(unsigned long itemID, int *consumed)
         playRecoverSE(itemID);
         menuPokemonUpdate();
         getLogMsgField(msg, 0x40, log, count, pokemon);
-        msgctrlSetValue(MSG_CTRL_TEXT, (unsigned long)msg);
+        msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)msg);
         dispMsg(MSG_ITEM_RECOVERED);
         revived += count;
     }
@@ -1208,7 +1198,7 @@ extern "C" int menuUseItemPPRecovery(unsigned long itemID, int *consumed)
     if (slot >= 0) {
         if (reverseMode) {
             nickname = (unsigned long)pokemon_GetNickname(pokemon);
-            msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
             dispMsg(MSG_POKEMON_REVERSE_MODE);
             count = 0;
         } else {
@@ -1218,7 +1208,7 @@ extern "C" int menuUseItemPPRecovery(unsigned long itemID, int *consumed)
                 menuPokemonUpdate();
             }
             getLogMsgField(msg, 0x40, log, count, pokemon);
-            msgctrlSetValue(MSG_CTRL_TEXT, (unsigned long)msg);
+            msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)msg);
             dispMsg(MSG_ITEM_RECOVERED);
         }
     }
@@ -1250,11 +1240,11 @@ extern "C" int menuUseItemRecovery(unsigned long itemID, int *consumed)
                 menuPokemonUpdate();
             }
             getLogMsgField(msg, 0x40, log, count, pokemon);
-            msgctrlSetValue(MSG_CTRL_TEXT, (unsigned long)msg);
+            msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)msg);
             dispMsg(MSG_ITEM_RECOVERED);
         } else {
             nickname = (unsigned long)pokemon_GetNickname(pokemon);
-            msgctrlSetValue(MSG_CTRL_NICKNAME, nickname);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON, nickname);
             dispMsg(MSG_POKEMON_REVERSE_MODE);
             count = 0;
         }

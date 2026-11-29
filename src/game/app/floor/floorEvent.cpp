@@ -270,7 +270,7 @@ s32 floorEventGetTresureEx(u8 kind, u32 item, s32 count, u8 mode) {
     case TREASURE_KIND_ITEM_VARIANT:
         if (count > 0) {
             msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, item);
-            msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
             if (kind == TREASURE_KIND_ITEM) {
                 message = (count == 1) ? TREASURE_MSG_ITEM_GAIN : TREASURE_MSG_ITEM_GAIN_MANY;
                 winMsgOpen(WINMSG_WINDOW_FIELD, message, 1, 0);
@@ -318,7 +318,7 @@ s32 floorEventGetTresure(u8 kind, u32 item, s32 count) {
             s32 received;
             TreasureMessage message;
             msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, item);
-            msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
             if (kind == TREASURE_KIND_ITEM) {
                 winMsgOpen(WINMSG_WINDOW_FIELD, (count == 1) ? TREASURE_MSG_ITEM_GAIN : TREASURE_MSG_ITEM_GAIN_MANY, 1, 0);
                 winMsgClose(1);
@@ -331,7 +331,7 @@ s32 floorEventGetTresure(u8 kind, u32 item, s32 count) {
             }
             if (received > 0) {
                 message = (count == 1) ? TREASURE_MSG_ITEM_RECEIVED : TREASURE_MSG_ITEM_RECEIVED_MANY;
-                msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, received);
+                msgctrlSetValue(MSGCTRL_VALUE_DIGIT, received);
                 winMsgOpen(WINMSG_WINDOW_FIELD, message, 1, 1);
                 winMsgClose(1);
             }
@@ -339,23 +339,23 @@ s32 floorEventGetTresure(u8 kind, u32 item, s32 count) {
                 if (storedInBox != 0) {
                     if (count == 1) {
                         message = TREASURE_MSG_ITEM_BAG_FULL;
-                        msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, storedInBox);
+                        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, storedInBox);
                     } else if (received == 0) {
                         message = TREASURE_MSG_ITEM_BOX_FULL;
-                        msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count);
+                        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
                     } else {
                         message = TREASURE_MSG_ITEM_SPECIAL;
-                        msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count - received);
+                        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count - received);
                     }
                 } else {
                     message = TREASURE_MSG_ITEM_SPECIAL;
-                    msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count - received);
+                    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count - received);
                 }
                 winMsgOpen(WINMSG_WINDOW_FIELD, message, 1, 1);
                 winMsgClose(1);
             }
             if (count - received - storedInBox > 0) {
-                msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, count - received - storedInBox);
+                msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count - received - storedInBox);
                 winMsgOpen(WINMSG_WINDOW_FIELD, (count == 1) ? TREASURE_MSG_ITEM_SENT : TREASURE_MSG_ITEM_OTHER, 1, 1);
                 winMsgClose(1);
             }

@@ -296,7 +296,7 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         fightFloorSetFightResultId(floor, (u16)value);
         break;
     case FIGHT_FLOOR_STATUS_ITEM_QUANTITY_MSG_VALUE:
-        fightMsgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, value);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_DIGIT, value);
         break;
     }
     return result;

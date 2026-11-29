@@ -156,13 +156,13 @@ int AppScript::cmpMenu(int methodId, GSscript::tigaVariant* args, GSscript::tiga
         if (args[1].getInteger() == MSGCTRL_VALUE_MESSAGE_STRING)
             msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)GSmsgGetStringPtr(args[2].getInteger()));
         else if (args[2].kind == GSscript::VariantPokemon)
-            msgctrlSetValue(args[1].getInteger(), (unsigned long)GetPokemon(&args[2]));
+            msgctrlSetValue(static_cast<MSGCTRL_VALUE>(args[1].getInteger()), (unsigned long)GetPokemon(&args[2]));
         else if (args[2].kind == GSscript::VariantInteger)
-            msgctrlSetValue(args[1].getInteger(), args[2].getInteger());
+            msgctrlSetValue(static_cast<MSGCTRL_VALUE>(args[1].getInteger()), args[2].getInteger());
         else if (args[2].kind == GSscript::VariantFunctionPointer)
-            msgctrlSetValue(args[1].getInteger(), (unsigned long)GetMessageText(&args[2], mStringBuffer));
+            msgctrlSetValue(static_cast<MSGCTRL_VALUE>(args[1].getInteger()), (unsigned long)GetMessageText(&args[2], mStringBuffer));
         else if (args[2].kind == GSscript::VariantSingle)
-            msgctrlSetValue(args[1].getInteger(), args[2].getSingle());
+            msgctrlSetValue(static_cast<MSGCTRL_VALUE>(args[1].getInteger()), args[2].getSingle());
         break;
     // Selection list built from an array of message ids.
     case MENU_COMMAND_OpenMessageSelection: {

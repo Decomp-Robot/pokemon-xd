@@ -397,7 +397,7 @@ void menuScriptInfoRelive(Pokemon *work, u8 mode)
 
     if (pokemon != 0) {
         name = pokemon_GetNickname(pokemon);
-        msgctrlSetValue(MSGCTRL_POKEMON_NAME, (u32)name);
+        msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (u32)name);
         if (mode != 0) {
             winMsgOpen(WINMSG_WINDOW_FIELD, MSG_RELIVE_INFO_FIRST, 1, 1);
         } else {
@@ -695,7 +695,7 @@ s32 menuScriptMoneyDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     if (window->mMenuID == MENU_ID_MONEY) {
         switch (sprite->mItemID) {
         case MONEY_ITEM_AMOUNT:
-            msgctrlSetValue(MSG_VAR_KANE, heroGetStatus(NULL, HERO_STATUS_POKEDORU, 0));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, heroGetStatus(NULL, HERO_STATUS_POKEDORU, 0));
             textWidth = GSmsgGetMessageSize(MSG_MONEY_AMOUNT) >> 16;
             GSmsgPrint2(window->mLayerID, (s16)(sprite->mWidth - textWidth), 0, -1,
                         MSG_MONEY_AMOUNT);
@@ -708,7 +708,7 @@ s32 menuScriptMoneyDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     } else {
         switch (sprite->mItemID) {
         case MONEY_ITEM_AMOUNT:
-            msgctrlSetValue(MSG_VAR_KANE, heroGetStatus(NULL, HERO_STATUS_POKECOUPON, 0));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, heroGetStatus(NULL, HERO_STATUS_POKECOUPON, 0));
             textWidth = GSmsgGetMessageSize(MSG_MONEY_AMOUNT) >> 16;
             GSmsgPrint2(window->mLayerID, (s16)(sprite->mWidth - textWidth), 0, -1,
                         MSG_MONEY_AMOUNT);
@@ -950,7 +950,7 @@ void _menuScriptTokuseiSetumei(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
     overflow = false;
     do {
         n = CopyTokuseiWords(line1, doc, wordCount++);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)line1);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line1);
         size = GSmsgGetMessageSize(MSG_PRINT_TEXT);
         if ((size >> 16) <= item->mWidth) {
             fitCount = wordCount;
@@ -961,14 +961,14 @@ void _menuScriptTokuseiSetumei(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
 
     if (overflow) {
         SplitTokuseiWords(line1, line2, doc, fitCount);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)line1);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line1);
         GSmsgPrint2(window->mLayerID, 0, 0,
                     window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_PRINT_TEXT);
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)line2);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)line2);
         GSmsgPrint2(window->mLayerID, 0, TOKUSEI_LINE_HEIGHT,
                     window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_PRINT_TEXT);
     } else {
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)doc);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)doc);
         GSmsgPrint2(window->mLayerID, 0, 0,
                     window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_PRINT_TEXT);
     }
@@ -1008,7 +1008,7 @@ void _menuScriptEeveeStoneName(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     for (i = 0; i < EEVEE_EVOLUTION_COUNT; i++) {
         if ((u16)sprite->mItemID == stoneLabelIDs[i]) {
             name = GSmsgGetStringPtr(messages[i]);
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0,
                         window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_POKEMON_NAME);
             break;
@@ -1034,7 +1034,7 @@ void menuScriptEeveeHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         if (cursor.y >= EEVEE_ITEM_HELD_ITEM_ROW) {
             winSpriteSetDisp(sprite, true);
             u16 itemID = cursor.y == EEVEE_ITEM_HELD_ITEM_ROW ? ITEM_MOON_SHARD : ITEM_SUN_SHARD;
-            msgctrlSetValue(MSGCTRL_NUM_ITEM, itemID);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
             msgctrlSetValue(MSGCTRL_VALUE_POKEMON_ID, POKEMON_SPECIES_EEVEE);
             sprite->mMsgID = MSG_EEVEE_HELD_ITEM;
         } else {
@@ -1071,7 +1071,7 @@ void menuScriptEeveeHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         tokusei = pokemonDataBiosGetTokuseiDataId(pokemon, 0);
         if (tokusei != 0) {
             u16 *name = GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(tokusei)));
-            msgctrlSetValue(MSGCTRL_TEXT, (u32)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
             GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_PRINT_TEXT);
         }
         break;
@@ -1084,7 +1084,7 @@ void menuScriptEeveeHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 
     case EEVEE_ITEM_POKEMON_NAME: {
         u16 *name = GSmsgGetStringPtr(pokemonDataBiosGetName(pokemon));
-        msgctrlSetValue(MSGCTRL_TEXT, (u32)name);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)name);
         GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | COLOR_WHITE_RGB, MSG_PRINT_TEXT);
         break;
     }
@@ -1302,7 +1302,7 @@ void menuScriptWazaOshieHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 if (waza->wazaID != 0) {
                     GSmsgPrint2(layer, 0, y, color, waza->nameID);
                     if (window->mMenuID == MENU_ID_WAZA_TUTOR) {
-                        msgctrlSetValue(MSG_VAR_KANE, WAZA_TUTOR_PRICE);
+                        msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, WAZA_TUTOR_PRICE);
                         GSmsgPrint2(
                             layer,
                             (s16)(sprite->mWidth -
@@ -1344,7 +1344,7 @@ void menuScriptWazaOshieHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         if (window->mMenuID == MENU_ID_WAZA_TUTOR) {
             s32 coupon =
                 heroBiosGetPokecoupon((Hero *)savedataGetStatus(0, SAVE_DATA_HERO));
-            msgctrlSetValue(MSG_VAR_KANE, coupon);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, coupon);
             GSmsgPrint2(layer,
                         (s16)(sprite->mWidth -
                               (GSmsgGetMessageSize(MSG_MONEY_AMOUNT) >> 16)),
@@ -1353,7 +1353,7 @@ void menuScriptWazaOshieHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         break;
     case WAZA_ITEM_PP:
         if (waza != NULL && waza->wazaID != 0) {
-            msgctrlSetValue(MSGCTRL_NUM_VALUE, waza->pp);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, waza->pp);
             GSmsgPrintRect(layer, 0, 0, sprite->mWidth, sprite->mHeight, color,
                            MSG_STATUS_NUMBER);
         }
@@ -1364,7 +1364,7 @@ void menuScriptWazaOshieHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 GSmsgPrintRight(layer, 0, 0, sprite->mWidth, sprite->mHeight, color,
                                 MSG_WAZA_NO_VALUE);
             } else {
-                msgctrlSetValue(MSGCTRL_NUM_PANEL, waza->avg);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER, waza->avg);
                 GSmsgPrintRect(layer, 0, 0, sprite->mWidth, sprite->mHeight, color,
                                MSG_STATUS_NUMBER);
             }
@@ -1376,7 +1376,7 @@ void menuScriptWazaOshieHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 GSmsgPrintRight(layer, 0, 0, sprite->mWidth, sprite->mHeight, color,
                                 MSG_WAZA_NO_VALUE);
             } else {
-                msgctrlSetValue(MSGCTRL_NUM_PANEL, waza->iryoku);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER, waza->iryoku);
                 GSmsgPrintRect(layer, 0, 0, sprite->mWidth, sprite->mHeight, color,
                                MSG_STATUS_NUMBER);
             }

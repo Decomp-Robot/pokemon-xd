@@ -362,7 +362,7 @@ void pdaMemoList::ListItem(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
         if (i >= cursor.x - 1 && i < cursor.x + MEMO_LIST_VISIBLE_COUNT + 1) {
             u16 *name = GetPokemonName(i);
             Pokemon *pokemon = GetPokemonPointer(i);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
             GSmsgPrint2(layer, 0, (s32)(y + nameOffset), window->mRgba.mColorA | MEMO_TEXT_RGB,
                         MSG_MEMO_LIST_POKEMON_NAME);
             u16 typeA = pokemonGetStatus(NULL, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPECIES, 0),

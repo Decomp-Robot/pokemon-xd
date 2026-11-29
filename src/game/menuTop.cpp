@@ -673,9 +673,9 @@ s32 _menuTopLoadCheck(void)
     FlashSystemSetPlayFrameLabel(0x22063000, "start", "end");
     FlashSystemSetLoopFlag(0x22063000, 0);
     FlashSystemSetNowFrameLabel(0x22063000, "start");
-    msgctrlSetValue(0x4C, (unsigned long)playTime);
-    msgctrlSetValue(0x2F, (unsigned long)value);
-    msgctrlSetValue(0x30, (unsigned long)meetCount);
+    msgctrlSetValue(MSGCTRL_VALUE_PLAY_TIME, (unsigned long)playTime);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, (unsigned long)value);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT2, (unsigned long)meetCount);
     menuOpen(0xDB, 0);
     winMsgOpen(1, 0x42EE, 0, 1);
 

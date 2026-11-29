@@ -757,7 +757,7 @@ u8 _showDisconnected(_GBA_Connect_WORK *work)
     }
 
     _disconnect_shown = TRUE;
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, i + 1);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, i + 1);
     menuCB_MessageDispOn(msg, true);
 
     if (msg == MSG_GBAC_DISCONNECTED_PAD || msg == MSG_GBAC_CONNECT_PAD) {
@@ -894,13 +894,13 @@ void _menuWait(f32 seconds)
 
 void _message_type2(unsigned long msg, long port)
 {
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, port + 1);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, port + 1);
     menuCB_MessageDispOn(msg, true);
 }
 
 void _message(unsigned long msg, long port)
 {
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, port + 1);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, port + 1);
     menuCB_MessageDispOn(msg, false);
 }
 

@@ -130,7 +130,7 @@ void menuPokemonStatusDrawRibbon(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 
     switch (sprite->mItemID) {
     case MENU_POKEMON_STATUS_ITEM_RIBBON_COUNT:
-        msgctrlSetValue(0x34, _menuStatus.mRibbon.mCount);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _menuStatus.mRibbon.mCount);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
@@ -448,7 +448,7 @@ void menuPokemonStatusDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         u32 nameID = wazaGetStatus(0, waza, WAZA_FIELD_NAME, 0);
         if (nameID == 0)
             return;
-        msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(nameID));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(nameID));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x4277);
         return;
 
@@ -495,13 +495,13 @@ void menuPokemonStatusDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             msg = wazaGetStatus(0, waza, WAZA_FIELD_PP, 0);
         else
             msg = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_PP, slot);
-        msgctrlSetValue(0x34, msg);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, msg);
         GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, x, sprite->mHeight, colorOrSpriteID, 0x427B);
         if (slot == 4)
             msg = wazaGetStatus(0, waza, WAZA_FIELD_PP, 0);
         else
             msg = pokemonWazaGetMaxPP(pokemon, slot);
-        msgctrlSetValue(0x34, msg);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, msg);
         GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x427B);
         return;
 
@@ -520,7 +520,7 @@ void menuPokemonStatusDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             if (accuracy <= 1) {
                 GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x3AF6);
             } else {
-                msgctrlSetValue(0x34, accuracy);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER, accuracy);
                 GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x4270);
             }
             winSpriteSetDisp(sprite, 1);
@@ -541,7 +541,7 @@ void menuPokemonStatusDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             if (power <= 1) {
                 GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x3AF6);
             } else {
-                msgctrlSetValue(0x34, power);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER, power);
                 GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, colorOrSpriteID, 0x4270);
             }
             winSpriteSetDisp(sprite, 1);
@@ -845,21 +845,21 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
 
             value = natureMessageId;
         }
-        msgctrlSetValue(0x55, (unsigned long)value);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE_ID, (unsigned long)value);
         switch (value) {
         case 0xC86:
         case 0xC96:
-            msgctrlSetValue(0x56, 1);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE_ID2, 1);
             break;
         default:
-            msgctrlSetValue(0x56, 0x3AEC);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE_ID2, 0x3AEC);
             break;
         }
 
         value = (u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_MET_LEVEL, 0);
         if ((u32)value == 0)
             value = 5;
-        msgctrlSetValue(0x34, (unsigned long)value);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (unsigned long)value);
 
         if (_menuPokemonStatusCheckOya(pokemon)) {
             s32 species = (u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPECIES, 0);
@@ -900,7 +900,7 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
                 break;
             default:
                 if (placeName != 0) {
-                    msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(placeName));
+                    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(placeName));
                     value = 0x3AEB;
                 }
                 break;
@@ -912,12 +912,12 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
             case 0xB: {
                 if (_menuPokemonStatusCheckGinzaru(pokemon)) {
                     if (placeName != 0) {
-                        msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(placeName));
+                        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(placeName));
                         value = 0x3AEB;
                     }
                 } else if (_menuPokemonStatusCheckDanny(pokemon)) {
                     if (placeName != 0) {
-                        msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(placeName));
+                        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(placeName));
                         value = 0x3AEB;
                     }
                 } else if (place == 0xFF) {
@@ -970,58 +970,58 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
             value = 0;
         else
             value = next - pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0);
-        msgctrlSetValue(0x34, value);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, value);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
     }
 
     case MENU_POKEMON_STATUS_ITEM_EXP:
-        msgctrlSetValue(0x34, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_SPEED:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPEED, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPEED, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_SP_DEFENSE:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_DEFENSE, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_DEFENSE, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_SP_ATTACK:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_ATTACK, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_ATTACK, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_DEFENSE:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DEFENSE, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DEFENSE, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_ATTACK:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ATTACK, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ATTACK, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_HP:
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, 0x37, sprite->mHeight, color, 0x4287);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0x37, 0, color, 0x3AE8);
-        msgctrlSetValue(0x34, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (s16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4287);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_ABILITY_DESCRIPTION:
-        msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(
             pokemonTokuseiDataBiosGetDoc(
                 pokemonTokuseiDataBiosGetPtr((u16)pokemonGetTokuseiDataId(pokemon)))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4276);
         return;
 
     case MENU_POKEMON_STATUS_ITEM_ABILITY_NAME:
-        msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(
             pokemonTokuseiDataBiosGetName(
                 pokemonTokuseiDataBiosGetPtr((u16)pokemonGetTokuseiDataId(pokemon)))));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4276);
@@ -1047,7 +1047,7 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
 
                 value -= cur * div;
                 div /= 10;
-                msgctrlSetValue(0x34, (unsigned long)cur);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER, (unsigned long)cur);
                 GSmsgPrint2(winSpriteGetLayerID(window, sprite), px, 0, color, 0x426F);
                 px += 13;
             }
@@ -1058,9 +1058,9 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
     case MENU_POKEMON_STATUS_ITEM_TRAINER_NAME: {
 
         if (pokemonIsDarkPokemon(pokemon) == 1)
-            msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(0x3AD4));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(0x3AD4));
         else
-            msgctrlSetValue(0x37, (unsigned long)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_NAME, 0));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_NAME, 0));
         x = (s16)(GSmsgGetMessageSize(sprite->mMsgID) >> 16);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 0, color, 0x4276);
         return;
@@ -1371,10 +1371,10 @@ void menuPokemonStatusDispNature(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         messageParameter = (u16)pokemonGetSoubiItemDataId(pokemon);
 
         if (messageParameter != 0) {
-            msgctrlSetValue(0x2D, (unsigned long)messageParameter);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (unsigned long)messageParameter);
             GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x3AE7);
         } else {
-            msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(0x3C1A));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(0x3C1A));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color, 0x4277);
         }
         return;
@@ -1383,7 +1383,7 @@ void menuPokemonStatusDispNature(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     case MENU_POKEMON_STATUS_ITEM_LEVEL: {
         s32 width = (s16)(GSmsgGetMessageSize(sprite->mMsgID) >> 16);
 
-        msgctrlSetValue(0x5F, (unsigned long)(u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_LEVEL, 0));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, (unsigned long)(u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_LEVEL, 0));
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), width + 3, 0, sprite->mWidth, sprite->mHeight, color, 0x4351);
         return;
     }
@@ -1400,7 +1400,7 @@ void menuPokemonStatusDispNature(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             if (pokemonCheckRare2(pokemon))
                 color = window->mRgba.mColorA | 0xFFDC0000;
         }
-        msgctrlSetValue(0x37, (unsigned long)messageParameter);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)messageParameter);
         GSmsgPrintRect(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, color, 0x4277);
         GSmsgGetMessageSize(0x4277);
         sex = menuSubGetPokemonSexForDisp(statusPokemon);
@@ -1411,7 +1411,7 @@ void menuPokemonStatusDispNature(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         default: sex = 0; break;
         }
         if (sex != 0) {
-            msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(sex));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(sex));
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0x78, 0, color, 0x4276);
         }
         return;

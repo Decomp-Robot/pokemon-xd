@@ -247,7 +247,7 @@ int menuNameEntryDrawNamePokemonWaku(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
                 show = 0x9C6;
             }
             if (show != 0) {
-                msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(show));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(show));
                 GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, window->mColor, 0x4275);
                 show = 0;
             }
@@ -548,7 +548,7 @@ void putGScharL(GSgfxLayerID layer, int x, int y, unsigned long color, u16 chr)
 
     text[0] = chr;
     text[1] = 0;
-    msgctrlSetValue(0x37, (unsigned long)text);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
     width = (0x1B - (s16)(GSmsgGetMessageSize(0x4275) >> 16)) / 2;
     GSmsgPrint2(layer, x + width, y, color, 0x4275);
 }
@@ -621,7 +621,7 @@ int menuNameEntryDrawTitle(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             } else {
                 species = 1;
             }
-            msgctrlSetValue(0x4E, species);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON_ID, species);
             width = GSmsgGetMessageSize(nameEntryModeData[arg->mMode].mMessageID) >> 16;
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), (sprite->mWidth - width) / 2, 0,
                         window->mRgba.mColorA | 0xFFFFFF00, nameEntryModeData[arg->mMode].mMessageID);
@@ -629,7 +629,7 @@ int menuNameEntryDrawTitle(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         }
         case NAME_ENTRY_MODE_POKEMON: {
             u16 species = pokemonBiosGetPokemonDataId((Pokemon *)arg->mParam);
-            msgctrlSetValue(0x4E, species);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON_ID, species);
             width = GSmsgGetMessageSize(nameEntryModeData[arg->mMode].mMessageID) >> 16;
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), (sprite->mWidth - width) / 2, 0,
                         window->mRgba.mColorA | 0xFFFFFF00, nameEntryModeData[arg->mMode].mMessageID);
@@ -644,7 +644,7 @@ int menuNameEntryDrawTitle(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             } else {
                 species = 1;
             }
-            msgctrlSetValue(0x4E, species);
+            msgctrlSetValue(MSGCTRL_VALUE_POKEMON_ID, species);
             width = GSmsgGetMessageSize(nameEntryModeData[arg->mMode].mMessageID) >> 16;
             GSmsgPrint2(winSpriteGetLayerID(window, sprite), (sprite->mWidth - width) / 2, 0,
                         window->mRgba.mColorA | 0xFFFFFF00, nameEntryModeData[arg->mMode].mMessageID);
@@ -723,7 +723,7 @@ int confirmName(u16 *name)
     s32 answer;
 
     GSsndPlayNow(0x1D);
-    msgctrlSetValue(0x4D, (unsigned long)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)name);
     winMsgOpen(2, 0x3B1A, 1, 0);
     answer = menuSubOpenYesNo(0, 0x2C, 0xC0, 0);
     winMsgClose(1);
@@ -1098,7 +1098,7 @@ int inputName(u16 *name, u16 *initial, int type, int param, int skip)
 // Set the default name text of the sprite.
 void setDefNameText(tagSPRITE_WORK *sprite, unsigned long stringID)
 {
-    msgctrlSetValue(0x37, (unsigned long)GSmsgGetStringPtr(stringID));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(stringID));
     sprite->mMsgID = 0x4276;
 }
 

@@ -154,12 +154,6 @@ enum {
     WIN_ID_NUMBER_PRICE_THREE_DIGITS = 0x31,
 };
 
-// Item-action message substitution variables.
-enum {
-    MSG_VAR_ITEM_ID = 0x2D,
-    MSG_VAR_ITEM_QUANTITY = 0x2F,
-};
-
 // Menu-data id and row id the action-menu row layout is read from.
 enum {
     MENU_DATA_ACT_ROW = 0x2C,
@@ -261,8 +255,6 @@ enum {
     POCKET_NUMBER_STATE_CLOSE = 3,
     POCKET_PRICE_MSG = 0x434F,
     POCKET_DIGIT_MSG = 0x4270,
-    MSG_VALUE_PRICE = 0x50,
-    MSG_VALUE_DIGIT = 0x34,
     POCKET_NUMBER_OPEN_SEQ = 0x70,
     POCKET_NUMBER_CLOSE_SEQ = 0x74,
     POCKET_NUMBER_CURSOR_SOUND = 0x10,
@@ -652,7 +644,7 @@ void _setActMenuResizeWork(void)
 int _execDeposit(int tab, u16 itemID, int menuPos)
 {
     if (!_getItemDeposit(itemID)) {
-        msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
         _infoBeep(POCKET_MSG_CANNOT_DEPOSIT_ITEM);
         return 0;
     }
@@ -680,14 +672,14 @@ int _execDeposit(int tab, u16 itemID, int menuPos)
     }
 
     if (!_depositPC(itemID, num)) {
-        msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
         _infoBeep(POCKET_MSG_PC_ITEM_CAPACITY_EXCEEDED);
         return 0;
     }
 
     _decItem(itemID, lPocketTabData[Data.mTab].mItemKind, menuPos, num);
-    msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VAR_ITEM_QUANTITY, num);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, num);
     _infoOnly(POCKET_MSG_ITEM_DEPOSITED);
     return 1;
 }
@@ -749,7 +741,7 @@ int _execSell(int tab, u16 itemID, int menuPos)
 int _execGive(int tab, u16 itemID, int menuPos)
 {
     if (itemDataBiosGetImportant(itemDataBiosGetPtr(itemID)) != 0) {
-        msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
         _infoBeep(POCKET_MSG_CANNOT_GIVE_ITEM);
         return 0;
     }
@@ -1138,8 +1130,8 @@ int _actSuteruNormal(int tab, int menuPos, int *num)
 
     u16 itemID = _getItemIDFromMenuPos(tab, menuPos);
 
-    msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VAR_ITEM_QUANTITY, count);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
     _setExplanationMsgID(POCKET_MSG_DISCARD_CONFIRM_PROMPT);
 
     int row = _actionMenuOpen(menu.mItems, 2);
@@ -1149,8 +1141,8 @@ int _actSuteruNormal(int tab, int menuPos, int *num)
         return 0;
     }
 
-    msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
-    msgctrlSetValue(MSG_VAR_ITEM_QUANTITY, count);
+    msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, count);
     _infoOnly(POCKET_MSG_ITEM_DISCARDED);
     *num = count;
     return 0;
@@ -1179,7 +1171,7 @@ int _actMotaseruNormal(int tab, int menuPos, int *num)
     u16 itemID = _getItemIDFromMenuPos(tab, menuPos);
 
     if (itemDataBiosGetHidenMachineNo(itemDataBiosGetPtr(itemID)) != 0xFF) {
-        msgctrlSetValue(MSG_VAR_ITEM_ID, itemID);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, itemID);
         _infoBeep(POCKET_MSG_CANNOT_GIVE_ITEM);
         *num = 0;
         return 0;
@@ -1249,7 +1241,7 @@ void _printItemDouguBall(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     int max = _getStockMaxFromTagID(tab);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, max);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, max);
 
     s16 off = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1259,7 +1251,7 @@ void _printItemDouguBall(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     GSmsgPrint2(layer, ox - off, y, -1, POCKET_MSG_QUANTITY_MARKER);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, _getItemNumFromMenuPos(tab, index));
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _getItemNumFromMenuPos(tab, index));
 
     s16 off2 = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1295,16 +1287,16 @@ void _printItemWazaMachine(GSgfxLayerID layer, int x, int y, int tab, int index)
     x2 = x + (GSmsgGetMessageSize(msgID) >> 16);
 
     if (hidden != 0xFF) {
-        msgctrlSetValue(MSG_VALUE_DIGIT, hiddenNo);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, hiddenNo);
         GSmsgPrint2(layer, x2, y, -1, POCKET_DIGIT_MSG);
         x2 += GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16;
     } else {
         if (machineNo < 10) {
-            msgctrlSetValue(MSG_VALUE_DIGIT, 0);
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, 0);
             GSmsgPrint2(layer, x2, y, -1, POCKET_DIGIT_MSG);
             x2 += GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16;
         }
-        msgctrlSetValue(MSG_VALUE_DIGIT, machineNo);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, machineNo);
         GSmsgPrint2(layer, x2, y, -1, POCKET_DIGIT_MSG);
         x2 += GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16;
     }
@@ -1316,7 +1308,7 @@ void _printItemWazaMachine(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     int max = _getStockMaxFromTagID(tab);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, max);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, max);
 
     s16 off = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1326,7 +1318,7 @@ void _printItemWazaMachine(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     GSmsgPrint2(layer, ox - off, y, -1, POCKET_MSG_QUANTITY_MARKER);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, _getItemNumFromMenuPos(tab, index));
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _getItemNumFromMenuPos(tab, index));
 
     off2 = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1351,12 +1343,12 @@ void _printItemKinomi(GSgfxLayerID layer, int x, int y, int tab, int index)
     u8 kinomi = itemDataBiosGetKinomiNo(itemID) + 1;
 
     if (kinomi < 10) {
-        msgctrlSetValue(MSG_VALUE_DIGIT, 0);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, 0);
         GSmsgPrint2(layer, ox, y, -1, POCKET_DIGIT_MSG);
         ox += GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16;
     }
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, kinomi);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, kinomi);
     GSmsgPrint2(layer, ox, y, -1, POCKET_DIGIT_MSG);
     ox += GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16;
 
@@ -1366,7 +1358,7 @@ void _printItemKinomi(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     int max = _getStockMaxFromTagID(tab);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, max);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, max);
 
     s16 off = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1376,7 +1368,7 @@ void _printItemKinomi(GSgfxLayerID layer, int x, int y, int tab, int index)
 
     GSmsgPrint2(layer, ox2 - off, y, -1, POCKET_MSG_QUANTITY_MARKER);
 
-    msgctrlSetValue(MSG_VALUE_DIGIT, _getItemNumFromMenuPos(tab, index));
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _getItemNumFromMenuPos(tab, index));
 
     off2 = (s16)(GSmsgGetMessageSize(POCKET_DIGIT_MSG) >> 16);
 
@@ -1704,7 +1696,7 @@ extern "C" int menuPocket2PrintPrice(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
     if (param[POCKET_NUMBER_ARG_UNIT_PRICE] <= 0) {
         return 0;
     }
-    msgctrlSetValue(MSG_VALUE_PRICE, param[POCKET_NUMBER_ARG_UNIT_PRICE] * Data.mNumInputValue);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, param[POCKET_NUMBER_ARG_UNIT_PRICE] * Data.mNumInputValue);
     s16 width = GSmsgGetMessageSize(POCKET_PRICE_MSG) >> 16;
     GSmsgPrint2(winSpriteGetLayerID(window, sprite), sprite->mWidth - width, 0, -1, POCKET_PRICE_MSG);
     return 0;
@@ -1740,7 +1732,7 @@ extern "C" int menuPocket2PrintNumMenu(tagWINDOW_WORK *window, tagSPRITE_WORK *s
     }
     int value = Data.mNumInputValue / divisor;
     value %= 10;
-    msgctrlSetValue(MSG_VALUE_DIGIT, value);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, value);
     GSmsgPrintRight(winSpriteGetLayerID(window, sprite), 0, 0, sprite->mWidth, sprite->mHeight, -1, POCKET_DIGIT_MSG);
     return 0;
 }
@@ -2253,7 +2245,6 @@ enum {
     POCKET_MSG_EXIT_DEPOSIT = 0x3AB7,
     POCKET_MSG_SWAP = 0x3AAD,
     POCKET_MSG_MONEY = 0x434E,
-    POCKET_MSG_VAR_MONEY = 0x50,
     POCKET_MENU_FLOOR = 0x38F,
     POCKET_INITIAL_SLOT_LIMIT = 5,
     POCKET_VISIBLE_ROWS = 9,
@@ -2406,7 +2397,7 @@ extern "C" int menuPocket2PrintMoney(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
 {
     u32 money = _getMoney();
     if (Data.mMode != POCKET_MODE_SHOP_SELL) return 0;
-    msgctrlSetValue(POCKET_MSG_VAR_MONEY, money);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MONEY, money);
     s16 width = (s16)(GSmsgGetMessageSize(POCKET_MSG_MONEY) >> 16);
     GSgfxLayerID layer = winSpriteGetLayerID(window, sprite);
     GSmsgPrint2(layer, sprite->mWidth - width, 0, -1, POCKET_MSG_MONEY);

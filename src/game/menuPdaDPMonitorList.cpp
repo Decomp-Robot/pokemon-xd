@@ -461,12 +461,12 @@ void menuPdaDPMList::DispList(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 name = GSmsgGetStringPtr(MSG_DPM_EMPTY);
             }
             msgID = menuPdaDPMListGetDarkPokemonPlaceMsgID(i, &placeIndex);
-            msgctrlSetValue(MSGCTRL_VALUE_STRING, (unsigned long)name);
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
             GSmsgPrint2(window->mLayerID, 0, (s32)y, color | window->mRgba.mColorA, MSG_DPM_LIST_POKEMON_NAME);
             menuPdaDPMListDispRelive(window, sprite, reliveItem->mX - listItem->mX, (s32)y,
                                      i, window->mRgba.mColorA, true);
             if (msgID != 0) {
-                msgctrlSetValue(MSGCTRL_VALUE_ITEM_QUANTITY, (unsigned long)(placeIndex + 1));
+                msgctrlSetValue(MSGCTRL_VALUE_DIGIT, (unsigned long)(placeIndex + 1));
                 GSmsgPrint2(window->mLayerID, placeItem->mX - listItem->mX, (s32)y,
                             baseColor | window->mRgba.mColorA, msgID);
             }

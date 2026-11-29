@@ -795,7 +795,7 @@ void menuCBDrawStringCenter(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u16 
 {
     s32 width;
 
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)str);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)str);
     width = (s16)(GSmsgGetMessageSize(msgID) >> 16);
     GSmsgPrint2(window->mLayerID, (s16)(sprite->mWidth / 2 - width / 2), y,
                 window->mRgba.mColorA | 0xFFFFFF00, msgID);
@@ -805,7 +805,7 @@ void menuCBDrawStringCenter(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u16 
 void _drawStrings(tagWINDOW_WORK *window, u16 *str, long x, long y,
                   unsigned long msgID)
 {
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)str);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)str);
     GSmsgPrint2(window->mLayerID, x, y, window->mRgba.mColorA | 0xFFFFFF00, msgID);
 }
 
@@ -914,7 +914,7 @@ void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 t
     s16 x;
 
     if (trainer >= 3) {
-        msgctrlSetValue(MSGCTRL_TEXT,
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                         (unsigned long)(_CB.mRulesetData[trainer].mTitle));
     } else {
         const u16 *src;
@@ -946,7 +946,7 @@ void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 t
             }
         }
 
-        msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)name);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
     }
 
     msgID = menuCBRegionMsgID(MSG_PRINT_TEXT);
@@ -1066,7 +1066,7 @@ void menuCB_RuleItemNameEntry(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             if (itemDataCheckValid(itemID)) {
                 u32 msgID = itemDataBiosGetName(itemDataBiosGetPtr(itemID));
 
-                msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)GSmsgGetStringPtr(msgID));
+                msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(msgID));
             }
 
             GSmsgPrint2(window->mLayerID, 0, y, window->mRgba.mColorA | 0xFFFFFF00,
@@ -1168,8 +1168,8 @@ void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 ki
         break;
     }
 
-    msgctrlSetValue(MSGCTRL_NUM_PANEL, num);
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, num);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, num);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, num);
     msgID = menuCBRegionMsgID(menuCBMsgLargePanelNumber);
     x = (s16)(sprite->mWidth / 2 - (s16)(GSmsgGetMessageSize(msgID) >> 16) / 2);
     GSmsgPrint2(window->mLayerID, x, 0, window->mRgba.mColorA | 0xFFFFFF00,
@@ -1413,7 +1413,7 @@ void menuCB_GCEntry_ItemKeepJob(void)
     name = pokemon_GetNickname(pokemon);
     hero = &_CB.mHero;
 
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)name);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)name);
 
     itemID = pokemonGetSoubiItemDataId(pokemon);
 
@@ -1425,7 +1425,7 @@ void menuCB_GCEntry_ItemKeepJob(void)
 
             heroItemAddItemDataId(hero, itemID, 1, -1);
             soubi = pokemonDoItemSoubi(pokemon, 0, 0);
-            msgctrlSetValue(MSGCTRL_NUM_ITEM, (u16)soubi);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (u16)soubi);
             _menuCB_errorMsgDisp2(menuCBMsgHeldItemTaken);
         }
     } else {
@@ -1449,7 +1449,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
     name = pokemon_GetNickname(pokemon);
     hero = &_CB.mHero;
 
-    msgctrlSetValue(MSGCTRL_POKEMON_NAME, (unsigned long)name);
+    msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)name);
 
     if ((s32)menuCBBios_CurrentRule()->mHeldItemMode == MENU_CB_HELD_ITEMS_FORBIDDEN) {
         _menuCB_errorMsgDisp(menuCBMsgHeldItemNotAllowed);
@@ -1492,7 +1492,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
     itemID = pokemonGetSoubiItemDataId(pokemon);
 
     if ((u16)itemID != 0) {
-        msgctrlSetValue(MSGCTRL_NUM_ITEM, (u16)itemID);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (u16)itemID);
         winMsgOpen(2, menuCBMsgConfirmHeldItemReplacement, 1, 0);
 
         switch (pokecoloGetCountryCode()) {
@@ -1523,8 +1523,8 @@ void menuCB_GCEntry_ItemGiveJob(void)
 
             oldItem = pokemonDoItemSoubi(pokemon, 0, 0);
             pokemonDoItemSoubi(pokemon, select, 1);
-            msgctrlSetValue(MSGCTRL_NUM_ITEM, (u16)oldItem);
-            msgctrlSetValue(MSGCTRL_NUM_SWAP_ITEM, (u16)select);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (u16)oldItem);
+            msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID2, (u16)select);
             _menuCB_errorMsgDisp2(menuCBMsgHeldItemReplaced);
         }
     } else {
@@ -1532,7 +1532,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
             return;
 
         pokemonDoItemSoubi(pokemon, select, 1);
-        msgctrlSetValue(MSGCTRL_NUM_ITEM, (u16)select);
+        msgctrlSetValue(MSGCTRL_VALUE_ITEM_ID, (u16)select);
         _menuCB_errorMsgDisp2(menuCBMsgHeldItemGiven);
     }
 }
@@ -1543,7 +1543,7 @@ void menuCBRULE_EditNameDispLarge(tagWINDOW_WORK *window, s32 trainer)
     s32 i;
 
     if (trainer >= 3) {
-        msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)&_CB.mRulesetData[trainer].mTitle);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)&_CB.mRulesetData[trainer].mTitle);
     } else {
         const u16 *src;
 
@@ -1573,17 +1573,17 @@ void menuCBRULE_EditNameDispLarge(tagWINDOW_WORK *window, s32 trainer)
             }
         }
 
-        msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)name);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
     }
 
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, 0x4275);
 
     if (_CB.mEntry.mRuleCursor == 5)
-        msgctrlSetValue(MSGCTRL_NUM_PANEL, 2);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, 2);
     else
-        msgctrlSetValue(MSGCTRL_NUM_PANEL, _CB.mEntry.mRuleCursor + 1);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _CB.mEntry.mRuleCursor + 1);
 
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, _CB.mSlotNo);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, _CB.mSlotNo);
 
     GSmsgPrint2(window->mLayerID, 0x1CE, 0, window->mRgba.mColorA | 0xFFFFFF00, 0x427A);
     GSmsgPrint2(window->mLayerID, 0x1E4, 2, window->mRgba.mColorA | 0xFFFFFF00, 0x4417);
@@ -1593,15 +1593,15 @@ void menuCBRULE_EditNameDispLarge(tagWINDOW_WORK *window, s32 trainer)
     else
         i = 4;
 
-    msgctrlSetValue(MSGCTRL_NUM_PANEL, i);
-    msgctrlSetValue(MSGCTRL_NUM_INPUT, i);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER, i);
+    msgctrlSetValue(MSGCTRL_VALUE_DIGIT, i);
 
     GSmsgPrint2(window->mLayerID, 0x1FA, 0, window->mRgba.mColorA | 0xFFFFFF00, 0x427A);
 }
 
 void menuCBRULE_EditNameDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer)
 {
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)&_CB.mRulesetData[trainer].mTitle);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)&_CB.mRulesetData[trainer].mTitle);
 
     GSmsgPrint2(window->mLayerID, 0, 0,
                 (sprite->mColor & 0xFFFFFF00) | window->mRgba.mColorA, MSG_POKEMON_NAME);
@@ -1870,7 +1870,7 @@ void menuCB_GBADisconnectedErrorJob(void)
             while (GSinputIsConnected(1) == 0)
                 GSthreadSwitch();
         } else {
-            msgctrlSetValue(MSGCTRL_NUM_INPUT, port);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, port);
             winMsgOpen(2, 0x442B, 1, 0);
         }
         break;
@@ -2186,7 +2186,7 @@ void menuCBPCBOXTitleNameDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s3
     s16 width;
 
     spriteSetScissor(window->mLayerID, 0, 0, 0xD1, 0x12);
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)PCBOX::getPointer()->getPokemonBoxName((s8)box));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)PCBOX::getPointer()->getPokemonBoxName((s8)box));
 
     width = (s16)(GSmsgGetMessageSize(MSG_POKEMON_NAME) >> 16);
     x2 = (s16)(sprite->mWidth / 2 - width / 2);
@@ -2203,7 +2203,7 @@ void menuCBReliveTitleNameDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u
     s16 x2;
 
     spriteSetScissor(window->mLayerID, 0, 0, 0xD1, 0x12);
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)GSmsgGetStringPtr(msgID));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(msgID));
 
     width = (s16)(GSmsgGetMessageSize(MSG_POKEMON_NAME) >> 16);
     x2 = (s16)(sprite->mWidth / 2 - width / 2);
@@ -2219,7 +2219,7 @@ void menuCBGCEntryTitleDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 
     s16 x2;
 
     spriteSetScissor(window->mLayerID, 0, 0, 0xD1, 0x12);
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)heroBiosGetNamePtr(
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)heroBiosGetNamePtr(
                               &_CB.mHero));
 
     width = (s16)(GSmsgGetMessageSize(msgID) >> 16);
@@ -2250,7 +2250,7 @@ void menuCBPokemonItemName(tagWINDOW_WORK *window, unsigned long bank, unsigned 
         u16 item = pokemonGetSoubiItemDataId(pokemon);
         if (item) message = itemDataBiosGetName(itemDataBiosGetPtr(item));
     }
-    msgctrlSetValue(MSGCTRL_TEXT, (unsigned long)GSmsgGetStringPtr(message));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)GSmsgGetStringPtr(message));
     switch ((s32)mode) {
     case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(menuCBMsgCompactSexMark)); break;
     case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(MSG_PRINT_TEXT)); break;
@@ -2264,19 +2264,19 @@ void menuCBPokemonWazaNAME(tagWINDOW_WORK *window, unsigned long bank, unsigned 
         if (!move) { GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgEmptyMoveSlot); return; }
         u32 name = wazaGetStatus(0,move,WAZA_STATUS_NAME_MESSAGE_ID,0);
         if (name) {
-            msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)GSmsgGetStringPtr(name));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(name));
             GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactPokemonName);
             switch (pokecoloGetCountryCode()) {
             case 0: {
                 s32 column = 10;
                 u32 pp = pokemonGetStatus(pokemon,0,POKEMON_QUERY_MOVE_PP,(u16)moveSlot);
                 if (pp < 10) column = 11;
-                msgctrlSetValue(MSGCTRL_NUM_PANEL,pp);
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER,pp);
                 GSmsgPrint2(window->mLayerID,column*13,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgPanelNumber);
                 break;
             }
             case 1: case 2:
-                msgctrlSetValue(MSGCTRL_NUM_PANEL,pokemonGetStatus(pokemon,0,POKEMON_QUERY_MOVE_PP,(u16)moveSlot));
+                msgctrlSetValue(MSGCTRL_VALUE_NUMBER,pokemonGetStatus(pokemon,0,POKEMON_QUERY_MOVE_PP,(u16)moveSlot));
                 GSmsgPrintRight(window->mLayerID,130,0,26,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(menuCBMsgPanelNumber));
                 break;
             }
@@ -2324,7 +2324,7 @@ void menuCBPokemonStatusDisp(tagWINDOW_WORK *window, unsigned long bank, unsigne
         case 3: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgSpecialDefenseLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPECIAL_DEFENSE,0); break;
         case 4: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgSpeedLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPEED,0); break;
         }
-        msgctrlSetValue(MSGCTRL_NUM_PANEL,value); msgctrlSetValue(MSGCTRL_NUM_INPUT,value);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER,value); msgctrlSetValue(MSGCTRL_VALUE_DIGIT,value);
         switch (pokecoloGetCountryCode()) {
         case 0: {
             s32 column = 5;
@@ -2350,7 +2350,7 @@ void menuCBPokemonTOKUSEI(tagWINDOW_WORK *window, unsigned long bank, unsigned l
     Pokemon *pokemon = menuCBPokemonGetPtr(bank,index);
     u32 name = 1;
     if (pokemon && pokemonCheckValid(pokemon)) name = pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(pokemonGetTokuseiDataId(pokemon)));
-    msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)GSmsgGetStringPtr(name));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(name));
     switch (pokecoloGetCountryCode()) {
     case 0:
         GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgAbilityLabel);
@@ -2367,7 +2367,7 @@ void menuCBPokemonHP(tagWINDOW_WORK *window, unsigned long bank, unsigned long i
     Pokemon *pokemon = menuCBPokemonGetPtr(bank,index);
     if (pokemon && pokemonCheckValid(pokemon)) {
         u16 hp = pokemonBiosGetHp(pokemon);
-        msgctrlSetValue(MSGCTRL_NUM_PANEL,hp); msgctrlSetValue(MSGCTRL_NUM_INPUT,hp);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER,hp); msgctrlSetValue(MSGCTRL_VALUE_DIGIT,hp);
         switch ((s32)mode) {
         case 0:
             GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgHPLabel);
@@ -2389,7 +2389,7 @@ void menuCBPokemonLevel(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
     if (!(pokemon && pokemonCheckValid(pokemon) && !pokemonBiosGetTamagoFlag(pokemon)))
         return;
     u8 level = _menuCBPokemonEntryGetlevel(pokemon);
-    msgctrlSetValue(MSGCTRL_NUM_PANEL,level); msgctrlSetValue(MSGCTRL_NUM_INPUT,level);
+    msgctrlSetValue(MSGCTRL_VALUE_NUMBER,level); msgctrlSetValue(MSGCTRL_VALUE_DIGIT,level);
     switch ((s32)mode) {
     case 0:
         GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgLevelLabel);
@@ -2409,7 +2409,7 @@ void menuCBPokemonNameOrg(tagWINDOW_WORK *window, unsigned long bank, unsigned l
     Pokemon *pokemon = menuCBPokemonGetPtr(bank,index);
     u32 name = 1;
     if (pokemon && pokemonCheckValid(pokemon)) name = pokemonDB_GetName(pokemon_GetPokemonDataId(pokemon));
-    msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)GSmsgGetStringPtr(name));
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(name));
     switch ((s32)mode) {
     case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactPokemonName); break;
     case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_POKEMON_NAME); break;
@@ -2426,7 +2426,7 @@ void menuCBPokemonSexOnly(tagWINDOW_WORK *window, unsigned long bank, unsigned l
         case 2: default: message = 1; break;
         }
         if (message != 1) {
-            msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)GSmsgGetStringPtr(message));
+            msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(message));
             switch ((s32)mode) {
             case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactSexMark); break;
             case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_PRINT_TEXT); break;
@@ -2440,7 +2440,7 @@ void menuCBPokemonNameOnly(tagWINDOW_WORK *window, unsigned long bank, unsigned 
     if (pokemon && pokemonCheckValid(pokemon)) {
         u16 *name = pokemon_GetNickname(pokemon);
         if (!name) name = GSmsgGetStringPtr(1);
-        msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)name);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)name);
         switch ((s32)mode) {
         case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactPokemonName); break;
         case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_POKEMON_NAME); break;
@@ -2463,7 +2463,7 @@ void _menuCBPokemonName(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
         if (!name) name = GSmsgGetStringPtr(1);
         if (pokemonBiosGetTamagoFlag(pokemon) == 1) name = GSmsgGetStringPtr(menuCBMsgEggName);
     }
-    msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)name);
+    msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)name);
     switch ((s32)mode) {
     case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgCompactPokemonName); break;
     case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_POKEMON_NAME); break;
@@ -2479,7 +2479,7 @@ void _menuCBPokemonName(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
     case 2: default: message = 0; break;
     }
     if (message) {
-        msgctrlSetValue(MSGCTRL_TEXT,(unsigned long)GSmsgGetStringPtr(message));
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,(unsigned long)GSmsgGetStringPtr(message));
         switch (pokecoloGetCountryCode()) {
         case 0:
             switch ((s32)mode) {

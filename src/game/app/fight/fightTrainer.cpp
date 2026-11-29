@@ -55,7 +55,7 @@ void fightTrainerSetNameHearFlag(u16 encountNo)
                     GSflagOn(hearFlag);
                 }
             }
-            fightMsgctrlSetValue(MSG_VAR_CHARACTER_NAME, trainerName);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_NPC, trainerName);
         }
     }
 }

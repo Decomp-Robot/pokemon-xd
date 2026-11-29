@@ -17,7 +17,6 @@ enum {
     TALK_FACE_NECK = 0x10,
     TALK_FACE_BODY = 0x20,
     TALK_RESTORE_FACING = 0x40,
-    TALK_SPEAKER_NAME_VALUE = 89,
     TALK_UNNAMED_SPEAKER = 6002,
     TALK_HERO_GROUP = 0,
     TALK_HERO_ID = 100,
@@ -82,11 +81,11 @@ void peopleTalkMsgEnd(u32 group, u32 id) {
     while (winMsgCheckField() != -1) GSthreadSwitch();
     _peopleTalkRes[0] = 0;
     _peopleTalkRes[1] = 0;
-    msgctrlSetValue(TALK_SPEAKER_NAME_VALUE, TALK_UNNAMED_SPEAKER);
+    msgctrlSetValue(MSGCTRL_VALUE_NPC, TALK_UNNAMED_SPEAKER);
 }
 void peopleSetTalkFlagCallback() {
     if (!_peopleTalkRes[0] && !_peopleTalkRes[1]) {
-        msgctrlSetValue(TALK_SPEAKER_NAME_VALUE, TALK_UNNAMED_SPEAKER);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, TALK_UNNAMED_SPEAKER);
     } else {
         u32 name = TALK_UNNAMED_SPEAKER;
         FloorCharacter* character = floorCharacterBiosFindByResID(_peopleTalkRes[0], _peopleTalkRes[1]);
@@ -98,7 +97,7 @@ void peopleSetTalkFlagCallback() {
                 name = charNameBiosGetNameID(nameIndex);
             }
         }
-        msgctrlSetValue(TALK_SPEAKER_NAME_VALUE, name);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, name);
     }
 }
 void peopleSetTalkKeyWaitCallback() {
@@ -137,7 +136,7 @@ static inline void _peopleTalkPrepare(u32 group, u32 id, tagPeopleWork* people, 
             if (!hearFlag) name = TALK_UNNAMED_SPEAKER;
             else if (GSflagTest(hearFlag) == 1) name = charNameBiosGetNameID(nameIndex);
         }
-        msgctrlSetValue(TALK_SPEAKER_NAME_VALUE, name);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, name);
     }
 }
 void peopleTalkMsg(u32 group, u32 id, u32 message) {
