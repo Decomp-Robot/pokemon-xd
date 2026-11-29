@@ -60,8 +60,8 @@ void fightWaza_SetKaisuu(FIGHT_WAZA *waza, u8 kaisuu);
 void fightWaza_SetAutoMakeFlag(FIGHT_WAZA *waza, u8 autoMakeFlag);
 
 u8 fightWaza_GetWazaBanme(FIGHT_WAZA *waza);
-u32 fightWaza_GetMotoWazaDataId(FIGHT_WAZA *waza);
-u32 fightWaza_GetUseWazaDataId(FIGHT_WAZA *waza);
+u16 fightWaza_GetMotoWazaDataId(FIGHT_WAZA *waza);
+u16 fightWaza_GetUseWazaDataId(FIGHT_WAZA *waza);
 u16 fightWaza_GetTargetDataId(FIGHT_WAZA *waza);
 s32 fightWaza_GetHitDamage(FIGHT_WAZA *waza);
 s32 fightWaza_GetDamage(FIGHT_WAZA *waza);

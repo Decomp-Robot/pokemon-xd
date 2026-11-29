@@ -3,6 +3,7 @@
 
 #include <types.h>
 #include <Pokemon.h>
+#include <fightOutPokemon.h>
 #include <fightPokemon.h>
 #include <fightWaza.h>
 #include <itemFightItem.h>
@@ -519,12 +520,6 @@ bool pokemonDB_GetTeachWaza(u16, u16);
 u32 pokemonDB_GetPokebodyId(u16 species, u8 shiny);
 
 void fightOutPokemon_SetSequencePtr(FightOutPokemon *pokemon, struct NullSequence *sequence);
-FightPokemon *fightOutPokemon_GetMotoFightPokemonPtr(FightOutPokemon *pokemon);
-FightPokemon *fightOutPokemon_GetFightPokemonPtr(FightOutPokemon *pokemon);
-FIGHT_WAZA *fightOutPokemon_GetFightWazaPtr(FightOutPokemon *pokemon);
-FIGHT_ITEM *fightOutPokemon_GetFightItemPtr(FightOutPokemon *pokemon);
-FIGHT_ACTION *fightOutPokemon_GetFightActionBuffPtr(FightOutPokemon *pokemon);
-u16 fightOutPokemon_GetUseWazaDataId(FightOutPokemon *pokemon);
 u16 fightOutPokemonGetUseWazaDataId(FightOutPokemon *pokemon);
 u16 fightOutPokemonGetMotoWazaDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetUseWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId);
@@ -537,14 +532,6 @@ void fightOutPokemon_SetWazaDamage(FightOutPokemon *pokemon, s32 damage);
 void fightOutPokemon_SetWazaIryoku(FightOutPokemon *pokemon, u16 iryoku);
 void fightOutPokemon_SetWazaTargetId(FightOutPokemon *pokemon, u16 targetId);
 void fightOutPokemon_SetWazaHitDamage(FightOutPokemon *pokemon, s32 hitDamage);
-u8 fightOutPokemon_GetDamageValue(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetCritical(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetJoutaiDataId(FightOutPokemon *pokemon, u16 joutaiDataId);
-u8 fightOutPokemon_GetIsHit(FightOutPokemon *pokemon);
-s32 fightOutPokemon_GetDamage(FightOutPokemon *pokemon);
-u16 fightOutPokemon_GetIryoku(FightOutPokemon *pokemon);
-u16 fightOutPokemon_GetTargetId(FightOutPokemon *pokemon);
-s32 fightOutPokemon_GetHitDamage(FightOutPokemon *pokemon);
 s16 fightOutPokemon_GetMyselfDamageAtkValue(FightOutPokemon *pokemon);
 s16 fightOutPokemon_GetMyselfDamageSpeValue(FightOutPokemon *pokemon);
 s32 fightOutPokemon_GetKaigaraDamageValue(FightOutPokemon *pokemon);
@@ -562,20 +549,13 @@ u8 fightOutPokemon_GetFightActionFlag(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetPassPpdecFlag(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetComboFuncId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetKaigaraDamageValue(FightOutPokemon *pokemon, s32 damage);
-u16 fightOutPokemon_GetFightoutTurnCount(FightOutPokemon *pokemon);
 void fightOutPokemon_SetFightoutTurnCount(FightOutPokemon *pokemon, u16 count);
-FIGHT_WAZA *fightOutPokemon_GetKeepFightWazaPtr(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetNamakeFlag(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetTameWazaFlag(FightOutPokemon *pokemon);
-u16 fightOutPokemon_GetMotoWazaDataId(FightOutPokemon *pokemon);
-u16 fightOutPokemon_GetOumuWazaDataId(FightOutPokemon *pokemon);
 struct FightOutPokemonEnemy *fightOutPokemon_GetFightOutPokemonEnemyPtr(FightOutPokemon *pokemon,
                                                                        u16 index);
 void fightOutPokemon_SetOumuWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId);
 u16 fightOutPokemon_GetOumuWazaAllyDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetNoPressureFlag(FightOutPokemon *pokemon, u32 flag);
-u16 fightOutPokemon_GetLastUseWazaDataId(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetSuccessCnt(FightOutPokemon *pokemon);
 void fightOutPokemon_SetSuccessCnt(FightOutPokemon *pokemon, u8 count);
 
 void fightOutPokemon_SetZokuseiDataId(FightOutPokemon *pokemon, u8 index, u16 typeId);

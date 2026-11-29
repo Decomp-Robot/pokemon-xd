@@ -201,8 +201,8 @@ extern "C" s32 wazaGetStatus(void *data, u16 wazaID, u16 fieldID, u16 index)
     case WAZA_FIELD_FIGHT_TYPE: return fightWazaBiosGetZokusei((FIGHT_WAZA *)record);
     case WAZA_FIELD_USE_COUNT: return fightWazaBiosGetKaisuu((FIGHT_WAZA *)record);
     case WAZA_FIELD_AUTO_MAKE_FLAG: return fightWazaBiosGetAutoMakeFlag((FIGHT_WAZA *)record);
-    case WAZA_FIELD_ORIGINAL_MOVE_TYPE: return wazaDB_GetZokuseiDataId(fightWaza_GetMotoWazaDataId((FIGHT_WAZA *)record));
-    case WAZA_FIELD_USED_MOVE_TYPE: return wazaDB_GetZokuseiDataId(fightWaza_GetUseWazaDataId((FIGHT_WAZA *)record));
+    case WAZA_FIELD_ORIGINAL_MOVE_TYPE: return wazaDB_GetZokuseiDataId((u16)fightWaza_GetMotoWazaDataId((FIGHT_WAZA *)record));
+    case WAZA_FIELD_USED_MOVE_TYPE: return wazaDB_GetZokuseiDataId((u16)fightWaza_GetUseWazaDataId((FIGHT_WAZA *)record));
     default: return 0;
     }
 }

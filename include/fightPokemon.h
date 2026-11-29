@@ -1,8 +1,8 @@
 #ifndef FIGHTPOKEMON_H
 #define FIGHTPOKEMON_H
 
-#include <Pokemon.h>
 #include <fightOutPokemon.h>
+#include <fightPokemonRecord.h>
 #include <fightAction.h>
 #include <joutai.h>
 #include <types.h>
@@ -12,34 +12,10 @@
 extern "C" {
 #endif
 
-typedef struct FightPokemon FightPokemon;
 typedef struct FightOutPokemon FightOutPokemon;
 struct FIGHT_SIDE;
 struct NullSequence;
 struct MENU_POKEMON_STATUS;
-
-enum {
-    FIGHT_POKEMON_AI_DAMAGE_MAX = 64
-};
-
-// A Pokemon of a trainer's party: the Pokemon the record was made from, the
-// working copy the fight runs on, the status it carries into the fight, the
-// fight entry it is booked with and the damage the trainer AI has recorded
-// against each of its attacks.
-struct FightPokemon {
-    Pokemon *mMotoPokemon;    // Pokemon the record was made from.
-    Pokemon mPokemonBuff;     // working copy the fight runs on.
-    _JOUTAI mFightJoutai[1];  // status carried into the fight.
-    s16 mEntryId;             // fight entry the Pokemon is booked with.
-    // Flags the fight sets on the Pokemon; all cleared when the record is
-    // initialised.
-    u8 mCatchEntryFlag;
-    u8 mLevelUpFlag;
-    u8 mDarkOutFlag;
-    u8 mHokakuFlag;
-    u8 _0DE[34];
-    s32 mAiDamage[FIGHT_POKEMON_AI_DAMAGE_MAX][2];     // damage the AI has recorded per attack.
-};
 
 enum FIGHT_AI_FIX_WAZA {
     FIGHT_AI_FIX_WAZA_CLEAR,
@@ -159,8 +135,6 @@ void fightOutPokemonCreate(FightOutPokemon *fightOutPokemon, FightPokemon *pokem
 u8 fightOutPokemonIsFightActionAttackWazaOut(FightOutPokemon *pokemon, u16 wazaDataId, void *target);
 FIGHT_ACTION *fightOutPokemonCreateFightAction(FightOutPokemon *pokemon, FIGHT_ACTION_DATA_dd_ *motoActionData, u16 kind, s32 bufferSelector, FIGHT_ACTION_DATA_dd_ *actionData, u32 buffDataId);
 void fightOutPokemonDarkPokemonKaijoEffect(FightOutPokemon *pokemon, u8 wokeFromSleep, u8 endedHyperMode, u8 raisedAccuracy, s32 msgId, s32 mode);
-u16 fightOutPokemon_GetTokuseiDataId(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetAbicntAverage(FightOutPokemon *pokemon);
 void fightOutPokemon_SetAbicntAverage(FightOutPokemon *pokemon, u8 abicnt);
 u8 fightOutPokemonIsGcHeroFightOutPokemon(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsHinsi(FightOutPokemon *pokemon);
@@ -173,7 +147,6 @@ u8 fightOutPokemonIsAlly(FightOutPokemon *a, FightOutPokemon *b);
 u16 fightOutPokemonIsJoutaiKie(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckNoAttackFlag(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetVanishoffFlag(FightOutPokemon *pokemon);
-u8 fightOutPokemon_GetKonranMyselfAttackFlag(FightOutPokemon *pokemon);
 void fightOutPokemonInitJoutaiKie(FightOutPokemon *pokemon);
 void fightOutPokemon_SetVanishoffFlag(FightOutPokemon *pokemon, u8 flag);
 void fightOutPokemon_SetLastReceiveWazaTargetDataId(FightOutPokemon *pokemon, u16 targetId);
@@ -186,10 +159,8 @@ void fightOutPokemonSetOumuWazaDataId(FightOutPokemon *defender, FightOutPokemon
 void fightPokemonSetNonTrainerPokemonIsActiveFlag(u8 flag);
 u8 fightPokemonGetNonTrainerPokemonIsActiveFlag(void);
 
-u16 fightOutPokemon_GetStockItemDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetStockItemDataId(FightOutPokemon *pokemon, u16 item);
 u16 fightOutPokemonDoItemSoubi(FightOutPokemon *pokemon, u16 item, u8 equip, u8 recordUsedItem);
-struct NullSequence *fightOutPokemon_GetSequencePtr(FightOutPokemon *pokemon);
 void fightOutPokemonCopyAllAbiCnt(FightOutPokemon *copy, FightOutPokemon *source);
 void fightOutPokemonSetBuffJoutaiDataId(FightOutPokemon *pokemon, u16 dataId, u32 buff);
 u16 fightOutPokemonGetUserFightTargetIdJoutaiDataId(FightOutPokemon *pokemon, u16 status);

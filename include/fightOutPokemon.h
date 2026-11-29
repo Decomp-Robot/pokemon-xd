@@ -2,15 +2,19 @@
 #define FIGHT_OUT_POKEMON_H
 
 #include <types.h>
+#include <fightAction.h>
+#include <fightPokemonRecord.h>
 #include <fightWaza.h>
 #include <itemFightItem.h>
+#include <joutai.h>
 
 // Deployed Pokemon record owned by the battle module.
-typedef struct FightPokemon FightPokemon;
 typedef struct FightOutPokemon FightOutPokemon;
 struct NullSequence;
 
-static const unsigned int FIGHT_OUT_POKEMON_MEET_ENEMY_MAX = 12;
+static const unsigned int FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_COUNT = 12;
+static const s16 FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_NONE = -1;
+static const unsigned int FIGHT_OUT_POKEMON_JOUTAI_COUNT = 52;
 static const unsigned int FIGHT_OUT_POKEMON_ZOKUSEI_MAX = 2;
 static const unsigned int FIGHT_OUT_POKEMON_ENEMY_MAX = 4;
 static const s16 FIGHT_OUT_POKEMON_IREKAE_TARGET_NONE = -1;
@@ -31,17 +35,25 @@ struct FightOutPokemon {
 #endif
     FightPokemon *mOriginalPokemon;
     FightPokemon *mCurrentPokemon;
-    u8 _008[0x640];
+    FightPokemon mFightPokemonHensinBuff;
+    _JOUTAI mFightoutJoutai[FIGHT_OUT_POKEMON_JOUTAI_COUNT];
     struct FIGHT_WAZA mFightWaza;
     struct FIGHT_WAZA mKeepFightWaza;
     FIGHT_ITEM mFightItem;
     struct NullSequence *mSequence;
-    u8 _7B0[5];
+    u8 mAbicntPhyAtk;
+    u8 mAbicntPhyDef;
+    u8 mAbicntSpeAtk;
+    u8 mAbicntSpeDef;
+    u8 mAbicntNimbleness;
     u8 mAbicntAverage;
-    u8 _7B6[6];
+    u8 mAbicntAvoid;
+    u8 mReservedBeforeHensin;
+    u16 mHensinMotoPkxId;
+    u16 mReservedAfterHensin;
     u16 mFightoutTurnCount;
-    u16 mMeetEnemyFightPokemonEntryId[FIGHT_OUT_POKEMON_MEET_ENEMY_MAX];
-    u8 _7D6[0x32];
+    s16 mMeetEnemyFightPokemonEntryId[FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_COUNT];
+    FIGHT_ACTION mFightActionBuff;
     u16 mZokuseiDataId[FIGHT_OUT_POKEMON_ZOKUSEI_MAX];
     u16 mTokuseiDataId;
     s32 mWazaMenuCur;
@@ -99,5 +111,63 @@ struct FightOutPokemon {
     s16 mIrekaeTargetEntryId;
     struct FightOutPokemonEnemy mEnemyAry[FIGHT_OUT_POKEMON_ENEMY_MAX];
 };
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+u8 fightOutPokemon_GetKonranMyselfAttackFlag(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetDamageSpeTargetId(FightOutPokemon *pokemon);
+s16 fightOutPokemon_GetDamageSpeValue(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetDamageAtkTargetId(FightOutPokemon *pokemon);
+s16 fightOutPokemon_GetDamageAtkValue(FightOutPokemon *pokemon);
+s32 *fightOutPokemon_GetWazaMenuCurPtr(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetTokuseiDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetZokuseiDataId(FightOutPokemon *pokemon, u8 index);
+FIGHT_ACTION *fightOutPokemon_GetFightActionBuffPtr(FightOutPokemon *pokemon);
+s16 fightOutPokemon_GetMeetEnemyFightPokemonEntryId(FightOutPokemon *pokemon, u8 index);
+u8 fightOutPokemon_GetSuccessCnt(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetStockItemDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetUsedItemDataId(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetNamakeFlag(FightOutPokemon *pokemon);
+FIGHT_WAZA *fightOutPokemon_GetKeepFightWazaPtr(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetOumuWazaDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetGamanDamageTargetId(FightOutPokemon *pokemon);
+s16 fightOutPokemon_GetGamanDamageValue(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetHitWazaZokuseiDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetHitWazaDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetLastReceiveWazaTargetDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetLastUseWazaDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetLastSelectWazaDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetSketchWazaDataId(FightOutPokemon *pokemon);
+struct NullSequence *fightOutPokemon_GetSequencePtr(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetFightoutTurnCount(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntAvoid(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntAverage(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntNimbleness(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntSpeDef(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntSpeAtk(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntPhyDef(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetAbicntPhyAtk(FightOutPokemon *pokemon);
+FIGHT_ITEM *fightOutPokemon_GetFightItemPtr(FightOutPokemon *pokemon);
+s32 fightOutPokemon_GetHitDamage(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetTargetId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetIryoku(FightOutPokemon *pokemon);
+s32 fightOutPokemon_GetDamage(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetIsHit(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetJoutaiDataId(FightOutPokemon *pokemon, u16 joutaiDataId);
+u8 fightOutPokemon_GetCritical(FightOutPokemon *pokemon);
+u8 fightOutPokemon_GetDamageValue(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetMotoWazaDataId(FightOutPokemon *pokemon);
+u16 fightOutPokemon_GetUseWazaDataId(FightOutPokemon *pokemon);
+FIGHT_WAZA *fightOutPokemon_GetFightWazaPtr(FightOutPokemon *pokemon);
+_JOUTAI *fightOutPokemon_GetFightoutJoutaiPtr(FightOutPokemon *pokemon, u16 index);
+FightPokemon *fightOutPokemon_GetFightPokemonHensinBuffPtr(FightOutPokemon *pokemon);
+FightPokemon *fightOutPokemon_GetFightPokemonPtr(FightOutPokemon *pokemon);
+FightPokemon *fightOutPokemon_GetMotoFightPokemonPtr(FightOutPokemon *pokemon);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

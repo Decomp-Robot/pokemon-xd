@@ -48,16 +48,16 @@ bool fightWazaCheckValid(FIGHT_WAZA *waza)
     if (waza == 0) {
         return 0;
     }
-    if ((u16)fightWaza_GetMotoWazaDataId(waza) == 0) {
+    if (fightWaza_GetMotoWazaDataId(waza) == 0) {
         return 0;
     }
-    if ((u16)fightWaza_GetMotoWazaDataId(waza) == WAZA_DATA_ID_NORMAL_END) {
+    if (fightWaza_GetMotoWazaDataId(waza) == WAZA_DATA_ID_NORMAL_END) {
         return 0;
     }
-    if ((u16)fightWaza_GetUseWazaDataId(waza) == 0) {
+    if (fightWaza_GetUseWazaDataId(waza) == 0) {
         return 0;
     }
-    if ((u16)fightWaza_GetUseWazaDataId(waza) == WAZA_DATA_ID_NORMAL_END) {
+    if (fightWaza_GetUseWazaDataId(waza) == WAZA_DATA_ID_NORMAL_END) {
         return 0;
     }
     return fightWaza_GetTargetDataId(waza) != 0;
