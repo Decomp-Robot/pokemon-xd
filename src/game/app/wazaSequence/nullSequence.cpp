@@ -2,6 +2,83 @@
 #include <new.h>
 #include <wazaSequence.h>
 
+void NullSequence::Remove(WazaSequence *waza)
+{
+    if (waza == NULL) {
+        return;
+    }
+
+    WazaSequence *next = waza->next;
+    WazaSequence *prev = waza->prev;
+
+    if (next != NULL) {
+        next->prev = prev;
+    }
+    if (prev != NULL) {
+        prev->next = next;
+    } else {
+        this->waza = next;
+    }
+}
+
+void NullSequence::Add(WazaSequence *waza)
+{
+    waza->next = this->waza;
+    if (this->waza != NULL) {
+        this->waza->prev = waza;
+    }
+    waza->prev = NULL;
+    waza->stage = this;
+    this->waza = waza;
+}
+
+WazaSequence *NullSequence::GetWaza(u16 sequence, u16 category) const
+{
+    WazaSequence *waza = this->waza;
+    while (waza != NULL) {
+        if (sequence == waza->sequence && category == waza->category) {
+            return waza;
+        }
+        waza = waza->next;
+    }
+    return waza;
+}
+
+bool NullSequence::IsActive() const
+{
+    WazaSequence *waza = this->waza;
+    while (waza != NULL) {
+        bool active = waza->playing && !waza->stopRequested;
+        if (active) {
+            return true;
+        }
+        waza = waza->next;
+    }
+    return false;
+}
+
+void NullSequence::Update(f32 delta)
+{
+    WazaSequence *next;
+    WazaSequence *waza = this->waza;
+    while (waza != NULL) {
+        next = waza->next;
+        bool active = waza->playing && !waza->stopRequested;
+        if (active) {
+            if (!waza->Update(delta)) {
+                waza->stopRequested = true;
+            }
+        }
+        waza = next;
+    }
+
+    waza = this->waza;
+    while (waza != NULL) {
+        waza->SetRenderCamera(this->renderCamera);
+        waza = waza->next;
+    }
+}
+
 // Stop and free every sequence still loaded on this stage.
 void NullSequence::FreeAllWaza()
 {

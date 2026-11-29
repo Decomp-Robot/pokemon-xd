@@ -3442,7 +3442,7 @@ game/app/wazaSequence/wazaSequenceSysMoves.cpp:
 	.sbss       start:0x804EB725 end:0x804EB728 skip
 
 game/app/wazaSequence/nullSequence.cpp:
-	.text       start:0x801D9FA8 end:0x801DA28C
+	.text       start:0x801D9DFC end:0x801DA28C
 	.data       start:0x804100C0 end:0x804100F0
 	.sdata2     start:0x804EE890 end:0x804EE898
 

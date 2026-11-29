@@ -49,6 +49,8 @@ public:
 
     SequenceEntry *GetEntryFromID(u8 id);
     bool IsImpactPoint(u8 variation);
+    bool Update(f32 delta);
+    void SetRenderCamera(_GScamera *camera);
 
     static bool Load(u8 *data, u32 group, u32 res);
     static void Unload(u8 *data);
