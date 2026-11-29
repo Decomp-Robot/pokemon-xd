@@ -2,6 +2,7 @@
 #include <GSmsg.h>
 #include <pokemonBios.h>
 #include <pokemonDataBios.h>
+#include <libc/memory.h>
 #include <relglobal.h>
 #include <types.h>
 #include <waza.h>
@@ -1796,5 +1797,105 @@ PokemonWaza *pokemonBiosGetPokemonWazaPtr(Pokemon *pokemon, u16 slot, bool)
         }
     }
     return &pokemon->mWaza[slot];
+}
+
+u32 pokemonBiosGetConditionAmari(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mConditionAmari;
+}
+
+u8 pokemonBiosGetLevel(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mLevel;
+}
+
+u32 pokemonBiosGetExp(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mExp;
+}
+
+u16 *pokemonBiosGetNicknameOrgPtr(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mOriginalNickname;
+}
+
+u16 *pokemon_GetNickname(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mNickname;
+}
+
+u16 *pokemonBiosGetCatchTrainerNamePtr(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mTrainerName;
+}
+
+u32 pokemonBiosGetCatchTrainerRnd(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mCatchTrainerRnd;
+}
+
+u8 pokemonBiosGetCatchTrainerSex(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mCatchTrainerSex;
+}
+
+u8 pokemonBiosGetCatchBallId(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mCatchBallId;
+}
+
+u8 pokemonBiosGetCatchLevel(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mCatchLevel;
+}
+
+u16 pokemonBiosGetCatchFloorId(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mCatchFloorId;
+}
+
+GamedataAttest *pokemonBiosGetAttest(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return &pokemon->mAttest;
+}
+
+u32 pokemonBiosGetRnd(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mPersonality;
+}
+
+u16 pokemonBiosGetPokemonDataId(Pokemon *pokemon)
+{
+    if (pokemon == 0) return 0;
+    return pokemon->mPokemonDataId;
+}
+
+void pokemonWazaBiosCopy(PokemonWaza *destination, PokemonWaza *source)
+{
+    if (destination == 0) return;
+    if (source == 0) return;
+    destination->dataId = source->dataId;
+    destination->pp = source->pp;
+    destination->ppCount = source->ppCount;
+}
+
+void pokemonBiosCopy(Pokemon *dst, const Pokemon *src)
+{
+    if (dst == 0) return;
+    if (src == 0) return;
+    memcpy(dst, src, sizeof(Pokemon));
 }
 }
