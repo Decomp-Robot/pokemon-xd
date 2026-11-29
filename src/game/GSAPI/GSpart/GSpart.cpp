@@ -314,7 +314,7 @@ s32 GSpartGetMaterialCount(GSpart *part)
     return count;
 }
 
-void *GSpartGetMaterial(GSpart *part, s32 materialIndex)
+GSmaterial *GSpartGetMaterial(GSpart *part, s32 materialIndex)
 {
     _HSD_DObj *dobj;
     _HSD_MObj *hsdMaterial;

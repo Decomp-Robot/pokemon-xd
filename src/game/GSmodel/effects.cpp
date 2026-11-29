@@ -262,7 +262,7 @@ extern "C" void GSmodelCreateDistortion(_GSmodel *model, u16 part, u8 material,
 {
     GSgfxLayer *layer;
     GSpart *partHandle;
-    void *mat;
+    GSmaterial *mat;
     _HSD_PObj *distortionPrimitive;
     _HSD_JObj *joint;
     _HSD_VtxDescList *vtx;

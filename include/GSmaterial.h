@@ -37,7 +37,26 @@ enum GSmaterialExtension {
     GS_MATERIAL_EXT_ALL = 0xFFFF
 };
 
-extern "C" void *GSmaterialGetTexture(void *material, void *tex);
+enum GSmaterialEnvMapMode {
+    GS_MATERIAL_ENV_MODE_REFLECTION,
+    GS_MATERIAL_ENV_MODE_GRADATION,
+    GS_MATERIAL_ENV_MODE_BACKLIGHT
+};
+
+enum GSmaterialEnvMapType {
+    GS_MATERIAL_ENV_MAP_MODULATE,
+    GS_MATERIAL_ENV_MAP_BLEND
+};
+
+enum GSmaterialRenderFlag {
+    GS_MATERIAL_RENDER_CONSTANT = 0x1,
+    GS_MATERIAL_RENDER_VERTEX = 0x2,
+    GS_MATERIAL_RENDER_DIFFUSE = 0x4,
+    GS_MATERIAL_RENDER_SPECULAR = 0x8,
+    GS_MATERIAL_RENDER_XLU = 0x10,
+    GS_MATERIAL_RENDER_ALPHA_MATERIAL = 0x20,
+    GS_MATERIAL_RENDER_ALPHA_VERTEX = 0x40
+};
 
 extern "C" {
 void GSmaterialResetPEdescr(GSmaterial *material);
@@ -49,6 +68,7 @@ void GSmaterialResetFlags(GSmaterial *material);
 u32 GSmaterialGetFlags(GSmaterial *material);
 void GSmaterialSetFlags(GSmaterial *material, u32 flags);
 void GSmaterialResetTexture(GSmaterial *material);
+void GSmaterialGetTexture(GSmaterial *material, GStexture *texture);
 void GSmaterialSetTexture(GSmaterial *material, GStexture *texture);
 void GSmaterialGetModulate(GSmaterial *material, GScolor *color);
 void GSmaterialSetModulate(GSmaterial *material, GScolor *color);
@@ -59,6 +79,7 @@ void GSmaterialSetEnvMapBlendValue(GSmaterial *material, f32 blend);
 void GSmaterialDisableExtension(GSmaterial *material, u32 extension);
 void GSmaterialEnableExtension(GSmaterial *material, u32 extension);
 u16 GSmaterialGetEnabledExtensions(GSmaterial *material);
+void GSmaterialInit(void);
 }
 
 #endif

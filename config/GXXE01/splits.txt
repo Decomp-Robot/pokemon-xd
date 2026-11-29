@@ -2128,7 +2128,10 @@ game/GSlight.cpp:
 	.sdata2     start:0x804ED358 end:0x804ED388
 
 game/GSAPI/GSmaterial/GSmaterial.cpp:
-	.text       start:0x800EEEB4 end:0x800EEF28
+	.text       start:0x800EEC3C end:0x800EF95C
+	.rodata     start:0x802ECF90 end:0x802ED068
+	.data       start:0x803D4F78 end:0x803D5028
+	.sdata2     start:0x804ED388 end:0x804ED398
 
 game/GSmtx.cpp:
 	.text       start:0x800EF95C end:0x800EF9F8
