@@ -635,10 +635,10 @@ void GSgfxRenderModuleRegister(u8 priority, GSgfxRenderModule *module, void *arg
 static inline void cameraLayerViewport(GSgfxLayer *layer, f32 left, f32 top,
                                       f32 centreX, f32 centreY)
 {
-    layer->mProjectionState.mViewportLeft = left;
-    layer->mProjectionState.mViewportTop = top;
-    layer->mProjectionState.mViewportCentreX = centreX;
-    layer->mProjectionState.mViewportCentreY = centreY;
+    layer->mRenderState.mProjectionState.mViewportLeft = left;
+    layer->mRenderState.mProjectionState.mViewportTop = top;
+    layer->mRenderState.mProjectionState.mViewportCentreX = centreX;
+    layer->mRenderState.mProjectionState.mViewportCentreY = centreY;
     layer->mPassState[0].mGroupBFlags |= 0x10;
     layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
     layer->mPassState[1].mGroupBFlags |= 0x10;
@@ -656,10 +656,10 @@ static inline void cameraLayerScissorDirty(GSgfxLayer *layer)
 static inline void cameraLayerScissor(GSgfxLayer *layer, u16 left, u16 top,
                                      u16 width, u16 height)
 {
-    layer->mProjectionState.mScissorLeft = left;
-    layer->mProjectionState.mScissorTop = top;
-    layer->mProjectionState.mScissorWidth = width;
-    layer->mProjectionState.mScissorHeight = height;
+    layer->mRenderState.mProjectionState.mScissorLeft = left;
+    layer->mRenderState.mProjectionState.mScissorTop = top;
+    layer->mRenderState.mProjectionState.mScissorWidth = width;
+    layer->mRenderState.mProjectionState.mScissorHeight = height;
     cameraLayerScissorDirty(layer);
 }
 
@@ -696,10 +696,10 @@ void _cameraLoadClipping(_GScamera *camera, GSgfxLayer *layer)
             cameraGetScissor(camera->mCObj, &left, &right, &top, &bottom);
             cameraLayerScissor(layer, left, top, right - left, bottom - top);
         } else {
-            layer->mProjectionState.mScissorLeft = 0;
-            layer->mProjectionState.mScissorTop = 0;
-            GSgfxVideoGetEFBSize(&layer->mProjectionState.mScissorWidth,
-                                &layer->mProjectionState.mScissorHeight);
+            layer->mRenderState.mProjectionState.mScissorLeft = 0;
+            layer->mRenderState.mProjectionState.mScissorTop = 0;
+            GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
+                                &layer->mRenderState.mProjectionState.mScissorHeight);
             cameraLayerScissorDirty(layer);
         }
     }

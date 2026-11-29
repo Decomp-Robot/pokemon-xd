@@ -145,7 +145,7 @@ void GSgfxLayer::EffectTextureCopy(GStexture *texture, bool enableCopy, u8 *copy
         mPassState[1].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
     }
-    mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE | 0x20000000;
+    mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE | GSGFX_RENDER_FLAG_REFRESH_PE_CONTROL;
 }
 
 void GSgfxLayer::EffectScreenClear(bool color, bool alpha, bool depth)
@@ -229,7 +229,7 @@ void GSgfxLayer::EffectDistortion()
     indTexOrder(0, 0, 1);
     indTexCoordScale(0, 0, 0);
     tunitIndTexMtx(GS_GFX_IND_MTX0, mDistortionMatrix, mDistortionScale);
-    tunitIndirect(0, GS_GFX_INDIRECT_WARP, 0, 0, 0, GS_GFX_IND_MTX0);
+    tunitIndirect(0, GSGFX_INDIRECT_WARP, 0, 0, 0, GS_GFX_IND_MTX0);
     tunitMapping(0, 0, 0, GSGFX_TUNIT_NO_TEXTURE);
     tunitColorOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO,
                  GSGFX_TUNIT_SCALE_ONE, false, GSGFX_TUNIT_REG_PREV);
@@ -260,7 +260,7 @@ void GSgfxLayer::EffectDistortion()
     endSurface();
 
     indTexCount(0);
-    mTevIndirectOperation0 = GS_GFX_INDIRECT_DIRECT;
+    mTevIndirectOps[0].mKind = GSGFX_INDIRECT_DIRECT;
     mPassState[0].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
     mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
     mPassState[1].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;

@@ -4178,6 +4178,11 @@ game/GSAPI/GSgfx/dl.cpp:
 	.sdata      start:0x804E86F0 end:0x804E86F8
 	.sbss       start:0x804EBD58 end:0x804EBD60
 
+game/GSAPI/GSgfx/layerState.cpp:
+	.text       start:0x802B36C0 end:0x802B5AFC
+	.sbss       start:0x804EBD60 end:0x804EBD68
+	.sdata2     start:0x804EFB48 end:0x804EFB4C
+
 game/GSAPI/GSgfx/matrixStack.cpp:
 	.text       start:0x802B5AFC end:0x802B5CB4
 

@@ -36,10 +36,10 @@ static inline void modelLayerViewport(GSgfxLayer *layer, f32 viewportLeft, f32 v
         viewportHeight = height >> 1;
         halfHeight = __OSu16tof32(&viewportHeight);
     }
-    layer->mProjectionState.mViewportLeft = viewportLeft;
-    layer->mProjectionState.mViewportTop = viewportTop;
-    layer->mProjectionState.mViewportCentreX = halfWidth;
-    layer->mProjectionState.mViewportCentreY = halfHeight;
+    layer->mRenderState.mProjectionState.mViewportLeft = viewportLeft;
+    layer->mRenderState.mProjectionState.mViewportTop = viewportTop;
+    layer->mRenderState.mProjectionState.mViewportCentreX = halfWidth;
+    layer->mRenderState.mProjectionState.mViewportCentreY = halfHeight;
     layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
     layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
     layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
@@ -52,7 +52,7 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
     u8 layerID = (u8)layer->mLayerID;
 
     if (modelLoading == 1) {
-        layer->mRenderFlags |= GSGFX_RENDER_FLAG_ZDRAW_BANK;
+        layer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_VERTEX_CACHE;
         layer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE;
         modelLoading = 0;
     }
@@ -63,10 +63,10 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
 
         modelLayerViewport(layer, 0.0f, 0.0f, 320.0f, 240.0f,
                            pass == GSGFX_LAYER_PASS_OPAQUE);
-        layer->mProjectionState.mScissorLeft = 0;
-        layer->mProjectionState.mScissorTop = 0;
-        GSgfxVideoGetEFBSize(&layer->mProjectionState.mScissorWidth,
-                             &layer->mProjectionState.mScissorHeight);
+        layer->mRenderState.mProjectionState.mScissorLeft = 0;
+        layer->mRenderState.mProjectionState.mScissorTop = 0;
+        GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
+                             &layer->mRenderState.mProjectionState.mScissorHeight);
         layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
         layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
@@ -152,7 +152,7 @@ void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
     if (camera == 0) camera = GScameraGetActiveCamera();
     if (camera != 0 && camera->mCObj != 0) {
         GScameraLoadProjection(camera, layer);
-        layer->mClipMode = GSGFX_CLIP_ENABLED;
+        layer->mRenderState.mClipMode = GSGFX_CLIP_ENABLED;
         for (s32 i = 0; i < 2; ++i) {
             layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CLIP;
             layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;

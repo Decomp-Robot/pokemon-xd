@@ -8,18 +8,18 @@ static inline void setTevIndirect(GXTevStageID tevStage, GXIndTexStageID indStag
                                   GXIndTexBiasSel bias, GXIndTexMtxID matrix, GXIndTexWrap wrapS,
                                   GXIndTexWrap wrapT, GXBool addPrev, GXBool utcLod, GXIndTexAlphaSel alpha)
 {
-    gsgfxState->tevInd[tevStage].indStage = indStage;
-    gsgfxState->tevInd[tevStage].format = format;
-    gsgfxState->tevInd[tevStage].bias = bias;
-    gsgfxState->tevInd[tevStage].alpha = alpha;
-    gsgfxState->tevInd[tevStage].matrix = matrix;
-    gsgfxState->tevInd[tevStage].wrapS = wrapS;
-    gsgfxState->tevInd[tevStage].wrapT = wrapT;
-    gsgfxState->tevInd[tevStage].utcLod = utcLod;
-    gsgfxState->tevInd[tevStage].addPrev = addPrev;
+    gsgfxState->gx.bpTevIndirect[tevStage].indStage = indStage;
+    gsgfxState->gx.bpTevIndirect[tevStage].format = format;
+    gsgfxState->gx.bpTevIndirect[tevStage].bias = bias;
+    gsgfxState->gx.bpTevIndirect[tevStage].alpha = alpha;
+    gsgfxState->gx.bpTevIndirect[tevStage].matrix = matrix;
+    gsgfxState->gx.bpTevIndirect[tevStage].wrapS = wrapS;
+    gsgfxState->gx.bpTevIndirect[tevStage].wrapT = wrapT;
+    gsgfxState->gx.bpTevIndirect[tevStage].utcLod = utcLod;
+    gsgfxState->gx.bpTevIndirect[tevStage].addPrev = addPrev;
 
-    gsgfxState->tevIndirectDirty |= 1u << tevStage;
-    gsgfxState->stageType[tevStage] = GSGFX_TEV_STAGE_INDIRECT;
+    gsgfxState->gx.tevIndirectDirty |= 1u << tevStage;
+    gsgfxState->gx.tevIndirectMode[tevStage] = GSGFX_TEV_MODE_INDIRECT;
 }
 
 extern "C" void GSgfx_GCWriteFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ)
@@ -75,23 +75,23 @@ extern "C" void GSgfx_GCWriteFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ
         u32 aBits = *(u32 *)&a;
         u32 cBits = *(u32 *)&c;
 
-        gsgfxState->fogRegisters.a.coefficient = aBits >> coefficientShift;
-        gsgfxState->fogRegisters.b.mantissa = bMantissa;
-        gsgfxState->fogRegisters.bShift.shift = bShift;
-        gsgfxState->fogRegisters.c.coefficient = cBits >> coefficientShift;
-        gsgfxState->fogRegisters.c.projection = projection;
+        gsgfxState->gx.fogRegisters.a.coefficient = aBits >> coefficientShift;
+        gsgfxState->gx.fogRegisters.b.mantissa = bMantissa;
+        gsgfxState->gx.fogRegisters.bShift.shift = bShift;
+        gsgfxState->gx.fogRegisters.c.coefficient = cBits >> coefficientShift;
+        gsgfxState->gx.fogRegisters.c.projection = projection;
 
-        gsgfxState->bpDirty |= GSGFX_BP_DIRTY_FOG_COEFFICIENTS;
+        gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_FOG_COEFFICIENTS;
     }
 
-    gsgfxState->fogRegisters.c.function = function;
-    gsgfxState->bpDirty |= GSGFX_BP_DIRTY_FOG_CONTROL;
+    gsgfxState->gx.fogRegisters.c.function = function;
+    gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_FOG_CONTROL;
 
-    gsgfxState->fogType = type;
-    gsgfxState->fogStartZ = startZ;
-    gsgfxState->fogEndZ = endZ;
-    gsgfxState->fogNearZ = nearZ;
-    gsgfxState->fogFarZ = farZ;
+    gsgfxState->gx.fogType = type;
+    gsgfxState->gx.fogStartZ = startZ;
+    gsgfxState->gx.fogEndZ = endZ;
+    gsgfxState->gx.fogNearZ = nearZ;
+    gsgfxState->gx.fogFarZ = farZ;
 }
 
 static inline GXTevStageID offsetTevStage(GXTevStageID stage, int offset)

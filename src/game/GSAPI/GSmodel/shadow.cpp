@@ -381,7 +381,7 @@ void modelShadowRender(GSgfxLayer *layer)
     }
 
     layer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE;
-    layer->mRenderFlags |= GSGFX_RENDER_FLAG_TEXTURE_COPY_DONE;
+    layer->mRenderFlags |= GSGFX_RENDER_FLAG_REFRESH_PE_CONTROL;
 }
 
 static inline s32 _modelShadowFindCaster(ModelShadowReceiver *receiver, _GSmodel *model)

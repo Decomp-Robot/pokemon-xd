@@ -299,7 +299,7 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
     u32 profile = GSgfxPerfbarCPUEntry(GS_PARTICLE_PROFILE_TAG);
 
     if (GSparticleZDrawPendingBank != 0) {
-        layer->mRenderFlags |= GSGFX_RENDER_FLAG_ZDRAW_BANK;
+        layer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_VERTEX_CACHE;
         GSparticleZDrawPendingBank = 0;
     }
     if (GSparticleZDrawPendingGenerator != 0) {
@@ -316,14 +316,14 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         if (pass == GSGFX_LAYER_PASS_XLU && psDispHasRenderData(group) == 1) {
             bool rendered = false;
 
-            layer->mClipMode = GS_GFX_CLIP_ENABLED;
+            layer->mRenderState.mClipMode = GS_GFX_CLIP_ENABLED;
             layer->mPassState[0].mGroupBFlags |= GSGFX_PASS_GROUP_B_PARTICLES;
             layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
             layer->mPassState[1].mGroupBFlags |= GSGFX_PASS_GROUP_B_PARTICLES;
             layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
             GScameraLoadProjection(camera, layer);
             layer->FlushState();
-            psDispSetProjection(&layer->mProjectionState.mType);
+            psDispSetProjection(&layer->mRenderState.mProjectionState.mType);
             psSetBillboardCamera(camera->mCObj);
             psDispParticles(group, GS_PARTICLE_DISP_MODE_Z, 0);
             psDispParticles(group, GS_PARTICLE_DISP_MODE_PLAIN, 0);
@@ -335,14 +335,14 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
                 rendered = true;
                 GScameraLoadProjection(cam, layer);
                 layer->FlushState();
-                psDispSetProjection(&layer->mProjectionState.mType);
+                psDispSetProjection(&layer->mRenderState.mProjectionState.mType);
                 psSetBillboardCamera(cam->mCObj);
                 psDispParticles(group, GS_PARTICLE_DISP_MODE_Z, cam);
                 psDispParticles(group, GS_PARTICLE_DISP_MODE_PLAIN, cam);
                 layer->InvalidateState();
             }
-            layer->mTexCoordLineOffset0 = 0;
-            layer->mTexCoordPointOffset0 = 0;
+            layer->mRenderState.mTexCoordLineOffset0 = 0;
+            layer->mRenderState.mTexCoordPointOffset0 = 0;
             layer->mPassState[0].mGroupAFlags |= GSGFX_PASS_GROUP_A_PARTICLES;
             layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
             layer->mPassState[1].mGroupAFlags |= GSGFX_PASS_GROUP_A_PARTICLES;

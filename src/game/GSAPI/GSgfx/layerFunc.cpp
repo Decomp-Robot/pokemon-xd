@@ -43,33 +43,33 @@ void GSgfxLayer::tunitIndTexMtx(GSgfxIndTexMtxID id, f32 (*matrix)[3], signed ch
 void GSgfxLayer::tgenFunc(u8 texGen, GSgfxTgenFunc func, GSgfxTgenSrc src,
                          GSmtx *textureMatrix, bool normalize, GSmtx *postMatrix)
 {
-    mTexGen[texGen].mFunction = func;
-    mTexGen[texGen].mSource = src;
-    mTexGen[texGen].mNormalize = normalize;
-    mTexGen[texGen].mFlags = 0;
+    mRenderState.mTexGen[texGen].mFunction = func;
+    mRenderState.mTexGen[texGen].mSource = src;
+    mRenderState.mTexGen[texGen].mNormalize = normalize;
+    mRenderState.mTexGen[texGen].mFlags = 0;
     u8 loadMatrix = 0;
     if (textureMatrix == 0) {
-        mTexGen[texGen].mMatrix = GX_IDENTITY;
+        mRenderState.mTexGen[texGen].mMatrix = GX_IDENTITY;
     } else {
-        mTexGen[texGen].mMatrix = GX_TEXMTX0 + texGen * 3;
+        mRenderState.mTexGen[texGen].mMatrix = GX_TEXMTX0 + texGen * 3;
         loadMatrix = 1;
     }
     if (postMatrix == 0) {
-        mTexGen[texGen].mPostMatrix = GX_PTIDENTITY;
+        mRenderState.mTexGen[texGen].mPostMatrix = GX_PTIDENTITY;
     } else {
-        mTexGen[texGen].mPostMatrix = GX_PTTEXMTX0 + texGen * 3;
+        mRenderState.mTexGen[texGen].mPostMatrix = GX_PTTEXMTX0 + texGen * 3;
         loadMatrix = 1;
     }
     if (loadMatrix == 1) {
         SetupFifo();
         if (textureMatrix != 0) {
             if (func == GS_GFX_TGEN_MTX2X4)
-                GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mMatrix, GX_MTX2x4);
+                GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mMatrix, GX_MTX2x4);
             else
-                GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mMatrix, GX_MTX3x4);
+                GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mMatrix, GX_MTX3x4);
         }
         if (postMatrix != 0)
-            GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mPostMatrix, GX_MTX3x4);
+            GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mPostMatrix, GX_MTX3x4);
         GSgfxLayerPass pass = mCurrentPass;
         GSgfxLayerPass otherPass = (GSgfxLayerPass)!pass;
         if (mDrawPasses[otherPass].mFifoBuffer != 0) {
@@ -77,12 +77,12 @@ void GSgfxLayer::tgenFunc(u8 texGen, GSgfxTgenFunc func, GSgfxTgenSrc src,
             SetupFifo();
             if (textureMatrix != 0) {
                 if (func == GS_GFX_TGEN_MTX2X4)
-                    GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mMatrix, GX_MTX2x4);
+                    GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mMatrix, GX_MTX2x4);
                 else
-                    GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mMatrix, GX_MTX3x4);
+                    GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mMatrix, GX_MTX3x4);
             }
             if (postMatrix != 0)
-                GXLoadTexMtxImm(textureMatrix->sdk(), mTexGen[texGen].mPostMatrix, GX_MTX3x4);
+                GXLoadTexMtxImm(textureMatrix->sdk(), mRenderState.mTexGen[texGen].mPostMatrix, GX_MTX3x4);
             SetRenderPass(pass);
             SetupFifo();
         }

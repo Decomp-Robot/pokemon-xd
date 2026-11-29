@@ -30,10 +30,10 @@ void spriteClearScissor(s32 layerID)
     _TargetLayer = GSgfxLayerFindByID((GSgfxLayerID)layerID);
     GSgfxLayer *layer = _TargetLayer;
     if (layer) {
-        layer->mProjectionState.mScissorLeft = 0;
-        layer->mProjectionState.mScissorTop = 0;
-        GSgfxVideoGetEFBSize(&layer->mProjectionState.mScissorWidth,
-                             &layer->mProjectionState.mScissorHeight);
+        layer->mRenderState.mProjectionState.mScissorLeft = 0;
+        layer->mRenderState.mProjectionState.mScissorTop = 0;
+        GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
+                             &layer->mRenderState.mProjectionState.mScissorHeight);
         layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
         layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
@@ -61,10 +61,10 @@ void spriteSetScissor(s32 layerID, s32 x, s32 y, s32 width, s32 height)
         if (y < 0) y = 0;
         if (width < 0) width = 0;
         if (height < 0) height = 0;
-        layer->mProjectionState.mScissorLeft = x;
-        layer->mProjectionState.mScissorTop = y;
-        layer->mProjectionState.mScissorWidth = width;
-        layer->mProjectionState.mScissorHeight = height;
+        layer->mRenderState.mProjectionState.mScissorLeft = x;
+        layer->mRenderState.mProjectionState.mScissorTop = y;
+        layer->mRenderState.mProjectionState.mScissorWidth = width;
+        layer->mRenderState.mProjectionState.mScissorHeight = height;
         layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
         layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;

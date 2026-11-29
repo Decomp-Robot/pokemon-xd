@@ -36,7 +36,7 @@ void THPGXYuv2RgbSetup(void)
     thpLayer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE;
     thpLayer->tunitCount(4);
 
-    thpLayer->tunitMapping(0, 1, 1, GS_GFX_COLOR_CHANNEL_NULL);
+    thpLayer->tunitMapping(0, 1, 1, GX_COLOR_NULL);
     thpLayer->tunitColorArg(0, GSGFX_TUNIT_C_ZERO, GSGFX_TUNIT_C_TEXC, GSGFX_TUNIT_C_KONST, GSGFX_TUNIT_C_C0);
     thpLayer->tunitColorOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, false, GSGFX_TUNIT_REG_PREV);
     thpLayer->tunitAlphaArg(0, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_TEXA, GSGFX_TUNIT_A_KONST, GSGFX_TUNIT_A_A0);
@@ -44,7 +44,7 @@ void THPGXYuv2RgbSetup(void)
     thpLayer->tunitKRegSel(0, GSGFX_KREG0);
     thpLayer->tunitSwapMode(0, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
-    thpLayer->tunitMapping(1, 1, 2, GS_GFX_COLOR_CHANNEL_NULL);
+    thpLayer->tunitMapping(1, 1, 2, GX_COLOR_NULL);
     thpLayer->tunitColorArg(1, GSGFX_TUNIT_C_ZERO, GSGFX_TUNIT_C_TEXC, GSGFX_TUNIT_C_KONST, GSGFX_TUNIT_C_PREV);
     thpLayer->tunitColorOp(1, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_TWO, false, GSGFX_TUNIT_REG_PREV);
     thpLayer->tunitAlphaArg(1, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_TEXA, GSGFX_TUNIT_A_KONST, GSGFX_TUNIT_A_PREV);
@@ -52,14 +52,14 @@ void THPGXYuv2RgbSetup(void)
     thpLayer->tunitKRegSel(1, GSGFX_KREG1);
     thpLayer->tunitSwapMode(1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
-    thpLayer->tunitMapping(2, 0, 0, GS_GFX_COLOR_CHANNEL_NULL);
+    thpLayer->tunitMapping(2, 0, 0, GX_COLOR_NULL);
     thpLayer->tunitColorArg(2, GSGFX_TUNIT_C_ZERO, GSGFX_TUNIT_C_TEXC, GSGFX_TUNIT_C_ONE, GSGFX_TUNIT_C_PREV);
     thpLayer->tunitColorOp(2, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
     thpLayer->tunitAlphaArg(2, GSGFX_TUNIT_A_TEXA, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_PREV);
     thpLayer->tunitAlphaOp(2, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
     thpLayer->tunitSwapMode(2, GX_TEV_SWAP0, GX_TEV_SWAP0);
 
-    thpLayer->tunitMapping(3, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE, GS_GFX_COLOR_CHANNEL_NULL);
+    thpLayer->tunitMapping(3, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE, GX_COLOR_NULL);
     thpLayer->tunitColorArg(3, GSGFX_TUNIT_C_APREV, GSGFX_TUNIT_C_PREV, GSGFX_TUNIT_C_KONST, GSGFX_TUNIT_C_ZERO);
     thpLayer->tunitColorOp(3, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
     thpLayer->tunitAlphaArg(3, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_ZERO, GSGFX_TUNIT_A_ZERO);

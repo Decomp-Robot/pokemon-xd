@@ -16,6 +16,11 @@ enum GSgfxGPUMode {
     GSGFX_GPU_MODE_BUFFERED = 2
 };
 
+enum GSgfxTevMode {
+    GSGFX_TEV_MODE_DIRECT = 1,
+    GSGFX_TEV_MODE_INDIRECT
+};
+
 struct GSgfx_GCFifoObj {
     u8 *base;
     u8 *top;
@@ -48,9 +53,58 @@ enum GSgfxRenderPhase {
 };
 
 enum GSgfxBPDirtyFlag {
+    GSGFX_BP_DIRTY_Z_MODE = 0x2,
+    GSGFX_BP_DIRTY_BLEND = 0x4,
+    GSGFX_BP_DIRTY_DEST_ALPHA = 0x8,
+    GSGFX_BP_DIRTY_PE_CONTROL = 0x10,
+    GSGFX_BP_DIRTY_MATRIX_INDEX_A = 0x40,
+    GSGFX_BP_DIRTY_ALPHA_COMPARE = 0x100,
+    GSGFX_BP_DIRTY_IND_ORDER = 0x2000,
+    GSGFX_BP_DIRTY_SCISSOR = 0x4000,
     GSGFX_BP_DIRTY_FOG_COEFFICIENTS = 0x8000,
-    GSGFX_BP_DIRTY_FOG_CONTROL = 0x10000
+    GSGFX_BP_DIRTY_FOG_CONTROL = 0x10000,
+    GSGFX_BP_DIRTY_FOG_RANGE_CENTER = 0x20000,
+    GSGFX_BP_DIRTY_FOG_RANGE = 0x40000,
+    GSGFX_BP_DIRTY_FOG_COEFFS = 0x80000,
+    GSGFX_BP_DIRTY_INDIRECT_MASK = 0x800,
+    GSGFX_BP_DIRTY_LINE_POINT_SIZE = 0x400,
+    GSGFX_BP_DIRTY_GEN_MODE = 0x1,
+    GSGFX_BP_DIRTY_CHANNEL_COUNT = 0x1000000,
+    GSGFX_BP_DIRTY_TEXGEN_COUNT = 0x2000000,
+    GSGFX_BP_DIRTY_CLIP_MODE = 0x4000000
 };
+
+struct BPBlend { u32 : 19, logic : 1, subtract : 1, src : 3, dst : 3, alphaUpdate : 1, colorUpdate : 1, dither : 1, logicEnable : 1, blendEnable : 1; };
+struct BPScissor { u32 : 8, x : 12, y : 12; };
+struct BPTevOrder { u32 : 10, oddColor : 3, oddEnable : 1, oddCoord : 3, oddMap : 3, : 2, evenColor : 3, evenEnable : 1, evenCoord : 3, evenMap : 3; };
+struct BPIndOrder { u32 : 8, coord3 : 3, map3 : 3, coord2 : 3, map2 : 3, coord1 : 3, map1 : 3, coord0 : 3, map0 : 3; };
+struct BPIndScale { u32 : 16, oddT : 4, oddS : 4, evenT : 4, evenS : 4; };
+struct BPAlphaCompare { u32 : 8, op : 2, comp1 : 3, comp0 : 3, ref1 : 8, ref0 : 8; };
+struct BPKSel { u32 : 8, alphaOdd : 5, colorOdd : 5, alphaEven : 5, colorEven : 5, swap1 : 2, swap0 : 2; };
+struct BPTevColorEnv { u32 : 8, dest : 2, scale : 2, clamp : 1, op : 1, bias : 2, a : 4, b : 4, c : 4, d : 4; };
+struct BPTevAlphaEnv { u32 : 8, dest : 2, scale : 2, clamp : 1, op : 1, bias : 2, a : 3, b : 3, c : 3, d : 3, textureSwap : 2, rasterSwap : 2; };
+struct BPKColorPair { u32 : 9, high : 11, : 1, low : 11; };
+struct BPFogRange { u32 : 21, enable : 1, center : 10; };
+struct BPFogRangePair { u32 : 8, odd : 12, even : 12; };
+struct BPTevIndirect { u32 : 11, addPrev : 1, utcLod : 1, wrapT : 3, wrapS : 3, matrix : 4, alpha : 2, bias : 3, format : 2, indStage : 2; };
+struct BPGenMode { u32 : 12, coplanar : 1, indStageCount : 3, cull : 2, tevStageCount : 4, : 4, channelCount : 2, texGenCount : 4; };
+struct BPZMode { u32 : 27, updateEnable : 1, compareFunc : 3, compareEnable : 1; };
+struct BPDestinationAlpha { u32 : 23, enable : 1, alpha : 8; };
+struct BPPEControl { u32 : 25, zCompBeforeTexture : 1, : 6; };
+struct BPCoordScale { u32 : 12, pointOffset : 1, lineOffset : 1, : 18; };
+struct BPLinePointSize { u32 : 10, pointOffset : 3, lineOffset : 3, pointSize : 8, lineWidth : 8; };
+struct GSgfxCPMatrixIndexA {
+    u32 : 2, tex3 : 6, tex2 : 6, tex1 : 6, tex0 : 6, positionNormal : 6;
+};
+
+struct TevColorInputs { GXTevColorArg a, b, c, d; };
+struct TevAlphaInputs { GXTevAlphaArg a, b, c, d; };
+struct ColorShadow { u8 invalid; GXColor color; };
+struct ChanCtrlShadow { GXBool enable; GXColorSrc amb, mat; s32 lights; GXDiffuseFn diffuse; GXAttnFn atten; };
+struct TevSwapShadow { GXTevColorChan r, g, b, a; };
+struct TevOrderShadow { GXTexCoordID coord; GXTexMapID map; GXChannelID color; };
+struct IndScaleShadow { GXIndTexScale s, t; };
+struct TevOpShadow { GXTevOp op; GXTevBias bias; GXTevScale scale; GXBool clamp; GXTevRegID dest; };
 
 struct GSgfxFogRegisters {
     struct {
@@ -74,43 +128,77 @@ struct GSgfxFogRegisters {
     } c;
 };
 
-struct GSgfxTevIndirectRegister {
-    u32 id : 8;
-    u32 unused : 3;
-    u32 addPrev : 1;
-    u32 utcLod : 1;
-    u32 wrapT : 3;
-    u32 wrapS : 3;
-    u32 matrix : 4;
-    u32 alpha : 2;
-    u32 bias : 3;
-    u32 format : 2;
-    u32 indStage : 2;
-};
-
-enum GSgfxTevStageType {
-    GSGFX_TEV_STAGE_DIRECT = 1,
-    GSGFX_TEV_STAGE_INDIRECT,
-    GSGFX_TEV_STAGE_INVALID = 254
-};
-
-struct GSgfxState {
-    u32 bpDirty;
-    u8 reserved0[40];
-    u32 tevIndirectDirty;
-    u8 reserved1[692];
+struct GSgfxGXState {
+    u32 bpDirty, tevOrderDirty, indScaleDirty, texCoordDirty;
+    u8 reserved0[8];
+    u32 kselDirty, tevColorDirty, tevAlphaDirty;
+    u8 reserved1[4];
+    u32 kColorDirty, tevIndirectDirty;
+    BPGenMode bpGenMode;
+    BPZMode bpZMode;
+    BPBlend bpBlend;
+    BPDestinationAlpha bpDestinationAlpha;
+    BPPEControl bpPEControl;
+    u8 reserved2[8];
+    BPScissor bpScissorTL, bpScissorBR;
+    u8 reserved3[4];
+    BPTevOrder bpTevOrder[8];
+    BPIndOrder bpIndOrder;
+    BPIndScale bpIndScale[2];
+    u8 reserved4[296];
+    BPCoordScale bpTexCoordScaleS[8], bpTexCoordScaleT[8];
+    BPLinePointSize bpLinePointSize;
+    GSgfxCPMatrixIndexA cpMatrixIndexA;
+    u32 cpMatrixIndexB;
+    BPAlphaCompare bpAlphaCompare;
+    u8 reserved5[8];
+    BPKSel bpKSel[8];
+    BPTevColorEnv bpTevColor[16];
+    BPTevAlphaEnv bpTevAlpha[16];
+    u8 reserved6[32];
+    BPKColorPair bpKColorRA[4], bpKColorBG[4];
     GSgfxFogRegisters fogRegisters;
-    u8 reserved2[28];
-    GSgfxTevIndirectRegister tevInd[GX_MAX_TEVSTAGE];
-    u8 reserved3[2068];
-    u8 stageType[GX_MAX_TEVSTAGE];
-    u8 reserved4[128];
+    u8 reserved7[4];
+    BPFogRange bpFogRange;
+    BPFogRangePair bpFogCoeffs[5];
+    BPTevIndirect bpTevIndirect[16];
+    u8 reserved8[204];
+    GXProjectionType projectionType;
+    f32 projection[6];
+    u8 reserved9[12];
+    struct { u16 left, top, width, height; s32 offsetX, offsetY; } scissor;
+    u8 reserved10[4];
+    ChanCtrlShadow chanCtrl[4];
+    ColorShadow ambColor[2], matColor[2];
+    TevOrderShadow tevOrder[16];
+    u8 reserved11[4];
+    TevColorInputs tevColorIn[16];
+    TevAlphaInputs tevAlphaIn[16];
+    TevOpShadow tevColorOp[16], tevAlphaOp[16];
+    ColorShadow kColor[4];
+    u8 reserved12[256];
+    TevSwapShadow tevSwap[4];
+    u8 tevIndirectMode[16];
+    struct { GXTexCoordID coord; GXTexMapID map; } indOrder[4];
+    IndScaleShadow indScale[4];
+    struct { GXBlendMode mode; GXBlendFactor src, dst; GXLogicOp logic; } blend;
+    u8 reserved13[4];
+    struct { GXCompare c0; GXAlphaOp op; GXCompare c1; u8 r0, r1; } alphaCompare;
+    u8 reserved14a[28];
     GXFogType fogType;
     f32 fogStartZ;
     f32 fogEndZ;
     f32 fogNearZ;
     f32 fogFarZ;
-    u8 reserved5[56];
+    u8 reserved14b[5];
+    GXBool fogRangeEnable;
+    u16 fogRangeCenter;
+    GXFogAdjTable fogRangeTable;
+    u8 reserved15[28];
+};
+
+struct GSgfxState {
+    GSgfxGXState gx;
     GSgfxLayer *activeLayer;
     void *pendingXFB;
     GSgfxRenderPhase renderPhase;
@@ -135,6 +223,14 @@ struct GSgfxVFArray {
     void *base;
     u32 size;
 };
+
+enum GSgfxVFFlag {
+    GSGFX_VF_FLAG_FMT_DIRTY = 0x2,
+    GSGFX_VF_FLAG_DESC_DIRTY = 0x4,
+    GSGFX_VF_FLAG_INVALIDATE_VC = 0x8
+};
+
+static const int GSGFX_VF_ARRAY_FLAG_FLUSH = 1;
 
 struct GSgfxVF {
     u16 flags;
@@ -281,8 +377,6 @@ const u32 GSGFX_FIFO_ADDRESS = 0xCC008000;
 // Render mode selected by the GS graphics layer.
 enum GSgfxRenderMode { GSGFX_RENDER_MODE_NORMAL = 0, GSGFX_RENDER_MODE_BLUE_CHANNEL = 1 };
 
-// Layer commands of the frame (GSgfxLayer +0x04): the bits the render modules
-// set and the layer's own setup pass consumes one by one.
 enum GSgfxRenderFlag {
     GSGFX_RENDER_FLAG_VISIBLE = 0x1,
     GSGFX_RENDER_FLAG_PASS0_VISIBLE = 0x2,
@@ -294,9 +388,11 @@ enum GSgfxRenderFlag {
     GSGFX_RENDER_FLAG_WANT_CLEAR_ALPHA = 0x80,
     GSGFX_RENDER_FLAG_WANT_CLEAR_DEPTH = 0x100,
     GSGFX_RENDER_FLAG_TEXTURE_COPY = 0x200,
-    GSGFX_RENDER_FLAG_ZDRAW_BANK = 0x08000000,      // particle bank started
-    GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE = 0x10000000, // invalidate all textures before drawing
-    GSGFX_RENDER_FLAG_TEXTURE_COPY_DONE = 0x20000000,
+    GSGFX_RENDER_FLAG_INVALIDATE_VERTEX_CACHE = 0x08000000,
+    GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE = 0x10000000,
+    GSGFX_RENDER_FLAG_REFRESH_PE_CONTROL = 0x20000000,
+    GSGFX_RENDER_FLAG_SYNC_TEXTURE_MODE = 0x40000000,
+    GSGFX_RENDER_FLAG_INVALIDATE_STATE = 0x80000000,
 };
 
 // Groups of layer state that must be sent to the GPU before drawing.
@@ -373,7 +469,10 @@ struct GSgfxPassState {
     u32 mSwapModeFlags;
     u32 mSwapTableFlags;
     u32 mGpuFlags;       // 0x64: dirty bits of the GPU state setup.
-    u8 _68[0x2C];
+    GSgfxVF *mLoadedVtxFmt[GX_MAX_VTXFMT];
+    GSgfxVF *mLoadedVtxDesc;
+    GSgfxMatrixStackEntry *mLoadedMatrix;
+    u8 mFixedMatrixIndexSet;
     u32 mTextureState;   // 0x94: bits of the texture slots the pass loaded.
     GStexture *mTextures[8]; // 0x98: textures cached by this render pass.
 
@@ -465,7 +564,71 @@ struct GSgfxChannelState {
     GSgfxLight *mLights[8];
 };
 
+struct GSgfxRenderState {
+    u8 mTexGenCount;
+    u8 mReserved0[3];
+    GSgfxTexGenState mTexGen[8];
+    u8 mLineWidth;
+    u8 mReserved1[3];
+    GXTexOffset mLineWidthTexOffset;
+    u8 mPointSize;
+    u8 mReserved2[3];
+    GXTexOffset mPointSizeTexOffset;
+    u8 mTexCoordLineOffset0;
+    u8 mTexCoordPointOffset0;
+    u8 mReserved3[14];
+    GSgfxProjectionState mProjectionState;
+    u8 mCoplanarEnabled;
+    u8 mReserved4[3];
+    u32 mCullMode;
+    GSgfxClipMode mClipMode;
+    u8 mLightCount;
+    u8 mReserved5[3];
+    GSgfxLight *mLights[8];
+};
+
 enum GSgfxIndTexMtxID { GS_GFX_IND_MTX0 = 1 };
+
+enum GSgfxIndOperationKind {
+    GSGFX_INDIRECT_DIRECT,
+    GSGFX_INDIRECT_INDIRECT,
+    GSGFX_INDIRECT_WARP,
+    GSGFX_INDIRECT_TILE,
+    GSGFX_INDIRECT_BUMP_ST,
+    GSGFX_INDIRECT_BUMP_XYZ,
+    GSGFX_INDIRECT_REPEAT
+};
+
+struct GSgfxIndOperation {
+    GSgfxIndOperationKind mKind;
+    union {
+        struct {
+            u8 stage;
+            GXIndTexFormat format;
+            GXIndTexBiasSel bias;
+            GXIndTexMtxID matrix;
+            GXIndTexWrap wrapS, wrapT;
+            GXIndTexAlphaSel alpha;
+            u8 addPrevious, useOriginalLOD;
+        } indirect;
+        struct {
+            u8 stage;
+            u8 signedOffset, replaceMode;
+            GXIndTexMtxID matrix;
+        } warp;
+        struct {
+            u8 stage;
+            u16 sizeS, sizeT, spacingS, spacingT;
+            GXIndTexFormat format;
+            GXIndTexMtxID matrix;
+            GXIndTexBiasSel bias;
+        } tile;
+        struct {
+            u8 stage;
+            GXIndTexMtxID matrix;
+        } bump;
+    } args;
+};
 
 enum GSgfxLayerType { GS_GFX_LAYER_NORMAL = 0, GS_GFX_LAYER_DISTORTION = 1, GS_GFX_LAYER_FRAMEBUFFER_COPY = 4 };
 
@@ -494,7 +657,7 @@ public:
                    bool clearDepth, GSgfxLayerID relativeLayerID, GSgfxLayerOffset offset);
 };
 
-enum GSgfxCachedStateConstants {
+enum GSgfxDirtyFlag {
     GS_GFX_DIRTY_GEOMETRY = 0x1,
     GS_GFX_DIRTY_RASTER = 0x2,
     GS_GFX_DIRTY_CHANNELS = 0x4,
@@ -502,7 +665,10 @@ enum GSgfxCachedStateConstants {
     GS_GFX_DIRTY_TEV_KONST = 0x10,
     GS_GFX_DIRTY_TEV_SWAP = 0x20,
     GS_GFX_DIRTY_PIXEL = 0x40,
-    GS_GFX_DIRTY_INDIRECT = 0x80,
+    GS_GFX_DIRTY_INDIRECT = 0x80
+};
+
+enum GSgfxPixelDirtyFlag {
     GS_GFX_PIXEL_DIRTY_BLEND = 0x1,
     GS_GFX_PIXEL_DIRTY_DESTINATION_ALPHA = 0x2,
     GS_GFX_PIXEL_DIRTY_WRITE_ENABLES = 0x4,
@@ -512,34 +678,30 @@ enum GSgfxCachedStateConstants {
     GS_GFX_PIXEL_DIRTY_FOG = 0x40,
     GS_GFX_PIXEL_DIRTY_FOG_COLOR = 0x80,
     GS_GFX_PIXEL_DIRTY_FOG_RANGE_TABLE = 0x100,
-    GS_GFX_PIXEL_DIRTY_FOG_RANGE_UPLOAD = 0x200,
+    GS_GFX_PIXEL_DIRTY_FOG_RANGE_UPLOAD = 0x200
+};
+
+enum GSgfxRasterDirtyFlag {
     GS_GFX_RASTER_DIRTY_SCISSOR = 0x1,
     GS_GFX_RASTER_DIRTY_CULL = 0x2,
     GS_GFX_RASTER_DIRTY_CLIP = 0x4,
     GS_GFX_RASTER_DIRTY_COPLANAR = 0x8,
-    GS_GFX_RASTER_DIRTY_VIEWPORT = 0x10,
-    GS_GFX_GEOMETRY_DIRTY_TEXGEN_COUNT = 0x1,
-    GS_GFX_CHANNEL_DIRTY_COUNT = 0x1,
-    GS_GFX_TEV_DIRTY_COUNT = 0x1,
-    GS_GFX_INDIRECT_DIRTY_COUNT = 0x1,
-    GS_GFX_STAGE_ZERO_MASK = 0x1,
-    GS_GFX_TEXCOORD_ZERO_MASK = 0x1,
+    GS_GFX_RASTER_DIRTY_VIEWPORT = 0x10
+};
+
+static const unsigned int GS_GFX_INDIRECT_DIRTY_COUNT = 0x1;
+static const unsigned int GS_GFX_STAGE_ZERO_MASK = 0x1;
+static const unsigned int GS_GFX_TEXCOORD_ZERO_MASK = 0x1;
+
+enum GSgfxTextureMapMask {
     GS_GFX_TEXTURE_MAP_ZERO_MASK = 0x1,
-    GS_GFX_TEXTURE_MAP_ONE_MASK = 0x2,
-    GS_GFX_INDIRECT_DIRECT = 0x0,
-    GS_GFX_INDIRECT_WARP = 0x2,
-    GS_GFX_BLEND_ENABLED = 0x1,
-    GS_GFX_BLEND_FACTOR_ZERO = 0x0,
-    GS_GFX_BLEND_FACTOR_ONE = 0x1,
-    GS_GFX_LOGIC_NOOP = 0x5,
-    GS_GFX_COMPARE_LEQUAL = 0x3,
-    GS_GFX_COMPARE_ALWAYS = 0x7,
-    GS_GFX_ALPHA_COMPARE_AND = 0x0,
-    GS_GFX_INDIRECT_SCALE_ONE = 0x0,
-    GS_GFX_TEV_ORDER_TEXCOORD = 0x0,
-    GS_GFX_TEV_ORDER_TEXTURE_MAP = 0x1,
-    GS_GFX_TEV_ORDER_COLOR_CHANNEL = 0x2,
-    GS_GFX_COLOR_CHANNEL_NULL = 0xFF,
+    GS_GFX_TEXTURE_MAP_ONE_MASK = 0x2
+};
+
+enum GSgfxTevOrderSource {
+    GS_GFX_TEV_ORDER_TEXCOORD,
+    GS_GFX_TEV_ORDER_TEXTURE_MAP,
+    GS_GFX_TEV_ORDER_COLOR_CHANNEL
 };
 
 // How a layer's framebuffer copy is configured (mTextureCopyMode).
@@ -558,6 +720,12 @@ public:
     GSgfxLayer(GSgfxLayerID id, char *name, unsigned long pass0FifoSize, unsigned long pass1FifoSize,
                unsigned long matrixStackCapacity, GSgfxLayerType type);
     ~GSgfxLayer();
+    void SetupGPUState();
+    void SetupRenderState();
+    void LoadHWState();
+    void renderState_NL_VC_T(u8 textureCount);
+    void renderState_NL_NVC_T(u8 textureCount);
+    void renderState_NL_NVC_NT();
     void SetPassRedirect(GSgfxLayerPass fromPass, bool enabled, GSgfxLayer *toLayer,
                          GSgfxLayerPass toPass, GSgfxLayerOffset offset);
     void SetClearFlags(bool color, bool alpha, bool depth);
@@ -574,22 +742,22 @@ public:
     void PrepareFBCopy();
     void perspectiveProjection(const f32 matrix[4][4])
     {
-        mProjectionState.mType = GS_PROJECTION_PERSPECTIVE;
-        mProjectionState.mParameters[0] = matrix[0][0];
-        mProjectionState.mParameters[1] = matrix[0][2];
-        mProjectionState.mParameters[2] = matrix[1][1];
-        mProjectionState.mParameters[3] = matrix[1][2];
-        mProjectionState.mParameters[4] = matrix[2][2];
-        mProjectionState.mParameters[5] = matrix[2][3];
+        mRenderState.mProjectionState.mType = GS_PROJECTION_PERSPECTIVE;
+        mRenderState.mProjectionState.mParameters[0] = matrix[0][0];
+        mRenderState.mProjectionState.mParameters[1] = matrix[0][2];
+        mRenderState.mProjectionState.mParameters[2] = matrix[1][1];
+        mRenderState.mProjectionState.mParameters[3] = matrix[1][2];
+        mRenderState.mProjectionState.mParameters[4] = matrix[2][2];
+        mRenderState.mProjectionState.mParameters[5] = matrix[2][3];
     }
     void orthographicProjection(const f32 matrix[4][4]) {
-        mProjectionState.mType = GS_PROJECTION_ORTHOGRAPHIC;
-        mProjectionState.mParameters[0] = matrix[0][0];
-        mProjectionState.mParameters[1] = matrix[0][3];
-        mProjectionState.mParameters[2] = matrix[1][1];
-        mProjectionState.mParameters[3] = matrix[1][3];
-        mProjectionState.mParameters[4] = matrix[2][2];
-        mProjectionState.mParameters[5] = matrix[2][3];
+        mRenderState.mProjectionState.mType = GS_PROJECTION_ORTHOGRAPHIC;
+        mRenderState.mProjectionState.mParameters[0] = matrix[0][0];
+        mRenderState.mProjectionState.mParameters[1] = matrix[0][3];
+        mRenderState.mProjectionState.mParameters[2] = matrix[1][1];
+        mRenderState.mProjectionState.mParameters[3] = matrix[1][3];
+        mRenderState.mProjectionState.mParameters[4] = matrix[2][2];
+        mRenderState.mProjectionState.mParameters[5] = matrix[2][3];
     }
     void projectionDepthRange(f32 nearDistance, f32 farDistance) {
         mProjectionNear = nearDistance;
@@ -610,8 +778,8 @@ public:
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
     }
     void lineWidth(u8 width, GXTexOffset texOffset) {
-        mLineWidth = width;
-        mLineWidthTexOffset = texOffset;
+        mRenderState.mLineWidth = width;
+        mRenderState.mLineWidthTexOffset = texOffset;
         mPassState[0].mGeometryFlags |= GSGFX_GEOMETRY_LINE_WIDTH;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
         mPassState[1].mGeometryFlags |= GSGFX_GEOMETRY_LINE_WIDTH;
@@ -619,8 +787,8 @@ public:
     }
 
     void pointSize(u8 size, GXTexOffset texOffset) {
-        mPointSize = size;
-        mPointSizeTexOffset = texOffset;
+        mRenderState.mPointSize = size;
+        mRenderState.mPointSizeTexOffset = texOffset;
         mPassState[0].mGeometryFlags |= GSGFX_GEOMETRY_POINT_SIZE;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
         mPassState[1].mGeometryFlags |= GSGFX_GEOMETRY_POINT_SIZE;
@@ -628,7 +796,7 @@ public:
     }
 
     void texCoordGeneratorCount(u8 count) {
-        mTexGenCount = count;
+        mRenderState.mTexGenCount = count;
         mPassState[0].mGeometryFlags |= GSGFX_GEOMETRY_TEXGEN_COUNT;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
         mPassState[1].mGeometryFlags |= GSGFX_GEOMETRY_TEXGEN_COUNT;
@@ -679,9 +847,9 @@ public:
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
     }
     void scissor() {
-        mProjectionState.mScissorLeft = 0;
-        mProjectionState.mScissorTop = 0;
-        GSgfxVideoGetEFBSize(&mProjectionState.mScissorWidth, &mProjectionState.mScissorHeight);
+        mRenderState.mProjectionState.mScissorLeft = 0;
+        mRenderState.mProjectionState.mScissorTop = 0;
+        GSgfxVideoGetEFBSize(&mRenderState.mProjectionState.mScissorWidth, &mRenderState.mProjectionState.mScissorHeight);
         mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
@@ -803,10 +971,10 @@ public:
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_LIGHT;
     }
     void cunitLights(u8 count, GSgfxLight **lights) {
-        mLightCount = count;
+        mRenderState.mLightCount = count;
         for (u8 i = 0; i < 8; ++i) {
-            if (i < count) mLights[i] = lights[i];
-            else mLights[i] = 0;
+            if (i < count) mRenderState.mLights[i] = lights[i];
+            else mRenderState.mLights[i] = 0;
         }
         mPassState[0].mLightFlags |= GSGFX_LIGHT_STATE_LIGHTS;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_LIGHT;
@@ -815,7 +983,7 @@ public:
     }
 
     void tgenCount(u8 count) {
-        mTexGenCount = count;
+        mRenderState.mTexGenCount = count;
         mPassState[0].mGeometryFlags |= GSGFX_GEOMETRY_TEXGEN_COUNT;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
         mPassState[1].mGeometryFlags |= GSGFX_GEOMETRY_TEXGEN_COUNT;
@@ -830,9 +998,9 @@ public:
     }
     void indTexCount(u8 count) {
         mIndirectStageCount = count;
-        mPassState[0].mIndirectStageFlags |= 1;
+        mPassState[0].mIndirectStageFlags |= GS_GFX_INDIRECT_DIRTY_COUNT;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_INDIRECT;
-        mPassState[1].mIndirectStageFlags |= 1;
+        mPassState[1].mIndirectStageFlags |= GS_GFX_INDIRECT_DIRTY_COUNT;
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_INDIRECT;
     }
     void destinationAlpha(bool on, u8 alpha) {
@@ -851,14 +1019,14 @@ public:
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
     }
     void clipMode(GSgfxClipMode mode) {
-        mClipMode = mode;
+        mRenderState.mClipMode = mode;
         mPassState[0].mGroupBFlags |= 0x4;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         mPassState[1].mGroupBFlags |= 0x4;
         mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
     }
     void coplanar(bool on) {
-        mCoplanarEnabled = on;
+        mRenderState.mCoplanarEnabled = on;
         mPassState[0].mGroupBFlags |= 0x8;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
         mPassState[1].mGroupBFlags |= 0x8;
@@ -899,6 +1067,7 @@ public:
     void SetupFifo();
     u16 tokenMark();
     void SetDistortionParams(f32 (*matrix)[3], signed char scaleExponent);
+    void setRenderState(GSgfxVF *vf);
     void setRenderState(bool vertexColor, u8 textureCount, bool lighting);
     void setRenderStateAndSelect(GSgfxVF *vf);
     void ResetVertexFormat(GSgfxVF *vf);
@@ -917,13 +1086,13 @@ public:
     void tgenFunc(u8 texGen, GSgfxTgenFunc func, GSgfxTgenSrc src, GSmtx *textureMatrix,
                   bool normalize, GSmtx *postMatrix);
     void tunitIndTexMtx(GSgfxIndTexMtxID id, f32 (*matrix)[3], signed char scaleExponent);
-    void tunitIndirect(u8 stage, u32 operation, u8 indirectStage, u8 signedOffset,
+    void tunitIndirect(u8 stage, GSgfxIndOperationKind operation, u8 indirectStage, u8 signedOffset,
                        u8 replaceMode, GSgfxIndTexMtxID matrix) {
-        mTevIndirectOperation0 = operation;
-        mTevIndirectStage0 = indirectStage;
-        mTevWarpSignedOffset0 = signedOffset;
-        mTevWarpReplaceMode0 = replaceMode;
-        mTevWarpMatrix0 = matrix;
+        mTevIndirectOps[0].mKind = operation;
+        mTevIndirectOps[0].args.warp.stage = indirectStage;
+        mTevIndirectOps[0].args.warp.signedOffset = signedOffset;
+        mTevIndirectOps[0].args.warp.replaceMode = replaceMode;
+        mTevIndirectOps[0].args.warp.matrix = (GXIndTexMtxID)matrix;
         mPassState[0].mIndirectOperationFlags |= 1 << stage;
         mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
         mPassState[1].mIndirectOperationFlags |= 1 << stage;
@@ -953,27 +1122,8 @@ public:
     u8 _0008[0x20];
     GSgfxLayerID mLayerID; // 0x028: Slot the layer was registered in.
     s32 mRenderMode;
-    u8 _0030[0xC40];
-    u8 mTexGenCount;
-    u8 _0C71[3];
-    GSgfxTexGenState mTexGen[8];
-    u8 mLineWidth;
-    u8 _0D35[3];
-    GXTexOffset mLineWidthTexOffset;
-    u8 mPointSize;
-    u8 _0D3D[3];
-    GXTexOffset mPointSizeTexOffset;
-    u8 mTexCoordLineOffset0;
-    u8 mTexCoordPointOffset0;
-    u8 _0D46[0x0E];
-    GSgfxProjectionState mProjectionState; // 0xD54
-    u8 mCoplanarEnabled; // 0xD88
-    u8 _0D89[3];
-    u32 mCullMode;       // 0xD8C
-    GSgfxClipMode mClipMode; // 0xD90
-    u8 mLightCount;        // 0xD94
-    u8 _0D95[3];
-    GSgfxLight *mLights[8];// 0xD98
+    u8 mSavedHWState[3136];
+    GSgfxRenderState mRenderState;
     u8 mCunitCount;        // 0xDB8
     u8 _0DB9[3];
     GSgfxChannelState mChannels[4];
@@ -987,13 +1137,7 @@ public:
     GSgfxTunitOpState mTunitColorOp[16]; // 0x1170
     GSgfxTunitOpState mTunitAlphaOp[16]; // 0x12B0
     GSgfxTunitColor mTunitRegColor[4];
-    u32 mTevIndirectOperation0;
-    u8 mTevIndirectStage0;
-    u8 mTevWarpSignedOffset0;
-    u8 mTevWarpReplaceMode0;
-    u8 _1427;
-    u32 mTevWarpMatrix0;
-    u8 _142C[0x84];
+    GSgfxIndOperation mTevIndirectOps[4];
     u8 mIndirectStageCount; // 0x14B0
     u8 _14B1[3];
     u32 mIndirectTexCoord0;
@@ -1203,13 +1347,41 @@ extern u16 _tokenMaximum;
 
 u16 GSgfxTokenMark_Sub(void);
 extern "C" void GSgfx_GCReset(void);
-extern "C" void GSgfx_GCWriteFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ);
-extern "C" void GSgfx_GCWriteTevIndBumpST(GXTevStageID tevStage, GXIndTexStageID indStage, GXIndTexMtxID matrix);
-extern "C" void GSgfx_GCWriteTevIndTile(GXTevStageID tevStage, GXIndTexStageID indStage,
-                                     u16 sizeS, u16 sizeT, u16 spacingS, u16 spacingT,
-                                     GXIndTexFormat format, GXIndTexMtxID matrix,
-                                     GXIndTexBiasSel bias, GXIndTexAlphaSel alpha);
 extern "C" void GSgfx_GCWriteIndTexMtx(GXIndTexMtxID id, f32 (*matrix)[3], signed char scaleExponent);
+extern "C" void GSgfx_GCInvalidateState(void);
+extern "C" void GSgfx_GCFlushState(void);
+extern "C" void GSgfx_GCWriteLoadTexObj(GXTexObj *texObj, GXTexMapID map);
+extern "C" void GSgfx_GCWriteLoadTlut(GXTlutObj *tlutObj, u32 name);
+extern "C" void GSgfx_GCWriteVtxDesc(const GXVtxDescList *list);
+extern "C" void GSgfx_GCWriteVtxAttrFmt(GXVtxFmt format, const GXVtxAttrFmtList *list);
+extern "C" void GSgfx_GCWriteArray(GXAttr attr, void *base, u8 stride);
+extern "C" void GSgfx_GCWriteFog(GXFogType type, f32 start, f32 end, f32 near, f32 far);
+extern "C" void GSgfx_GCWriteTexCoordGen(GXTexCoordID, GXTexGenType, GXTexGenSrc, u32, GXBool, u32);
+extern "C" void GSgfx_GCWriteTevIndTile(GXTevStageID, GXIndTexStageID, u16, u16, u16, u16, GXIndTexFormat, GXIndTexMtxID, GXIndTexBiasSel, GXIndTexAlphaSel);
+extern "C" void GSgfx_GCWriteTevIndBumpST(GXTevStageID, GXIndTexStageID, GXIndTexMtxID);
+
+extern "C" void GSgfx_GCSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable *table);
+extern "C" void GSgfx_GCSetAlphaCompare(GXCompare c0, u8 r0, GXAlphaOp op, GXCompare c1, u8 r1);
+extern "C" void GSgfx_GCSetBlendMode(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst, GXLogicOp logic);
+extern "C" void GSgfx_GCSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan r, GXTevColorChan g, GXTevColorChan b, GXTevColorChan a);
+extern "C" void GSgfx_GCSetTevKColor(GXTevKColorID id, GXColor color);
+extern "C" void GSgfx_GCSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale s, GXIndTexScale t);
+extern "C" void GSgfx_GCSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map);
+extern "C" void GSgfx_GCSetTevIndRepeat(GXTevStageID stage);
+extern "C" void GSgfx_GCSetTevIndBumpXYZ(GXTevStageID stage, GXIndTexStageID ind, GXIndTexMtxID matrix);
+extern "C" void GSgfx_GCSetTevIndWarp(GXTevStageID stage, u8 ind, GXBool signedOffset, GXBool replaceMode, GXIndTexMtxID matrix);
+extern "C" void GSgfx_GCSetTevIndirect(GXTevStageID stage, GXIndTexStageID ind, GXIndTexFormat fmt, GXIndTexBiasSel bias, GXIndTexMtxID matrix, GXIndTexWrap s, GXIndTexWrap t, GXBool addPrev, GXBool utcLod, GXIndTexAlphaSel alpha);
+extern "C" void GSgfx_GCSetTevDirect(GXTevStageID stage);
+extern "C" void GSgfx_GCSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp, GXTevRegID dest);
+extern "C" void GSgfx_GCSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp, GXTevRegID dest);
+extern "C" void GSgfx_GCSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTevAlphaArg c, GXTevAlphaArg d);
+extern "C" void GSgfx_GCSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTevColorArg c, GXTevColorArg d);
+extern "C" void GSgfx_GCSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXChannelID color);
+extern "C" void GSgfx_GCSetMatColor(GXChannelID chan, GXColor color);
+extern "C" void GSgfx_GCSetAmbColor(GXChannelID chan, GXColor color);
+extern "C" void GSgfx_GCSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc amb, GXColorSrc mat, s32 lights, GXDiffuseFn diffuse, GXAttnFn atten);
+extern "C" void GSgfx_GCSetScissor(u16 left, u16 top, u16 width, u16 height, s32 offsetX, s32 offsetY);
+extern "C" void GSgfx_GCSetProjection(GXProjectionType type, f32 *p);
 
 // EFB-to-texture copy parameters used by the GameCube copy writer.
 struct GSgfxCopyTexParams {
@@ -1270,6 +1442,7 @@ void GSgfxRenderWaitTick(GSgfxRenderWaitData *data);
 void GSgfxRenderWaitInit(GSgfxRenderWaitData *data);
 void GSgfxRenderInit(void);
 void GSgfxRenderModuleInit(void);
+bool GSgfxRenderModuleIsRendering(void);
 void GSgfxRenderModuleDoPreUpdate(f32 delta);
 void GSgfxRenderModuleDoPostUpdate(f32 delta);
 void GSgfxLayerPrepareNextFrame(void);

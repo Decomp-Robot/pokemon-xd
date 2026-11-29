@@ -81,9 +81,9 @@ void modelDistortionRender(void)
     layer->cullMode(GS_GFX_CULL_NONE);
     layer->clipMode(GS_GFX_CLIP_ENABLED);
     layer->coplanar(false);
-    layer->mProjectionState.mScissorLeft = 0;
-    layer->mProjectionState.mScissorTop = 0;
-    GSgfxVideoGetEFBSize(&layer->mProjectionState.mScissorWidth, &layer->mProjectionState.mScissorHeight);
+    layer->mRenderState.mProjectionState.mScissorLeft = 0;
+    layer->mRenderState.mProjectionState.mScissorTop = 0;
+    GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth, &layer->mRenderState.mProjectionState.mScissorHeight);
     layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
     layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
@@ -99,7 +99,7 @@ void modelDistortionRender(void)
     layer->tgenCount(2);
     layer->channelCount(0);
     layer->tunitFunc(0, GS_GFX_TUNIT_TEXTURE_REPLACE);
-    layer->tunitMapping(0, 1, 1, GS_GFX_COLOR_CHANNEL_NULL);
+    layer->tunitMapping(0, 1, 1, GX_COLOR_NULL);
     layer->texSelect(1, tex);
     layer->mIndirectTexCoord0 = 0;
     layer->mIndirectTextureMap0 = 0;
@@ -107,25 +107,25 @@ void modelDistortionRender(void)
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_INDIRECT;
     layer->mPassState[1].mIndirectOrderFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[1].mFlags |= GS_GFX_DIRTY_INDIRECT;
-    layer->mIndirectCoordScaleS0 = GS_GFX_INDIRECT_SCALE_ONE;
-    layer->mIndirectCoordScaleT0 = GS_GFX_INDIRECT_SCALE_ONE;
+    layer->mIndirectCoordScaleS0 = GX_ITS_1;
+    layer->mIndirectCoordScaleT0 = GX_ITS_1;
     layer->mPassState[0].mIndirectScaleFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_INDIRECT;
     layer->mPassState[1].mIndirectScaleFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[1].mFlags |= GS_GFX_DIRTY_INDIRECT;
     /* Warp the framebuffer coordinates with indirect texture stage zero. */
-    layer->mTevIndirectOperation0 = GS_GFX_INDIRECT_WARP;
-    layer->mTevIndirectStage0 = 0;
-    layer->mTevWarpSignedOffset0 = 1;
-    layer->mTevWarpReplaceMode0 = 0;
-    layer->mTevWarpMatrix0 = 1;
+    layer->mTevIndirectOps[0].mKind = GSGFX_INDIRECT_WARP;
+    layer->mTevIndirectOps[0].args.warp.stage = 0;
+    layer->mTevIndirectOps[0].args.warp.signedOffset = 1;
+    layer->mTevIndirectOps[0].args.warp.replaceMode = 0;
+    layer->mTevIndirectOps[0].args.warp.matrix = (GXIndTexMtxID)GS_GFX_IND_MTX0;
     layer->mPassState[0].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
     layer->mPassState[1].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
     layer->tgenFunc(0, GS_GFX_TGEN_MTX2X4, GS_GFX_TGEN_SRC_TEX0, NULL, false, NULL);
-    layer->mTexCoordLineOffset0 = 0;
-    layer->mTexCoordPointOffset0 = 0;
+    layer->mRenderState.mTexCoordLineOffset0 = 0;
+    layer->mRenderState.mTexCoordPointOffset0 = 0;
     layer->mPassState[0].mGroupAFlags |= GS_GFX_TEXCOORD_ZERO_MASK;
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_GEOMETRY;
     layer->mPassState[1].mGroupAFlags |= GS_GFX_TEXCOORD_ZERO_MASK;
@@ -138,7 +138,7 @@ void modelDistortionRender(void)
             _modelDrawDistortionSub(m, layer, &camMtx, &camPos);
         }
     }
-    layer->mTevIndirectOperation0 = GS_GFX_INDIRECT_DIRECT;
+    layer->mTevIndirectOps[0].mKind = GSGFX_INDIRECT_DIRECT;
     layer->mPassState[0].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
     layer->mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
     layer->mPassState[1].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;

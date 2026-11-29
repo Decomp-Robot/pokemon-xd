@@ -39,7 +39,7 @@ inline void GSgfxLayer::SetRenderPass(GSgfxLayerPass pass)
 
 inline void GSgfxLayer::cullMode(GSgfxCullType mode)
 {
-    mCullMode = mode;
+    mRenderState.mCullMode = mode;
     mPassState[GSGFX_LAYER_PASS_OPAQUE].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CULL;
     mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
     mPassState[GSGFX_LAYER_PASS_XLU].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CULL;
