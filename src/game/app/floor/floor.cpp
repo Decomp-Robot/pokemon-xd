@@ -1,6 +1,33 @@
-#include <floor.h>
+#include <app/floor/floor.h>
+#include <floorBios.h>
 #include <GSmodel.h>
 #include <GSlight.h>
+
+void floorGetLightInfo(unsigned long* resource, long* count)
+{
+    if (resource != 0) {
+        *resource = _floorChangeInfo.lightResource;
+    }
+    if (count != 0) {
+        *count = _floorChangeInfo.lightCount;
+    }
+}
+
+void floorSetLightInfo(unsigned long resource, long count)
+{
+    _floorChangeInfo.lightResource = resource;
+    _floorChangeInfo.lightCount = count;
+}
+
+void floorUnblockMainScript(void)
+{
+    floorUnblockModule(_hModuleFloorScript);
+}
+
+void floorBlockMainScript(void)
+{
+    floorBlockModule(_hModuleFloorScript);
+}
 
 struct FloorMapStateEntry {
     unsigned long resource;

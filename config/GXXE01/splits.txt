@@ -2379,7 +2379,7 @@ game/GScolsys2Sun.cpp:
 	.sdata2     start:0x804ED808 end:0x804ED818
 
 game/app/floor/floor.cpp:
-	.text       start:0x8011DE40 end:0x8011DEB8
+	.text       start:0x8011DDB0 end:0x8011DEB8
 
 game/app/floor/floorEvent.cpp:
 	.text       start:0x80121260 end:0x801224E0

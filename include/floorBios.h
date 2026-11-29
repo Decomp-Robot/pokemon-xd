@@ -19,7 +19,7 @@ struct FloorTreasure {
 #ifdef __cplusplus
 extern "C" {
 #endif
-void floorGetLightInfo(u32 *resource, long *count);
+void floorGetLightInfo(unsigned long *resource, long *count);
 FloorTreasure* floorEventGetTresureList(u32 id);
 #ifdef __cplusplus
 }
