@@ -9,8 +9,680 @@
 static const u8 POKEMON_PP_UP_COUNT_MAX = 3;
 static const u8 POKEMON_PP_UP_BASE_PP_CUTOFF = 4;
 static const u8 POKEMON_LEVEL_MAX = 100;
+static const u8 POKEMON_GROW_EXP_LEVEL_COUNT = 101;
 
 extern "C" {
+s8 *pokemonNakigoeDataBiosGetDataAddress(PokemonSpeciesStats *stats)
+{
+    if (stats == 0) return 0;
+    u16 index = stats->mNakigoeVoice;
+    if (index >= pokemon_nakigoe_data_number) return 0;
+    return pokemon_nakigoe_data[index];
+}
+
+s8 pokemonDpFilterDataBiosGetValue(PokemonDpFilterData *data)
+{
+    if (data == 0) return 0;
+    return data->mValue;
+}
+
+PokemonDpFilterData *pokemonDpFilterDataBiosGetPtr(u16 index)
+{
+    if (index >= *pokemon_dp_filter_data_number) return 0;
+    return &pokemon_dp_filter_data[index];
+}
+
+s8 pokemonFriendFilterDataBiosGetValue(PokemonFriendFilterData *data, u8 index)
+{
+    if (data == 0) return 0;
+    if (index >= 3) return 0;
+    return data->mValue[index];
+}
+
+PokemonFriendFilterData *pokemonFriendFilterDataBiosGetPtr(u16 index)
+{
+    if (index >= pokemon_friend_filter_data_number) return 0;
+    return &pokemon_friend_filter_data[index];
+}
+
+u32 pokemonTokuseiDataBiosGetDoc(PokemonTokuseiData *data)
+{
+    if (data == 0) return 0;
+    return data->mDocMessageId;
+}
+
+u32 pokemonTokuseiDataBiosGetName(PokemonTokuseiData *data)
+{
+    if (data == 0) return 0;
+    return data->mNameMessageId;
+}
+
+PokemonTokuseiData *pokemonTokuseiDataBiosGetPtr(u16 index)
+{
+    if (index >= pokemon_tokusei_data_number) return 0;
+    return &pokemon_tokusei_data[index];
+}
+
+u8 pokemonSeikakuRateDataBiosGetWaru(PokemonSeikakuRateData *data)
+{
+    if (data == 0) return 0;
+    return data->mWaru;
+}
+
+u8 pokemonSeikakuRateDataBiosGetKake(PokemonSeikakuRateData *data)
+{
+    if (data == 0) return 0;
+    return data->mKake;
+}
+
+PokemonSeikakuRateData *pokemonSeikakuRateDataBiosGetPtr(u8 index)
+{
+    if (index >= *pokemon_seikaku_rate_data_number) return 0;
+    return &pokemon_seikaku_rate_data[index];
+}
+
+s8 pokemonSeikakuDataBiosGetReliveNadenade(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mReliveNadenade;
+}
+
+s8 pokemonSeikakuDataBiosGetReliveSodateya(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mReliveSodateya;
+}
+
+s8 pokemonSeikakuDataBiosGetReliveCall(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mReliveCall;
+}
+
+s8 pokemonSeikakuDataBiosGetReliveWalk(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mReliveWalk;
+}
+
+s8 pokemonSeikakuDataBiosGetReliveFightout(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mReliveFightout;
+}
+
+u8 pokemonSeikakuDataBiosGetNimblenessRateDataId(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mNimblenessRateDataId;
+}
+
+u8 pokemonSeikakuDataBiosGetSpeDefRateDataId(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mSpeDefRateDataId;
+}
+
+u8 pokemonSeikakuDataBiosGetSpeAtkRateDataId(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mSpeAtkRateDataId;
+}
+
+u8 pokemonSeikakuDataBiosGetPhyDefRateDataId(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mPhyDefRateDataId;
+}
+
+u8 pokemonSeikakuDataBiosGetPhyAtkRateDataId(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mPhyAtkRateDataId;
+}
+
+u32 pokemonSeikakuDataBiosGetName(PokemonSeikakuData *data)
+{
+    if (data == 0) return 0;
+    return data->mNameMessageId;
+}
+
+PokemonSeikakuData *pokemonSeikakuDataBiosGetPtr(u8 index)
+{
+    if (index >= *pokemon_seikaku_data_number) return 0;
+    return &pokemon_seikaku_data[index];
+}
+
+u32 pokemonGrowDataBiosGetExp(PokemonGrowData *data, u8 level)
+{
+    if (data == 0) return 0;
+    if (level >= POKEMON_GROW_EXP_LEVEL_COUNT) return 0;
+    return data->mExp[level];
+}
+
+PokemonGrowData *pokemonGrowDataBiosGetPtr(u8 index)
+{
+    if (index >= pokemon_grow_data_number) return 0;
+    return &pokemon_grow_data[index];
+}
+
+void pokemonDataBiosSetKowaza(PokemonSpeciesStats *data, u16 index, u16 wazaDataId)
+{
+    if (data == 0) return;
+    if (index >= POKEMON_DATA_KOWAZA_COUNT) return;
+    data->mKowaza[index] = wazaDataId;
+}
+
+void pokemonDataBiosSetPkxDataId(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    data->mPkxDataId = value;
+}
+
+void pokemonDataBiosSetNumPokemon(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mNumPokemon = value;
+}
+
+void pokemonDataBiosSetNumZukan(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mNumZukan = value;
+}
+
+void pokemonDataBiosSetTukamaetaFlag(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    GSflagSet(data->mTukamaetaFlagId, value);
+}
+
+void pokemonDataBiosSetMitaFlag(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    GSflagSet(data->mMitaFlagId, value);
+}
+
+void pokemonDataBiosSetVoice(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mVoice = value;
+}
+
+void pokemonDataBiosSetDoc(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    data->mDescriptionMessageId = value;
+}
+
+void pokemonDataBiosSetWeight(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mWeight = value;
+}
+
+void pokemonDataBiosSetHeight(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mHeight = value;
+}
+
+void pokemonDataBiosSetTypeName(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    data->mTypeNameMessageId = value;
+}
+
+void pokemonDataBiosSetColor(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    PokemonBody *body = pokemonDataBiosGetCgDataPtr(data, index);
+    if (body != 0) body->mColor = value;
+}
+
+void pokemonDataBiosSetStatusFaceMenuSpriteId(PokemonSpeciesStats *data, u16 index, u16 value)
+{
+    PokemonBody *body = pokemonDataBiosGetCgDataPtr(data, index);
+    if (body != 0) body->mStatusFaceMenuSpriteId = value;
+}
+
+void pokemonDataBiosSetPokebodyId(PokemonSpeciesStats *data, u16 index, u32 value)
+{
+    PokemonBody *body = pokemonDataBiosGetCgDataPtr(data, index);
+    if (body != 0) body->mPokebodyId = value;
+}
+
+void pokemonDataBiosSetWazaMcn(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    if (data == 0) return;
+    if (index >= POKEMON_DATA_MACHINE_COUNT) return;
+    data->mWazaMachineCompatibility[index] = value;
+}
+
+void pokemonDataBiosSetGetWazaDataId(PokemonSpeciesStats *data, u16 index, u16 value)
+{
+    PokemonLevelUpMove *move = pokemonDataBiosGetGetWazaPtr(data, index);
+    if (move != 0) move->mWazaDataId = value;
+}
+
+void pokemonDataBiosSetGetWazaLevel(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    PokemonLevelUpMove *move = pokemonDataBiosGetGetWazaPtr(data, index);
+    if (move != 0) move->mLevel = value;
+}
+
+void pokemonDataBiosSetSinkaPokemonDataId(PokemonSpeciesStats *data, u16 index, u16 value)
+{
+    PokemonEvolution *evolution = pokemonDataBiosGetSinkaPtr(data, index);
+    if (evolution != 0) evolution->mPokemonDataId = value;
+}
+
+void pokemonDataBiosSetSinkaBuff(PokemonSpeciesStats *data, u16 index, u16 value)
+{
+    PokemonEvolution *evolution = pokemonDataBiosGetSinkaPtr(data, index);
+    if (evolution != 0) evolution->mCondition = value;
+}
+
+void pokemonDataBiosSetSinkaKind(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    PokemonEvolution *evolution = pokemonDataBiosGetSinkaPtr(data, index);
+    if (evolution != 0) evolution->mKind = value;
+}
+
+void pokemonDataBiosSetTokuseiDataId(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    if (data == 0) return;
+    if (index >= POKEMON_DATA_ABILITY_COUNT) return;
+    data->mTokuseiDataId[index] = value;
+}
+
+void pokemonDataBiosSetZokuseiDataId(PokemonSpeciesStats *data, u16 index, u8 value)
+{
+    if (data == 0) return;
+    if (index >= POKEMON_DATA_TYPE_COUNT) return;
+    data->mZokuseiDataId[index] = value;
+}
+
+void pokemonDataBiosSetItemDataId(PokemonSpeciesStats *data, u16 index, u16 value)
+{
+    if (data == 0) return;
+    if (index >= POKEMON_DATA_ITEM_COUNT) return;
+    data->mItemDataId[index] = value;
+}
+
+void pokemonDataBiosSetInitFriend(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mInitFriend = value;
+}
+
+void pokemonDataBiosSetSexRatio(PokemonSpeciesStats *data, u8 value)
+{
+    if (data == 0) return;
+    data->mSexRatio = value;
+}
+
+void pokemonDataBiosSetGet(PokemonSpeciesStats *data, u8 value)
+{
+    if (data == 0) return;
+    data->mCatchRate = value;
+}
+
+void pokemonDataBiosSetGrowDataId(PokemonSpeciesStats *data, u8 value)
+{
+    if (data == 0) return;
+    data->mGrowDataId = value;
+}
+
+void pokemonDataBiosSetGiveExp(PokemonSpeciesStats *data, u16 value)
+{
+    if (data == 0) return;
+    data->mGiveExp = value;
+}
+
+void pokemonDataBiosSetGiveNimblenessEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mNimbleness = value;
+}
+
+void pokemonDataBiosSetGiveSpeDefEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mSpecialDefense = value;
+}
+
+void pokemonDataBiosSetGiveSpeAtkEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mSpecialAttack = value;
+}
+
+void pokemonDataBiosSetGivePhyDefEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mPhysicalDefense = value;
+}
+
+void pokemonDataBiosSetGivePhyAtkEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mPhysicalAttack = value;
+}
+
+void pokemonDataBiosSetGiveMaxHpEffort(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_EFFORT_YIELD);
+    if (stats != 0) stats->mMaxHp = value;
+}
+
+void pokemonDataBiosSetBasisNimbleness(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mNimbleness = value;
+}
+
+void pokemonDataBiosSetBasisSpeDef(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mSpecialDefense = value;
+}
+
+void pokemonDataBiosSetBasisSpeAtk(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mSpecialAttack = value;
+}
+
+void pokemonDataBiosSetBasisPhyDef(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mPhysicalDefense = value;
+}
+
+void pokemonDataBiosSetBasisPhyAtk(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mPhysicalAttack = value;
+}
+
+void pokemonDataBiosSetBasisMaxHp(PokemonSpeciesStats *data, u16 value)
+{
+    PokemonBaseStats *stats = pokemonDataBiosGetBasisStatusPtr(data, POKEMON_DATA_BASE_STATS);
+    if (stats != 0) stats->mMaxHp = value;
+}
+
+void pokemonDataBiosSetName(PokemonSpeciesStats *data, u32 value)
+{
+    if (data == 0) return;
+    data->mNameMessageId = value;
+}
+
+void pokemonBiosSetEventGetFlag(Pokemon *pokemon, bool flag)
+{
+    if (pokemon == 0) return;
+    pokemon->mEventGetFlag = flag;
+}
+
+void pokemonBiosSetFightTrainerPokemonDataId(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mFightTrainerPokemonDataId = value;
+}
+
+void pokemonBiosSetPara1Amari(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setPara1Amari(value);
+}
+
+void pokemonBiosSetAmari(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setAmari(value);
+}
+
+void pokemonBiosSetMailId(Pokemon *pokemon, u8 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mMailId = value;
+}
+
+void pokemonBiosSetPcboxMark(Pokemon *pokemon, u8 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mPcBoxMark = value;
+}
+
+void pokemonBiosSetFlagAmari(Pokemon *pokemon, u8 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mFlagAmari = value;
+}
+
+void pokemonBiosSetFuseiFlag(Pokemon *pokemon, bool flag)
+{
+    if (pokemon == 0) return;
+    pokemon->mFuseiFlag = flag;
+}
+
+void pokemonBiosSetTokuseiFlag(Pokemon *pokemon, bool flag)
+{
+    if (pokemon == 0) return;
+    if (pokemonDataBiosGetTokuseiDataId(pokemonDataBiosGetPtr(pokemonBiosGetPokemonDataId(pokemon)), 1) == 0) flag = false;
+    pokemon->mTokuseiFlag = flag;
+}
+
+void pokemonBiosSetTamagoFlag(Pokemon *pokemon, bool flag)
+{
+    if (pokemon == 0) return;
+    pokemon->mTamagoFlag = flag;
+}
+
+void pokemonBiosSetPokerus(Pokemon *pokemon, u8 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mPokerus = value;
+}
+
+void pokemonBiosSetAmariRibbon(Pokemon *pokemon, u8 value)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->amari = value;
+}
+
+void pokemonBiosSetWorldRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->world = flag;
+}
+
+void pokemonBiosSetEarthRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->earth = flag;
+}
+
+void pokemonBiosSetNationalRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->national = flag;
+}
+
+void pokemonBiosSetCountryRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->country = flag;
+}
+
+void pokemonBiosSetSkyRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->sky = flag;
+}
+
+void pokemonBiosSetLandRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->land = flag;
+}
+
+void pokemonBiosSetMarineRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->marine = flag;
+}
+
+void pokemonBiosSetGanbaRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->ganba = flag;
+}
+
+void pokemonBiosSetBromideRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->bromide = flag;
+}
+
+void pokemonBiosSetVictoryRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->victory = flag;
+}
+
+void pokemonBiosSetWinningRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->winning = flag;
+}
+
+void pokemonBiosSetChampRibbon(Pokemon *pokemon, bool flag)
+{
+    PokemonRibbon *ribbon = pokemonBiosGetRibbonPtr(pokemon);
+    if (ribbon != 0) ribbon->champ = flag;
+}
+
+void pokemonBiosSetFur(Pokemon *pokemon, u8 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mFur = value;
+}
+
+void pokemonBiosSetStrongMedal(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_MEDAL);
+    if (status != 0) status->strong = value;
+}
+
+void pokemonBiosSetCleverMedal(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_MEDAL);
+    if (status != 0) status->clever = value;
+}
+
+void pokemonBiosSetCuteMedal(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_MEDAL);
+    if (status != 0) status->cute = value;
+}
+
+void pokemonBiosSetBeautifulMedal(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_MEDAL);
+    if (status != 0) status->beautiful = value;
+}
+
+void pokemonBiosSetStyleMedal(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_MEDAL);
+    if (status != 0) status->style = value;
+}
+
+void pokemonBiosSetStrong(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_CONDITION);
+    if (status != 0) status->strong = value;
+}
+
+void pokemonBiosSetClever(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_CONDITION);
+    if (status != 0) status->clever = value;
+}
+
+void pokemonBiosSetCute(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_CONDITION);
+    if (status != 0) status->cute = value;
+}
+
+void pokemonBiosSetBeautiful(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_CONDITION);
+    if (status != 0) status->beautiful = value;
+}
+
+void pokemonBiosSetStyle(Pokemon *pokemon, u8 value)
+{
+    PokemonExpandStatus *status = pokemonBiosGetExpandStatusPtr(pokemon, POKEMON_EXPAND_STATUS_CONDITION);
+    if (status != 0) status->style = value;
+}
+
+void pokemonBiosSetDp(Pokemon *pokemon, int dp)
+{
+    const int MAX_DARK_POINTS = 65535;
+    if (pokemon == 0) return;
+    if (dp >= MAX_DARK_POINTS) dp = MAX_DARK_POINTS;
+    pokemon->setDarkPointDirect(dp);
+}
+
+void pokemonBiosSetDarkpokemonDataId(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->mDarkPokemonDataId = value;
+}
+
+void pokemonBiosSetFriend(Pokemon *pokemon, u16 level)
+{
+    if (pokemon == 0) return;
+    pokemon->setFriendLevel(level);
+}
+
+void pokemonBiosSetNimblenessRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setNimblenessRnd(value);
+}
+
+void pokemonBiosSetSpeDefRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setSpeDefRnd(value);
+}
+
+void pokemonBiosSetSpeAtkRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setSpeAtkRnd(value);
+}
+
+void pokemonBiosSetPhyDefRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setPhyDefRnd(value);
+}
+
+void pokemonBiosSetPhyAtkRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setPhyAtkRnd(value);
+}
+
+void pokemonBiosSetMaxHpRnd(Pokemon *pokemon, u16 value)
+{
+    if (pokemon == 0) return;
+    pokemon->setMaxHpRnd(value);
+}
 
 void pokemonBiosSetNimblenessEffort(Pokemon *pokemon, u16 effort)
 {

@@ -840,7 +840,7 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
         if ((u8)pokemonGetDarkPokemonLevel(pokemon) < 3) {
             value = 0x945;
         } else {
-            s32 natureMessageId = pokemonSeikakuDataGetMessageId(
+            s32 natureMessageId = pokemonSeikakuDataBiosGetName(
                 pokemonSeikakuDataBiosGetPtr((u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_NATURE, 0)));
 
             value = natureMessageId;

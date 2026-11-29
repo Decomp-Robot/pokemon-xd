@@ -6,6 +6,11 @@
 #include <types.h>
 #include <pokemonDataBios.h>
 typedef struct PokemonTokuseiData PokemonTokuseiData;
+struct PokemonTokuseiData {
+    u8 _00[4];
+    u32 mNameMessageId;
+    u32 mDocMessageId;
+};
 
 typedef struct PokemonGrowData PokemonGrowData;
 struct PokemonGrowData {
@@ -15,7 +20,21 @@ struct PokemonGrowData {
 #ifdef __cplusplus
 extern "C" {
 #endif
-void pokemonBiosSetFriend(Pokemon* pokemon, unsigned short level);
+
+extern s8 *pokemon_nakigoe_data[];
+extern u32 pokemon_nakigoe_data_number;
+extern PokemonGrowData pokemon_grow_data[];
+extern u32 pokemon_grow_data_number;
+extern PokemonTokuseiData pokemon_tokusei_data[];
+extern u32 pokemon_tokusei_data_number;
+extern PokemonFriendFilterData pokemon_friend_filter_data[];
+extern u32 pokemon_friend_filter_data_number;
+extern PokemonDpFilterData *pokemon_dp_filter_data;
+extern u32 *pokemon_dp_filter_data_number;
+extern PokemonSeikakuRateData *pokemon_seikaku_rate_data;
+extern u32 *pokemon_seikaku_rate_data_number;
+extern PokemonSeikakuData *pokemon_seikaku_data;
+void pokemonBiosSetFriend(Pokemon *pokemon, u16 level);
 PokemonGrowData *pokemonGrowDataBiosGetPtr(u8 growDataID);
 u32 pokemonGrowDataBiosGetExp(PokemonGrowData *growData, u8 level);
 u32 pokemonBiosGetPoolExp(Pokemon *pokemon);

@@ -68,7 +68,8 @@ struct POKEMON_DATA_dd_ {
     u16 mHeight;
     u16 mWeight;
     u16 mVoice;
-    u8 _0E[4];
+    u16 mNakigoeVoice;
+    u8 _10[2];
     u16 mNumPokemon; // 0x12
     u16 mNumZukan; // 0x14
     u8 _16[2];
@@ -120,13 +121,38 @@ u32 pokemonDB_GetName(u16 species);
 u8 pokemonDataBiosGetWazaMcn(PokemonSpeciesStats *stats, u16 machineNo);
 
 
-typedef struct PokemonDpFilterData PokemonDpFilterData;
-typedef struct PokemonSeikakuData PokemonSeikakuData;
-typedef struct PokemonSeikakuRateData PokemonSeikakuRateData;
+typedef struct PokemonDpFilterData {
+    u8 mValue;
+} PokemonDpFilterData;
+
+typedef struct PokemonFriendFilterData {
+    u8 mValue[3];
+} PokemonFriendFilterData;
+
+typedef struct PokemonSeikakuRateData {
+    u8 mKake;
+    u8 mWaru;
+} PokemonSeikakuRateData;
+
+typedef struct PokemonSeikakuData {
+    u8 mReliveFightout;
+    u8 mReliveWalk;
+    u8 mReliveCall;
+    u8 mReliveSodateya;
+    u8 mReliveNadenade;
+    u8 mPhyAtkRateDataId;
+    u8 mPhyDefRateDataId;
+    u8 mSpeAtkRateDataId;
+    u8 mSpeDefRateDataId;
+    u8 mNimblenessRateDataId;
+    u8 _0A[10];
+    u32 mNameMessageId;
+    u8 _18[16];
+} PokemonSeikakuData;
 
 PokemonSeikakuData *pokemonSeikakuDataBiosGetPtr(u8 id);
 
-u32 pokemonSeikakuDataGetMessageId(PokemonSeikakuData *data);
+u32 pokemonSeikakuDataBiosGetName(PokemonSeikakuData *data);
 #ifdef __cplusplus
 }
 #endif
