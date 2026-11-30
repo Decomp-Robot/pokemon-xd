@@ -6,7 +6,6 @@
 #include <fightSide.h>
 #include <fightAction.h>
 #include <fightPokemon.h>
-#include <fightPokemonBios.h>
 #include <fightWaza.h>
 #include <fightMenu.h>
 #include <menuFightStatus.h>
@@ -537,7 +536,7 @@ extern "C" void WS_OIUCHI_CHECK(void)
             fightFloor_SetDefensePokemonPtr(0, defender);
             UserWork[FIGHT_SEQ_WORK_WAZA_EFFECT_VARIATION] = 1;
             ServerStatusFlag &= ~SEQ_ATTACK_MESSAGE_SHOWN;
-            fightOutPokemonBiosSetFightActionFlag(candidate, 1);
+            fightOutPokemon_SetFightActionFlag(candidate, 1);
             fightSeq_NextWazaSeq(5);
             return;
         }

@@ -11,7 +11,6 @@ extern "C" {
 s16 fightPokemonBiosGetEntryId(FightPokemon *pokemon);
 Pokemon *fightPokemonBiosGetMotoPokemonPtr(FightPokemon *pokemon);
 
-void fightOutPokemonBiosSetFightActionFlag(FightOutPokemon *pokemon, u8 flag);
 u16 fightOutPokemonBiosGetZokuseiDataId(FightOutPokemon *pokemon, u8 index);
 u8 fightPokemonBiosGetHokakuFlag(FightPokemon *pokemon);
 u8 fightPokemonBiosGetLevelUpFlag(FightPokemon *pokemon);
