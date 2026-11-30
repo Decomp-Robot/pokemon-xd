@@ -12,7 +12,6 @@
 s32 ItemID;
 s32 Num;
 
-#pragma peephole off
 #pragma dont_inline on
 
 /* Amount cursor: 0..999 in steps of 1 or 10. */
@@ -132,4 +131,3 @@ void menuDbgItemCreate(void)
 
 #pragma dont_inline reset
 
-#pragma peephole reset

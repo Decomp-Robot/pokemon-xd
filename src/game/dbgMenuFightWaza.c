@@ -6,8 +6,6 @@
 
 long dbgMenuFightGetWazaTypeId(u8 typeID);
 
-#pragma peephole off
-
 s32 dbgMenuFightWazaEditSub(u16 wazaNo)
 {
     struct WazaData *waza;
@@ -76,4 +74,3 @@ s32 dbgMenuFightWazaEditSub(u16 wazaNo)
     return 1;
 }
 
-#pragma peephole reset

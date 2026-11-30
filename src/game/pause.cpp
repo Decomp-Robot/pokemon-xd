@@ -1,8 +1,6 @@
 #include <pause.h>
 #include <sound.h>
 
-#pragma peephole off
-
 u8 pauseState;
 u8 pauseInitialized;
 u32 pauseBgmID;
@@ -73,4 +71,3 @@ void pauseInit(void)
     pauseAppID = GSgappCreate(1, 0, 0, _pauseDaemon);
 }
 
-#pragma peephole reset
