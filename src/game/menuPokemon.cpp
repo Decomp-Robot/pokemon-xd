@@ -224,16 +224,16 @@ s32 menuPokemonCtrlWaza(void)
 }
 
 // Closes the move-panel light window the party menu opened.
-#pragma force_active on
+
 void menuPokemonCloseWazaLight(void)
 {
     menuCloseCustom(MENU_ID_WAZA_LIGHT, 0, 1);
 }
-#pragma force_active reset
+
 
 // Opens the move-select window over the pokemon's known moves and returns the
 // chosen move slot.
-#pragma force_active on
+
 s32 menuPokemonOpenWazaLight(s8 index)
 {
     static MENU_WAZA_STATUS wazaStatus;
@@ -271,7 +271,7 @@ s32 menuPokemonOpenWazaLight(s8 index)
     menuOffScreenSetPriority(1);
     return selected;
 }
-#pragma force_active reset
+
 
 // Status-menu callback: steps the party cursor and returns the pokemon the
 // status menu should show.
@@ -1244,7 +1244,7 @@ s32 menuPokemonOpen(unsigned char mode, unsigned short itemId, FIGHT_TRAINER *tr
     return _menuPokemonOpen(mode, 0, 0, itemId, trainer, 1);
 }
 
-#pragma force_active on
+
 s32 menuPokemonMain(void)
 {
     menuOffScreenSetPriority(0);
@@ -1254,7 +1254,7 @@ s32 menuPokemonMain(void)
     return 0;
 }
 
-#pragma force_active reset
+
 
 // Face-load callback: fetches the pokemon of the current counter slot and
 // advances the counter.

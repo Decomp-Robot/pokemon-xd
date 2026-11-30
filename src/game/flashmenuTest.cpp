@@ -56,9 +56,9 @@ extern "C" void menuFlashTestOpen(void)
     menuOpen(0x4E, 1);
 }
 
-#pragma force_active on
+
 extern "C" void menuFlashTestInit(void)
 {
     FlashSystemSetLoopFlag(0x17883000, 1);
 }
-#pragma force_active reset
+

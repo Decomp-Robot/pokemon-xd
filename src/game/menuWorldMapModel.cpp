@@ -20,7 +20,7 @@ static const char sSceneDataName[] = "scene_data";
 static bool _unloadModel(void* model, unsigned long group, unsigned long resourceID);
 static bool _unloadLight(void* light, unsigned long group, unsigned long resourceID);
 
-#pragma force_active on
+
 
 /* Release the offscreen pass: clear layer 2's copy and clear state, move the
  * render config back and free the texture. */
@@ -390,4 +390,4 @@ _GSmodel* WorldMapModel::GetModelPtr(unsigned long modelResourceID)
     return static_cast<_GSmodel*>(GSresGetResourceAllGroup(modelResourceID));
 }
 
-#pragma force_active reset
+

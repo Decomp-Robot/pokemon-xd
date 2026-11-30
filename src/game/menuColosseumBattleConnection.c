@@ -5,13 +5,12 @@
  * link code polls it while the menu is open, so the read stays volatile. */
 extern volatile u8 menuColosseumBattleConnectionActive;
 
-#pragma force_active on
+
 
 void menuColosseumBattleConnectionExit(void)
 {
 }
 
-#pragma peephole off
 #pragma opt_dead_assignments off
 
 s32 menuColosseumBattleConnectionMain(void)
@@ -25,11 +24,10 @@ s32 menuColosseumBattleConnectionMain(void)
 }
 
 #pragma opt_dead_assignments reset
-#pragma peephole reset
 
 void menuColosseumBattleConnectionInit(void)
 {
     menuColosseumBattleConnectionActive = 0;
 }
 
-#pragma force_active reset
+

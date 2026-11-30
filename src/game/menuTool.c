@@ -1,6 +1,6 @@
 #include <menuTool.h>
 
-#pragma force_active on
+
 
 s32 _menuToolSelect;
 
@@ -14,4 +14,4 @@ void menuToolInit(void)
     _menuToolSelect = 0;
 }
 
-#pragma force_active reset
+

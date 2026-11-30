@@ -164,7 +164,7 @@ s32 _menuCB_SaveRule(void);
 void _tempHeroInitAll(void);
 extern "C" void menuColosseumBattleExit(void);
 
-#pragma force_active on
+
 
 void menuCB_ReliveDancerFree(void)
 {
@@ -1169,4 +1169,4 @@ extern "C" void menuColosseumBattle(s32 connectMode)
     floorWaitForChange();
 }
 
-#pragma force_active reset
+

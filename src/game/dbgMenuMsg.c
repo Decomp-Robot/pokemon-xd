@@ -7,9 +7,8 @@
 #include <menuSub.h>
 
 /* Debug message test/serial-message check menus. */
-#pragma force_active on
 
-#pragma peephole off
+
 
 enum {
     /* R trigger starts the serial-message check. */
@@ -62,6 +61,5 @@ s32 dbgMenuMsgCheck(void)
     return 1;
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+

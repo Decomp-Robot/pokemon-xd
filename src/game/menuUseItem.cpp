@@ -507,7 +507,7 @@ void dispMsg(unsigned long msgID)
  * Item handlers
  * ---------------------------------------------------------------------- */
 
-#pragma force_active on
+
 extern "C" int menuUseItemEventUsohachiPhoto(unsigned long itemID, int *consumed)
 {
     *consumed = 0;
@@ -1287,4 +1287,4 @@ extern "C" int menuUseItemDummy(unsigned long itemID, int *consumed)
     return ITEM_USE_REFUSED;
 }
 
-#pragma force_active reset
+

@@ -258,7 +258,7 @@ void kyogreMoveDemo::playBGM(unsigned short sound)
 }
 
 /* Move demo menu entry points. */
-#pragma force_active on
+
 
 /* Stop the demo sound, release the model and clear the singleton. */
 extern "C" void menuMoveDemoExit(void)
@@ -280,7 +280,7 @@ extern "C" void menuMoveDemoInit(void)
     pMDemo = new kyogreMoveDemo();
 }
 
-#pragma force_active reset
+
 
 /* Remember the requested demo and change to the floor it is played on. */
 extern "C" void menuMoveDemo(s32 demo)

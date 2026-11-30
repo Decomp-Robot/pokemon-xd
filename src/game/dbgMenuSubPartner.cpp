@@ -2,7 +2,7 @@
 #include <light.h>
 #include <types.h>
 
-#pragma force_active on
+
 
 // Debug menu entries that bring the partner trainers in and out, and the
 // debug light view toggle.
@@ -41,4 +41,4 @@ extern "C" s32 dbgMenuScriptLightEdt(void)
     return 0;
 }
 
-#pragma force_active reset
+

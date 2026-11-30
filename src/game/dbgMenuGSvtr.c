@@ -4,7 +4,7 @@
 #include <GSgfxC.h>
 #include <sound.h>
 
-#pragma force_active on
+
 
 enum {
     /* Z trigger press toggles the VTR movie capture. */
@@ -103,4 +103,4 @@ s32 dbgMenuGSvtrChangeActive(void)
     return 0;
 }
 
-#pragma force_active reset
+

@@ -629,14 +629,14 @@ void menuTopExit(void)
 }
 }
 
-#pragma force_active on
+
 extern "C" {
 s32 menuTopMain(void)
 {
     return menuTopSelect();
 }
 }
-#pragma force_active reset
+
 
 extern "C" {
 void menuTopInit(void)

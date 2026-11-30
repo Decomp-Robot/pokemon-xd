@@ -20,7 +20,7 @@
 
 extern s32 g_hSysdolphineHeap;
 
-#pragma force_active on
+
 
 // Debug menu entries for the script, sound and movie tests, the TV mode and
 // frame rate switches, the heap diagnostics and the on-screen debug overlays.

@@ -6,11 +6,10 @@
 #include <types.h>
 
 /* Waza (move) debug menu controls. */
-#pragma force_active on
+
 
 enum { FLOOR_ID_WAZA_VIEWER_DEBUG = 999 };
 
-#pragma peephole off
 
 int dbgMenuWazaDebugStop(void)
 {
@@ -59,11 +58,10 @@ int dbgMenuWazaDebugStart(void)
     return 0;
 }
 
-#pragma peephole reset
 
 s32 dbgMenuWazaMain(void)
 {
     return 1;
 }
 
-#pragma force_active reset
+

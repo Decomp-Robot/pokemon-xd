@@ -4,9 +4,8 @@
 
 /* Debug menu: make the party's dark Pokemon eligible for relive. */
 
-#pragma force_active on
 
-#pragma peephole off
+
 
 s32 dbgMenuRelive(void)
 {
@@ -20,6 +19,5 @@ s32 dbgMenuRelive(void)
     return 0;
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+

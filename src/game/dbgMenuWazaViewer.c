@@ -1,6 +1,6 @@
 #include <types.h>
 
-#pragma force_active on
+
 
 s32 dbgMenuWazaViewerChangeDisp(void)
 {
@@ -32,4 +32,4 @@ s32 dbgMenuWazaViewerChangeRenderNullJoints(void)
     return 0;
 }
 
-#pragma force_active reset
+

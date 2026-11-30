@@ -42,7 +42,7 @@ enum {
     ((cond) || (__assert(__FILE__, line, #cond " &&\"" msg "\""), 0))
 
 /* Not called directly by other code; marked so the linker keeps them. */
-#pragma force_active on
+
 
 u8 _memcard_debug_type_check(s32 type) {
 	switch (type) {
@@ -174,4 +174,4 @@ s32 dbgMenuMemcardSave(void)
 
 #pragma peephole reset
 
-#pragma force_active reset
+

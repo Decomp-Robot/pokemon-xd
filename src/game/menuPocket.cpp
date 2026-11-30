@@ -2451,12 +2451,12 @@ extern "C" int menuPocket2Ctrl(tagWINDOW_WORK *window)
     }
     return 0;
 }
-#pragma force_active on
+
 extern "C" void menuPocketMain(void)
 {
     Data.mResult = _menuPocketLoop();
 }
-#pragma force_active reset
+
 extern "C" u16 menuPocket2Call(s32 mode, u32 messageWindowID, Hero *hero)
 {
     memset(&Data, 0, POCKET_INITIAL_WORK_SIZE);

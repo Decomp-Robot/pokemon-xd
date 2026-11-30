@@ -38,7 +38,6 @@ static u16 gRibbonStat[18] = {
     POKEMON_STATUS_FIELD_STRONG_MEDAL,
 };
 
-#pragma optimization_level 4
 s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
                            u8 *statusChanged, u8 *abilityChanged, u8 *itemChanged)
 {

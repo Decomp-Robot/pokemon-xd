@@ -7,7 +7,7 @@ enum {
     KEYDISC_RESID = 0x117F0000,
 };
 
-#pragma force_active on
+
 
 void menuKeyDiscExit(void)
 {
@@ -22,4 +22,4 @@ void menuKeyDiscInit(void)
 {
 }
 
-#pragma force_active reset
+

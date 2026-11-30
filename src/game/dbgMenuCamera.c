@@ -2,7 +2,7 @@
 #include <menu.h>
 #include <types.h>
 
-#pragma force_active on
+
 
 extern u8 menuIsCheck(s32 menuId);
 extern void menuSetPosition(s32 menuId, s16 x, s16 y);
@@ -10,7 +10,6 @@ extern void menuSetPosition(s32 menuId, s16 x, s16 y);
  * camera defaults. */
 extern void cameraResetFloor(void);
 
-#pragma peephole off
 
 void dbgMenuCameraInit(void)
 {
@@ -54,6 +53,5 @@ s32 dbgMenuCameraSetType(void* window, s32 index)
     return 0;
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+

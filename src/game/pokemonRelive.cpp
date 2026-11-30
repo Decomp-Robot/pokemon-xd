@@ -610,12 +610,12 @@ extern "C" void preReliveMain(bool wait)
     }
 }
 
-#pragma force_active on
+
 extern "C" void preReliveInit(void)
 {
     pParameter.mPattern = RELIVE_PATTERN_NONE;
 }
-#pragma force_active reset
+
 
 #pragma dont_inline on
 extern "C" void preReliveSetParameter(int mode, int parameter, bool wait)

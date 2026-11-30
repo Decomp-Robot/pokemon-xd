@@ -16,9 +16,8 @@ s32 gSelectedMenu_column;
 s32 gSelected_column;
 s32 gSelected_row;
 
-#pragma force_active on
 
-#pragma peephole off
+
 
 s32 dbgMenuFieldCameraChangeDisp(void)
 {
@@ -39,6 +38,5 @@ s32 dbgMenuFieldCameraChangeDisp(void)
     return 0;
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+

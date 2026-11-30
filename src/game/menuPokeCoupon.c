@@ -32,7 +32,7 @@ extern void __assert(const char *file, s32 line, const char *expr);
 
 /* No shipped table registers these entry points, so the linker has to be told
  * to keep them. */
-#pragma force_active on
+
 
 void menuPokeCouponExit(void)
 {
@@ -61,4 +61,4 @@ void menuPokeCouponInit(void)
     }
 }
 
-#pragma force_active reset
+

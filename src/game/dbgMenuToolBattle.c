@@ -3,9 +3,8 @@
 
 /* Tool battle debug menu: coupon exchange state and AGB connection controls. */
 
-#pragma force_active on
 
-#pragma peephole off
+
 
 extern void menuCBDebug_SkipAGBConnection(u8 skip);
 
@@ -52,5 +51,4 @@ s32 dbgToolBattleDebugSetAGBConnectionMode(s32 menuID, s32 connectionMode)
     return 0;
 }
 
-#pragma peephole reset
-#pragma force_active reset
+

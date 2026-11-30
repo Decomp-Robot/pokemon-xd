@@ -27,7 +27,7 @@ WorldMapMoveDemoAnime _animeTable[0x0F] = {
 };
 
 /* Menu entry points. */
-#pragma force_active on
+
 
 /* Release the move demo and clear the singleton. */
 extern "C" void menuWorldMapMoveDemoExit(void)
@@ -54,7 +54,7 @@ extern "C" void menuWorldMapMoveDemoInit(void)
     pMoveDemo = new WorldMapMoveDemo();
 }
 
-#pragma force_active reset
+
 
 /* Load the demo floor and play a random animation with its camera. */
 void WorldMapMoveDemo::Main(void)

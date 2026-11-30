@@ -11,7 +11,7 @@
 #include <roomData.h>
 #include <GSAPI/GSfsys/GSfsys.h>
 
-#pragma force_active on
+
 
 // Pad buttons the floor-change debug entry reacts to.
 enum {
@@ -131,4 +131,4 @@ s32 dbgMenuFloorCheck(void)
     return 1;
 }
 
-#pragma force_active reset
+

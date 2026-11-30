@@ -16,7 +16,6 @@
 
 extern FIGHT_TRAINER_AI_VALUE_ADDSUB_DATA _old_fight_trainer_ai_value_addsub_data[FIGHT_TRAINER_AI_VALUE_ADDSUB_DATA_MAX];
 
-#pragma peephole off
 
 s32 dbgMenuFightTrainerAiAddsubDataComboEditSub(void)
 {

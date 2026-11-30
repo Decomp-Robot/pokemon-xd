@@ -10,7 +10,7 @@
 #include <Pokemon.h>
 #include <savedata.h>
 
-#pragma force_active on
+
 
 // The root menu list differs between ROM versions.
 extern "C" long dbgMenuGetRootMenu(void)
@@ -218,4 +218,4 @@ extern "C" s32 dbgMenuDbgPokemonGet(void)
     return 0;
 }
 
-#pragma force_active reset
+

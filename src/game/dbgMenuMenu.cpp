@@ -135,7 +135,7 @@ void _setWorldMapFlagData(long mapIndex, long value)
     }
 }
 
-#pragma force_active on
+
 
 // Test entry: run its menu script.
 extern "C" s32 dbgMenuMenuTestUsohachi2(void)
@@ -520,4 +520,4 @@ extern "C" s32 dbgMenuMenuTestEeveeMenu(void)
     return 0;
 }
 
-#pragma force_active reset
+

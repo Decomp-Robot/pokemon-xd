@@ -935,7 +935,7 @@ s32 menuPcBoxDouguConfirm(void)
 }
 
 /* Not called directly by other code; marked so the linker keeps them. */
-#pragma force_active on
+
 
 // Main hook of the drawer entry in the debug menu: nothing to do every frame.
 extern "C" s32 menuPcBoxDouguDebugMain(void)
@@ -954,4 +954,4 @@ extern "C" s32 menuPcBoxDouguDebugCtrl(void)
     return 0;
 }
 
-#pragma force_active reset
+

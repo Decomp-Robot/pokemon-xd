@@ -209,7 +209,7 @@ bool worldMapDemoLoop;
 u8 worldMapGlowParam1;
 u8 worldMapGlowParam3;
 
-#pragma force_active on
+
 extern "C" void menuWorldMapMXDebug()
 {
     for (s32 i = 0; i < *worldmapXD_data_number; i++) {
@@ -268,7 +268,7 @@ extern "C" s32 menuWorldMapMX(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
     return 0;
 }
 
-#pragma force_active reset
+
 
 void WorldMap::CallBackFunc(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
 {

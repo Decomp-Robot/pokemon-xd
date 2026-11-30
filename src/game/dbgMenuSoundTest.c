@@ -16,9 +16,8 @@ enum {
 
 void sndPlay(s32 soundID, s32 bgm);
 
-#pragma force_active on
 
-#pragma peephole off
+
 
 s32 dbgMenuSoundTestChangeSE(s32 item)
 {
@@ -137,7 +136,6 @@ void sndPlay(s32 soundID, s32 bgm)
     }
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+
 

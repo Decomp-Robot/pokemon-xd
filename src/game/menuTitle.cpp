@@ -23,7 +23,7 @@
 #include <roomData.h>
 #include "GSmodel.h"
 
-#pragma force_active on
+
 
 /*
  * menuTitle.cpp

@@ -13,14 +13,13 @@
 extern s32 _viewStartLine;
 extern u8 _viewStartLineInit;
 
-#pragma force_active on
+
 
 void windowSetParam(struct tagWINDOW_WORK *window, long no, long value);
 long windowGetParam(struct tagWINDOW_WORK *window, long no);
 
 u8 menuIsCheck(long menuID);
 
-#pragma peephole off
 
 s32 dbgMenuLogDraw(struct tagWINDOW_WORK *window)
 {
@@ -108,6 +107,5 @@ s32 dbgMenuLogChangeDisp(void)
     return 0;
 }
 
-#pragma peephole reset
 
-#pragma force_active reset
+

@@ -18,7 +18,7 @@
 #include <appScriptCall.h>
 
 
-#pragma force_active on
+
 
 
 s32 _dbgMenuFlagGetMenuNum(tagWINDOW_WORK *window, s32 *maxMsgSize);

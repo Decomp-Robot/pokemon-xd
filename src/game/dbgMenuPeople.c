@@ -4,9 +4,8 @@
 #include <types.h>
 #include <floorFieldCamera.h>
 
-#pragma force_active on
 
-#pragma peephole off
+
 
 
 s32 dbgMenuDispChangePartyInfo(void)
@@ -38,7 +37,6 @@ s32 dbgMenuPeopleOpenEdit(void)
     return 0;
 }
 
-#pragma peephole reset
 
 
-#pragma force_active reset
+

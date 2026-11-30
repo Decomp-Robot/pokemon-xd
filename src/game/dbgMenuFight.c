@@ -37,7 +37,7 @@
 #include <GSthread.h>
 #include <types.h>
 
-#pragma force_active on
+
 
 u8 _dbgMenuFightMsgSpeed = 5;
 u16 _dbgmenu_fight_waza_edit_waza_data_id = 1;

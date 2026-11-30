@@ -2,7 +2,7 @@
 #include <hero.h>
 #include <GSflag.h>
 
-#pragma force_active on
+
 
 extern "C" s32 dbgMenuSetHeroStyleSnatch(void)
 {
@@ -30,4 +30,4 @@ extern "C" s32 dbgMenuScriptFlagAllClear(void)
     return 0;
 }
 
-#pragma force_active reset
+

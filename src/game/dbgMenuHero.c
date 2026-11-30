@@ -7,7 +7,7 @@
 #include <fight.h>
 #include <dbgMenuPokemon.h>
 
-#pragma force_active on
+
 
 void menuDbgItemCreate(void);
 void heroAddPokecoupon(Hero *hero, u32 coupon);
@@ -160,4 +160,4 @@ s32 dbgMenuHeroPokemonSelect0(void)
     return dbgMenuPokemonEditSub(pokemon, 0, 0, 0, 0, 0);
 }
 
-#pragma force_active reset
+

@@ -2032,12 +2032,12 @@ long menuPokemonStatusOpenWazaLearn(Pokemon *pokemon, u16 arg)
 }
 
 // Status menu opened from the waza machine of the fight menu.
-#pragma force_active on
+
 long menuPokemonStatusOpenWazaMachine(Pokemon *pokemon, u16 arg)
 {
     return _menuPokemonStatusOpen(MENU_POKEMON_STATUS_FIGHT_MENU, 0, pokemon, arg, 0, 0);
 }
-#pragma force_active reset
+
 
 // Status menu opened from the waza list of the fight menu.
 long menuPokemonStatusOpenWazaList(u8 slot)

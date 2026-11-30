@@ -172,7 +172,7 @@ void dispFace(unsigned long id, GSvec2* pos, tagWINDOW_WORK* window, tagSPRITE_W
 
 
 
-#pragma force_active on
+
 
 /* Wait for the information window to settle before moving the pokemon cursor. */
 extern "C" long menuBattleDiskPokemonCursor(tagWINDOW_WORK* window)
@@ -892,7 +892,7 @@ enum BattleDiskSiblingItemID {
 long getPanelIdx(unsigned long panel, unsigned char battleCount);
 void drawPkmPanel(unsigned long panel, tagWINDOW_WORK* window, tagSPRITE_WORK* sprite);
 
-#pragma force_active reset
+
 
 extern "C" long BattleDiskContentsDraw(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
 {
