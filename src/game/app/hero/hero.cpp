@@ -44,6 +44,34 @@ const u16 HERO_HIZUKI_NAME_MSG = 1;
 
 } // namespace
 
+u32 _heroGetUID()
+{
+    static const char* id = "HERO";
+
+    return (id[0] << 24) | (id[1] << 16) | (id[2] << 8) | id[3];
+}
+
+const char* _heroGetUniqueModuleName()
+{
+    return "hero";
+}
+
+u32 _heroGetStateSize(FloorStateMode mode)
+{
+    return 0;
+}
+
+void _heroRestoreStateData(FloorStateMode mode, void* data, u32 size)
+{
+}
+
+void _heroMakeStateData(FloorStateMode mode, void* data, u32 size)
+{
+    if (mode == FLOOR_STATE_MODE_SAVE) {
+        ((Hero*)savedataGetStatus(0, SAVE_DATA_HERO))->setRestertPos();
+    }
+}
+
 extern "C" {
 
 u32 heroGetPokeomCount(Hero* hero)
