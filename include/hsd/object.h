@@ -17,9 +17,7 @@ struct _HSD_Obj {
 static inline void HSD_ObjRef(void *o)
 {
     ++HSD_OBJ(o)->ref_count;
-    if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
-        __assert(__FILE__, 93, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-    }
+    HSD_ASSERTLINE(93, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
 }
 
 #endif

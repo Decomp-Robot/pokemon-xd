@@ -6510,6 +6510,7 @@ extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/includ
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/particle.c"
 completed = true
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-use_lmw_stmw on", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c"

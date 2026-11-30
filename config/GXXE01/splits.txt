@@ -3234,7 +3234,8 @@ game/GSAPI/GSsysdolphin_baselib/particle/pslist.c:
 	.sbss       start:0x804EB548 end:0x804EB550
 
 game/GSAPI/GSsysdolphin_baselib/particle/particle.c:
-	.text       start:0x80189250 end:0x801896CC
+	.text       start:0x80189250 end:0x80189B1C
+	.rodata     start:0x802F3F10 end:0x802F3F44
 	.data       start:0x8040AFE0 end:0x8040B004
 	.bss        start:0x80475180 end:0x80475380
 	.sbss       start:0x804EB550 end:0x804EB560

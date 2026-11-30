@@ -304,6 +304,14 @@ add_relocations:
     type: l
     target: lbl_802F32BC
     addend: -0x14
+  - source: .text:0x8018A3A8
+    type: ha
+    target: lbl_802F3F44
+    addend: -0x34
+  - source: .text:0x8018A3D0
+    type: l
+    target: lbl_802F3F44
+    addend: -0x34
 force_active:
   - OSLink
   - menuToolBattleInit

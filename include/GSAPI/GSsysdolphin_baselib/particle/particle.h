@@ -16,22 +16,28 @@ typedef struct _HSD_CObj _HSD_CObj;
 struct _HSD_JObj;
 typedef struct _HSD_JObj _HSD_JObj;
 
-enum {
-    PS_NUM_LINK = 16,
-    PS_Z_WRITE_SHIFT = 3,
-    PS_SORT_ORDER_SHIFT = 25,
-    PS_SORT_ORDER_COUNT = 8
+enum psBankCount { PS_NUM_BANK = 64 };
+#define PS_NUM_LINK 16
+#define PS_NUM_POINT_JOBJ 8
+
+#define PS_EMISSION_SHAPE_MASK 0xF
+
+enum psParticleFlags {
+    PS_FLAG_Z_WRITE = 0x00000008U,
+    PS_FLAG_TEV_TEXTURE_BLEND = 0x00000080U,
+    PS_FLAG_TEV_TEXTURE = 0x00000400U,
+    PS_FLAG_POINT_JOBJ = 0x00008000U,
+    PS_FLAG_TEV_RASTER_COLOR = 0x00100000U,
+    PS_FLAG_HIDDEN = 0x20000000U,
+    PS_FLAG_TEV_C2 = 0x80000000U
 };
 
-enum psBankCount { PS_NUM_BANK = 64 };
-#define PS_FLAG_HIDDEN 0x20000000U
-#define PS_EMISSION_SHAPE_MASK 0xF
-#define PS_FLAG_Z_WRITE 0x00000008U
-#define PS_FLAG_TEV_TEXTURE_BLEND 0x00000080U
-#define PS_FLAG_TEV_TEXTURE 0x00000400U
-#define PS_FLAG_TEV_RASTER_COLOR 0x00100000U
-#define PS_FLAG_TEV_C2 0x80000000U
+#define PS_Z_WRITE_SHIFT 3
+#define PS_POINT_JOBJ_INDEX_MASK 0x00007000U
+#define PS_POINT_JOBJ_INDEX_SHIFT 12
 #define PS_SORT_ORDER_MASK 0x0E000000U
+#define PS_SORT_ORDER_SHIFT 25
+#define PS_SORT_ORDER_COUNT 8
 
 struct _psAppSRT;
 
@@ -42,7 +48,8 @@ struct _psParticle {
     u8 _08[21];
     u8 linkNo;
     u16 familyID;
-    u8 _20[112];
+    u8 _20[108];
+    struct _psGenerator *mGenerator;
     struct _psAppSRT *appSRT;
 };
 
@@ -107,7 +114,8 @@ struct _psGenerator {
     f32 mVelocityMultiplier;
     u8 _40[4];
     f32 mEmissionRadius;
-    u8 _48[8];
+    u8 _48[4];
+    u32 mNumChildParticles;
     struct _psAppSRT *mAppSRT;
     _psEmission mEmission;
     u8 _84[4];
@@ -125,6 +133,7 @@ extern "C" {
 #endif
 
 extern _psGenerator *activeGenerator;
+extern _HSD_JObj *psPointJObj[PS_NUM_POINT_JOBJ];
 extern _psCommandList **psCmdListArray[PS_NUM_BANK];
 extern u32 psNumTexGroup[PS_NUM_BANK];
 
@@ -150,7 +159,10 @@ void psInitDataBank(int bankID, void *dataBank, void *particleData,
                     void *table, void *formData);
 _psGenerator *psCreateGeneratorID(int listGroup, int bankID, int index);
 void psKillGenerator(_psGenerator *gen);
+void psKillGeneratorID(u16 familyID);
+void psKillGeneratorChild(_psGenerator *gen);
 void psKillFamily(u16 familyID, int listGroup);
+void psDeletePntJObjwithParticle(_psParticle *particle);
 u32 psGetGeneratorChildMaxLife(_psGenerator *gen);
 u32 psGetParticleChildCount(_psGenerator *gen);
 _GScamera *psGeneratorGetCamera(_psGenerator *generator);
@@ -183,6 +195,7 @@ void psDispSetProjection(void *projection);
 void psDispParticles(u32 group, u32 mode, _GScamera *camera);
 void psSetToken(u16 token);
 void psSetPointJObjNodup(_HSD_JObj *jobj, int id);
+void psSetPointJObj(int id, _HSD_JObj *jobj);
 
 #ifdef __cplusplus
 }
