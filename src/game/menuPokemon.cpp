@@ -1405,7 +1405,7 @@ s32 _menuPokemonActionField(signed char index)
     while (true) {
         _menuPokemon.mSubMenu = PARTY_SUBMENU_COMMAND;
 
-        command = GSflagGet(HERO_PTR_FLAG) == 0 ? fieldMenuOpenClose(MENU_ID_PARTY_FIELD_A)
+        command = GSflagGet(NON_STORY_MODE_FLAG) == 0 ? fieldMenuOpenClose(MENU_ID_PARTY_FIELD_A)
                                             : fieldMenuOpenClose(MENU_ID_PARTY_FIELD_B);
 
         switch (command) {
@@ -1726,7 +1726,7 @@ Hero *_menuPokemonGetHeroPtr(void)
 
     switch (_menuPokemon.mPartySource) {
     case PARTY_SOURCE_HERO:
-        if (GSflagGet(HERO_PTR_FLAG) == 0)
+        if (GSflagGet(NON_STORY_MODE_FLAG) == 0)
             return (Hero *)savedataGetStatus(0, TRAINER_DATA_HERO);
 
         return menuCBBios_GetRegisteredHero();

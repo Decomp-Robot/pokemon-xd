@@ -11,6 +11,7 @@
 #include <menu.h>
 #include <GSmsg.h>
 #include <msgctrl.h>
+#include <messageIds.h>
 #include <GSsndPlayback.h>
 #include <PokemonData.h>
 #include <pokemonDataBios.h>
@@ -64,7 +65,6 @@ enum {
 };
 
 enum {
-    MSG_DPM_EMPTY = 1,
     MSG_DPM_PLACE_SODATEYA = 15226,
     MSG_DPM_PLACE_PARTY = 15372,
     MSG_DPM_PLACE_RELIVE_HALL = 15373,
@@ -458,7 +458,7 @@ void menuPdaDPMList::DispList(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             }
             name = menuPdaDPMListGetPokemonName(i);
             if (name == 0) {
-                name = GSmsgGetStringPtr(MSG_DPM_EMPTY);
+                name = GSmsgGetStringPtr(MSG_BLANK);
             }
             msgID = menuPdaDPMListGetDarkPokemonPlaceMsgID(i, &placeIndex);
             msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);

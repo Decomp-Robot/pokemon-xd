@@ -307,10 +307,7 @@ enum FloorEventScriptKind {
     FLOOR_EVENT_SCRIPT_KIND_PRE_MENU = 4,
 };
 
-enum FieldMenuFlag {
-    FIELD_MENU_FLAG_NON_STORY_MODE = 781,
-    FIELD_MENU_FLAG_PDA = 1009,
-};
+static const s32 FIELD_MENU_FLAG_PDA = 1009;
 
 enum FieldMenuSelection {
     FIELD_MENU_SELECT_PARTY = 0,
@@ -395,7 +392,7 @@ s32 menuFieldMain(u8 mode)
     GSsndPushVolumeALL(85, 500, 1, 1);
     GSgfxVideoSetLockFrameRate(0);
 
-    if (GSflagGet(FIELD_MENU_FLAG_NON_STORY_MODE) == 0) {
+    if (GSflagGet(NON_STORY_MODE_FLAG) == 0) {
         if (_menuFieldCheckPDA() != 0)
             menuID = MENU_ID_FIELD_PDA;
         else
@@ -407,7 +404,7 @@ s32 menuFieldMain(u8 mode)
 
     switch (mode) {
     case FIELD_MENU_MODE_NORMAL:
-        if (GSflagGet(FIELD_MENU_FLAG_NON_STORY_MODE) == 0) {
+        if (GSflagGet(NON_STORY_MODE_FLAG) == 0) {
             f32* alphaPtr = _menuFiledAlpha;
             f32 alpha = 255.0f;
             while (true) {

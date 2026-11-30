@@ -7,6 +7,12 @@ typedef struct GSgfxDL GSgfxDL;
 typedef struct GSgfxVF GSgfxVF;
 typedef struct GStexture GStexture;
 
+typedef enum GSgfxResetType {
+    RESET_TYPE_RESTART,
+    RESET_TYPE_HOTRESET,
+    RESET_TYPE_FORCE_MENU
+} GSgfxResetType;
+
 /* Storage the movie capture writes its frames to. */
 typedef enum GSgfxCaptureTarget {
     GSGFX_CAPTURE_TARGET_BBA = 0,
@@ -17,7 +23,11 @@ typedef enum GSgfxCaptureTarget {
 extern "C" {
 #endif
 
+void GSgfxReset(s32 type);
+u8 GSgfxResetGetStatus(void);
 u8 GSgfxResetDisable(void);
+u8 GSgfxResetEnable(void);
+void GSgfxResetSetShutdownCallback(void (*callback)(void));
 
 void GSgfxZCompare(u8 enable, s32 comparison);
 void GSgfxAlphaCompare(u8 enable, s32 compare0, u8 reference0, s32 operation,

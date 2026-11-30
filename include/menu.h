@@ -15,6 +15,10 @@ struct tagSPRITE_WORK;
 extern "C" {
 #endif
 
+void menuInit(u32 count);
+void menuNintendo(void);
+void menuDaemon(void);
+
 enum MenuStatusFlags {
     MENU_STATUS_NO_CANCEL = 0x8,
     // Suppress the window daemon's default confirm/cancel key handling.
@@ -24,6 +28,7 @@ s32 menuSetStatus(s32 menuID, s32 status);
 void menuSetPosition(s32 menuID, s16 x, s16 y);
 void menuPlaySe(s32 menuID, s32 soundID);
 s32 menuFieldMain(u8 mode);
+u8 menuFieldIsOpen(void);
 void menuPdaOpen(void);
 void menuReport(void);
 void menuIntUnderTakerDispIconOff2(void);

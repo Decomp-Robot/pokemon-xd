@@ -6,6 +6,7 @@
 #include <GSmem.h>
 #include <GSlog.h>
 #include <GSdvd.h>
+#include <sysvars.h>
 
 struct _GSgfxInitParms {
     u8 displayEnabled;
@@ -18,35 +19,6 @@ struct _GSgfxInitParms {
     u32 field_10;
     u32 field_14;
 };
-
-struct StartupSettings {
-    s32 debugSysvars;
-    s32 consoleMemoryMode;
-    s32 perfbar;
-    s32 errorTrap;
-    s32 displayMemorySize;
-    s32 battleDebugMenuFlag;
-    s32 battleDebugDeckGroup;
-    s32 battleDebugEncounterId;
-    s32 battleDebugStoryEncounterId;
-    s32 battleDebugHundredEncounterId;
-    s32 battleDebugImmediateEncounterId;
-    s32 battleDebugVirtualEncounterId;
-    s32 battleDebugBingoEncounterId;
-    s32 battleDebugColosseumEncounterId;
-    s32 battleDebugItemSet1;
-    s32 battleDebugAutoEncounter;
-    s32 fieldDebugPokedoru;
-    s32 fieldDebugPokecoupon;
-    char localIp[0x10];
-    char gamecubeIp[0x10];
-    s32 serverPort;
-    s32 outputPort;
-    char netmask[0x10];
-    char gateway[0x10];
-    s32 heroCollisionDisableButton;
-};
-
 
 extern "C" {
 void pokecoloInitRomVersion(void);

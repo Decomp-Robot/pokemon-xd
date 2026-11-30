@@ -11,6 +11,17 @@ typedef enum GSinputDevice {
     GS_INPUT_PORT_4 = 4
 } GSinputDevice;
 
+typedef enum GSinputClamping {
+    INPUT_CLAMP_TRUNCATE,
+    INPUT_CLAMP_NONE,
+    INPUT_CLAMP_CIRCLE
+} GSinputClamping;
+
+typedef enum GSinputSmoothingFunc {
+    INPUT_SMOOTHING_LINEAR,
+    INPUT_SMOOTHING_SNAP
+} GSinputSmoothingFunc;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

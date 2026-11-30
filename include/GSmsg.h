@@ -58,6 +58,15 @@ typedef struct MSG_TASK_WORK {
     f32 scaleY;
 } MSG_TASK_WORK;
 
+typedef struct GSmsgCtrlCode {
+    u8 flags;
+    s32 (*handler)(MSG_TASK_WORK *task);
+} GSmsgCtrlCode;
+
+s32 GSmsgInit(u16 maxTasks, u16 maxMessageData);
+s32 GSmsgSetCtrlFunc(GSmsgCtrlCode *code);
+void GSmsgDaemon(void);
+
 void GSmsgSetColor(MSG_TASK_WORK *task);
 void GSmsgApplyFontMetrics(MSG_TASK_WORK *task);
 void GSmsgCalcRubyLayout(MSG_TASK_WORK *task);

@@ -7,7 +7,6 @@
 
 
 enum ResetState { RESET_STATE_IDLE = 0, RESET_STATE_BUTTON_DOWN = 1, RESET_STATE_FADE = 2, RESET_STATE_SHUTDOWN = 3 };
-enum ResetType { RESET_TYPE_RESTART = 0, RESET_TYPE_HOTRESET = 1, RESET_TYPE_FORCE_MENU = 2 };
 s32 _resetState;
 u8 _resetEnable;
 s32 _resetType;

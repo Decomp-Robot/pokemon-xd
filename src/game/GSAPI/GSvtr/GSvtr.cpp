@@ -14,15 +14,6 @@ extern "C" void GSthreadExecuteGroup(unsigned long group);
 extern "C" void GSgfxRenderPause(void);
 extern "C" void GSgfxRenderUnpause(void);
 
-// Transport state of the overlay, reported by GSvtrGetState.
-enum {
-    GSVTR_STATE_STOP = 0,
-    GSVTR_STATE_PAUSE = 1,
-    GSVTR_STATE_PLAY = 2,
-    GSVTR_STATE_SSTEP = 3,
-    GSVTR_STATE_SLOW = 4,
-};
-
 // App block states the update drives.
 enum {
     GSVTR_BLOCK_RUNNING = 0, // apps run
@@ -262,7 +253,7 @@ s32 GSvtrGetState(void)
     return _vtrState;
 }
 
-void GSvtrSetInfoDisp(u8 disp, u8 frame)
+void GSvtrSetInfoDisp(bool disp, u8 frame)
 {
     _vtrInfoDisp = disp;
     _vtrInfoFrame = frame;

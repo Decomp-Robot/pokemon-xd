@@ -28,6 +28,7 @@
 #include <GSinput.h>
 #include <savedata.h>
 #include <memcard.h>
+#include <messageIds.h>
 #include <gamedata.h>
 #include <CAnt.h>
 #include <hsdRandom.h>
@@ -121,9 +122,6 @@ enum CbFloorId {
 
 /* Window messages the session opens. */
 enum CbMessageId {
-    CB_MSG_NO_MEMORY_CARD = 130,
-    CB_MSG_SAVE_FIRST = 156,
-    CB_MSG_RULE_SAVE_CONFIRM = 203,
     CB_MSG_RULE_STANDARD_CONFIRM = 17425,
     CB_MSG_RULE_SAVED_CONFIRM = 17426,
     CB_MSG_ENTRY_CONFIRM = 17433,
@@ -352,7 +350,7 @@ void _menuCB_RuleData_SaveJob(s32 flag)
         if (memcardIsMemCardValid() == 0) {
             break;
         }
-        winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_RULE_SAVE_CONFIRM, 1, 1);
+        winMsgOpen(WINMSG_WINDOW_MENU, MSG_BATTLE_RULE_SAVE_CONFIRM, 1, 1);
         _menuCB_RuleData_SaveJob_flag = _menuCBYesNoJob(0);
         if (_menuCB_RuleData_SaveJob_flag != 0) {
             break;
@@ -922,13 +920,13 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
             if (_CB.mVersus.mTunaideOpponents == TUNAIDE_OPPONENTS_GCN_VS_GBA ||
                 _CB.mVersus.mTunaideOpponents == TUNAIDE_OPPONENTS_GCN_GBA_VS_GBA_GBA) {
                 if (!memcardIsMemCardValid()) {
-                    winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_NO_MEMORY_CARD, 1, 0);
+                    winMsgOpen(WINMSG_WINDOW_MENU, MSG_MEMCARD_NO_STORY_DATA_LOADED, 1, 0);
                     winMsgClose(1);
                     _CB.mMenuResult.mEntryDecision = 0;
                     continue;
                 }
                 if (gamedatasaveGetStatus(NULL, GAMEDATASAVE_FIELD_SAVE_COUNT) == 0) {
-                    winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_SAVE_FIRST, 1, 0);
+                    winMsgOpen(WINMSG_WINDOW_MENU, MSG_MEMCARD_SLOT_A_NO_STORY_SAVE, 1, 0);
                     winMsgClose(1);
                     _CB.mMenuResult.mEntryDecision = 0;
                     continue;
@@ -1092,7 +1090,7 @@ void menuColosseumBattleExit(void)
 {
     fadeCheck(1);
     if (menuCBBios_ContextIsLocked() == 0) {
-        GSflagSet(HERO_PTR_FLAG, 0);
+        GSflagSet(NON_STORY_MODE_FLAG, 0);
     }
     toolentryDebugPokemonDelete();
     if (_CB.connectMode == 1) {
@@ -1126,7 +1124,7 @@ extern "C" void menuColosseumBattleInit(void)
     }
     _CB.mReserved0 = 0;
     menuCBBios_CurrentlyWorkingToolBattleSet(1);
-    GSflagSet(HERO_PTR_FLAG, 0);
+    GSflagSet(NON_STORY_MODE_FLAG, 0);
     if (GSflagGet(ESABA_PROGRESS_FLAG) >= flag_etc[GAME_SETUP_ENTRY_COLOSSEUM_BATTLE].progressValue) {
         _CB.pageWrap = 1;
     } else {

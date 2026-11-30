@@ -14,6 +14,7 @@
 #include <savedata.h>
 #include <pokecolo.h>
 #include <msgctrl.h>
+#include <messageIds.h>
 #include <GSinput.h>
 #include <GSsndPlayback.h>
 #include <GSthread.h>
@@ -91,7 +92,6 @@ enum {
 };
 
 enum {
-    MSG_GBAC_NONE = 1,
     MSG_GBAC_CONNECT = 17438,
     MSG_GBAC_UPLOAD = 17439,
     MSG_GBAC_RECEIVED = 17440,
@@ -660,7 +660,7 @@ _GBA_Connect_WORK *_open_menu(_MENU_GBAC_TYPE type, unsigned long flags, long st
 
     menuCB_SE_Play(SE_GBAC_OPEN);
     menuOpen(MENU_ID_GBA_CONNECT, 0);
-    menuCB_MessageDispOn(MSG_GBAC_NONE, false);
+    menuCB_MessageDispOn(MSG_BLANK, false);
     _CB.mEntry.gbaConnectPort = -1;
     _CB.mEntry.gbaConnectMode = 2;
     return work;

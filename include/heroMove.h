@@ -89,6 +89,7 @@ bool getResID(u32* group, u32* resource, HEROMOVE_MEMBER member);
 extern "C" {
 #endif
 
+void heroMoveAllInit(void);
 void heroMoveInitEvent(void);
 long heroMoveCheckEvent(HeroMoveEventList eventList);
 void heroMoveAddAutoEvent(s32 scriptID, s32 scriptArgument1, s32 scriptArgument2, s32 scriptArgument3, s32 scriptArgument4);

@@ -4,6 +4,7 @@
 #include <menuItemBios.h>
 #include <menuModel.h>
 #include <msgctrl.h>
+#include <messageIds.h>
 #include <GSmsg.h>
 #include <GSgfx.h>
 #include <GSsndPlayback.h>
@@ -49,7 +50,6 @@ enum {
 enum { DPM_SE_CURSOR = 1104 };
 
 enum {
-    MSG_EMPTY = 1,
     MSG_SEX_UNKNOWN = 2503,
     MSG_DPM_INFO_SNATCHED = 15203,
     MSG_DPM_INFO_NOT_SNATCHED = 15205,
@@ -354,7 +354,7 @@ void menuPdaDPM::PokemonName(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, DPM
     u16 *name = menuPdaDPMListGetPokemonName(cursor->y + cursor->x);
 
     if (name == 0) {
-        name = GSmsgGetStringPtr(MSG_EMPTY);
+        name = GSmsgGetStringPtr(MSG_BLANK);
     }
     msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, MSG_PRINT_STRING);
@@ -376,7 +376,7 @@ void menuPdaDPM::PokemonSex(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, DPM_
     u8 sex = pokemonGetSex(pokemon);
     pokemonBiosSetRnd(pokemon, mRnd);
     if (sex == POKEMON_SEX_INVALID) {
-        str = GSmsgGetStringPtr(MSG_EMPTY);
+        str = GSmsgGetStringPtr(MSG_BLANK);
     } else {
         switch (sex) {
         case POKEMON_SEX_MALE:
@@ -386,7 +386,7 @@ void menuPdaDPM::PokemonSex(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, DPM_
             str = GSmsgGetStringPtr(MSG_SEX_FEMALE);
             break;
         case POKEMON_SEX_NONE:
-            str = GSmsgGetStringPtr(MSG_EMPTY);
+            str = GSmsgGetStringPtr(MSG_BLANK);
             break;
         default:
             str = GSmsgGetStringPtr(MSG_SEX_FEMALE);

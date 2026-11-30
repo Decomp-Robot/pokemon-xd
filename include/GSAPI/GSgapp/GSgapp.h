@@ -3,6 +3,13 @@
 
 #include <types.h>
 
+typedef enum GSgappState {
+    GSAPP_STATE_FREE,
+    GSAPP_STATE_MAIN,
+    GSAPP_STATE_BKGD,
+    GSAPP_STATE_VSYNC
+} GSgappState;
+
 typedef void (*GSgappCallback)(unsigned long appID, unsigned long userData);
 
 #ifdef __cplusplus

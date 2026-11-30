@@ -27,6 +27,7 @@ enum MemcardTaskResult {
 #ifdef __cplusplus
 extern "C" {
 #endif
+void memcardInitialize(void);
 /* msgType is the window kind from <winMsg.h> the task opens its messages in;
    the memcard message routine passes it through to winMsgOpen(). Zero selects
    WINMSG_WINDOW_MENU. */

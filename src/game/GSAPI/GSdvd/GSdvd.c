@@ -3,6 +3,7 @@
 #include <GSlog.h>
 #include <GSmem.h>
 #include <GSnetwork.h>
+#include <messageIds.h>
 #include <pokecolo.h>
 #include <winMsg.h>
 #include <GSgfxC.h>
@@ -30,8 +31,7 @@ enum {
     GSDVD_ERROR_STATE_FATALERROR,
     GSDVD_ERROR_STATE_FATALERROR_WAIT
 };
-enum { GSDVD_READ_PRIORITY = 2, GSDVD_ERROR_TASK_PRIORITY = 19, GSDVD_ERROR_TASK_CLASS = 1 };
-enum { GSDVD_MESSAGE_NONE = 1 };
+enum { GSDVD_READ_PRIORITY = 2, GSDVD_ERROR_TASK_PRIORITY = 19 };
 enum { GSDVD_ROM_VERSION_EX = 4 };
 
 static u8 _DvdServerAddr[4] = {0};
@@ -39,11 +39,11 @@ static u8 _ReportServerAddr[4] = {0};
 static u8 _GCClientAddr[4] = {0};
 static u8 _Netmask[4] = {0};
 static u8 _Gateway[4] = {0};
-static u32 _errorMsg_CoverOpen = GSDVD_MESSAGE_NONE;
-static u32 _errorMsg_NoDisc = GSDVD_MESSAGE_NONE;
-static u32 _errorMsg_WrongDisc = GSDVD_MESSAGE_NONE;
-static u32 _errorMsg_Retry = GSDVD_MESSAGE_NONE;
-static u32 _errorMsg_FatalError = GSDVD_MESSAGE_NONE;
+static u32 _errorMsg_CoverOpen = MSG_BLANK;
+static u32 _errorMsg_NoDisc = MSG_BLANK;
+static u32 _errorMsg_WrongDisc = MSG_BLANK;
+static u32 _errorMsg_Retry = MSG_BLANK;
+static u32 _errorMsg_FatalError = MSG_BLANK;
 static char *_diskid_gameName = "GXXJ";
 static char *_diskid_company = "01";
 
@@ -128,7 +128,7 @@ static void _gsdvdErrorTask(u32 appID, u32 userData)
 
 static void _gsdvdError_MsgOpen(u32 message)
 {
-    if (message != GSDVD_MESSAGE_NONE) winMsgOpenError(message, 1, 1);
+    if (message != MSG_BLANK) winMsgOpenError(message, 1, 1);
 }
 
 static void _errorTask_State_None(s32 status)
@@ -277,7 +277,7 @@ u8 GSdvdInit(u32 maxFiles)
         id->gameVersion = 0;
     }
     DVDSetAutoFatalMessaging(1);
-    _GappHandle = GSgappCreate(GSDVD_ERROR_TASK_CLASS, GSDVD_ERROR_TASK_PRIORITY, 0, _gsdvdErrorTask);
+    _GappHandle = GSgappCreate(GSAPP_STATE_MAIN, GSDVD_ERROR_TASK_PRIORITY, 0, _gsdvdErrorTask);
     GSgappSetName(_GappHandle, "GSdvdErrorTask");
     _dvdInitialized = 1;
     return 1;

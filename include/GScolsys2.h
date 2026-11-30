@@ -214,6 +214,7 @@ struct GSCOLSYS2_WALK_HEIGHT {
 
 
 extern "C" {
+void GScolsys2Init(void);
 s32 GScolsys2GetObjEnable(s32 index, u8* enable);
 s32 GScolsys2SetObjEnable(s32 index, u8 enable);
 s32 GScolsys2GetObjRotMatrix(GSmtx* out, s32 index);

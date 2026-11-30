@@ -2,6 +2,15 @@
 #define GSAPI_GSVTR_GSVTR_H
 
 #include <types.h>
+#include <bool.h>
+
+typedef enum GSvtrState {
+    GSVTR_STATE_STOP,
+    GSVTR_STATE_PAUSE,
+    GSVTR_STATE_PLAY,
+    GSVTR_STATE_SSTEP,
+    GSVTR_STATE_SLOW
+} GSvtrState;
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +25,7 @@ void GSvtrPlay(void);
 void GSvtrPause(void);
 void GSvtrSlowPlay(void);
 void GSvtrSingleStep(void);
-void GSvtrSetInfoDisp(u8 disp, u8 frame);
+void GSvtrSetInfoDisp(bool disp, u8 frame);
 u8 GSvtrGetInfoDisp(void);
 s32 GSvtrGetState(void);
 u8 GSvtrIsActive(void);

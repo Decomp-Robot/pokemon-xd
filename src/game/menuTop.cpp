@@ -18,6 +18,7 @@
 #include <menuTitle.h>
 #include <memcard.h>
 #include <menuTop.h>
+#include <messageIds.h>
 #include <floor.h>
 #include <winMsg.h>
 #include <msgctrl.h>
@@ -47,10 +48,7 @@ enum {
     MENU_TOP_BATTLE_ENTRY = 2,
     MENU_TOP_OPTIONS_ENTRY = 3,
     MENU_TOP_DEMO_ROM = 1,
-    MENU_TOP_CONFIRM_NEW_GAME_SAVED = 0x8B,
     MENU_TOP_CONFIRM_NEW_GAME_EMPTY = 0x42D9,
-    MENU_TOP_NO_CARD_MESSAGE = 0x82,
-    MENU_TOP_NO_SAVE_MESSAGE = 0x98,
     MENU_TOP_START_SOUND = 8,
     MENU_TOP_NEW_GAME_FLOOR = 0xB6,
     MENU_TOP_DEMO_FLOOR = 0x47
@@ -388,7 +386,7 @@ extern "C" s32 menuTopSelect(void)
                 answer = 0;
             } else {
                 s32 message = gamedatasaveGetStatus(0, 4)
-                    ? MENU_TOP_CONFIRM_NEW_GAME_SAVED : MENU_TOP_CONFIRM_NEW_GAME_EMPTY;
+                    ? MSG_MEMCARD_NEW_GAME_OVERWRITE_PROMPT : MENU_TOP_CONFIRM_NEW_GAME_EMPTY;
                 winMsgOpen(2, message, 1, 1);
                 _menuTopWork.mode = MENU_TOP_NEW_GAME;
                 answer = menuSubOpenYesNo(0, 60, 166, true);
@@ -439,9 +437,9 @@ extern "C" s32 menuTopSelect(void)
                     _menuTopClose(MENU_TOP_SELECT_ID);
                     menuTitleCloseSelectAnime();
                     if (!memcardIsMemCardValid()) {
-                        winMsgOpen(2, MENU_TOP_NO_CARD_MESSAGE, 1, 0);
+                        winMsgOpen(2, MSG_MEMCARD_NO_STORY_DATA_LOADED, 1, 0);
                     } else {
-                        winMsgOpen(2, MENU_TOP_NO_SAVE_MESSAGE, 1, 0);
+                        winMsgOpen(2, MSG_MEMCARD_NO_STORY_DATA_TO_CONTINUE, 1, 0);
                     }
                     winMsgClose(1);
                     phase = MENU_TOP_SELECT;

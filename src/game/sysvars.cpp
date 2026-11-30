@@ -174,11 +174,11 @@ sysvarsFuncEntry *_sysvarsFindEntry(char *name)
 void _sysvarsPerfbar(void *destination, char *text)
 {
     if (stricmp(text, sysvarsOffText) == 0) {
-        *(s32 *)destination = 0;
+        *(s32 *)destination = GSGFX_PERFBAR_DISABLED;
     } else if (stricmp(text, sysvarsSimpleText) == 0) {
-        *(s32 *)destination = 1;
+        *(s32 *)destination = GSGFX_PERFBAR_TIMING;
     } else if (stricmp(text, sysvarsDetailText) == 0) {
-        *(s32 *)destination = 2;
+        *(s32 *)destination = GSGFX_PERFBAR_SDK_PERF;
     }
 }
 

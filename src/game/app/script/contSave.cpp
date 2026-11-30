@@ -1,6 +1,7 @@
 #include <script.h>
 #include <menuSub.h>
 #include <floorManager.h>
+#include <messageIds.h>
 #include <winMsg.h>
 
 enum ContSaveStep {
@@ -19,7 +20,7 @@ static s32 _coutineSave(void)
     while (!finished) {
         switch (step) {
         case CONT_SAVE_STEP_PROMPT: {
-            winMsgOpen(WINMSG_WINDOW_MENU, WINMSG_MESSAGE_CONTINUE_SAVE, true, true);
+            winMsgOpen(WINMSG_WINDOW_MENU, MSG_BLANK, true, true);
             s32 answer = (s8)menuSubOpenYesNoField();
             winMsgClose(true);
             if (answer != 0) {

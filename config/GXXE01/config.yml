@@ -55,9 +55,8 @@ block_relocations:
   # Retained GSgfx_GCWriteIndTexMtx keeps the original SDA2 displacement of
   # the 1024.0f literal emitted by gamecube.cpp.
   - source: ".text:0x802BAD48"
-  # Extracted consumer of the compiler-local pokecolo zero literal.
-  # Retain its original SDA2 displacement until the consumer is recovered.
-  - source: ".text:0x8005C768"
+  # Shared sqrtf helper retains the camera TU's compiler-local zero literal.
+  - source: ".text:0x801249C8"
   # Retained camera routines (roll2upvec, HSD_CObjSetupViewingMtx,
   # HSD_CObjGetEyeDistance, HSD_CObjSetUpVector, HSD_CObjSetRoll, upvec2roll)
   # retain the original SDA2 displacements of the cobj.c compiler-local zero

@@ -40,6 +40,8 @@ void dbgMenuSetLayerID(GSgfxLayerID layer);
 void dbgMenuCursor(struct tagWINDOW_WORK *window);
 s32 dbgMenuGetOpenFlag(void);
 u8 dbgMenuIsOpen(void);
+void dbgMenuCameraInit(void);
+void dbgMenuGSvtrCaptureUpdate(void);
 void dbgMenuMain(u8 loop);
 void dbgMenuClose(void);
 long dbgMenuGetRootMenu(void);

@@ -1375,6 +1375,7 @@ extern u16 _tokenMaximum;
 
 u16 GSgfxTokenMark_Sub(void);
 extern "C" void GSgfx_GCReset(void);
+extern "C" void GSgfxRelocToScratch(void);
 extern "C" void GSgfx_GCWriteIndTexMtx(GXIndTexMtxID id, f32 (*matrix)[3], signed char scaleExponent);
 extern "C" void GSgfx_GCInvalidateState(void);
 extern "C" void GSgfx_GCFlushState(void);
@@ -1532,6 +1533,13 @@ enum GSgfxParseFlags {
 };
 
 #define GS_GFX_POSITION_MATRIX_ROWS 3
+
+enum GSgfxPerfbarRenderMode {
+    GSGFX_PERFBAR_DISABLED,
+    GSGFX_PERFBAR_TIMING,
+    GSGFX_PERFBAR_SDK_PERF
+};
+
 extern "C" {
 void GSgfxParseDisplayList(_HSD_VtxDescList *vtxAttr, void *dl, u32 size, GSgfxParseCallbackList *callbacks, void *ctx);
 void GSgfxDLFree(GSgfxDL *list);

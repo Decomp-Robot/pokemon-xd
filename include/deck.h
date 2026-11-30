@@ -6,6 +6,7 @@
 
 #ifdef __cplusplus
 extern "C" {
+void deckInit(void);
 #endif
 
 /* File-system archive groups the fight resources are read from. */

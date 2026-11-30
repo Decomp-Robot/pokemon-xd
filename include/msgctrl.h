@@ -1,7 +1,7 @@
 #ifndef MSGCTRL_H
 #define MSGCTRL_H
 
-#include <types.h>
+#include <GSmsg.h>
 
 enum MSGCTRL_VALUE {
     MSGCTRL_VALUE_CR,
@@ -121,6 +121,8 @@ struct MSG_TASK_WORK;
 
 #ifdef __cplusplus
 extern "C" {
+
+extern GSmsgCtrlCode msgctrlcode[];
 #endif
 
 s32 msgctrlColor(struct MSG_TASK_WORK *task);

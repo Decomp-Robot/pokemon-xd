@@ -1169,7 +1169,7 @@ u8 _menuPokemonStatusCheckOya(Pokemon *pokemon)
         if (trainer == 0)
             return 0;
         hero = fightTrainerBiosGetHeroPtr(trainer);
-    } else if (GSflagGet(0x30D) == 0) {
+    } else if (GSflagGet(NON_STORY_MODE_FLAG) == 0) {
         hero = (Hero *)savedataGetStatus(0, SAVE_DATA_HERO);
     } else {
         hero = menuCBBios_GetRegisteredHero();

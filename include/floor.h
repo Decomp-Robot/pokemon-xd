@@ -21,6 +21,7 @@ struct _GSmodel;
 
 #ifdef __cplusplus
 extern "C" {
+void floorInit(void);
 #endif
 struct _GSmodel *floorOpenObject(long id);
 struct _GSmodel *floorGetResource(u32 floorID, u32 resourceID);

@@ -4,6 +4,7 @@
 #include <gamedata.h>
 #include <hsd/assert.h>
 #include <memcard.h>
+#include <messageIds.h>
 #include <pokecolo.h>
 #include <savedata.h>
 #include <string.h>
@@ -34,11 +35,6 @@ enum {
     COUNTRY_JAPAN = 0,
     COUNTRY_USA = 1,
     COUNTRY_EUROPE = 2
-};
-
-/* Messages the debug memcard menu shows. */
-enum {
-    MSG_MEMCARD_LOAD_COMPLETED = 242
 };
 
 /* Report a failed condition together with the caller's message. */

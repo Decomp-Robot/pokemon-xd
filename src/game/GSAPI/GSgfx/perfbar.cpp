@@ -13,12 +13,6 @@
 #include <dolphin/gx/GXManage.h>
 #include <dolphin/perf.h>
 
-enum {
-    GSGFX_PERFBAR_DISABLED = 0,
-    GSGFX_PERFBAR_TIMING = 1,
-    GSGFX_PERFBAR_SDK_PERF = 2
-};
-
 #define GSGFX_PERFBAR_CPU_ENTRY_MAX 1024
 #define GSGFX_PERFBAR_GPU_ENTRY_MAX 64
 #define GSGFX_PERFBAR_DLIST_SIZE 32768

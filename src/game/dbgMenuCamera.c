@@ -12,7 +12,7 @@ extern void cameraResetFloor(void);
 
 #pragma peephole off
 
-void zz_800056a0_(void)
+void dbgMenuCameraInit(void)
 {
 }
 

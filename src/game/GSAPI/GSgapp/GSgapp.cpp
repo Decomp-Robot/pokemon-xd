@@ -4,12 +4,6 @@
 #include <GSmem.h>
 #include <dolphin/os.h>
 
-// Application run states.
-#define GSAPP_STATE_FREE 0
-#define GSAPP_STATE_MAIN 1
-#define GSAPP_STATE_BKGD 2
-#define GSAPP_STATE_VSYNC 3
-
 // Stack for background apps, run from the OS idle thread.
 #define GSAPP_BKGND_STACK_SIZE 8192
 

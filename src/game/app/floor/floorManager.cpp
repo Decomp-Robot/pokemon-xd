@@ -11,7 +11,7 @@
 
 FloorManager* _floorManager;
 
-void GSfloorSetData(void)
+void GSfloorSetData(struct GSfloor_dd_ *floor, u32 count)
 {
 }
 
@@ -192,7 +192,7 @@ FloorState floorGetFloorState(void)
     return _floorManager->getFloorState();
 }
 
-void floorMappingCommonScript(void* data)
+void floorMappingCommonScript(void)
 {
     char* common = (char*)tableResBiosGetResPtr(tableResBiosGetCommonScriptIndex());
     if (!common) {

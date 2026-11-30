@@ -6,9 +6,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+void peopleInit(u32 maxPeople);
+void peopleDaemon(unsigned long appID, unsigned long userData);
+void peopleUpdateShadow(void);
 void peopleAllBlockMoveScript(void);
 void peopleBlock(void);
 void peopleUnblock(void);
+u8 peopleIsBlock(void);
 
 void peopleSetTresureSearchDistance(u16 treasureId, float distance);
 void peopleTalkMessageBgmMask(bool enabled);

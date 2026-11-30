@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+void GSlensFlareInit(void);
 u32 GSlensFlareLoad(void *data);
 void GSlensFlareFree(u32 handle);
 

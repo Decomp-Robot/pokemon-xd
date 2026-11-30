@@ -1,4 +1,5 @@
 #include <types.h>
+#include <gameRuntime.h>
 #include <menu.h>
 #include <menuSub.h>
 #include <winMsg.h>
@@ -18,7 +19,6 @@
 #include <mailMain.h>
 
 extern s32 g_hSysdolphineHeap;
-extern u8 lbl_804E7F98;
 
 #pragma force_active on
 
@@ -30,12 +30,6 @@ static s32 _dbgMenuDispAMemInfoFlag;
 struct MovieResolution {
     u16 width;
     u16 height;
-};
-
-enum {
-    PERF_BAR_RENDER_OFF = 0,
-    PERF_BAR_RENDER_FULL = 1,
-    PERF_BAR_RENDER_MINIMAL = 2
 };
 
 enum {
@@ -53,16 +47,16 @@ extern "C" s32 debugMenuChangePerfBar(void)
     s32 mode = GSgfxPerfbarGetRenderMode();
 
     switch (mode) {
-    case PERF_BAR_RENDER_OFF:
-        mode = PERF_BAR_RENDER_MINIMAL;
+    case GSGFX_PERFBAR_DISABLED:
+        mode = GSGFX_PERFBAR_SDK_PERF;
         break;
 
-    case PERF_BAR_RENDER_MINIMAL:
-        mode = PERF_BAR_RENDER_FULL;
+    case GSGFX_PERFBAR_SDK_PERF:
+        mode = GSGFX_PERFBAR_TIMING;
         break;
 
-    case PERF_BAR_RENDER_FULL:
-        mode = PERF_BAR_RENDER_OFF;
+    case GSGFX_PERFBAR_TIMING:
+        mode = GSGFX_PERFBAR_DISABLED;
         break;
     }
     GSgfxPerfbarSetRenderMode(mode);
@@ -100,10 +94,10 @@ extern "C" s32 debugMenuShadowBorderDisp(void)
 
 extern "C" s32 debugMenuColorBarDisp(void)
 {
-    lbl_804E7F98 = 0;
+    debugModeFlag = 0;
     menuOpenCustom(MENU_ID_DEBUG_COLOR_BAR, 0, NULL, 0, 1, 0);
     menuClose(MENU_ID_DEBUG_COLOR_BAR);
-    lbl_804E7F98 = 1;
+    debugModeFlag = 1;
     return 0;
 }
 

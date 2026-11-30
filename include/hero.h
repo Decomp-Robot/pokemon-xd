@@ -4,7 +4,7 @@
 #include <types.h>
 #include <item.h>
 
-enum { HERO_PTR_FLAG = 0x30D };
+static const s32 NON_STORY_MODE_FLAG = 781;
 enum { HERO_PARTY_POKEMON_COUNT = 6 };
 
 enum { HERO_STYLE_NORMAL = 0,
