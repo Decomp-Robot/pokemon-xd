@@ -3,18 +3,21 @@
 
 #include <GSeffect.h>
 #include <GSparticle.h>
+#include <app/wazaSequence/nullJointName.h>
 
-struct ModelSequence;
+class ModelSequence;
 
 class boneFillEffect : public GSeffect {
 public:
+    boneFillEffect(_GSparticleBank* bank, enumNullJointName startJoint,
+                   enumNullJointName endJoint, f32 baseLength);
+
     _GSparticleBank* mParticleBank;
     _GSparticleGen* mGenerator;
     ModelSequence* mModelSequence;
-    s32 mStartJoint;
-    s32 mEndJoint;
-    s32 mStartPart;
-    s32 mEndPart;
+    enumNullJointName mStartJoint;
+    enumNullJointName mEndJoint;
+    s32 mPartIndices[2];
     f32 mBaseLength;
 
     virtual ~boneFillEffect();

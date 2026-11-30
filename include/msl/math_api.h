@@ -16,6 +16,7 @@ double ceil(double x);
 double fmod(double numerator, double denominator);
 
 double acos(double x);
+double asin(double x);
 double fabs(double x);
 float sinf(float x);
 float cosf(float x);

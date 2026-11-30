@@ -3474,8 +3474,9 @@ game/app/wazaSequence/billboard.cpp:
 	.sdata2     start:0x804EE900 end:0x804EE918
 
 game/app/wazaSequence/boneFill.cpp:
-	.text       start:0x801DFD70 end:0x801DFE24
+	.text       start:0x801DFD70 end:0x801E016C
 	.data       start:0x80412FE0 end:0x80413000
+	.sdata2     start:0x804EE920 end:0x804EE930
 
 game/app/etctools/etctools.cpp:
 	.text       start:0x801E016C end:0x801E01A8
