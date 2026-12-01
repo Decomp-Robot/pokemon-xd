@@ -1,8 +1,6 @@
 #include <hsd/assert.h>
 #include <hsd/memory.h>
 
-/* Allocation callbacks in use. HSD_OSInit installs the defaults, a caller
- * may replace them with _HSD_MemSetCallbacks. */
 HSD_MemCallbacks __mem_cb;
 
 void *HSD_Alloc(u32 size)
