@@ -34,6 +34,11 @@ enum FightFloorSideFilter {
     FIGHT_FLOOR_SIDE_FILTER_EXCLUDE_REFERENCE = 3
 };
 
+enum FightFloorTrainerSide {
+    FIGHT_FLOOR_TRAINER_SIDE_OPPOSING,
+    FIGHT_FLOOR_TRAINER_SIDE_OWN
+};
+
 /* Status selectors for battle floor records. Selectors below the data limit
  * address the floor data table record passed as floorDataId; the rest address
  * the running floor, which is resolved through the current fight when the

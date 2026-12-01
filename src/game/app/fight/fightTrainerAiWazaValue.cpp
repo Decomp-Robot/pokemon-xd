@@ -6,15 +6,13 @@
 #include <pokemonDB.h>
 #include <waza.h>
 
-enum { FIGHT_AI_HP_RATE_MAX = 100 };
-
-// Moves that can inflict a status or confusion, scanned when scoring protective moves.
 extern const u16 joutaiIzyouWazaTbl[];
 extern const u16 konranWazaTbl[];
 
+static const u16 FULL_HP_DIVISOR = 1;
+static const u16 HALF_HP_DIVISOR = 2;
 static const u8 FIGHT_ABICNT_EVASION_LIMIT = 5;
 static const u8 FIGHT_ABICNT_NEUTRAL = 6;
-static const s8 FIGHT_AI_HP_COMPARE_AT_MOST = -1;
 
 typedef bool (*FightAiStatPredicate)(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 
@@ -31,8 +29,8 @@ s32 fightTrainerAiWazaValueMeromero(FIGHT_TRAINER *trainer, FightOutPokemon *att
     s32 value;
 
     value = 0;
-    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer, 1, 1,
-            WAZA_DATA_ID_ATTRACT, defender) == 1) {
+    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+            FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, WAZA_DATA_ID_ATTRACT, defender) == 1) {
         value = fightTrainerAiAddValueByAddsubDataId(0, trainer, AI_ADDSUB_ATTRACT_ALLY_ATTRACT);
     }
     return value;
@@ -64,7 +62,8 @@ s32 fightTrainerAiWazaValueDarkMist(FIGHT_TRAINER *trainer, FightOutPokemon *att
     u8 foundWeakWaza;
 
     value = 0;
-    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies, 1, 1);
+    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies,
+        FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     wazaAvgValue = fightTrainerAiDB_GetWazaAvgValue(fightTrainer_GetFightTrainerDataId(trainer));
     foundWeakWaza = 0;
     for (i = 0; i < allyCount; i++) {
@@ -101,19 +100,21 @@ s32 fightTrainerAiWazaValueDarkHalf(FIGHT_TRAINER *trainer, FightOutPokemon *att
     u8 i;
     s32 value;
 
-    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies, 1, 1);
-    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies, 0, 1);
+    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies,
+        FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
+    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     enemyHpTotal = 0;
     for (i = 0; i < enemyCount; i++) {
-        maxHp = fightOutPokemonMaxHpWaruValue(enemies[i], 1);
-        nowHp = fightOutPokemonNowHpWaruValue(enemies[i], 2);
-        enemyHpTotal += maxHp * nowHp / 100;
+        maxHp = fightOutPokemonMaxHpWaruValue(enemies[i], FULL_HP_DIVISOR);
+        nowHp = fightOutPokemonNowHpWaruValue(enemies[i], HALF_HP_DIVISOR);
+        enemyHpTotal += maxHp * nowHp / FIGHT_AI_RATE_PERCENT;
     }
     allyHpTotal = 0;
     for (i = 0; i < allyCount; i++) {
-        maxHp = fightOutPokemonMaxHpWaruValue(allies[i], 1);
-        nowHp = fightOutPokemonNowHpWaruValue(allies[i], 2);
-        allyHpTotal += maxHp * nowHp / 100;
+        maxHp = fightOutPokemonMaxHpWaruValue(allies[i], FULL_HP_DIVISOR);
+        nowHp = fightOutPokemonNowHpWaruValue(allies[i], HALF_HP_DIVISOR);
+        allyHpTotal += maxHp * nowHp / FIGHT_AI_RATE_PERCENT;
     }
     value = fightTrainerAiAddValue(0, (enemyHpTotal / allyHpTotal - 1)
         * fightTrainerGetStatus(0, AI_ADDSUB_SHADOW_HALF_HP_RATIO,
@@ -134,12 +135,12 @@ s32 fightTrainerAiWazaValueDarkEnd(FIGHT_TRAINER *trainer, FightOutPokemon *atta
     u16 damageToDefender;
     u16 attackerHp;
 
-    maxHp = fightOutPokemonMaxHpWaruValue(defender, 1);
+    maxHp = fightOutPokemonMaxHpWaruValue(defender, FULL_HP_DIVISOR);
     damageToDefender = maxHp
-        * fightTrainerAiWazaDoWazaDamageFunc(trainer, attacker, wazaDataId, defender, 1) / 100;
-    maxHp = fightOutPokemonMaxHpWaruValue(attacker, 1);
-    nowHp = fightOutPokemonNowHpWaruValue(attacker, 2);
-    attackerHp = maxHp * nowHp / 100;
+        * fightTrainerAiWazaDoWazaDamageFunc(trainer, attacker, wazaDataId, defender, 1) / FIGHT_AI_RATE_PERCENT;
+    maxHp = fightOutPokemonMaxHpWaruValue(attacker, FULL_HP_DIVISOR);
+    nowHp = fightOutPokemonNowHpWaruValue(attacker, HALF_HP_DIVISOR);
+    attackerHp = maxHp * nowHp / FIGHT_AI_RATE_PERCENT;
     value = fightTrainerAiAddValue(0,
         (damageToDefender / attackerHp - 1)
         * fightTrainerGetStatus(0, AI_ADDSUB_SHADOW_END_HP_RATIO,
@@ -177,7 +178,8 @@ s32 fightTrainerAiWazaValueDarkHold(FIGHT_TRAINER *trainer, FightOutPokemon *att
 
     irekae = fightTrainerAiCheckFightFloorCheckFightActionFightOutPokemonIrekaeSelect(
         trainer, 0, defender, 0);
-    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies, 0, 1);
+    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     for (i = 0; i < enemyCount; i++) {
         if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, enemies[i], JOUTAI_POISON) == 1) {
             value = fightTrainerAiAddValueByAddsubDataId(value, trainer, AI_ADDSUB_SHADOW_HOLD_POISON);
@@ -241,7 +243,7 @@ s32 fightTrainerAiWazaValueDarkHold(FIGHT_TRAINER *trainer, FightOutPokemon *att
 s32 fightTrainerAiWazaValueDarkWeather(FIGHT_TRAINER *trainer, FightOutPokemon *attacker,
     u16 wazaDataId, FightOutPokemon *defender)
 {
-    FightPokemon *party[24];
+    FightPokemon *party[FIGHT_AI_FIGHT_POKEMON_MAX];
     s32 value;
     u8 tenkou;
     u16 count;
@@ -249,7 +251,8 @@ s32 fightTrainerAiWazaValueDarkWeather(FIGHT_TRAINER *trainer, FightOutPokemon *
 
     value = 0;
     tenkou = fightTrainerAiGetFightFloorNowTenkouDataId(trainer, 0, 0);
-    count = fightFloorGetFightTrainerFightPokemonPtrAry(0, trainer, party, 1, 1);
+    count = fightFloorGetFightTrainerFightPokemonPtrAry(0, trainer, party,
+        FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     if (tenkou != FIGHT_WEATHER_SHADOW_SKY) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_DARK_WEATHER_NOT_ACTIVE);
@@ -272,8 +275,8 @@ s32 fightTrainerAiWazaValueDarkWeather(FIGHT_TRAINER *trainer, FightOutPokemon *
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_DARK_WEATHER_ALREADY_ACTIVE);
     }
-    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-            0, trainer, 1, 1, WAZA_DATA_ID_DARK_SKY, 0) == 1) {
+    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+            FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, WAZA_DATA_ID_DARK_SKY, 0) == 1) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_DARK_WEATHER_ALLY_DARK_SKY);
     }
@@ -289,7 +292,8 @@ s32 fightTrainerAiWazaValueHuuin(FIGHT_TRAINER *trainer, FightOutPokemon *attack
     s32 i;
 
     value = 0;
-    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies, 0, 1);
+    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     if (fightOutPokemon_GetFightoutTurnCount(attacker) != 0) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_IMPRISON_SELF_ACTED);
@@ -312,8 +316,8 @@ s32 fightTrainerAiWazaValueMahi(FIGHT_TRAINER *trainer, FightOutPokemon *attacke
 
     value = 0;
     for (i = 0; i < 18; i++) {
-        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-                0, trainer, 1, 1, joutaiIzyouWazaTbl[i], defender) == 1) {
+        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+                FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, joutaiIzyouWazaTbl[i], defender) == 1) {
             value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
                 AI_ADDSUB_ALLY_STATUS_MOVE_PLANNED);
             break;
@@ -330,8 +334,8 @@ s32 fightTrainerAiWazaValueKonran(FIGHT_TRAINER *trainer, FightOutPokemon *attac
 
     value = 0;
     for (i = 0; i < 5; i++) {
-        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-                0, trainer, 1, 1, konranWazaTbl[i], defender) == 1) {
+        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+                FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, konranWazaTbl[i], defender) == 1) {
             value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
                 AI_ADDSUB_ALLY_STATUS_MOVE_PLANNED);
             break;
@@ -351,15 +355,15 @@ s32 fightTrainerAiWazaValueYumekui(FIGHT_TRAINER *trainer, FightOutPokemon *atta
     fightTrainerAiGetFightOutPokemonNowHp(trainer, attacker);
     maxHp = fightTrainerAiGetFightOutPokemonMaxHp(trainer, attacker);
     damage = fightTrainerAiWazaDoWazaDamageFunc(trainer, attacker, wazaDataId, defender, 1);
-    hpRate = damage / 2 * 100 / maxHp;
-    if (hpRate > FIGHT_AI_HP_RATE_MAX) {
-        hpRate = FIGHT_AI_HP_RATE_MAX;
+    hpRate = damage / 2 * FIGHT_AI_RATE_PERCENT / maxHp;
+    if (hpRate > FIGHT_AI_RATE_PERCENT) {
+        hpRate = FIGHT_AI_RATE_PERCENT;
     }
     value = fightTrainerAiAddValue(0,
         hpRate / fightTrainerGetStatus(0, AI_ADDSUB_DREAM_EATER_HP_DIVISOR,
                                        FIGHT_TRAINER_QUERY_AI_VALUE_ADDSUB_VALUE, 0));
-    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-            0, trainer, 1, 1, WAZA_DATA_ID_HELPING_HAND, attacker) == 1) {
+    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+            FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, WAZA_DATA_ID_HELPING_HAND, attacker) == 1) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_DREAM_EATER_ALLY_HELPING_HAND);
     }
@@ -379,8 +383,8 @@ s32 fightTrainerAiWazaValueKawarawari(FIGHT_TRAINER *trainer, FightOutPokemon *a
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_BRICK_BREAK_SCREEN_UP);
     }
-    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-            0, trainer, 1, 1, WAZA_DATA_ID_HELPING_HAND, attacker) == 1) {
+    if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+            FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, WAZA_DATA_ID_HELPING_HAND, attacker) == 1) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
             AI_ADDSUB_BRICK_BREAK_ALLY_HELPING_HAND);
     }
@@ -468,7 +472,8 @@ s32 fightTrainerAiWazaValueOnibi(FIGHT_TRAINER *trainer, FightOutPokemon *attack
     speAtk = fightTrainerAiGetFightOutPokemonSpeAtk(trainer, defender);
     phyAtk = fightTrainerAiGetFightOutPokemonPhyAtk(trainer, defender);
     lastUseWazaDataId = fightTrainerAiGetFightOutPokemonLastUseWazaDataId(trainer, defender);
-    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies, 0, 1);
+    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     for (i = 0; i < enemyCount; i++) {
         species = fightTrainerAiGetFightOutPokemonPokemonDataId(trainer, enemies[i]);
         if (species == POKEMON_DATA_ID_WOBBUFFET
@@ -489,8 +494,8 @@ s32 fightTrainerAiWazaValueOnibi(FIGHT_TRAINER *trainer, FightOutPokemon *attack
             AI_ADDSUB_BURN_TARGET_REFRESH);
     }
     for (j = 0; j < 18; j++) {
-        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-                0, trainer, 1, 1, joutaiIzyouWazaTbl[j], defender) == 1) {
+        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+                FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, joutaiIzyouWazaTbl[j], defender) == 1) {
             value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
                 AI_ADDSUB_BURN_ALLY_STATUS_MOVE);
             break;
@@ -510,7 +515,8 @@ s32 fightTrainerAiWazaValueDoku(FIGHT_TRAINER *trainer, FightOutPokemon *attacke
     u16 i;
     u16 species;
 
-    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies, 0, 1);
+    enemyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, enemies,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     lastUseWazaDataId = fightTrainerAiGetFightOutPokemonLastUseWazaDataId(trainer, defender);
     for (i = 0; i < enemyCount; i++) {
         species = fightTrainerAiGetFightOutPokemonPokemonDataId(trainer, enemies[i]);
@@ -528,8 +534,8 @@ s32 fightTrainerAiWazaValueDoku(FIGHT_TRAINER *trainer, FightOutPokemon *attacke
             AI_ADDSUB_POISON_TARGET_REFRESH);
     }
     for (j = 0; j < 18; j++) {
-        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(
-                0, trainer, 1, 1, joutaiIzyouWazaTbl[j], defender) == 1) {
+        if (fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(0, trainer,
+                FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED, joutaiIzyouWazaTbl[j], defender) == 1) {
             value = fightTrainerAiAddValueByAddsubDataId(value, trainer,
                 AI_ADDSUB_ALLY_STATUS_MOVE_PLANNED);
             break;
@@ -559,7 +565,7 @@ s32 fightTrainerAiWazaValueHaradaiko(FIGHT_TRAINER *trainer, FightOutPokemon *at
     value = _fightTrainerAiWazaValueSubNouryokuKyouka(trainer, attacker, wazaDataId, defender,
         0, 0, AI_ADDSUB_BELLY_DRUM_STAT_ATTACK_LOW, AI_ADDSUB_BELLY_DRUM_ALLY_FOLLOW_ME,
         AI_ADDSUB_BELLY_DRUM_STAT_ATTACK_HIGH, AI_ADDSUB_NONE, fightTrainerAiIsFightOutPokemonPhyAtkCntTakai);
-    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 0.5f, FIGHT_AI_HP_COMPARE_AT_MOST) == true) {
+    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 0.5f, FIGHT_AI_HP_COMPARISON_AT_MOST) == true) {
         value = fightTrainerAiAddValueByAddsubDataId(value, trainer, AI_ADDSUB_BELLY_DRUM_LOW_HP);
     }
     return value;
@@ -742,7 +748,8 @@ bool _fightTrainerAiWazaValueIsAllyHaveWazaDataId(FIGHT_TRAINER *trainer,
     u16 wazaCount;
     u16 j;
 
-    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies, 1, 1);
+    allyCount = fightFloorGetFightTrainerFightOutPokemonPtrAry(0, trainer, allies,
+        FIGHT_FLOOR_TRAINER_SIDE_OWN, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     for (i = 0; i < allyCount; i++) {
         if (pokemon == allies[i]) {
             continue;

@@ -1005,6 +1005,13 @@ s32 fightTrainerAiReviseValue(s32 value, u8 rate, s32 addValue);
 s32 fightTrainerAiAddValue(s32 value, s32 addValue);
 u16 fightTrainerAiGetFightOutPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     u16 *wazaDataIdAry, s16 *wazaBanmeAry, u8 checkCanUse);
+
+enum FightAiHpComparison {
+    FIGHT_AI_HP_COMPARISON_AT_MOST = -1,
+    FIGHT_AI_HP_COMPARISON_EQUAL,
+    FIGHT_AI_HP_COMPARISON_AT_LEAST
+};
+
 u8 fightTrainerAiIsFightOutPokemonNokoriHp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     f32 rate, s8 comparison);
 

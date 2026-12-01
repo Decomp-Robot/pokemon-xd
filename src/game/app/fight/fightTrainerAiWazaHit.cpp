@@ -21,18 +21,12 @@ enum AiHitResult {
     AI_HIT_RESULT_CAN_HIT = 1
 };
 
-static const s8 AI_HP_COMPARE_EQUAL = 0;
-
 enum AiWazaBufferCapacity {
     AI_ASSIST_WAZA_CAPACITY = 24,
     AI_IMPRISON_WAZA_CAPACITY = 8
 };
 
-enum AiImprisonLookupFlags {
-    AI_IMPRISON_CHECK_CAN_USE = false,
-    AI_IMPRISON_SELECT_ALLIES = false,
-    AI_IMPRISON_ONLY_DEPLOYED = true
-};
+static const bool AI_IMPRISON_CHECK_CAN_USE = false;
 
 enum { AI_NO_USED_ITEM_DATA_ID = 0 };
 
@@ -71,7 +65,7 @@ u8 fightTrainerAiWazaHit156(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u
 
 u8 fightTrainerAiWazaHit157(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender)
 {
-    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 1.0f, AI_HP_COMPARE_EQUAL) == 1) {
+    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 1.0f, FIGHT_AI_HP_COMPARISON_EQUAL) == 1) {
         return 0;
     }
     return 1;
@@ -132,7 +126,7 @@ u8 fightTrainerAiWazaHit162(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u
     if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, attacker, JOUTAI_STOCKPILE) == 0) {
         return 0;
     }
-    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 1.0f, AI_HP_COMPARE_EQUAL) == 1) {
+    if (fightTrainerAiIsFightOutPokemonNokoriHp(trainer, attacker, 1.0f, FIGHT_AI_HP_COMPARISON_EQUAL) == 1) {
         return 0;
     }
     return 1;
@@ -491,7 +485,8 @@ u8 fightTrainerAiWazaHit192(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u
     u16 wazaDataIdAry[AI_IMPRISON_WAZA_CAPACITY];
     FightOutPokemon *enemyPokemonPtrAry[FIGHT_OUT_POKEMON_COUNT];
     fightTrainerAiGetFightOutPokemonWazaDataIdAry(trainer, attacker, wazaDataIdAry, NULL, AI_IMPRISON_CHECK_CAN_USE);
-    fightFloorGetFightTrainerFightOutPokemonPtrAry(NULL, trainer, enemyPokemonPtrAry, AI_IMPRISON_SELECT_ALLIES, AI_IMPRISON_ONLY_DEPLOYED);
+    fightFloorGetFightTrainerFightOutPokemonPtrAry(NULL, trainer, enemyPokemonPtrAry,
+        FIGHT_FLOOR_TRAINER_SIDE_OPPOSING, FIGHT_FLOOR_VALID_ONLY_DEPLOYED);
     if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, attacker, JOUTAI_IMPRISON) == 1) {
         return 0;
     }
