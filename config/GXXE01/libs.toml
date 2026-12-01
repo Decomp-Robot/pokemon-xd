@@ -3753,6 +3753,61 @@ name = "game/menuCB_PokemonEntry.cpp"
 completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
+[[lib.object]]
+name = "game/app/msgctrl/msgctrl.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/fade/fade.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/fade/fade_effect.cpp"
+completed = false
+extra_cflags = ["-i src/ext/msl/include", "-lang=c++"]
+
+[[lib.object]]
+name = "game/app/fade/fade_fluid.cpp"
+completed = false
+extra_cflags = ["-i src/ext/msl/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
+
+[[lib.object]]
+name = "game/app/script/appScript.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
+
+[[lib.object]]
+name = "game/app/script/objCamera.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/script/objMenu.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/script/objPeople.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
+
+[[lib.object]]
+name = "game/app/script/script.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
+
+[[lib.object]]
+name = "game/app/script/scriptModel.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/script/contSave.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
 [[lib]]
 name = "gsapi_app"
 mw_version = "GC/2.6"
@@ -3786,11 +3841,6 @@ extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/i
 
 [[lib.object]]
 name = "game/GSAPI/GSthread/GSthread.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/include"]
-
-[[lib.object]]
-name = "game/window.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/include"]
 
@@ -3915,76 +3965,12 @@ completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
 
 [[lib.object]]
-name = "game/app/menu/menu.cpp"
-completed = false
-extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/menu/menuFace.cpp"
-completed = false
-extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/menu/menuOffScreen.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/menu/menuModel.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/menu/cursorBios.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/winMsg.cpp"
-completed = false
-extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
 name = "game/app/zokusei/zokusei.cpp"
 completed = false
 
 [[lib.object]]
 name = "game/app/zokusei/zokuseiBios.cpp"
 completed = false
-
-[[lib.object]]
-name = "game/app/floor/floor.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorEvent.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorModule.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorStack.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorFieldCamera.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorOffscreen.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorManager.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]
 name = "game/app/waza/waza.cpp"
@@ -4029,21 +4015,6 @@ extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/msl/include", "-i 
 name = "game/peBank.cpp"
 completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/msl/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorLoad.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorScript.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorsound.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]
 name = "game/GSAPI/GSparticle/GSparticle.cpp"
@@ -4169,20 +4140,6 @@ completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]
-name = "game/app/floor/floorCharacterBios.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/floor/floorDataBios.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/floor/floorFieldCameraEditor.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
 name = "game/GSAPI/GSmsg/GSmsg.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
@@ -4203,6 +4160,134 @@ completed = true
 [[lib.object]]
 name = "game/app/kaisuu/kaisuuData.cpp"
 completed = true
+
+[[lib]]
+name = "app_field"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ['-use_lmw_stmw on', '-opt nopeephole', '-str reuse,readonly']
+
+[[lib.object]]
+name = "game/window.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/include"]
+
+[[lib.object]]
+name = "game/app/menu/menu.cpp"
+completed = false
+extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/menu/menuFace.cpp"
+completed = false
+extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/menu/menuOffScreen.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/menu/menuModel.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/menu/cursorBios.cpp"
+completed = false
+
+[[lib.object]]
+name = "game/app/menu/winMsg.cpp"
+completed = false
+extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floor.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorEvent.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorModule.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorStack.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorFieldCamera.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorOffscreen.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorManager.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorLoad.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorScript.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorsound.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorCharacterBios.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/floor/floorDataBios.cpp"
+completed = false
+
+[[lib.object]]
+name = "game/app/floor/floorFieldCameraEditor.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/gimmick/gimmickBox.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/flashmenu/flashmenu.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/flashmenu/flashcalc.cpp"
+completed = false
+
+[[lib.object]]
+name = "game/app/flashmenu/vecGraph.cpp"
+completed = false
+extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
+
+[[lib.object]]
+name = "game/app/flashmenu/flashsystem.cpp"
+completed = false
 
 [[lib]]
 name = "app_pokemon"
@@ -4344,61 +4429,6 @@ completed = true
 [[lib.object]]
 name = "game/app/sex/sexdata.cpp"
 completed = true
-
-[[lib.object]]
-name = "game/app/msgctrl/msgctrl.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/fade/fade.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/fade/fade_effect.cpp"
-completed = false
-extra_cflags = ["-i src/ext/msl/include", "-lang=c++"]
-
-[[lib.object]]
-name = "game/app/fade/fade_fluid.cpp"
-completed = false
-extra_cflags = ["-i src/ext/msl/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
-
-[[lib.object]]
-name = "game/app/script/appScript.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
-
-[[lib.object]]
-name = "game/app/script/objCamera.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/script/objMenu.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/script/objPeople.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
-
-[[lib.object]]
-name = "game/app/script/script.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
-
-[[lib.object]]
-name = "game/app/script/scriptModel.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/script/contSave.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
@@ -4917,11 +4947,6 @@ cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-use_lmw_stmw on", "-str reuse,readonly"]
 [[lib.object]]
-name = "game/app/gimmick/gimmickBox.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
 name = "game/app/esaba/esaba.cpp"
 completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
@@ -5330,24 +5355,6 @@ extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/i
 name = "game/app/memo/memo.c"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i src/ext/dolphin_sdk/include"]
-
-[[lib.object]]
-name = "game/app/flashmenu/flashmenu.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/flashmenu/flashcalc.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/flashmenu/vecGraph.cpp"
-completed = false
-extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
-
-[[lib.object]]
-name = "game/app/flashmenu/flashsystem.cpp"
-completed = false
 
 [[lib.object]]
 name = "game/GSAPI/GSlog/GSlog.cpp"
