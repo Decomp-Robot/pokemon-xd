@@ -265,22 +265,23 @@ void peModelNode::Start(peEmitterNode *parent, _peModel *model, _EmitParams *par
     if (!(parent->emitter->flags & PE_EMITTER_ALIGN_TO_VELOCITY)) {
         EulerToQuat(&model->mRotation, mRotation);
         if (flags & PE_MODEL_RANDOM_ORIENTATION_MASK) {
+            const f32 fullTurn = 2.0f * M_PI;
             GSvec rotation;
             if (flags & PE_MODEL_RANDOM_ROTATION_X) {
                 f32 random = HSD_Randf();
-                rotation.x = 6.2831855f * random;
+                rotation.x = fullTurn * random;
             } else {
                 rotation.x = 0.0f;
             }
             if (flags & PE_MODEL_RANDOM_ROTATION_Y) {
                 f32 random = HSD_Randf();
-                rotation.y = 6.2831855f * random;
+                rotation.y = fullTurn * random;
             } else {
                 rotation.y = 0.0f;
             }
             if (flags & PE_MODEL_RANDOM_ROTATION_Z) {
                 f32 random = HSD_Randf();
-                rotation.z = 6.2831855f * random;
+                rotation.z = fullTurn * random;
             } else {
                 rotation.z = 0.0f;
             }
