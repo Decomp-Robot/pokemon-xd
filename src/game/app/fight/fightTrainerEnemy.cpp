@@ -1,7 +1,10 @@
 #include "app/fight/fightTrainerEnemy.h"
 
-// Drops the record of the given fight entry. The slot keeps its position and
-// simply reads back as free afterwards.
+#include <pokemonDB.h>
+#include <waza.h>
+
+static const s16 FIGHT_TRAINER_ENEMY_ENTRY_NONE = -1;
+
 bool fightTrainerEnemyPokemonEraseAry(FightTrainerEnemyPokemon *ary, u16 num, s16 fightEntryeId)
 {
     FightTrainerEnemyPokemon *pokemon;
@@ -20,8 +23,6 @@ bool fightTrainerEnemyPokemonEraseAry(FightTrainerEnemyPokemon *ary, u16 num, s1
     return 1;
 }
 
-// Registers one more enemy Pokemon in the array; false when the entry already
-// has a record or the array is full.
 bool fightTrainerEnemyPokemonRegistAry(FightTrainerEnemyPokemon *ary, u16 num, s16 fightEntryeId)
 {
     FightTrainerEnemyPokemon *pokemon;
@@ -35,7 +36,7 @@ bool fightTrainerEnemyPokemonRegistAry(FightTrainerEnemyPokemon *ary, u16 num, s
     if (fightTrainerEnemyPokemonSearchAry(ary, num, fightEntryeId) != 0) {
         return 0;
     }
-    pokemon = fightTrainerEnemyPokemonSearchAry(ary, num, -1);
+    pokemon = fightTrainerEnemyPokemonSearchAry(ary, num, FIGHT_TRAINER_ENEMY_ENTRY_NONE);
     if (pokemon == 0) {
         return 0;
     }
@@ -43,8 +44,6 @@ bool fightTrainerEnemyPokemonRegistAry(FightTrainerEnemyPokemon *ary, u16 num, s
     return 1;
 }
 
-// Finds the record of the given fight entry; a negative id asks for the first
-// free record instead.
 FightTrainerEnemyPokemon *fightTrainerEnemyPokemonSearchAry(FightTrainerEnemyPokemon *ary, u16 num,
                                                            s16 fightEntryeId)
 {
@@ -70,7 +69,6 @@ FightTrainerEnemyPokemon *fightTrainerEnemyPokemonSearchAry(FightTrainerEnemyPok
     return 0;
 }
 
-// A record is in use as soon as it carries a fight entry id.
 bool fightTrainerEnemyPokemonCheckValid(FightTrainerEnemyPokemon *pokemon)
 {
     if (pokemon == 0) {
@@ -103,25 +101,23 @@ void fightTrainerEnemyPokemonInitAry(FightTrainerEnemyPokemon *ary, u16 num)
     }
 }
 
-// Resets the record to the state of an unused enemy Pokemon: no fight entry,
-// no moves, no ability and no fight-out ranking flags.
 void fightTrainerEnemyPokemonInit(FightTrainerEnemyPokemon *pokemon)
 {
     u8 i;
 
-    fightTrainerEnemyPokemonBiosSetFightEntryeId(pokemon, -1);
+    fightTrainerEnemyPokemonBiosSetFightEntryeId(pokemon, FIGHT_TRAINER_ENEMY_ENTRY_NONE);
     fightTrainerEnemyPokemonInitFightStatus(pokemon);
     fightTrainerEnemyPokemonInitFightOutStatus(pokemon);
     fightTrainerEnemyPokemonBiosSetStoreWazaNum(pokemon, 0);
     fightTrainerEnemyPokemonBiosSetExpectWazaNum(pokemon, 0);
     for (i = 0; i < 4; i++) {
-        fightTrainerEnemyPokemonBiosSetStoreWazaDataId(pokemon, i, 0);
+        fightTrainerEnemyPokemonBiosSetStoreWazaDataId(pokemon, i, WAZA_DATA_ID_NONE);
     }
     for (i = 0; i < 8; i++) {
-        fightTrainerEnemyPokemonBiosSetExpectWazaDataId(pokemon, i, 0);
+        fightTrainerEnemyPokemonBiosSetExpectWazaDataId(pokemon, i, WAZA_DATA_ID_NONE);
     }
     fightTrainerEnemyPokemonBiosSetTokuseiFlag(pokemon, 0);
-    fightTrainerEnemyPokemonBiosSetStoreTokuseiData(pokemon, 0);
+    fightTrainerEnemyPokemonBiosSetStoreTokuseiData(pokemon, TOKUSEI_DATA_ID_NONE);
 }
 
 void fightTrainerEnemyPokemonInitFightOutStatus(FightTrainerEnemyPokemon *pokemon)
@@ -138,13 +134,13 @@ void fightTrainerEnemyPokemonInitFightStatus(FightTrainerEnemyPokemon *pokemon)
     u8 i;
 
     for (i = 0; i < 4; i++) {
-        pokemon->storeWazaDataId[i] = 0;
+        pokemon->storeWazaDataId[i] = WAZA_DATA_ID_NONE;
     }
     for (i = 0; i < 8; i++) {
-        pokemon->expectWazaDataId[i] = 0;
+        pokemon->expectWazaDataId[i] = WAZA_DATA_ID_NONE;
     }
     pokemon->storeWazaNum = 0;
     pokemon->expectWazaNum = 0;
     pokemon->tokuseiFlag = 0;
-    pokemon->storeTokuseiData = 0;
+    pokemon->storeTokuseiData = TOKUSEI_DATA_ID_NONE;
 }
