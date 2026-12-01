@@ -57,7 +57,6 @@ u8 _memcard_debug_type_check(s32 type) {
 	}
 }
 
-#pragma peephole off
 
 s32 dbgMenuMemcardDebugLoad(s32 menuID, s32 type)
 {
@@ -172,6 +171,5 @@ s32 dbgMenuMemcardSave(void)
     return 0;
 }
 
-#pragma peephole reset
 
 

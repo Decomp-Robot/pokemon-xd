@@ -129,12 +129,10 @@ s32 pokecoloGetMode(void)
     return _mode;
 }
 
-#pragma dont_inline on
 void pokecoloIsDVDETHMode(s32 language)
 {
     _pokecoloCurrentLanguage = language;
 }
-#pragma dont_inline reset
 
 s32 pokecoloGetLanguage(void)
 {
@@ -144,14 +142,11 @@ s32 pokecoloGetLanguage(void)
     return _pokecoloCurrentLanguage;
 }
 
-#pragma dont_inline on
 void pokecoloStartCountPlayTime(u8 started)
 {
     _playTimeCountStarted = started;
 }
-#pragma dont_inline reset
 
-#pragma dont_inline on
 void pokecoloSetPlayTime(f64 playTime)
 {
     GamedataSaveMetadata *systemData = _getSaveSystemDataPtr();
@@ -159,7 +154,6 @@ void pokecoloSetPlayTime(f64 playTime)
         gamedatasaveBiosSetPlaytime(systemData, playTime);
     }
 }
-#pragma dont_inline reset
 
 unsigned long pokecoloGetPlayTimeValue(void)
 {
@@ -175,7 +169,6 @@ f64 pokecoloGetPlayTime(void)
     return 0.0;
 }
 
-#pragma dont_inline on
 void pokecoloCountPlayTime(void)
 {
     GamedataSaveMetadata *systemData = _getSaveSystemDataPtr();
@@ -189,7 +182,6 @@ void pokecoloCountPlayTime(void)
         gamedatasaveBiosSetPlaytime(systemData, playTime);
     }
 }
-#pragma dont_inline reset
 
 GamedataSaveMetadata *_getSaveSystemDataPtr(void)
 {
@@ -208,7 +200,6 @@ s32 pokecoloGetCountryCode(void)
     return POKECOLO_COUNTRY_CODE_USA;
 }
 
-#pragma dont_inline on
 s32 _pokecoloCheckExDisc(void)
 {
     if (pokecoloGetRomVersion() == POKECOLO_ROM_VERSION_EX) {
@@ -216,7 +207,6 @@ s32 _pokecoloCheckExDisc(void)
     }
     return 0;
 }
-#pragma dont_inline reset
 
 void pokecoloInitRomVersion(void)
 {
@@ -233,7 +223,6 @@ f32 pokecoloGetFrameTime(void)
     return (f32)_frameTime / MICROSECONDS_PER_MILLISECOND / MILLISECONDS_PER_SECOND;
 }
 
-#pragma dont_inline on
 void pokecoloCheckDiskTray(void)
 {
     if (menuIsCheck(MENU_ID_ERROR_DIALOG) != 0) {
@@ -260,7 +249,6 @@ void pokecoloCheckDiskTray(void)
         }
     }
 }
-#pragma dont_inline reset
 
 void _mainRender(u32 appID, u32 userData);
 void _mainDaemon(u32 appID, u32 userData);

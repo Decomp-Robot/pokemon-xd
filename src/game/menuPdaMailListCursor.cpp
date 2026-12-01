@@ -126,7 +126,6 @@ long menuPdaMailListCtrlXD(tagWINDOW_WORK *window)
 
 // Runs the mail list until it is cancelled or the cursor is within the visible
 // rows, then returns the selected mailbox index or -1 on cancellation/empty list.
-#pragma dont_inline on
 long menuPdaMailListSubXD(long row, CURSOR *cursor)
 {
     CURSOR cur;
@@ -153,7 +152,6 @@ long menuPdaMailListSubXD(long row, CURSOR *cursor)
     cursor->x = cur.x;
     return cur.x + cur.y;
 }
-#pragma dont_inline reset
 
 // Mail list of the PDA: sorts the mailbox into the mail buffer, runs the list
 // until the player leaves it, and releases the buffer again.
@@ -318,7 +316,6 @@ static void _menuClose(long menuID)
     menuCloseSync(menuID, 1);
 }
 
-#pragma dont_inline on
 void _sortReceive(u16 *work)
 {
     s32 index = mailGetNbMailInMailbox() - 1;
@@ -335,7 +332,6 @@ void _pdaMailSort(void)
     mailGetSortMode();
     _sortReceive(work);
 }
-#pragma dont_inline reset
 
 void _setCursor(CURSOR cursor) { cursorBiosSetPos(MAIL_LIST_CURSOR_SLOT, cursor); }
 CURSOR _getCursor(void) { return cursorBiosGetPos(MAIL_LIST_CURSOR_SLOT); }

@@ -72,6 +72,7 @@ void itemNameCtrl(void)
         }
     }
 }
+#pragma dont_inline reset
 
 s32 menuDbgItemCreateCursor(struct tagWINDOW_WORK *window)
 {
@@ -128,6 +129,3 @@ void menuDbgItemCreate(void)
     menuClose(MENU_ID_DEBUG_ITEM_CREATE);
     menuCloseSync(MENU_ID_DEBUG_ITEM_CREATE, 1);
 }
-
-#pragma dont_inline reset
-

@@ -109,7 +109,6 @@ static inline void statusVertexPosition(s16 x, s16 y)
     GSgfxFifo.s16 = y;
 }
 
-#pragma dont_inline on
 void menuUpdateStatusTime(void)
 {
     f32 time = timeGetLastFrameSec();
@@ -243,7 +242,6 @@ s32 menuFightDrawDarkPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
     }
     return 0;
 }
-#pragma dont_inline reset
 
 extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {

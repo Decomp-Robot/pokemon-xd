@@ -25,7 +25,6 @@
 #include <zokusei.h>
 #include <pokecolo.h>
 
-#pragma auto_inline off
 
 
 // Called by the model loader's worker thread when the hero model is no

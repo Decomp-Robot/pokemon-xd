@@ -172,13 +172,11 @@ u8 Pokemon::isTokuseiFlag() const
     return mTokuseiFlag != 0;
 }
 
-#pragma dont_inline on
 bool Pokemon::isRareParam(unsigned long trainerRnd, unsigned long pokemonRnd)
 {
     return ((trainerRnd >> 16) ^ (trainerRnd & 0xFFFF) ^
             (pokemonRnd >> 16) ^ (pokemonRnd & 0xFFFF)) < POKEMON_RARE_PARAM_LIMIT;
 }
-#pragma dont_inline reset
 
 u32 DarkPokemon::getWalkCount() const
 {
@@ -646,7 +644,6 @@ void Pokemon::setExp(unsigned long exp)
     mExp = exp;
 }
 
-#pragma dont_inline on
 void Pokemon::setNicknameOrgPtr(u16 *name)
 {
     if (name != 0) {
@@ -661,7 +658,6 @@ void Pokemon::setNicknamePtr(u16 *name)
         setNicknameOrgPtr(name);
     }
 }
-#pragma dont_inline reset
 
 void Pokemon::setCatchTrainerNamePtr(u16 *name)
 {
@@ -840,19 +836,15 @@ GamedataAttest *Pokemon::getAttest()
     return &mAttest;
 }
 
-#pragma dont_inline on
 unsigned long Pokemon::getRnd() const
 {
     return mPersonality;
 }
-#pragma dont_inline reset
 
-#pragma dont_inline on
 u16 Pokemon::getPokemonDataId() const
 {
     return mPokemonDataId;
 }
-#pragma dont_inline reset
 
 bool Pokemon::isRare() const
 {

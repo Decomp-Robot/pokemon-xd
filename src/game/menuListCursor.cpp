@@ -5,8 +5,6 @@
 #include <window.h>
 #include <menuItemBios.h>
 
-#pragma peephole off
-
 struct CursorAnimationOffsets {
     f32 mValues[2];
 };
@@ -52,5 +50,3 @@ s32 menuItemDrawListCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *work)
     winSpriteSetDisp(work, 0);
     return 0;
 }
-
-#pragma peephole reset

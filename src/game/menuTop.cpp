@@ -152,14 +152,12 @@ void menuColosseumBattle(s32 enabled);
 
 }
 
-#pragma dont_inline on
 extern "C" {
 void menuTopJumpVSMode(void)
 {
     menuOpen(0x119, 0);
 }
 }
-#pragma dont_inline reset
 
 extern "C" {
 void menuTopSelectCtrl(tagWINDOW_WORK* control)
@@ -604,7 +602,6 @@ void menuTopBattleSelectCtrl(tagWINDOW_WORK* control)
 }
 }
 
-#pragma dont_inline on
 extern "C" {
 extern "C" void menuTopPlayToolBGM(void)
 {
@@ -613,7 +610,6 @@ extern "C" void menuTopPlayToolBGM(void)
     }
 }
 }
-#pragma dont_inline reset
 
 void _menuTopNewGame(u16 *name)
 {
@@ -645,7 +641,6 @@ void menuTopInit(void)
 }
 }
 
-#pragma dont_inline on
 void _menuTopSetLastCursor(void)
 {
     s32 cursor = _menuTopWork.cursor;
@@ -654,9 +649,7 @@ void _menuTopSetLastCursor(void)
     }
     _menuTopSelectCursor = cursor;
 }
-#pragma dont_inline reset
 
-#pragma dont_inline on
 s32 _menuTopLoadCheck(void)
 {
     s32 result;
@@ -696,9 +689,7 @@ s32 _menuTopLoadCheck(void)
     fadeCheck(1);
     return result;
 }
-#pragma dont_inline reset
 
-#pragma dont_inline on
 void _menuTopClose(long menuID)
 {
     menuCloseCustom(menuID, 0, 1);
@@ -710,7 +701,6 @@ void _menuTopClose2(long menuID, unsigned long flags)
         menuCloseCustom(menuID, flags, 1);
     }
 }
-#pragma dont_inline reset
 
 void _menuTopInitPokemon(s16 width, s16 height)
 {

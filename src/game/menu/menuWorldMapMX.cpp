@@ -990,12 +990,10 @@ s8 WorldMap::GetPadIndex3(f32 angle, long index, f32 width)
 }
 
 // Angle of icon slot menuIndex on the World Map ring.
-#pragma auto_inline on
 static f32 worldMapIconAngle(long menuIndex)
 {
     return menuIndex * (3.1415927f / 8.0f);
 }
-#pragma auto_inline reset
 
 void WorldMap::InitModel2D(f32 fieldOfView)
 {
@@ -1362,7 +1360,7 @@ s32 WorldMap::GetInfoLevel()
 
 f32 WorldMap::GetAngle(long menuIndex)
 {
-    return worldMapIconAngle(menuIndex);
+    return menuIndex * (3.1415927f / 8.0f);
 }
 
 void WorldMap::SetFlagData(long index)
