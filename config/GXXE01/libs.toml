@@ -3886,7 +3886,7 @@ extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolph
 
 [[lib.object]]
 name = "game/GScolsys2Sun.cpp"
-completed = false
+completed = true
 extra_cflags = ["-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 [[lib.object]]

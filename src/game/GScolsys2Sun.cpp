@@ -1,18 +1,20 @@
 #include <GScolsys2Internal.h>
 #include <string.h>
 
-enum {
+enum GScolsys2SunHitResult {
     GSCOLSYS2_SUN_ALL_HIT = -1,
-    GSCOLSYS2_SUN_NO_HIT = 0,
-    GSCOLSYS2_SUN_HIT = 1
+    GSCOLSYS2_SUN_NO_HIT,
+    GSCOLSYS2_SUN_HIT
 };
 
-/* Keep earlier hits and report when every segment has been occluded. */
-
-s32 getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u32 count, GSvec* points, GSvec* normal)
+GScolsys2SunHitResult getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u32 count,
+                                        GSvec* points, GSvec* normal)
 {
     GSvec crossing;
     f32 parameter;
+    f32 distance;
+    bool crossed;
+    u8 inside;
     u32 ray;
     bool anyHit;
     bool allHit;
@@ -25,11 +27,13 @@ s32 getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u32 count, GSvec* p
         if (*hits) {
             continue;
         }
-        if (PSVECSquareDistance((const Vec*)start, (const Vec*)endCursor) < 0.00001f) {
+        distance = PSVECSquareDistance((const Vec*)start, (const Vec*)endCursor);
+        if (distance < 0.00001f) {
             allHit = false;
             continue;
         }
-        if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, points, start, endCursor)) {
+        crossed = GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, points, start, endCursor);
+        if (!crossed) {
             allHit = false;
             continue;
         }
@@ -37,7 +41,8 @@ s32 getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u32 count, GSvec* p
             allHit = false;
             continue;
         }
-        if (!(u8)GScolsy2UtilChkInTri((f32*)&crossing, (f32*)points, normal)) {
+        inside = GScolsy2UtilChkInTri((f32*)&crossing, (f32*)points, normal);
+        if (!inside) {
             allHit = false;
             continue;
         }
@@ -47,18 +52,18 @@ s32 getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u32 count, GSvec* p
     if (allHit) {
         return GSCOLSYS2_SUN_ALL_HIT;
     }
-    return anyHit != false;
+    return anyHit ? GSCOLSYS2_SUN_HIT : GSCOLSYS2_SUN_NO_HIT;
 }
 
-inline s32 getMdlSunArray(bool* hits, GSvec* start, GSvec* ends, u32 count,
-                          CCD_TRIMDL_HEAD* head, GSmtx* matrix, GSmtx* rotation)
+inline GScolsys2SunHitResult getMdlSunArray(bool* hits, GSvec* start, GSvec* ends, u32 count,
+                                            CCD_TRIMDL_HEAD* head, GSmtx* matrix, GSmtx* rotation)
 {
     GSvec worldPoints[3];
     GSvec worldNormal;
     CCD_TRIMDL* model;
     u32 triangle;
     s32 vertex;
-    s32 result;
+    GScolsys2SunHitResult result;
 
     result = GSCOLSYS2_SUN_NO_HIT;
     model = head->mModel;
@@ -67,11 +72,11 @@ inline s32 getMdlSunArray(bool* hits, GSvec* start, GSvec* ends, u32 count,
         for (vertex = 0; vertex < 3; vertex++) {
             PSMTXMultVec((MtxPtr)matrix, (const Vec*)&model->mTri.mPoint[vertex], (Vec*)&worldPoints[vertex]);
         }
-        s32 hit = getCpSegPolyArray(hits, start, ends, count, worldPoints, &worldNormal);
-        if (hit < 0) {
+        GScolsys2SunHitResult hit = getCpSegPolyArray(hits, start, ends, count, worldPoints, &worldNormal);
+        if (hit < GSCOLSYS2_SUN_NO_HIT) {
             result = GSCOLSYS2_SUN_ALL_HIT;
             break;
-        } else if (hit > 0) {
+        } else if (hit > GSCOLSYS2_SUN_NO_HIT) {
             result = GSCOLSYS2_SUN_HIT;
         }
     }
@@ -103,18 +108,17 @@ inline bool getSunArrayList(bool* hits, GSvec* start, GSvec* ends, u32 count)
         }
         GScolsys2GetObjMatrix(&matrix, objectIndex);
         GScolsys2GetObjRotMatrix(&rotation, objectIndex);
-        s32 hit = getMdlSunArray(hits, start, ends, count, head, &matrix, &rotation);
-        if (hit < 0) {
+        GScolsys2SunHitResult hit = getMdlSunArray(hits, start, ends, count, head, &matrix, &rotation);
+        if (hit < GSCOLSYS2_SUN_NO_HIT) {
             result = true;
             break;
-        } else if (hit > 0) {
+        } else if (hit > GSCOLSYS2_SUN_NO_HIT) {
             result = true;
         }
     }
     return result;
 }
 
-/* Each endpoint forms a segment from the common start point. */
 extern "C" bool GScolsys2SunArray(bool* hits, GSvec* start, GSvec* ends, u32 count)
 {
     if (GScolsys2GetCCDFileHead() == NULL) {
@@ -130,16 +134,18 @@ inline bool getCpSegPoly(GSvec* start, GSvec* end, GSvec* points, GSvec* normal)
     f32 parameter;
     if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, points, start, end)) {
         return false;
-    } else if (parameter < 0.0f || parameter > 1.0f) {
+    }
+    if (parameter < 0.0f || parameter > 1.0f) {
         return false;
-    } else if (!(u8)GScolsy2UtilChkInTri((f32*)&crossing, (f32*)points, normal)) {
+    }
+    if (!(u8)GScolsy2UtilChkInTri((f32*)&crossing, (f32*)points, normal)) {
         return false;
     }
     return true;
 }
 
 inline bool getMdlSun(GSvec* start, GSvec* end, GSvec* direction, CCD_TRIMDL_HEAD* head,
-                       GSmtx* matrix, GSmtx* rotation)
+                      GSmtx* matrix, GSmtx* rotation)
 {
     GSvec worldPoints[3];
     GSvec worldNormal;
