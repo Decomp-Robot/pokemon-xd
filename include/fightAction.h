@@ -83,6 +83,27 @@ u8 fightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *motoActionData
 void fightActionInit(FIGHT_ACTION *action);
 FIGHT_ACTION_DATA_dd_ *fightActionSearchDataPtr(FIGHT_ACTION *action);
 
+u8 fightActionDispWazaKiaipantiPre(FIGHT_ACTION *action);
+u8 fightActionDispTenkouInit(FIGHT_ACTION *action);
+u8 fightActionDispHeijou(FIGHT_ACTION *action);
+u8 fightActionDispSyuuryouPost(FIGHT_ACTION *action);
+u8 fightActionDispSyuuryou(FIGHT_ACTION *action);
+u8 fightActionDispSyuuryouPre(FIGHT_ACTION *action);
+u8 fightActionDispFightOutPokemonOutWaza(FIGHT_ACTION *action);
+u8 fightActionDispFightTrainerUseItem(FIGHT_ACTION *action);
+u8 fightActionDispFightTrainerCall(FIGHT_ACTION *action);
+u8 fightActionDispFightOutPokemonIrekae(FIGHT_ACTION *action);
+u8 fightActionDispFightNigeru(FIGHT_ACTION *action);
+u8 fightActionDispOneTurnPost(FIGHT_ACTION *action);
+u8 fightActionDispAllFightOutPokemonDoFightAction(FIGHT_ACTION *action);
+u8 fightActionDispAllFightTrainerSelectFightAction(FIGHT_ACTION *action);
+u8 fightActionDispKaisiPost(FIGHT_ACTION *action);
+u8 fightActionDispKaisiPre(FIGHT_ACTION *action);
+u8 fightActionDispKaisiNyuujouPokemon(FIGHT_ACTION *action);
+u8 fightActionDispKaisiNyuujouTrainer(FIGHT_ACTION *action);
+u8 fightActionDispKaijou(FIGHT_ACTION *action);
+u8 fightActionDispNullFunc(FIGHT_ACTION *action);
+
 void fightActionBiosSetFifoBanme(FIGHT_ACTION *action, s32 banme);
 void fightActionBiosSetKind(FIGHT_ACTION *action, u16 kind);
 void fightActionBiosSetBuff(FIGHT_ACTION *action, u32 buff);
