@@ -3276,7 +3276,7 @@ name = "game_menu"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-use_lmw_stmw on", "-opt nopeephole", "-inline noauto"]
+cflags_extra = ["-use_lmw_stmw on", "-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
 [[lib.object]]
 name = "game/menuCB_Battle.cpp"
 completed = true
@@ -4209,7 +4209,7 @@ name = "app_pokemon"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-use_lmw_stmw on", "-O4,s", "-inline noauto"]
+cflags_extra = ["-use_lmw_stmw on", "-O4,s", "-inline noauto", "-str reuse,readonly"]
 [[lib.object]]
 name = "game/app/pokemon/pokemon.cpp"
 completed = true
@@ -4643,7 +4643,7 @@ name = "app_fight"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-use_lmw_stmw on", "-O4,s", "-inline noauto"]
+cflags_extra = ["-use_lmw_stmw on", "-O4,s", "-inline noauto", "-str reuse,readonly"]
 [[lib.object]]
 name = "game/app/toolentry/toolentry.cpp"
 completed = true
@@ -5395,7 +5395,7 @@ name = "fight_trainer_ai"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-use_lmw_stmw on", "-O4,s"]
+cflags_extra = ["-use_lmw_stmw on", "-O4,s", "-str reuse,readonly"]
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiCombo.cpp"
 completed = true
