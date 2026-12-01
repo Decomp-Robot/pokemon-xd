@@ -44,7 +44,7 @@ enum { MOVIE_PLAY_LOOP = 1 };
 
 extern "C" s32 debugMenuChangePerfBar(void)
 {
-    s32 mode = GSgfxPerfbarGetRenderMode();
+    GSgfxPerfbarRenderMode mode = GSgfxPerfbarGetRenderMode();
 
     switch (mode) {
     case GSGFX_PERFBAR_DISABLED:

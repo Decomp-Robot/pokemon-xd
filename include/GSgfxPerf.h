@@ -3,6 +3,8 @@
 
 #include <GSgfxTypes.h>
 
+#define GSGFX_PERF_RGB(r, g, b) (((u32)(r) << 16) | ((u32)(g) << 8) | (u32)(b))
+
 // Converts a perfbar 0xRRGGBB colour to an opaque GSgfx colour.
 extern "C" inline GSgfxColAu8 GSgfxPerfColorToGSgfxCol(u32 color)
 {

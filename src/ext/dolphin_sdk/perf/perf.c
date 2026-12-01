@@ -33,7 +33,6 @@ volatile s32 PERFCurrSample;
 // prototypes
 static void PERFResetAllMemMetrics(void);
 static void PERFGetAllMemMetrics(PerfSample* s, u32 i);
-void PERFSetDrawSyncCallback(void (*cb)(u16));
 static void PERFTokenCallback(u16 token);
 u32 PERFInit(u32 numSamples, u32 numFramesHistory, u32 numTypes, PERFAllocator allocator, PERFDeallocator deallocator, void (*initDraw)());
 void PERFStartFrame(void);

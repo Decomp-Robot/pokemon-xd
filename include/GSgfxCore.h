@@ -1545,8 +1545,8 @@ void GSgfxParseDisplayList(_HSD_VtxDescList *vtxAttr, void *dl, u32 size, GSgfxP
 void GSgfxDLFree(GSgfxDL *list);
 void GSgfxDLCreate(GSgfxDL *list, GSgfxPrimType primitive, GSgfxVF *vf, u16 vertexCount);
 u32 GSgfxPerfbarCPUEntry(u32 id);
-s32 GSgfxPerfbarGetRenderMode(void);
-void GSgfxPerfbarSetRenderMode(s32 renderMode);
+GSgfxPerfbarRenderMode GSgfxPerfbarGetRenderMode(void);
+void GSgfxPerfbarSetRenderMode(GSgfxPerfbarRenderMode renderMode);
 GSgfxLayer *GSgfxLayerFindByName(const char *name);
 extern "C" GSgfxLayerID GSgfxLayerFindByName_C(const char *name);
 void *GSgfxLayerGetFrameBufferTexture(void);

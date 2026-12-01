@@ -66,6 +66,7 @@ typedef void (*PERFDrawCallback)(void);
 extern PERFDrawCallback GameDrawInit;
 
 u32 PERFInit(u32 numSamples, u32 numFramesHistory, u32 numTypes, PERFAllocator allocator, PERFDeallocator deallocator, PERFDrawCallback initDraw);
+void PERFSetDrawSyncCallback(GXDrawSyncCallback callback);
 void PERFEventStart(PERFId id);
 void PERFEventEnd(PERFId id);
 void PERFSetEvent(PERFId id, char* name, PerfType type);

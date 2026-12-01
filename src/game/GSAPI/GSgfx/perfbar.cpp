@@ -3,6 +3,7 @@
 #include <GSgfxVideo.h>
 #include <GSprim.h>
 #include <GSmem.h>
+#include <float.h>
 #include <string.h>
 #include <GSmtx.h>
 #include <dolphin/mtx.h>
@@ -17,12 +18,12 @@
 #define GSGFX_PERFBAR_GPU_ENTRY_MAX 64
 #define GSGFX_PERFBAR_DLIST_SIZE 32768
 
-#define GSGFX_PERFBAR_COLOR_WHITE  0xFFFFFF
-#define GSGFX_PERFBAR_COLOR_CYAN   0x00FFFF
-#define GSGFX_PERFBAR_COLOR_TEAL   0x008080
-#define GSGFX_PERFBAR_COLOR_GREEN  0x00FF00
-#define GSGFX_PERFBAR_COLOR_YELLOW 0xFFFF00
-#define GSGFX_PERFBAR_COLOR_RED    0xFF0000
+static const u32 GSGFX_PERFBAR_COLOR_WHITE  = GSGFX_PERF_RGB(255, 255, 255);
+static const u32 GSGFX_PERFBAR_COLOR_CYAN   = GSGFX_PERF_RGB(0, 255, 255);
+static const u32 GSGFX_PERFBAR_COLOR_TEAL   = GSGFX_PERF_RGB(0, 128, 128);
+static const u32 GSGFX_PERFBAR_COLOR_GREEN  = GSGFX_PERF_RGB(0, 255, 0);
+static const u32 GSGFX_PERFBAR_COLOR_YELLOW = GSGFX_PERF_RGB(255, 255, 0);
+static const u32 GSGFX_PERFBAR_COLOR_RED    = GSGFX_PERF_RGB(255, 0, 0);
 
 struct GSgfxPerfCPUFrame {
     OSTime start;
@@ -46,14 +47,11 @@ struct GSgfxPerfFrame {
     f32 renderTime;
 };
 
-extern "C" void PERFSetDrawSyncCallback(void (*callback)(u16));
-extern "C" const f32 __float_epsilon[];
-
 GSgfxPerfFrame _perfLastFrame;
 GSgfxPerfFrame _perfCurFrame;
 Mtx44 _perfPERFMtx;
 
-s32 _perfRenderMode = GSGFX_PERFBAR_TIMING;
+GSgfxPerfbarRenderMode _perfRenderMode = GSGFX_PERFBAR_TIMING;
 GSgfxColAu8 _perfBkgnd = { 0x20, 0x20, 0x20, 0xC0 };
 
 u8 _perfFrameCount;
@@ -309,12 +307,12 @@ void GSgfxPerfbarCPUStart(void)
     }
 }
 
-s32 GSgfxPerfbarGetRenderMode(void)
+GSgfxPerfbarRenderMode GSgfxPerfbarGetRenderMode(void)
 {
     return _perfRenderMode;
 }
 
-void GSgfxPerfbarSetRenderMode(s32 renderMode)
+void GSgfxPerfbarSetRenderMode(GSgfxPerfbarRenderMode renderMode)
 {
     _perfRenderMode = renderMode;
 }
@@ -349,7 +347,7 @@ void GSgfxPerfbarInit(u8 frameCount)
             _perfPERFMtx[i][j] = 0.0f;
         }
     }
-    _perfPERFMtx[0][0] = 0.003125f;
+    _perfPERFMtx[0][0] = 2.0f / 640.0f;
     _perfPERFMtx[1][1] = 0.00416667f;
     _perfPERFMtx[2][2] = 1.0f;
     _perfPERFMtx[3][3] = 1.0f;
