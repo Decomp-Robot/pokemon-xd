@@ -286,10 +286,12 @@ extern FIGHT_ACTION *fight_seq_now_fight_action_ptr;
 u8 *fightSeq_GetWazaSeq(void);
 void fightSeq_CallWazaSeq(u8 *sequence);
 void fightSeq_CallWazaSeqCustom(FIGHT_ACTION *action, u8 *script, u8 mode);
-u8 fightSeqFightActionCreate(FIGHT_ACTION *action, struct FIGHT_ACTION_DATA_dd_ *currentActionData, void *pokemon,
-                             u16 kind, s32 bufferSelector, void *nextActionData, void *wazaSequence);
-u8 fightSeqFightActionCreateAndFlowFifo(struct FIGHT_ACTION_DATA_dd_ *currentActionData, void *pokemon,
-                                        u16 kind, s32 bufferSelector, void *nextActionData, void *wazaSequence);
+u8 fightSeqFightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *currentActionData,
+                           FightOutPokemon *pokemon, u16 kind, s32 bufferSelector,
+                           FIGHT_ACTION_DATA_dd_ *nextActionData, void *wazaSequence);
+u8 fightSeqFightActionCreateAndFlowFifo(FIGHT_ACTION_DATA_dd_ *currentActionData, FightOutPokemon *pokemon,
+                                      u16 kind, s32 bufferSelector, FIGHT_ACTION_DATA_dd_ *nextActionData,
+                                      void *wazaSequence);
 void fightSeqTypeCheck(s32 modifyTypeDamage, s32 advanceSequence, s32 updateMoveResult,
                        s32 skipZeroPowerMoves, s32 scriptBytesToAdvance);
 void fightSeqExec(FIGHT_ACTION *action, u8 *sequence, u8 mode);

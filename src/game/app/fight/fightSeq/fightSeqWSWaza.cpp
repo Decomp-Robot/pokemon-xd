@@ -104,7 +104,7 @@ extern s32 AbiCntMsgTbl[9];
 
 // File local loops run once per fight side Pokemon.
 static u8 _fightSeqInitSubFightOutPokemon(void *pokemon, u16 index, void *arg);
-static u8 _fightSeqPreSub(void *pokemon, u16 index, void *arg);
+static u8 _fightSeqPreSub(void *entry, u16 index, void *arg);
 static u8 _fightSeqTurnCheckSubFightOutPokemon(void *pokemon, u16 index, void *arg);
 static u8 _fightSeqClearOneTurnCountSub(void *pokemon, u16 index, void *arg);
 static u8 _fightSeqClearOneSelfTurnCountSub(void *pokemon, u16 index, void *arg);
@@ -809,24 +809,26 @@ extern "C" void fightSeqExec(FIGHT_ACTION *action, u8 *position, u8 checkEnd)
     fightSeq_JumpWazaSeq(savedPosition);
 }
 
-static u8 _fightSeqPreSub(void *pokemon, u16 index, void *arg)
+static u8 _fightSeqPreSub(void *entry, u16 index, void *arg)
 {
+    FightOutPokemon *pokemon = (FightOutPokemon *)entry;
     FIGHT_ACTION *action;
 
-    if (fightOutPokemonCheckFightOut((FightOutPokemon *)pokemon) == 0) {
+    if (fightOutPokemonCheckFightOut(pokemon) == 0) {
         return 1;
     }
-    action = (FIGHT_ACTION *)fightOutPokemon_GetFightActionBuffPtr((FightOutPokemon *)pokemon);
+    action = fightOutPokemon_GetFightActionBuffPtr(pokemon);
     if (action == 0) {
         return 1;
     }
     if (fightActionCheckValid(action) == 0) {
         return 1;
     }
-    if (fightOutPokemon_GetMotoWazaDataId((FightOutPokemon *)pokemon) == WAZA_DATA_ID_FOCUS_PUNCH && fightOutPokemonIsJoutaiDataId((FightOutPokemon *)pokemon, JOUTAI_SLEEP) == 0 &&
-        fightOutPokemon_GetNamakeFlag((FightOutPokemon *)pokemon) == 0) {
-        fightSeqFightActionCreateAndFlowFifo(fightActionBiosGetFightActionDataPtr(fight_seq_now_fight_action_ptr), pokemon, FIGHT_ACTION_KIND_FOCUS_PUNCH_PREPARE, 0, fight_action_data_turn,
-                                             fightSeqTurnWazaSeq);
+    if (fightOutPokemon_GetMotoWazaDataId(pokemon) == WAZA_DATA_ID_FOCUS_PUNCH &&
+        fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_SLEEP) == 0 && fightOutPokemon_GetNamakeFlag(pokemon) == 0) {
+        fightSeqFightActionCreateAndFlowFifo(fightActionBiosGetFightActionDataPtr(fight_seq_now_fight_action_ptr), pokemon,
+                                          FIGHT_ACTION_KIND_FOCUS_PUNCH_PREPARE, 0, fight_action_data_turn,
+                                          fightSeqTurnWazaSeq);
     }
     return 1;
 }
@@ -848,27 +850,29 @@ extern "C" void fightSeqPost(void) {
     fightSeqTurnCheck();
 }
 
-u8 fightSeqFightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *currentActionData, void *pokemon, u16 kind, s32 bufferSelector,
-                             void *nextActionData, void *wazaSequence)
+u8 fightSeqFightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *currentActionData,
+                           FightOutPokemon *pokemon, u16 kind, s32 bufferSelector,
+                           FIGHT_ACTION_DATA_dd_ *nextActionData, void *wazaSequence)
 {
     u8 result;
 
     result = fightActionCreate(action, currentActionData, pokemon, kind, bufferSelector, nextActionData);
-    if (result != 1) {
+    if (result != FIGHT_ACTION_RESULT_OK) {
         return result;
     }
     fightActionBiosSetBuffDataPtr(action, wazaSequence);
-    return 1;
+    return FIGHT_ACTION_RESULT_OK;
 }
 
-u8 fightSeqFightActionCreateAndFlowFifo(FIGHT_ACTION_DATA_dd_ *currentActionData, void *pokemon, u16 kind, s32 bufferSelector, void *nextActionData,
-                                       void *wazaSequence)
+u8 fightSeqFightActionCreateAndFlowFifo(FIGHT_ACTION_DATA_dd_ *currentActionData, FightOutPokemon *pokemon,
+                                      u16 kind, s32 bufferSelector, FIGHT_ACTION_DATA_dd_ *nextActionData,
+                                      void *wazaSequence)
 {
     FIGHT_ACTION action;
     u8 result;
 
     result = fightSeqFightActionCreate(&action, currentActionData, pokemon, kind, bufferSelector, nextActionData, wazaSequence);
-    if (result != 1) {
+    if (result != FIGHT_ACTION_RESULT_OK) {
         return result;
     }
     return fightActionFlowFifo(&action);

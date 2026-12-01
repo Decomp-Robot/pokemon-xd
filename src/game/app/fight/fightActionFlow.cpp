@@ -33,10 +33,9 @@ u8 _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr(void *pokemon, u16 inde
 
 extern "C" u8 fightActionFlowWazaKiaipantiPre(FIGHT_ACTION *action)
 {
-    fightFloor_SetAttackPokemonPtr(0,
-        (FightOutPokemon *)fightActionBiosGetActorFightTargetPtr(action));
+    fightFloor_SetAttackPokemonPtr(0, fightActionBiosGetActorFightTargetPtr(action));
     fightSeqExec(action, (u8 *)fightActionBiosGetBuffDataPtr(action), 0);
-    return 1;
+    return FIGHT_ACTION_RESULT_OK;
 }
 
 extern "C" u8 fightActionFlowTenkouInit(FIGHT_ACTION *action)

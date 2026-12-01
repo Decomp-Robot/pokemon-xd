@@ -28,7 +28,7 @@ FIGHT_ACTION_FUNC fightActionKindDataBiosGetFlowFuncPtr(FIGHT_KIND_DATA *kindDat
 
 s8 fightActionKindDataBiosGetPri(FIGHT_KIND_DATA *kindData) {
     if (kindData == 0) {
-        return -128;
+        return FIGHT_ACTION_PRI_NONE;
     }
     return kindData->mPri;
 }
@@ -85,18 +85,18 @@ void fightActionBiosSetBuffDataPtr(FIGHT_ACTION *action, void *arg) {
     action->mBuffDataPtr = arg;
 }
 
-void fightActionBiosSetActorFightTargetPtr(FIGHT_ACTION *action, void *ptr) {
+void fightActionBiosSetActorFightTargetPtr(FIGHT_ACTION *action, FightOutPokemon *pokemon) {
     if (action == 0) {
         return;
     }
-    action->mActorFightTargetPtr = ptr;
+    action->mActorFightTargetPtr = pokemon;
 }
 
-void fightActionBiosSetFightActionDataPtr(FIGHT_ACTION *action, void *ptr) {
+void fightActionBiosSetFightActionDataPtr(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *data) {
     if (action == 0) {
         return;
     }
-    action->mActionData = (FIGHT_ACTION_DATA_dd_ *)ptr;
+    action->mActionData = data;
 }
 
 void fightActionBiosSetBuff(FIGHT_ACTION *action, u32 buff) {
@@ -127,7 +127,7 @@ void *fightActionBiosGetBuffDataPtr(FIGHT_ACTION *action) {
     return action->mBuffDataPtr;
 }
 
-void *fightActionBiosGetActorFightTargetPtr(FIGHT_ACTION *action) {
+FightOutPokemon *fightActionBiosGetActorFightTargetPtr(FIGHT_ACTION *action) {
     if (action == 0) {
         return 0;
     }
