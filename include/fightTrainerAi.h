@@ -18,6 +18,7 @@ enum FightAiValueBound {
     FIGHT_AI_VALUE_MIN = -200
 };
 
+static const s8 FIGHT_AI_WEATHER_CURRENT = -1;
 static const s32 FIGHT_AI_MAX_CANDIDATES = 16;
 
 enum FightAiRate {

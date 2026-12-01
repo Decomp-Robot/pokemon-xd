@@ -27,7 +27,7 @@ u8 fightAiCombo_Kinokonohousi_Kiaipanti_2(FIGHT_TRAINER *trainer, FightOutPokemo
     }
     u8 awakeCount = 0;
     for (i = 0; i < enemyCount; i++) {
-        if (enemies[i] != 0) {
+        if (enemies[i] != NULL) {
             if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, enemies[i], JOUTAI_SLEEP) == 0) {
                 awakeCount++;
             }
@@ -43,7 +43,7 @@ u8 fightAiCombo_Kinokonohousi_Kiaipanti_2(FIGHT_TRAINER *trainer, FightOutPokemo
     }
     value = fightAiCombo_GetValidValue(allies, allyCount, enemies, enemyCount);
     score = fightAiCombo_GetAllWazaMaxValueTable(records, count, value,
-        trainer, allies, enemies, output, -1);
+        trainer, allies, enemies, output, FIGHT_AI_WEATHER_CURRENT);
     if (score > 0) {
         u16 randomValue = HSD_Rand();
         if (score + activation > (u8)(randomValue % 100)) {
