@@ -118,9 +118,10 @@ u8 fightActionFifoOut(FIGHT_ACTION *out) {
 
 FIGHT_ACTION *fightActionFifoIn(FIGHT_ACTION *action) {
     u32 tail = _fight_action_fifo_tail;
+    u32 nextTail = (tail + 1) & (FIGHT_ACTION_FIFO_NUM - 1);
     FIGHT_ACTION *entry;
 
-    if (((tail + 1) & (FIGHT_ACTION_FIFO_NUM - 1)) != _fight_action_fifo_head) {
+    if (nextTail != _fight_action_fifo_head) {
         _fight_action_fifo[_fight_action_fifo_tail] = *action;
         entry = &_fight_action_fifo[_fight_action_fifo_tail];
         _fight_action_fifo_tail++;

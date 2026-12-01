@@ -66,7 +66,7 @@ enum FightActionResult {
 };
 
 static const s8 FIGHT_ACTION_PRI_NONE = -128;
-enum { FIGHT_ACTION_FIFO_NUM = 32 };
+static const u32 FIGHT_ACTION_FIFO_NUM = 32;
 
 #ifdef __cplusplus
 extern "C" {
