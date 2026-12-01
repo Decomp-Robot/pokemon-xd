@@ -1,9 +1,6 @@
 #include "app/fight/fightJoukenBios.h"
 
 extern "C" {
-FightJoukenLinkData* fightJoukenLinkDataBiosGetDataPtr(unsigned short id);
-FightJoukenData* fightJoukenDataBiosGetDataPtr(unsigned short id);
-
 unsigned short fightJoukenLinkDataBiosGetNextLinkDataId(unsigned short id) {
     FightJoukenLinkData* data = fightJoukenLinkDataBiosGetDataPtr(id);
     if (data == 0) return 0;
@@ -78,7 +75,7 @@ unsigned char fightJoukenDataBiosGetForm(unsigned short id) {
 FightJoukenValue* fightJoukenDataBiosGetValuePtr(unsigned short id, unsigned short valueIndex) {
     FightJoukenData* data = fightJoukenDataBiosGetDataPtr(id);
     if (!data) return 0;
-    if (valueIndex >= 2) return 0;
+    if (valueIndex >= sizeof(data->values) / sizeof(data->values[0])) return 0;
     return &data->values[valueIndex];
 }
 
