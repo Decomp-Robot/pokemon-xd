@@ -21,11 +21,6 @@ u16 fightOutPokemon_GetKanseiSndId(FightOutPokemon *pokemon)
     return pokemonDB_GetShout(figthOutPokemonGetPokemonDataId(pokemon));
 }
 
-// Move slots of a Pokemon record. Counting walks the four slots of a Pokemon
-// and reports how many of them hold a move; forgetting drops the move of one
-// slot and moves the moves behind it down, so the slots stay packed; copying
-// replaces the move of one slot with the move of another.
-
 int pokemonGetWazaCount(Pokemon *pokemon)
 {
     int slot;
@@ -35,7 +30,7 @@ int pokemonGetWazaCount(Pokemon *pokemon)
     if (!pokemonCheckValid(pokemon)) {
         return 0;
     }
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < POKEMON_WAZA_COUNT; slot++) {
         if (pokemonWazaCheckValid(pokemon, slot)) {
             count++;
         }
@@ -49,7 +44,7 @@ void pokemonWazaForget(Pokemon *pokemon, int slot)
     u16 moveSlot;
 
     pokemonWazaInit(pokemon, slot);
-    for (moveSlot = slot; moveSlot < 3; moveSlot++) {
+    for (moveSlot = slot; moveSlot < POKEMON_WAZA_COUNT - 1; moveSlot++) {
         if (!pokemonWazaCheckValid(pokemon, moveSlot + 1)) {
             break;
         }
@@ -89,16 +84,19 @@ u8 pokemonGetDarkPokemonCallKakuritu(Pokemon *pokemon)
 
 u8 pokemonGetDarkPokemonHyperJoutaiKakuritu(Pokemon *pokemon)
 {
-    u8 probability[5][5] = {
-        {0, 0, 0, 0, 0},
-        {10, 10, 10, 5, 2},
-        {20, 15, 15, 10, 5},
-        {35, 25, 20, 15, 10},
-        {50, 40, 30, 20, 15}
+    const int reversePatternColumns = 5;
+    u8 probability[POKEMON_DARK_LEVEL_FOURTH + 1][reversePatternColumns] = {
+        // Dark level            Reverse pattern
+        //                        0   1   2   3   4+
+        /* Closed */           {  0,  0,  0,  0,  0 },
+        /* First */            { 10, 10, 10,  5,  2 },
+        /* Second */           { 20, 15, 15, 10,  5 },
+        /* Third */            { 35, 25, 20, 15, 10 },
+        /* Fourth or later */  { 50, 40, 30, 20, 15 }
     };
     u8 level;
-    u8 pattern;
-    pattern = darkPokemonGetDarkPokemon(pokemon_GetDarkpokemonDataId(pokemon))->getReversPattern();
+    u8 reversePattern;
+    reversePattern = darkPokemonGetDarkPokemon(pokemon_GetDarkpokemonDataId(pokemon))->getReversPattern();
     level = pokemonGetDarkPokemonLevel(pokemon);
 
     if (pokemon == 0) {
@@ -107,14 +105,14 @@ u8 pokemonGetDarkPokemonHyperJoutaiKakuritu(Pokemon *pokemon)
     if (!pokemonIsDarkPokemon(pokemon)) {
         return 0;
     }
-    if (level > 4) {
-        level = 4;
+    if (level > POKEMON_DARK_LEVEL_FOURTH) {
+        level = POKEMON_DARK_LEVEL_FOURTH;
     }
-    if (pattern > 4) {
-        pattern = 4;
+    if (reversePattern > reversePatternColumns - 1) {
+        reversePattern = reversePatternColumns - 1;
     }
-    if (level <= 4 && pattern < 5) {
-        return probability[level][pattern];
+    if (level <= POKEMON_DARK_LEVEL_FOURTH && reversePattern < reversePatternColumns) {
+        return probability[level][reversePattern];
     }
     return 0;
 }
@@ -270,12 +268,6 @@ void pokemonSetDarkPokemonStatus(Pokemon *pokemon, u16 shadowID)
     }
 }
 
-// Party and fight status panel records. A record carries what the panel draws:
-// the name, the level, the HP pair, the status texture, the face, the gender
-// mark, the ball that tells a normal Pokemon from a Shadow one, and the held
-// item. The sub bar under the HP pair shows either the EXP made inside the
-// current level or, for a Shadow Pokemon, the heart gauge. The move record
-// carries the name of the Pokemon and its four move rows.
 void pokemonToMenuPokemonStatus(Pokemon *pokemon, FightPokemon *fightPokemon,
                                 MENU_POKEMON_STATUS *status, s8 rareOverride)
 {
