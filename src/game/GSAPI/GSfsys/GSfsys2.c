@@ -1,14 +1,3 @@
-/*
- * GSfsys2.c
- *
- * The read and wait entry points of the GS file system: the calls that file a
- * read or a pre-read for a group with the queue engine and the calls that wait
- * for the work filed on a group to run.  Behind them sit the queue engine
- * itself, the start-up of the file system and the two daemons that carry the
- * work out: the foreground daemon runs the task of each open file and the
- * background daemon moves and expands the resources it has read.
- */
-
 #include <GSAPI/GSfsys/fsys.h>
 #include <GSmemman.h>
 #include <GSAPI/GSgapp/GSgapp.h>
@@ -20,22 +9,18 @@
 #include <GSthread.h>
 #include <string.h>
 
-/*! Middle of the three queue roots the request engine keeps work under.
- *  The reads below file their requests on it. */
 #define FSYS_QUEUE_ROOT_MIDDLE 1
-/*! Number of queue roots, highest priority first. */
 #define FSYS_QUEUE_ROOT_MAX 3
 #define FSYS_QUEUE_CANCEL 5
 #define FSYS_QUEUE_OPERATION_MAX 6
 
-/*! Request option: keep the cache a pre-read fills instead of releasing it. */
 #define FSYS_REQUEST_KEEP_CACHE 1
 
-/*! How a wait treats a group that has no work left in the file system. */
-#define FSYS_WAIT_REQUIRE_WORK 0 /* wait for a work entry to show up */
-#define FSYS_WAIT_ACCEPT_IDLE 1 /* nothing in flight already counts as done */
+typedef enum FsysWaitPolicy {
+    FSYS_WAIT_REQUIRE_WORK,
+    FSYS_WAIT_ACCEPT_IDLE
+} FsysWaitPolicy;
 
-/*! Sizes of the work tables GSfsysInit2 allocates. */
 #define FSYS_WORK_MAX 4
 #define FSYS_BGWORK_MAX 16
 #define FSYS_QUEMANAGE_MAX 24
@@ -339,7 +324,7 @@ void* GSfsysOSLinkPostFunc(unsigned long groupID, unsigned long resourceID,
     if (module->info.version < OS_MODULE_VERSION) {
         return NULL;
     }
-    OSLinkFixed((OSModuleInfo*)module,
+    OSLinkFixed(&module->info,
                 (void*)((((u32)module + ALIGNMENT - 1) + module->fixSize * sizeof(OSModuleHeader)) &
                         ~(ALIGNMENT - 1)));
     if (module->prolog != 0) {
@@ -371,7 +356,7 @@ void GSfsysOSUnLink(unsigned long groupID, unsigned long resourceID, u8 flag)
     if (module->epilog != 0) {
         ((void (*)(void))module->epilog)();
     }
-    OSUnlink((OSModuleInfo*)module);
+    OSUnlink(&module->info);
 }
 
 u8 GSfsysReadIDEXWait(unsigned long groupID, unsigned long resourceID,
@@ -403,10 +388,8 @@ u8 GSfsysReadIDWait(unsigned long groupID, unsigned long resourceID)
     return _fsysWait(groupID, FSYS_WAIT_REQUIRE_WORK);
 }
 
-/*! File a pre-read request for a group. */
 u8 _fsysPreReadExec(unsigned long groupID, u8 options, GSfsysReadCallback callback,
                     void* context, long argument, s32 queueRoot);
-/*! File a request with the queue engine. */
 u8 _fsysRequest(s32 operation, unsigned long groupID, unsigned long resourceID, u8 options,
                 GSfsysReadCallback callback, void* context, long argument, s32 queueRoot);
 /*! Hand a queue entry to the file system. */
