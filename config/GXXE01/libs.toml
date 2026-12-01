@@ -4868,7 +4868,7 @@ extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/includ
 
 [[lib.object]]
 name = "game/app/fight/fightSeq/fightSeqStatus.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-lang=c++"]
 
 [[lib.object]]
