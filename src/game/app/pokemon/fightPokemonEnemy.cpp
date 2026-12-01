@@ -5,13 +5,6 @@
 
 extern "C" {
 
-/*
- * A deployed Pokemon records the opponents it has fought in a short history:
- * each entry holds the opponent, the move it answered with, the hp it entered
- * the fight with and the damage it has taken since. The history is searched by
- * opponent, filled from the front and cleared when a Pokemon is deployed.
- */
-
 FightOutPokemonEnemy *fightOutPokemonEnemySearchAry(FightOutPokemonEnemy *enemyAry, u16 count,
                                                     FightOutPokemon *target) {
     u16 i;
