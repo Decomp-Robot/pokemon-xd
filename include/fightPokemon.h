@@ -91,6 +91,12 @@ u8 fightOutPokemonIsHpMantan(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckFightOut(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckIrekaeReserveFightPokemon(FightOutPokemon *fightoutPokemon,
                                                 FightPokemon *pokemon);
+
+enum FightActionItemKindComparison {
+    FIGHT_ACTION_ITEM_KIND_MISMATCH,
+    FIGHT_ACTION_ITEM_KIND_MATCH
+};
+
 u8 fightOutPokemonIsFightActionUseItemKind(FightOutPokemon *pokemon, u8 itemKind,
                                              u8 matchKind, u8 unused);
 u16 fightOutPokemonGetFightActionUseItemDataId(FightOutPokemon *pokemon);

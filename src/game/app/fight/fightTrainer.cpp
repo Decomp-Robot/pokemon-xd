@@ -14,27 +14,16 @@
 #include <fightTrainerDB.h>
 #include <heroItem.h>
 #include <item.h>
+#include <itemData.h>
 #include <msgctrl.h>
 #include <pokemonDB.h>
-
-enum {
-    HERO_ITEM_KIND_NORMAL = 2,
-    FIGHT_ACTION_ITEM_KIND_MATCH = 1,
-    FIGHT_ACTION_ITEM_KIND_MISMATCH = 0,
-};
 
 static const u16 FIGHT_TRAINER_FIGHT_POKEMON_NUM = 6;
 static const u16 FIGHT_TRAINER_FIGHTOUT_POKEMON_NUM = 2;
 static const u8 FIGHT_TRAINER_ENEMY_POKEMON_NUM = 12;
 
-extern "C" {
-u8 fightTrainerCheckValid(FIGHT_TRAINER *trainer);
-u16 fightTrainerGetSelectedItemDataId(FIGHT_TRAINER *trainer, u16 *itemDataIdAry);
-FightPokemon *fightTrainerCheckTemotiPokemonFightEntry(FIGHT_TRAINER *trainer,
-                                                       Pokemon *pokemon);
-}
+extern "C" u16 fightTrainerGetSelectedItemDataId(FIGHT_TRAINER *trainer, u16 *itemDataIdAry);
 
-// Record the heard-name flag for the trainer in this encounter.
 void fightTrainerSetNameHearFlag(u16 encountNo)
 {
     FightEncountRecord *encountData = fightEncountDataBiosGetPtr(encountNo);
@@ -117,7 +106,7 @@ u16 fightTrainerGetTemotiNormalItemDataIdAry(FIGHT_TRAINER *trainer,
         return 0;
     }
 
-    itemSlots = heroItemGetItemKindToItemAryPtr(hero, HERO_ITEM_KIND_NORMAL, &itemSlotCount, 0, 0, 0);
+    itemSlots = heroItemGetItemKindToItemAryPtr(hero, ITEM_KIND_NORMAL, &itemSlotCount, 0, 0, 0);
     if (itemSlots == 0) {
         return 0;
     }
@@ -277,9 +266,6 @@ u16 *fightTrainerGetNamePtr(FIGHT_TRAINER *trainer)
     return (u16 *)heroGetStatus(hero, HERO_STATUS_NAME, 0);
 }
 
-// Reserve Pokemon left after accounting for the number the fight wants on the
-// field; Pokemon that cannot fight are ignored. A reserve is spent for each
-// missing fight-out Pokemon.
 s32 fightTrainerGetHikaeFightPokemonNum(
     FIGHT_TRAINER *trainer, u16 pokemonNum, u16 fightoutPokemonNum)
 {
@@ -319,7 +305,6 @@ s32 fightTrainerGetHikaeFightPokemonNum(
     return hikaeNum;
 }
 
-// Whether the target stands on the same side as the trainer.
 u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, void *target, u16 fightType)
 {
     void *trainerSide;
@@ -336,8 +321,6 @@ u8 fightTrainerIsAllyFightTargetPtr(FIGHT_TRAINER *trainer, void *target, u16 fi
     return trainerSide == targetSide;
 }
 
-// Resets the fight-out status of the trainer's enemy-status records; when
-// validOnly is set, records without a Pokemon entry are left alone.
 void fightTrainerInitEnemyPokemonFightOutStatus(FIGHT_TRAINER *trainer, u8 validOnly)
 {
     FightTrainerEnemyPokemon *enemyPokemon;
@@ -356,7 +339,6 @@ void fightTrainerInitEnemyPokemonFightOutStatus(FIGHT_TRAINER *trainer, u8 valid
     }
 }
 
-// The fight-out Pokemon in a slot with an action buffer but no valid action.
 FightOutPokemon *fightTrainerGetNoActionFightOutPokemonPtr(FIGHT_TRAINER *trainer, u16 slot)
 {
     FightOutPokemon *pokemon = fightTrainerGetValidFightOutPokemonPtr(trainer, slot);
@@ -375,8 +357,6 @@ FightOutPokemon *fightTrainerGetNoActionFightOutPokemonPtr(FIGHT_TRAINER *traine
     return pokemon;
 }
 
-// Fight-out slot holding the given Pokemon, or -1 if it is not one of this
-// trainer's fight-out Pokemon.
 s16 fightTrainerGetFightOutPokemonToTemotiBanme(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
 {
     s16 slot;
@@ -395,8 +375,6 @@ s16 fightTrainerGetFightOutPokemonToTemotiBanme(FIGHT_TRAINER *trainer, FightOut
     return -1;
 }
 
-// Party slot holding the given fight Pokemon, or -1 if the trainer does not
-// hold it.
 s16 fightTrainerGetFightPokemonToTemotiBanme(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
     s16 slot;
@@ -415,8 +393,6 @@ s16 fightTrainerGetFightPokemonToTemotiBanme(FIGHT_TRAINER *trainer, FightPokemo
     return -1;
 }
 
-// Copies the working fight copy of every party Pokemon back over the original
-// Pokemon; when setItem is set, the held item is written back explicitly.
 void fightTrainerBackFightPokemonToTemotiPokemon(FIGHT_TRAINER *trainer, u8 setItem)
 {
     u16 slot;
@@ -452,7 +428,6 @@ void fightTrainerBackFightPokemonToTemotiPokemon(FIGHT_TRAINER *trainer, u8 setI
     }
 }
 
-// Swappable party Pokemon in party order; returns how many were stored.
 u16 fightTrainerGetIrekaeFightPokemonAry(FIGHT_TRAINER *trainer, FightPokemon **pokemonAry)
 {
     u16 index;
@@ -464,7 +439,7 @@ u16 fightTrainerGetIrekaeFightPokemonAry(FIGHT_TRAINER *trainer, FightPokemon **
     }
     count = 0;
     index = 0;
-    while (1) {
+    while (true) {
         pokemon = fightTrainerSearchIrekaeFightPokemon(trainer, &index);
         if (pokemon == 0) {
             break;
@@ -475,8 +450,6 @@ u16 fightTrainerGetIrekaeFightPokemonAry(FIGHT_TRAINER *trainer, FightPokemon **
     return count;
 }
 
-// First swappable party Pokemon at or after the search cursor; the cursor is
-// left on the Pokemon found, so the caller advances it before searching again.
 FightPokemon *fightTrainerSearchIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 *index)
 {
     FightPokemon *pokemon;
@@ -500,8 +473,6 @@ FightPokemon *fightTrainerSearchIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 *
     return pokemon;
 }
 
-// Whether this party Pokemon can be selected to switch in: cannot fight, already
-// out, held back by a reservation, or available.
 u8 fightTrainerCheckCanIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
     if (fightPokemonCheckFightOut(pokemon) == 0) {
@@ -516,8 +487,6 @@ u8 fightTrainerCheckCanIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightPokemon *
     return FIGHT_TRAINER_IREKAE_SWAPPABLE;
 }
 
-// Whether a fight-out Pokemon has reserved this party Pokemon as its
-// scheduled switch-in.
 u8 fightTrainerCheckIrekaeReserveFightPokemon(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
     u16 slot;
@@ -538,7 +507,6 @@ u8 fightTrainerCheckIrekaeReserveFightPokemon(FIGHT_TRAINER *trainer, FightPokem
     return 0;
 }
 
-// Fight-out Pokemon that the party Pokemon was sent out as.
 FightOutPokemon *fightTrainerGetFightPokemonPtrToFightOutPokemonPtr(FIGHT_TRAINER *trainer,
                                                                   FightPokemon *pokemon)
 {
@@ -560,7 +528,6 @@ FightOutPokemon *fightTrainerGetFightPokemonPtrToFightOutPokemonPtr(FIGHT_TRAINE
     return 0;
 }
 
-// Fight-out Pokemon currently on the field for this party Pokemon.
 FightOutPokemon *fightTrainerCheckFightPokemonFightOut(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
     FightOutPokemon *fightoutPokemon;
@@ -578,7 +545,6 @@ FightOutPokemon *fightTrainerCheckFightPokemonFightOut(FIGHT_TRAINER *trainer, F
     return fightoutPokemon;
 }
 
-// Party Pokemon booked with the given fight entry, or 0 when none matches.
 FightPokemon *fightTrainerGetEntryIdToFightPokemonPtr(FIGHT_TRAINER *trainer, s16 entryId)
 {
     u16 slot;
