@@ -6,7 +6,6 @@
 #include <hsd/list.h>
 #include <hsdRandom.h>
 
-/* Ops that work on angles take and return degrees. */
 #define HSD_BYTECODE_PI 3.14159265358979323846
 static inline f32 HSD_ByteCodeDegToRad(f32 deg)
 {
@@ -21,100 +20,109 @@ static inline f32 HSD_ByteCodeRadToDeg(f32 rad)
 #define HSD_BYTECODE_HALF_PI ((f32) (HSD_BYTECODE_PI / 2.0))
 
 typedef enum HSD_ByteCodeOpcode {
-    HSD_BYTECODE_NOP = 0,
-    HSD_BYTECODE_RETURN = 1,
-    HSD_BYTECODE_PUSH_ARG = 2,
-    HSD_BYTECODE_JUMP_IF = 3,
-    HSD_BYTECODE_JUMP = 4,
-    HSD_BYTECODE_POP = 5,
-    HSD_BYTECODE_PUSH_IMM = 6,
-    HSD_BYTECODE_TO_INT = 7,
-    HSD_BYTECODE_TO_FLOAT = 8,
-    HSD_BYTECODE_NEG_FLOAT = 9,
-    HSD_BYTECODE_NEG_INT = 10,
-    HSD_BYTECODE_RAND_INT = 11,
-    HSD_BYTECODE_RAND_FLOAT = 12,
-    HSD_BYTECODE_SIN = 13,
-    HSD_BYTECODE_COS = 14,
-    HSD_BYTECODE_TAN = 15,
-    HSD_BYTECODE_ASIN = 16,
-    HSD_BYTECODE_ACOS = 17,
-    HSD_BYTECODE_ATAN = 18,
-    HSD_BYTECODE_LOG = 19,
-    HSD_BYTECODE_EXP = 20,
-    HSD_BYTECODE_ABS_FLOAT = 21,
-    HSD_BYTECODE_SQRT = 22,
-    HSD_BYTECODE_ADD_FLOAT = 23,
-    HSD_BYTECODE_SUB_FLOAT = 24,
-    HSD_BYTECODE_MUL_FLOAT = 25,
-    HSD_BYTECODE_DIV_FLOAT = 26,
-    HSD_BYTECODE_MOD_FLOAT = 27,
-    HSD_BYTECODE_ADD_INT = 28,
-    HSD_BYTECODE_SUB_INT = 29,
-    HSD_BYTECODE_MUL_INT = 30,
-    HSD_BYTECODE_DIV_INT = 31,
-    HSD_BYTECODE_MOD_INT = 32,
-    HSD_BYTECODE_POW = 33,
-    HSD_BYTECODE_MIN_FLOAT = 34,
-    HSD_BYTECODE_MAX_FLOAT = 35,
-    HSD_BYTECODE_MIN_INT = 36,
-    HSD_BYTECODE_MAX_INT = 37,
-    HSD_BYTECODE_ATAN2 = 38,
-    HSD_BYTECODE_RAND_RANGE = 39,
-    HSD_BYTECODE_ABS_INT = 40,
-    HSD_BYTECODE_LESS_INT = 41,
-    HSD_BYTECODE_GREATER_INT = 42,
-    HSD_BYTECODE_LESS_EQUAL_INT = 43,
-    HSD_BYTECODE_GREATER_EQUAL_INT = 44,
-    HSD_BYTECODE_EQUAL_INT = 45,
-    HSD_BYTECODE_NOT_EQUAL_INT = 46,
-    HSD_BYTECODE_LOGICAL_AND = 47,
-    HSD_BYTECODE_LOGICAL_OR = 48,
-    HSD_BYTECODE_LOGICAL_NOT = 49,
-    HSD_BYTECODE_LOGICAL_XOR = 50,
-    HSD_BYTECODE_LESS_FLOAT = 51,
-    HSD_BYTECODE_GREATER_FLOAT = 52,
-    HSD_BYTECODE_LESS_EQUAL_FLOAT = 53,
-    HSD_BYTECODE_GREATER_EQUAL_FLOAT = 54,
-    HSD_BYTECODE_EQUAL_FLOAT = 55,
-    HSD_BYTECODE_NOT_EQUAL_FLOAT = 56,
-    HSD_BYTECODE_AND_INT = 57,
-    HSD_BYTECODE_OR_INT = 58,
-    HSD_BYTECODE_XOR_INT = 59,
-    HSD_BYTECODE_PICK = 60,
+    HSD_BYTECODE_NOP,
+    HSD_BYTECODE_RETURN,
+    HSD_BYTECODE_PUSH_ARG,
+    HSD_BYTECODE_JUMP_IF,
+    HSD_BYTECODE_JUMP,
+    HSD_BYTECODE_POP,
+    HSD_BYTECODE_PUSH_IMM,
+    HSD_BYTECODE_TO_INT,
+    HSD_BYTECODE_TO_FLOAT,
+    HSD_BYTECODE_NEG_FLOAT,
+    HSD_BYTECODE_NEG_INT,
+    HSD_BYTECODE_RAND_INT,
+    HSD_BYTECODE_RAND_FLOAT,
+    HSD_BYTECODE_SIN,
+    HSD_BYTECODE_COS,
+    HSD_BYTECODE_TAN,
+    HSD_BYTECODE_ASIN,
+    HSD_BYTECODE_ACOS,
+    HSD_BYTECODE_ATAN,
+    HSD_BYTECODE_LOG,
+    HSD_BYTECODE_EXP,
+    HSD_BYTECODE_ABS_FLOAT,
+    HSD_BYTECODE_SQRT,
+    HSD_BYTECODE_ADD_FLOAT,
+    HSD_BYTECODE_SUB_FLOAT,
+    HSD_BYTECODE_MUL_FLOAT,
+    HSD_BYTECODE_DIV_FLOAT,
+    HSD_BYTECODE_MOD_FLOAT,
+    HSD_BYTECODE_ADD_INT,
+    HSD_BYTECODE_SUB_INT,
+    HSD_BYTECODE_MUL_INT,
+    HSD_BYTECODE_DIV_INT,
+    HSD_BYTECODE_MOD_INT,
+    HSD_BYTECODE_POW,
+    HSD_BYTECODE_MIN_FLOAT,
+    HSD_BYTECODE_MAX_FLOAT,
+    HSD_BYTECODE_MIN_INT,
+    HSD_BYTECODE_MAX_INT,
+    HSD_BYTECODE_ATAN2,
+    HSD_BYTECODE_RAND_RANGE,
+    HSD_BYTECODE_ABS_INT,
+    HSD_BYTECODE_LESS_INT,
+    HSD_BYTECODE_GREATER_INT,
+    HSD_BYTECODE_LESS_EQUAL_INT,
+    HSD_BYTECODE_GREATER_EQUAL_INT,
+    HSD_BYTECODE_EQUAL_INT,
+    HSD_BYTECODE_NOT_EQUAL_INT,
+    HSD_BYTECODE_LOGICAL_AND,
+    HSD_BYTECODE_LOGICAL_OR,
+    HSD_BYTECODE_LOGICAL_NOT,
+    HSD_BYTECODE_LOGICAL_XOR,
+    HSD_BYTECODE_LESS_FLOAT,
+    HSD_BYTECODE_GREATER_FLOAT,
+    HSD_BYTECODE_LESS_EQUAL_FLOAT,
+    HSD_BYTECODE_GREATER_EQUAL_FLOAT,
+    HSD_BYTECODE_EQUAL_FLOAT,
+    HSD_BYTECODE_NOT_EQUAL_FLOAT,
+    HSD_BYTECODE_AND_INT,
+    HSD_BYTECODE_OR_INT,
+    HSD_BYTECODE_XOR_INT,
+    HSD_BYTECODE_PICK,
     HSD_BYTECODE_UNIMPLEMENTED = 255
 } HSD_ByteCodeOpcode;
 
-/* A stack slot carries a float or an integer in the list data word. */
 typedef union {
-    f32 f;
-    s32 i;
-} HSD_ByteCodeValue;
+    f32 number;
+    void *data;
+} HSD_ByteCodeFloatWord;
 
-#define HSD_BYTECODE_TOP(list) (*(HSD_ByteCodeValue *) &(list)->data)
-#define HSD_BYTECODE_FLOAT_DATA(value) (*(void **) &(value))
-#define HSD_BYTECODE_ASSERT_BINARY(line, list) \
-    do { \
-        HSD_ASSERTLINE(line, list); \
-        HSD_ASSERTLINE(line, list->next); \
-    } while (0)
+static inline f32 HSD_ByteCodeTopFloat(const HSD_SList *stack)
+{
+    const HSD_ByteCodeFloatWord *word = (const HSD_ByteCodeFloatWord *) &stack->data;
+    return word->number;
+}
+
+static inline void *HSD_ByteCodePackFloat(const f32 *value)
+{
+    const HSD_ByteCodeFloatWord *word = (const HSD_ByteCodeFloatWord *) value;
+    return word->data;
+}
+
+static inline void *HSD_ByteCodePackInt(s32 value)
+{
+    return (void *) value;
+}
 
 f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
 {
     HSD_SList *stack = NULL;
     f32 value;
+    f32 lhs;
     f32 arg;
     s32 rhs;
     s32 lower;
     s32 operand_bytes = 0;
     u8 op;
     u32 operand;
+
     if (bytecode == NULL) {
         return 0.0F;
     }
 
     while (1) {
-        /* The operand bytes of the previous instruction are collected here. */
         if (operand_bytes > 0) {
             operand = operand << 8 | *bytecode++;
             if (--operand_bytes) {
@@ -124,7 +132,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
             switch (op) {
             case HSD_BYTECODE_PUSH_ARG:
                 HSD_ASSERTLINE(281, operand < nb_args);
-                stack = HSD_SListPrepend(stack, HSD_BYTECODE_FLOAT_DATA(args[operand]));
+                stack = HSD_SListPrepend(stack, HSD_ByteCodePackFloat(&args[operand]));
                 continue;
 
             case HSD_BYTECODE_POP:
@@ -158,7 +166,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
 
             case HSD_BYTECODE_JUMP_IF:
                 HSD_ASSERTLINE(307, stack);
-                if (HSD_BYTECODE_TOP(stack).i != 0) {
+                if ((s32) stack->data != 0) {
                     bytecode += operand;
                 }
                 stack = HSD_SListRemove(stack);
@@ -189,7 +197,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
 
         case HSD_BYTECODE_RETURN:
             HSD_ASSERTLINE(339, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            arg = HSD_ByteCodeTopFloat(stack);
             while (stack != NULL) {
                 stack = HSD_SListRemove(stack);
             }
@@ -216,237 +224,261 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
 
         case HSD_BYTECODE_TO_INT:
             HSD_ASSERTLINE(376, stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f;
+            stack->data = HSD_ByteCodePackInt((s32) HSD_ByteCodeTopFloat(stack));
             break;
 
         case HSD_BYTECODE_TO_FLOAT:
             HSD_ASSERTLINE(381, stack);
-            value = HSD_BYTECODE_TOP(stack).i;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = (s32) stack->data;
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_NEG_FLOAT:
             HSD_ASSERTLINE(387, stack);
-            value = -HSD_BYTECODE_TOP(stack).f;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = -HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_NEG_INT:
             HSD_ASSERTLINE(393, stack);
-            HSD_BYTECODE_TOP(stack).i = -HSD_BYTECODE_TOP(stack).i;
+            stack->data = HSD_ByteCodePackInt(-(s32) stack->data);
             break;
 
         case HSD_BYTECODE_RAND_INT:
             HSD_ASSERTLINE(399, stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_Randi(2);
+            stack->data = HSD_ByteCodePackInt(HSD_Randi(2));
             break;
 
         case HSD_BYTECODE_RAND_FLOAT:
             HSD_ASSERTLINE(405, stack);
             value = HSD_Randf();
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_SIN:
             HSD_ASSERTLINE(411, stack);
-            value = sin(HSD_ByteCodeDegToRad(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = sin(HSD_ByteCodeDegToRad(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_COS:
             HSD_ASSERTLINE(417, stack);
-            value = cos(HSD_ByteCodeDegToRad(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = cos(HSD_ByteCodeDegToRad(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_TAN:
             HSD_ASSERTLINE(423, stack);
-            value = tan(HSD_ByteCodeDegToRad(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = tan(HSD_ByteCodeDegToRad(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_ASIN:
             HSD_ASSERTLINE(429, stack);
-            value = HSD_ByteCodeRadToDeg(asin(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = HSD_ByteCodeRadToDeg(asin(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_ACOS:
             HSD_ASSERTLINE(435, stack);
-            value = HSD_ByteCodeRadToDeg(acos(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = HSD_ByteCodeRadToDeg(acos(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_ATAN:
             HSD_ASSERTLINE(441, stack);
-            value = HSD_ByteCodeRadToDeg(atan(HSD_BYTECODE_TOP(stack).f));
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = HSD_ByteCodeRadToDeg(atan(HSD_ByteCodeTopFloat(stack)));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_LOG:
             HSD_ASSERTLINE(447, stack);
-            value = log(HSD_BYTECODE_TOP(stack).f);
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = log(HSD_ByteCodeTopFloat(stack));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_EXP:
             HSD_ASSERTLINE(453, stack);
-            value = exp(HSD_BYTECODE_TOP(stack).f);
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = exp(HSD_ByteCodeTopFloat(stack));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_ABS_FLOAT:
             HSD_ASSERTLINE(459, stack);
-            if (HSD_BYTECODE_TOP(stack).f < 0.0F) {
-                value = -HSD_BYTECODE_TOP(stack).f;
-                stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            if (HSD_ByteCodeTopFloat(stack) < 0.0F) {
+                value = -HSD_ByteCodeTopFloat(stack);
+                stack->data = HSD_ByteCodePackFloat(&value);
             }
             break;
 
         case HSD_BYTECODE_ABS_INT:
             HSD_ASSERTLINE(467, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            rhs = (s32) stack->data;
             if (rhs < 0) {
-                HSD_BYTECODE_TOP(stack).i = -rhs;
+                stack->data = HSD_ByteCodePackInt(-rhs);
             }
             break;
 
         case HSD_BYTECODE_SQRT:
             HSD_ASSERTLINE(474, stack);
-            value = sqrtf(HSD_BYTECODE_TOP(stack).f);
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            value = sqrtf(HSD_ByteCodeTopFloat(stack));
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_LOGICAL_NOT:
             HSD_ASSERTLINE(480, stack);
-            HSD_BYTECODE_TOP(stack).i = !HSD_BYTECODE_TOP(stack).i;
+            stack->data = HSD_ByteCodePackInt(!(s32) stack->data);
             break;
 
         case HSD_BYTECODE_ADD_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(501, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(501, stack);
+            HSD_ASSERTLINE(501, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = HSD_BYTECODE_TOP(stack).f + arg;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = lhs + arg;
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_SUB_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(507, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(507, stack);
+            HSD_ASSERTLINE(507, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = HSD_BYTECODE_TOP(stack).f - arg;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = lhs - arg;
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_MUL_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(513, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(513, stack);
+            HSD_ASSERTLINE(513, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = HSD_BYTECODE_TOP(stack).f * arg;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = lhs * arg;
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_DIV_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(519, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(519, stack);
+            HSD_ASSERTLINE(519, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = HSD_BYTECODE_TOP(stack).f / arg;
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = lhs / arg;
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_MOD_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(525, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(525, stack);
+            HSD_ASSERTLINE(525, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = fmod(HSD_BYTECODE_TOP(stack).f, arg);
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = fmod(lhs, arg);
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_ADD_INT:
-            HSD_BYTECODE_ASSERT_BINARY(531, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(531, stack);
+            HSD_ASSERTLINE(531, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i + rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data + rhs);
             break;
 
         case HSD_BYTECODE_SUB_INT:
-            HSD_BYTECODE_ASSERT_BINARY(536, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(536, stack);
+            HSD_ASSERTLINE(536, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i - rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data - rhs);
             break;
 
         case HSD_BYTECODE_MUL_INT:
-            HSD_BYTECODE_ASSERT_BINARY(541, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(541, stack);
+            HSD_ASSERTLINE(541, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i * rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data * rhs);
             break;
 
         case HSD_BYTECODE_DIV_INT:
-            HSD_BYTECODE_ASSERT_BINARY(546, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(546, stack);
+            HSD_ASSERTLINE(546, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i / rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data / rhs);
             break;
 
         case HSD_BYTECODE_MOD_INT:
-            HSD_BYTECODE_ASSERT_BINARY(551, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(551, stack);
+            HSD_ASSERTLINE(551, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i % rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data % rhs);
             break;
 
         case HSD_BYTECODE_POW:
-            HSD_BYTECODE_ASSERT_BINARY(556, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(556, stack);
+            HSD_ASSERTLINE(556, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            value = pow(HSD_BYTECODE_TOP(stack).f, arg);
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            value = pow(lhs, arg);
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_MIN_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(562, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(562, stack);
+            HSD_ASSERTLINE(562, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            if (HSD_BYTECODE_TOP(stack).f > arg) {
-                stack->data = HSD_BYTECODE_FLOAT_DATA(arg);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            if (lhs > arg) {
+                stack->data = HSD_ByteCodePackFloat(&arg);
             }
             break;
 
         case HSD_BYTECODE_MAX_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(569, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(569, stack);
+            HSD_ASSERTLINE(569, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            if (HSD_BYTECODE_TOP(stack).f < arg) {
-                stack->data = HSD_BYTECODE_FLOAT_DATA(arg);
+            lhs = HSD_ByteCodeTopFloat(stack);
+            if (lhs < arg) {
+                stack->data = HSD_ByteCodePackFloat(&arg);
             }
             break;
 
         case HSD_BYTECODE_MIN_INT:
-            HSD_BYTECODE_ASSERT_BINARY(576, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(576, stack);
+            HSD_ASSERTLINE(576, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            if (HSD_BYTECODE_TOP(stack).i > rhs) {
-                HSD_BYTECODE_TOP(stack).i = rhs;
+            if ((s32) stack->data > rhs) {
+                stack->data = HSD_ByteCodePackInt(rhs);
             }
             break;
 
         case HSD_BYTECODE_MAX_INT:
-            HSD_BYTECODE_ASSERT_BINARY(583, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(583, stack);
+            HSD_ASSERTLINE(583, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            if (HSD_BYTECODE_TOP(stack).i < rhs) {
-                HSD_BYTECODE_TOP(stack).i = rhs;
+            if ((s32) stack->data < rhs) {
+                stack->data = HSD_ByteCodePackInt(rhs);
             }
             break;
 
         case HSD_BYTECODE_ATAN2:
-            HSD_BYTECODE_ASSERT_BINARY(590, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(590, stack);
+            HSD_ASSERTLINE(590, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
             {
-                f32 y = HSD_BYTECODE_TOP(stack).f;
+                f32 y = HSD_ByteCodeTopFloat(stack);
                 f32 x = arg;
 
                 value = HSD_ByteCodeRadToDeg(x == 0.0F
@@ -454,145 +486,170 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, s32 nb_args)
                                                               : -HSD_BYTECODE_HALF_PI)
                                                  : (f32) atan2(y, x));
             }
-            stack->data = HSD_BYTECODE_FLOAT_DATA(value);
+            stack->data = HSD_ByteCodePackFloat(&value);
             break;
 
         case HSD_BYTECODE_LESS_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(596, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(596, stack);
+            HSD_ASSERTLINE(596, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f < arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs < arg);
             break;
 
         case HSD_BYTECODE_GREATER_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(601, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(601, stack);
+            HSD_ASSERTLINE(601, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f > arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs > arg);
             break;
 
         case HSD_BYTECODE_LESS_EQUAL_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(606, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(606, stack);
+            HSD_ASSERTLINE(606, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f <= arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs <= arg);
             break;
 
         case HSD_BYTECODE_GREATER_EQUAL_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(611, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(611, stack);
+            HSD_ASSERTLINE(611, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f >= arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs >= arg);
             break;
 
         case HSD_BYTECODE_EQUAL_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(616, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(616, stack);
+            HSD_ASSERTLINE(616, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f == arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs == arg);
             break;
 
         case HSD_BYTECODE_NOT_EQUAL_FLOAT:
-            HSD_BYTECODE_ASSERT_BINARY(621, stack);
-            arg = HSD_BYTECODE_TOP(stack).f;
+            HSD_ASSERTLINE(621, stack);
+            HSD_ASSERTLINE(621, stack->next);
+            arg = HSD_ByteCodeTopFloat(stack);
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).f != arg;
+            lhs = HSD_ByteCodeTopFloat(stack);
+            stack->data = HSD_ByteCodePackInt(lhs != arg);
             break;
 
         case HSD_BYTECODE_LESS_INT:
-            HSD_BYTECODE_ASSERT_BINARY(626, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(626, stack);
+            HSD_ASSERTLINE(626, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i < rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data < rhs);
             break;
 
         case HSD_BYTECODE_GREATER_INT:
-            HSD_BYTECODE_ASSERT_BINARY(631, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(631, stack);
+            HSD_ASSERTLINE(631, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i > rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data > rhs);
             break;
 
         case HSD_BYTECODE_LESS_EQUAL_INT:
-            HSD_BYTECODE_ASSERT_BINARY(636, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(636, stack);
+            HSD_ASSERTLINE(636, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i <= rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data <= rhs);
             break;
 
         case HSD_BYTECODE_GREATER_EQUAL_INT:
-            HSD_BYTECODE_ASSERT_BINARY(641, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(641, stack);
+            HSD_ASSERTLINE(641, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i >= rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data >= rhs);
             break;
 
         case HSD_BYTECODE_EQUAL_INT:
-            HSD_BYTECODE_ASSERT_BINARY(646, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(646, stack);
+            HSD_ASSERTLINE(646, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i == rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data == rhs);
             break;
 
         case HSD_BYTECODE_NOT_EQUAL_INT:
-            HSD_BYTECODE_ASSERT_BINARY(651, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(651, stack);
+            HSD_ASSERTLINE(651, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i != rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data != rhs);
             break;
 
         case HSD_BYTECODE_LOGICAL_AND:
-            HSD_BYTECODE_ASSERT_BINARY(656, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(656, stack);
+            HSD_ASSERTLINE(656, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i && rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data && rhs);
             break;
 
         case HSD_BYTECODE_LOGICAL_OR:
-            HSD_BYTECODE_ASSERT_BINARY(661, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(661, stack);
+            HSD_ASSERTLINE(661, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i || rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data || rhs);
             break;
 
         case HSD_BYTECODE_LOGICAL_XOR:
-            HSD_BYTECODE_ASSERT_BINARY(666, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(666, stack);
+            HSD_ASSERTLINE(666, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
             {
-                s32 lhs = HSD_BYTECODE_TOP(stack).i;
-                HSD_BYTECODE_TOP(stack).i =
-                    (lhs == 0 && rhs != 0) || (lhs != 0 && rhs == 0);
+                s32 lhs = (s32) stack->data;
+                stack->data = HSD_ByteCodePackInt((lhs == 0 && rhs != 0) ||
+                                                 (lhs != 0 && rhs == 0));
             }
             break;
 
         case HSD_BYTECODE_AND_INT:
-            HSD_BYTECODE_ASSERT_BINARY(671, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(671, stack);
+            HSD_ASSERTLINE(671, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i & rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data & rhs);
             break;
 
         case HSD_BYTECODE_OR_INT:
-            HSD_BYTECODE_ASSERT_BINARY(676, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(676, stack);
+            HSD_ASSERTLINE(676, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i | rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data | rhs);
             break;
 
         case HSD_BYTECODE_XOR_INT:
-            HSD_BYTECODE_ASSERT_BINARY(681, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(681, stack);
+            HSD_ASSERTLINE(681, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            HSD_BYTECODE_TOP(stack).i = HSD_BYTECODE_TOP(stack).i ^ rhs;
+            stack->data = HSD_ByteCodePackInt((s32) stack->data ^ rhs);
             break;
 
         case HSD_BYTECODE_RAND_RANGE:
-            HSD_BYTECODE_ASSERT_BINARY(687, stack);
-            rhs = HSD_BYTECODE_TOP(stack).i;
+            HSD_ASSERTLINE(687, stack);
+            HSD_ASSERTLINE(687, stack->next);
+            rhs = (s32) stack->data;
             stack = HSD_SListRemove(stack);
-            lower = HSD_BYTECODE_TOP(stack).i;
-            HSD_BYTECODE_TOP(stack).i = lower + HSD_Randi(rhs - lower + 1);
+            lower = (s32) stack->data;
+            stack->data = HSD_ByteCodePackInt(lower + HSD_Randi(rhs - lower + 1));
             break;
 
         default:
