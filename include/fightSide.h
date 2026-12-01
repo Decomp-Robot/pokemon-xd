@@ -5,13 +5,8 @@
 #include <joutai.h>
 #include <types.h>
 
-enum FightSideTrainerCount {
-    FIGHT_SIDE_TRAINER_COUNT = 2
-};
-
-enum FightSideJoutaiCount {
-    FIGHT_SIDE_JOUTAI_COUNT = 6
-};
+#define FIGHT_SIDE_TRAINER_COUNT 2u
+#define FIGHT_SIDE_JOUTAI_COUNT 6u
 
 typedef struct FIGHT_SIDE FIGHT_SIDE;
 
@@ -55,8 +50,11 @@ enum FightSideStatusSelector {
     FIGHT_SIDE_STATUS_SELECTOR_LIMIT = 10
 };
 
-u8 fightSideCheckWriteJoutaiDataId(void *side, u16 dataId);
-void fightSideWriteJoutaiDataId(void *side, u16 dataId, u16 targetId);
+void fightSideRegistFightSideEnemyPokemonFightAll(
+    FIGHT_SIDE *side, FIGHT_TRAINER *enemyTrainer, u16 fightType,
+    u16 trainerNum, u16 fightoutPokemonNum);
+u8 fightSideCheckWriteJoutaiDataId(FIGHT_SIDE *side, u16 dataId);
+void fightSideWriteJoutaiDataId(FIGHT_SIDE *side, u16 dataId, u16 targetId);
 FIGHT_TRAINER *fightSideGetValidFightTrainerPtr(FIGHT_SIDE *side, u16 index);
 u16 fightSideGetJoutaiUserFightTargetId(FIGHT_SIDE *side, u16 dataId);
 void fightSideSetNowKaisuuJoutaiDataId(FIGHT_SIDE *side, u16 dataId, s8 nowKaisuu);

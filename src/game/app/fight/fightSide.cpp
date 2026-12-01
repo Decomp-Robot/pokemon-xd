@@ -14,7 +14,6 @@ void fightSideRegistFightSideEnemyPokemonFightAll(
     FightOutPokemon *pokemon;
     u16 trainerIndex;
     u16 pokemonIndex;
-    (void)fightType;
 
     for (trainerIndex = 0; trainerIndex < trainerNum; trainerIndex++) {
         trainer = fightSide_GetFightTrainerPtr(side, trainerIndex);
@@ -75,14 +74,14 @@ s16 fightSideGetCountAsJoutaiDataId(FIGHT_SIDE *side, u16 dataId)
     return joutaiGetCountAsJoutaiDataId(side, dataId);
 }
 
-void fightSideWriteJoutaiDataId(void *side, u16 dataId, u16 targetId)
+void fightSideWriteJoutaiDataId(FIGHT_SIDE *side, u16 dataId, u16 targetId)
 {
     if (joutaiDataBiosGetStatus(dataId) == FIGHT_SIDE_STATUS_JOUTAI_PTR) {
         joutaiWriteJoutaiDataId(side, dataId, targetId);
     }
 }
 
-u8 fightSideCheckWriteJoutaiDataId(void *side, u16 dataId)
+u8 fightSideCheckWriteJoutaiDataId(FIGHT_SIDE *side, u16 dataId)
 {
     if (joutaiDataBiosGetStatus(dataId) != FIGHT_SIDE_STATUS_JOUTAI_PTR) {
         return 0;
@@ -336,20 +335,20 @@ void fightSideSetStatus(
     case FIGHT_SIDE_STATUS_NONE:
         break;
     case FIGHT_SIDE_STATUS_YROT:
-        fightSideDataBiosSetYrot((FIGHT_SIDE_DATA *)target, (u16)value);
+        fightSideDataBiosSetYrot((FIGHT_SIDE_DATA *)target, value);
         break;
     case FIGHT_SIDE_STATUS_FIGHT_TRAINER_STATUS_MENU_DATA_ID:
         fightSideDataBiosSetFightTrainerStatusMenuDataId(
-            (FIGHT_SIDE_DATA *)target, (u8)index, value);
+            (FIGHT_SIDE_DATA *)target, index, value);
         break;
     case FIGHT_SIDE_STATUS_FIGHTOUT_POKEMON_STATUS_MENU_DATA_ID:
         fightSideDataBiosSetFightoutPokemonStatusMenuDataId(
-            (FIGHT_SIDE_DATA *)target, (u8)index, value);
+            (FIGHT_SIDE_DATA *)target, index, value);
         break;
     case FIGHT_SIDE_STATUS_RESERVED:
         break;
     case FIGHT_SIDE_STATUS_SIDE_DATA_ID:
-        fightSideBiosSetFightSideDataId((FIGHT_SIDE *)target, (u16)value);
+        fightSideBiosSetFightSideDataId((FIGHT_SIDE *)target, value);
         break;
     case FIGHT_SIDE_STATUS_JOUTAI_PTR:
         break;
@@ -384,10 +383,10 @@ u32 fightSideGetStatus(FIGHT_SIDE *side, u16 dataId, u16 selector, u16 index)
         return fightSideDataBiosGetYrot((FIGHT_SIDE_DATA *)target);
     case FIGHT_SIDE_STATUS_FIGHT_TRAINER_STATUS_MENU_DATA_ID:
         return fightSideDataBiosGetFightTrainerStatusMenuDataId(
-            (FIGHT_SIDE_DATA *)target, (u8)index);
+            (FIGHT_SIDE_DATA *)target, index);
     case FIGHT_SIDE_STATUS_FIGHTOUT_POKEMON_STATUS_MENU_DATA_ID:
         return fightSideDataBiosGetFightoutPokemonStatusMenuDataId(
-            (FIGHT_SIDE_DATA *)target, (u8)index);
+            (FIGHT_SIDE_DATA *)target, index);
     case FIGHT_SIDE_STATUS_RESERVED:
         break;
     case FIGHT_SIDE_STATUS_SIDE_DATA_ID:

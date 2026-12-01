@@ -495,11 +495,12 @@ static inline void itemUseCurePoison(ITEMUSE2POKEMON_LOG1 *log, s16 *count,
 static inline void itemUseGuardSpec(ITEMUSE2POKEMON_LOG1 *log, s16 *count,
     FightPokemon *fightPokemon) {
     FightOutPokemon *fightOutPokemon;
-    void *side;
+    FIGHT_SIDE *side;
 
     fightOutPokemon = itemUseGetFightOut(fightPokemon);
     if (fightOutPokemon != 0) {
-        side = fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_OWN_SIDE, fightOutPokemon);
+        side = (FIGHT_SIDE *)fightTargetGetPtrAsNowFightType(
+            FIGHT_TARGET_ID_OWN_SIDE, fightOutPokemon);
         if (fightSideCheckWriteJoutaiDataId(side,
                 JOUTAI_MIST) == JOUTAI_WRITE_ACCEPT) {
             fightSideWriteJoutaiDataId(side, JOUTAI_MIST, 0);

@@ -253,7 +253,8 @@ extern "C" void WS_REFLEC(void)
 {
     u8 *sequence = fightSeq_GetWazaSeq();
     FightOutPokemon *attacker = (FightOutPokemon *)fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ATTACKER, 0);
-    void *side = fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ATTACKER_SIDE, attacker);
+    FIGHT_SIDE *side = (FIGHT_SIDE *)fightTargetGetPtrAsNowFightType(
+        FIGHT_TARGET_ATTACKER_SIDE, attacker);
     u16 validCount = fightFloorGetValidFightOutPokemonCount(0, 1, attacker, 1);
     if (fightSideCheckWriteJoutaiDataId(side, JOUTAI_REFLECT) != JOUTAI_WRITE_ACCEPT) {
         fightFloor_SetAttackPokemonFightWazaJoutaiDataId(0, JOUTAI_MOVE_RESULT_MISSED);
