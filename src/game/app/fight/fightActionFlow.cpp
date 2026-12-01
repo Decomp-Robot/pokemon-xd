@@ -1,6 +1,7 @@
 #include <FightResult.h>
 #include <GSthread.h>
 #include <Pokemon.h>
+#include <app/fight/fightKouka.h>
 #include <app/fight/fightKind.h>
 #include <fight.h>
 #include <fightAction.h>
@@ -27,8 +28,47 @@ WazaSequence *fightEnemyTrainerWazaSeqHdl;
 u8 fightNekoniKobanFlag;
 u16 _fight_kaisi_pre_trainer_intr_wzx_data_id;
 
-extern "C" {
-void fightKoukaDoFightKoukaJoukenAndKouka(void *target, u16 fightKoukaId);
+u8 _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr(void *pokemon, u16 index,
+                                                         void *result);
+
+extern "C" u8 fightActionFlowWazaKiaipantiPre(FIGHT_ACTION *action)
+{
+    fightFloor_SetAttackPokemonPtr(0,
+        (FightOutPokemon *)fightActionBiosGetActorFightTargetPtr(action));
+    fightSeqExec(action, (u8 *)fightActionBiosGetBuffDataPtr(action), 0);
+    return 1;
+}
+
+extern "C" u8 fightActionFlowTenkouInit(FIGHT_ACTION *action)
+{
+    fightKoukaDoFightKoukaJoukenAndKouka(0, FIGHT_KOUKA_ID_INITIAL_WEATHER);
+    u32 weatherId = fightFloorGetNowTenkouDataId(0, 0);
+    FightOutPokemon *pokemon = 0;
+    fightFloorLoopValidFightOutPokemon(0,
+        _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr, &pokemon, 0);
+    if (weatherId != 0) {
+        fightFloor_SetAttackPokemonPtr(0, pokemon);
+        u32 messageId = tenkouDataBiosGetFightInitMsgId(weatherId);
+        fightFloor_SetAppointMsgPtr(0, messageId);
+        fightSeqExec(action, (u8 *)fightActionBiosGetBuffDataPtr(action), 0);
+    }
+    return 1;
+}
+
+u8 _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr(void *pokemon, u16 index, void *result)
+{
+    if (fightOutPokemon_GetSequencePtr((FightOutPokemon *)pokemon) != 0) {
+        if (result != 0) {
+            *(FightOutPokemon **)result = (FightOutPokemon *)pokemon;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+extern "C" u8 fightActionFlowHeijou(FIGHT_ACTION *action)
+{
+    return 1;
 }
 
 extern "C" u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action)
@@ -76,7 +116,8 @@ extern "C" u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action)
                         u16 species = pokemonEvolutionCheck(pokemon, EVOLUTION_CHECK_LEVEL_UP, 0,
                                                            &additionalSpecies, &info);
                         if (species != 0) {
-                            pokemonEvolutionAll(pokemon, species, additionalSpecies, &info, hero, 1, 1, 0);
+                            pokemonEvolutionAll(pokemon, species, additionalSpecies, &info,
+                                                hero, 1, 1, 0);
                             fightMainWaitFrameEffect(10);
                         }
                     }
@@ -105,7 +146,8 @@ extern "C" u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action)
                     trainer = fightSideGetValidFightTrainerPtr(side, trainerIndex);
                     if (trainer != 0) {
                         fightTrainerBackFightPokemonToTemotiPokemon(trainer, 0);
-                        menuHero = menuCBBios_GetHeroImmediately((u8)((u32)trainerIndex + sideIndex * trainerNum));
+                        menuHero = menuCBBios_GetHeroImmediately(
+                            (u8)((u32)trainerIndex + sideIndex * trainerNum));
                         if (menuHero != 0) {
                             Hero *trainerHero = fightTrainer_GetHeroPtr(trainer);
                             if (trainerHero != 0) {
@@ -148,46 +190,5 @@ extern "C" u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action)
     if (fightEnemyTrainerWazaSeqHdl != 0) {
         WazaSequence_Free(fightEnemyTrainerWazaSeqHdl);
     }
-    return 1;
-}
-
-
-extern "C" u8 fightActionFlowHeijou(FIGHT_ACTION *action)
-{
-    return 1;
-}
-
-u8 _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr(void *pokemon, u16, void *result)
-{
-    if (fightOutPokemon_GetSequencePtr((FightOutPokemon *)pokemon) != 0) {
-        if (result != 0) {
-            *(FightOutPokemon **)result = (FightOutPokemon *)pokemon;
-        }
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" u8 fightActionFlowTenkouInit(FIGHT_ACTION *action)
-{
-    fightKoukaDoFightKoukaJoukenAndKouka(0, FIGHT_KOUKA_ID_INITIAL_WEATHER);
-    u32 weatherId = fightFloorGetNowTenkouDataId(0, 0);
-    FightOutPokemon *pokemon = 0;
-    fightFloorLoopValidFightOutPokemon(0,
-        _fightActionFlowTenkouInitSubGetSeqFightOutPokemonPtr, &pokemon, 0);
-    if (weatherId != 0) {
-        fightFloor_SetAttackPokemonPtr(0, pokemon);
-        u32 messageId = tenkouDataBiosGetFightInitMsgId(weatherId);
-        fightFloor_SetAppointMsgPtr(0, messageId);
-        fightSeqExec(action, (u8 *)fightActionBiosGetBuffDataPtr(action), 0);
-    }
-    return 1;
-}
-
-extern "C" u8 fightActionFlowWazaKiaipantiPre(FIGHT_ACTION *action)
-{
-    fightFloor_SetAttackPokemonPtr(0,
-        (FightOutPokemon *)fightActionBiosGetActorFightTargetPtr(action));
-    fightSeqExec(action, (u8 *)fightActionBiosGetBuffDataPtr(action), 0);
     return 1;
 }
