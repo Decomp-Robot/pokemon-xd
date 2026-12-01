@@ -27,28 +27,28 @@ u8 fightTrainerAiIsFightPokemonNokoriHpHikui(FIGHT_TRAINER *trainer, FightPokemo
 
 u16 fightTrainerAiGetFightPokemonMaxHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return pokemon_GetMaxHp(fightPokemonGetPokemonPtr(pokemon));
 }
 
 u16 fightTrainerAiGetFightPokemonNowHp(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return pokemon_GetHp(fightPokemonGetPokemonPtr(pokemon));
 }
 
 u8 fightTrainerAiGetFightPokemonLevel(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return figthPokemonGetLevel(pokemon);
 }
 
 u16 fightTrainerAiGetFightPokemonPokemonDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return figthPokemonGetPokemonDataId(pokemon);
 }
@@ -117,7 +117,7 @@ u16 fightTrainerAiGetFightPokemonZokuseiDataIdAry(FIGHT_TRAINER *trainer, FightP
 
 u8 fightTrainerAiIsFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     if (fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, 0) == zokuseiDataId
         || fightTrainerAiGetFightPokemonZokuseiDataId(trainer, pokemon, 1) == zokuseiDataId) {
@@ -128,7 +128,7 @@ u8 fightTrainerAiIsFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemo
 
 u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     if (tokuseiDataId == TOKUSEI_DATA_ID_NONE) {
         return 0;
@@ -138,7 +138,7 @@ u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemo
 
 u16 _fightTrainerAiGetFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 fightType = fightFloor_GetFightType(0);
+    fightFloor_GetFightType(0);
     u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
     Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
     s16 entryId = fightPokemon_GetEntryId(pokemon);
@@ -187,50 +187,50 @@ u8 fightTrainerAiIsFightPokemonNokoriWazaPpHikui(FIGHT_TRAINER *trainer, FightPo
 
 u8 fightTrainerAiGetFightPokemonWazaMaxPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
 {
-    u16 fightType = fightFloor_GetFightType(0);
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
-    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+    fightFloor_GetFightType(0);
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightPokemonGetPokemonPtr(pokemon);
 
     return pokemonWazaGetMaxPP(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
 }
 
 u8 fightTrainerAiGetFightPokemonWazaNowPp(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
 {
-    u16 fightType = fightFloor_GetFightType(0);
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
-    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+    fightFloor_GetFightType(0);
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightPokemonGetPokemonPtr(pokemon);
 
     return pokemon_GetPokemonWazaPp(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
 }
 
 u16 fightTrainerAiGetFightPokemonWazaDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 wazaIndex)
 {
-    u16 fightType = fightFloor_GetFightType(0);
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
-    Pokemon *pokemonPtr = fightPokemonGetPokemonPtr(pokemon);
+    fightFloor_GetFightType(0);
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightPokemonGetPokemonPtr(pokemon);
 
     return pokemon_GetPokemonWazaDataId(fightPokemonGetPokemonPtr(pokemon), wazaIndex);
 }
 
 u16 fightTrainerAiGetFightPokemonSoubiItemSoubiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 fightType = fightFloor_GetFightType(0);
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightFloor_GetFightType(0);
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return fightPokemonGetSoubiItemSoubiDataId(pokemon);
 }
 
 u16 fightTrainerAiGetFightPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 fightType = fightFloor_GetFightType(0);
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightFloor_GetFightType(0);
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return fightPokemonGetSoubiItemDataId(pokemon);
 }
 
 u16 fightTrainerAiGetFightPokemonFriend(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
 {
-    u16 aiDataId = fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
+    fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer));
 
     return pokemon_GetFriend(fightPokemonGetPokemonPtr(pokemon));
 }
