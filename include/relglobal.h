@@ -125,4 +125,17 @@ struct DeckDataVirtual;
 extern u32 *deckdata_virtual_number;
 extern struct DeckDataVirtual *deckdata_virtual;
 
+struct FIGHT_TYPE_DATA;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern u32 *fight_type_data_number;
+extern struct FIGHT_TYPE_DATA *fight_type_data;
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

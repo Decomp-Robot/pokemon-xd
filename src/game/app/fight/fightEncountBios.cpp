@@ -1,12 +1,9 @@
 #include <fightEncountBios.h>
 #include <app/fight/fightType.h>
 #include <deckDataVirtualBios.h>
+#include <relglobal.h>
 
 extern "C" {
-
-/* The fight type table loaded for the running fight and the number of records
- * it holds. */
-extern u32 *fight_type_data_number;
 
 /* The encounter table loaded for the running fight and the number of records
  * it holds. */
