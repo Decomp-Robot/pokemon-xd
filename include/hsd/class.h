@@ -32,9 +32,7 @@ typedef struct _HSD_Class {
     _HSD_ClassInfo *class_info;
 } _HSD_Class;
 
-enum {
-    HSD_CLASS_INFO_INITIALIZED = 1
-};
+#define HSD_CLASS_INFO_INITIALIZED 1U
 
 #ifdef __cplusplus
 extern "C" {
