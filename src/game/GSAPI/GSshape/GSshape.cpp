@@ -17,7 +17,7 @@ enum GsShapeAnimation {
     GS_SHAPE_ANIM_HOLD,
 };
 
-static const u32 GS_SHAPE_PERFBAR_EDITOR = 0x00FF00;
+static const u32 GS_SHAPE_PERFBAR_EDITOR_RENDER = 0x00FF00;
 static const u8 GS_SHAPE_RENDER_PRIORITY = 80;
 static const u8 GS_SHAPE_EDITOR_AXIS_WIDTH = 6;
 static const u16 GS_SHAPE_EDITOR_AXIS_VERTICES = 6;
@@ -30,6 +30,9 @@ u16 g_shapeRenderNum;
 GsShapeRender **g_shapeRender;
 s16 g_primitiveInstanceId = -1;
 
+void _shapeFastRender(void);
+void _shapePreUpdate(f32 delta);
+
 static inline GSgfxLayerID shapeGetEditorLayerID()
 {
     if (!_shapeEditorActive) {
@@ -41,144 +44,36 @@ static inline GSgfxLayerID shapeGetEditorLayerID()
     return GSGFX_LAYER_DEFAULT;
 }
 
-static inline void shapeUpdateAll()
-{
-    for (u16 i = 0; i < g_shapeRenderNum; i++) {
-        if (g_shapeRender[i] == 0) {
-            continue;
-        }
-        s16 instance = g_primitiveInstanceId;
-        shapeUpdate(i, instance, g_primitiveFrameSec);
-    }
-}
-
-static inline void shapeReleaseAll()
-{
-    for (u16 i = 0; i < g_shapeRenderNum; i++) {
-        if (g_shapeRender[i] == 0) {
-            continue;
-        }
-        g_shapeRender[i]->FreeShapeRender();
-        GSmemFree(g_shapeRender[i]);
-        g_shapeRender[i] = 0;
-    }
-}
-
-void _shapePreUpdate(f32 delta)
-{
-    for (u16 i = 0; i < g_shapeRenderNum; i++) {
-        if (g_shapeRender[i] != 0 && g_shapeRender[i]->mShapeData != 0) {
-            g_shapeRender[i]->SwapBuffers();
-        }
-    }
-}
-
-void _shapeFastRender()
-{
-    if (!_shapeEditorActive) return;
-    GSgfxLayerID layerID = shapeGetEditorLayerID();
-    u32 perfbarEntry = GSgfxPerfbarCPUEntry(GS_SHAPE_PERFBAR_EDITOR);
-    shapePrimitiveEditorRender(layerID);
-    GSgfxPerfbarCPUEntry(perfbarEntry);
-}
-
-bool shapeInit(u16 count)
-{
-    _shapeEditorActive = false;
-    shapeReleaseAll();
-    if (g_shapeRender != 0) {
-        GSmemFree(g_shapeRender);
-        g_shapeRender = 0;
-    }
-    g_shapeRenderNum = 0;
-
-    if (!_shapeRenderModuleRegistered) {
-        GSgfxRenderModule module = { 0, _shapePreUpdate, 0, _shapeFastRender, 0, 0,
-                                     GSGFX_RENDER_MODULE_SIGNATURE };
-        GSgfxRenderModuleRegister(GS_SHAPE_RENDER_PRIORITY, &module, 0);
-        _shapeRenderModuleRegistered = true;
-    }
-
-    g_shapeRender = (GsShapeRender **)GSmemAllocClr(count * sizeof(GsShapeRender *));
-    if (g_shapeRender == 0) {
-        g_shapeRenderNum = 0;
-        return false;
-    }
-    g_shapeRenderNum = count;
-    return true;
-}
-
-bool shapeLoad(u16 shape, void *data)
-{
-    if (shape >= g_shapeRenderNum) return false;
-    if (g_shapeRender[shape] != 0) GSmemFree(g_shapeRender[shape]);
-    g_shapeRender[shape] = (GsShapeRender *)GSmemAlloc(sizeof(GsShapeRender));
-    if (g_shapeRender[shape] == 0) return false;
-    g_shapeRender[shape]->InitShapeRender();
-    g_shapeRender[shape]->LoadShapeRender(data);
-    return true;
-}
-
-void shapeUpdate(u16 shape, s16 instance, f32 time)
+static inline void shapeUpdateInstance(u16 shape, f32 time, s16 instance)
 {
     if (shape >= g_shapeRenderNum) return;
     if (g_shapeRender[shape] == 0) return;
     g_shapeRender[shape]->Update(time, instance);
 }
 
-void shapeRender(u16 shape, s16 instance, GSgfxLayerID layer)
+static inline void shapeDrawInstance(u16 shape, s16 instance, GSgfxLayerID layer)
 {
     if (shape >= g_shapeRenderNum) return;
     if (g_shapeRender[shape] == 0) return;
     g_shapeRender[shape]->Render(instance, layer);
 }
 
-void shapeRelease(u16 shape)
-{
-    if (shape >= g_shapeRenderNum) return;
-    if (g_shapeRender[shape] == 0) return;
-    g_shapeRender[shape]->FreeShapeRender();
-    GSmemFree(g_shapeRender[shape]);
-    g_shapeRender[shape] = 0;
-}
-
-s32 shapeGenerateIndex()
+static inline void shapeUpdateAll()
 {
     for (u16 i = 0; i < g_shapeRenderNum; i++) {
-        if (g_shapeRender[i] == 0) {
-            return i;
-        }
-        if (g_shapeRender[i]->mShapeData == 0) {
-            return i;
-        }
+        if (g_shapeRender[i] == 0) continue;
+        shapeUpdateInstance(i, g_primitiveFrameSec, g_primitiveInstanceId);
     }
-    return -1;
 }
 
-s16 shapeCreatePrimitiveInstance(u16 shape)
+static inline void shapeReleaseAll()
 {
-    if (shape >= g_shapeRenderNum) return -1;
-    if (g_shapeRender[shape] == 0) return -1;
-    return g_shapeRender[shape]->CreateShapeRenderDrawBuffer();
-}
-
-void shapeFreePrimitiveInstance(u16 shape, s16 instance)
-{
-    if (shape >= g_shapeRenderNum) return;
-    if (g_shapeRender[shape] == 0) return;
-    g_shapeRender[shape]->FreeShapeRenderDrawBuffer(instance);
-}
-
-u32 shapeGetUsedMemorySize(u16 shape)
-{
-    if (shape >= g_shapeRenderNum) return 0;
-    if (g_shapeRender[shape] == 0) return 0;
-    return g_shapeRender[shape]->GetUsedMemorySizeAll();
-}
-
-u32 shapeGetInstancedMemorySizeAll()
-{
-    return g_instancedMemorySizeAll;
+    for (u16 i = 0; i < g_shapeRenderNum; i++) {
+        if (g_shapeRender[i] == 0) continue;
+        g_shapeRender[i]->FreeShapeRender();
+        GSmemFree(g_shapeRender[i]);
+        g_shapeRender[i] = 0;
+    }
 }
 
 void shapePrimitiveEditorRender(GSgfxLayerID layerID)
@@ -242,13 +137,11 @@ void shapePrimitiveEditorRender(GSgfxLayerID layerID)
     s32 usedMemory = 0;
     s32 instancedMemory = 0;
     for (u16 i = 0; i < g_shapeRenderNum; i++) {
-        if (g_shapeRender[i] == 0) {
-            continue;
-        }
+        if (g_shapeRender[i] == 0) continue;
         if (g_shapeRender[i]->mEnable == true && g_shapeRender[i]->mShapeData != 0) {
             g_shapeRender[i]->mShapeData->mPlayMode = GS_SHAPE_PLAY_LOOP;
         }
-        shapeRender(i, g_primitiveInstanceId, layerID);
+        shapeDrawInstance(i, g_primitiveInstanceId, layerID);
         usedMemory += g_shapeRender[i]->GetUsedMemorySizeAll();
         instancedMemory += g_shapeRender[i]->GetInstancedMemorySizeAll();
     }
@@ -256,4 +149,113 @@ void shapePrimitiveEditorRender(GSgfxLayerID layerID)
     GSprint(shapeGetEditorLayerID(), 550, 30, 0xFFFFFFFF, "%dKB", instancedMemory / 1024);
 
     layer->mMatrixStack->pop();
+}
+
+u32 shapeGetInstancedMemorySizeAll()
+{
+    return g_instancedMemorySizeAll;
+}
+
+u32 shapeGetUsedMemorySize(u16 shape)
+{
+    if (shape >= g_shapeRenderNum) return 0;
+    if (g_shapeRender[shape] == 0) return 0;
+    return g_shapeRender[shape]->GetUsedMemorySizeAll();
+}
+
+void shapeFreePrimitiveInstance(u16 shape, s16 instance)
+{
+    if (shape >= g_shapeRenderNum) return;
+    if (g_shapeRender[shape] == 0) return;
+    g_shapeRender[shape]->FreeShapeRenderDrawBuffer(instance);
+}
+
+s16 shapeCreatePrimitiveInstance(u16 shape)
+{
+    if (shape >= g_shapeRenderNum) return -1;
+    if (g_shapeRender[shape] == 0) return -1;
+    return g_shapeRender[shape]->CreateShapeRenderDrawBuffer();
+}
+
+s32 shapeGenerateIndex()
+{
+    for (u16 i = 0; i < g_shapeRenderNum; i++) {
+        if (g_shapeRender[i] == 0) return i;
+        if (g_shapeRender[i]->mShapeData == 0) return i;
+    }
+    return -1;
+}
+
+void shapeRelease(u16 shape)
+{
+    if (shape >= g_shapeRenderNum) return;
+    if (g_shapeRender[shape] == 0) return;
+    g_shapeRender[shape]->FreeShapeRender();
+    GSmemFree(g_shapeRender[shape]);
+    g_shapeRender[shape] = 0;
+}
+
+void shapeRender(u16 shape, s16 instance, GSgfxLayerID layer)
+{
+    shapeDrawInstance(shape, instance, layer);
+}
+
+void shapeUpdate(u16 shape, s16 instance, f32 time)
+{
+    shapeUpdateInstance(shape, time, instance);
+}
+
+bool shapeLoad(u16 shape, void *data)
+{
+    if (shape >= g_shapeRenderNum) return false;
+    if (g_shapeRender[shape] != 0) GSmemFree(g_shapeRender[shape]);
+    g_shapeRender[shape] = (GsShapeRender *)GSmemAlloc(sizeof(GsShapeRender));
+    if (g_shapeRender[shape] == 0) return false;
+    g_shapeRender[shape]->InitShapeRender();
+    g_shapeRender[shape]->LoadShapeRender(data);
+    return true;
+}
+
+bool shapeInit(u16 count)
+{
+    _shapeEditorActive = false;
+    shapeReleaseAll();
+    if (g_shapeRender != 0) {
+        GSmemFree(g_shapeRender);
+        g_shapeRender = 0;
+    }
+    g_shapeRenderNum = 0;
+
+    if (!_shapeRenderModuleRegistered) {
+        GSgfxRenderModule module = { 0, _shapePreUpdate, 0, _shapeFastRender, 0, 0,
+                                     GSGFX_RENDER_MODULE_SIGNATURE };
+        GSgfxRenderModuleRegister(GS_SHAPE_RENDER_PRIORITY, &module, 0);
+        _shapeRenderModuleRegistered = true;
+    }
+
+    g_shapeRender = (GsShapeRender **)GSmemAllocClr(count * sizeof(GsShapeRender *));
+    if (g_shapeRender == 0) {
+        g_shapeRenderNum = 0;
+        return false;
+    }
+    g_shapeRenderNum = count;
+    return true;
+}
+
+void _shapeFastRender(void)
+{
+    if (!_shapeEditorActive) return;
+    GSgfxLayerID layerID = shapeGetEditorLayerID();
+    u32 perfbarEntry = GSgfxPerfbarCPUEntry(GS_SHAPE_PERFBAR_EDITOR_RENDER);
+    shapePrimitiveEditorRender(layerID);
+    GSgfxPerfbarCPUEntry(perfbarEntry);
+}
+
+void _shapePreUpdate(f32 delta)
+{
+    for (u16 i = 0; i < g_shapeRenderNum; i++) {
+        if (g_shapeRender[i] != 0 && g_shapeRender[i]->mShapeData != 0) {
+            g_shapeRender[i]->SwapBuffers();
+        }
+    }
 }
