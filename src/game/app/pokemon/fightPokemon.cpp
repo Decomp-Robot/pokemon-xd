@@ -27,7 +27,6 @@ u32 fightPokemonGetBuffJoutaiDataId(FightPokemon *pokemon, u16 dataId)
 {
     if (joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_CONDITION ||
         joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_FIELD_REVERSE_MODE) {
-        // These statuses have no buff value in the fight record.
     }
     if (joutaiDataBiosGetStatus(dataId) != POKEMON_STATUS_FIELD_FIGHT_JOUTAI) {
         return 0;
@@ -61,7 +60,6 @@ u16 fightPokemonGetIdBuffJoutaiDataId(FightPokemon *pokemon, u16 dataId)
 {
     if (joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_CONDITION ||
         joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_FIELD_REVERSE_MODE) {
-        // These statuses have no buff value in the fight record.
     }
     if (joutaiDataBiosGetStatus(dataId) != POKEMON_STATUS_FIELD_FIGHT_JOUTAI) {
         return 0;
@@ -73,7 +71,6 @@ u16 fightPokemonGetUserFightTargetIdJoutaiDataId(FightPokemon *pokemon, u16 data
 {
     if (joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_CONDITION ||
         joutaiDataBiosGetStatus(dataId) == POKEMON_STATUS_FIELD_REVERSE_MODE) {
-        // These statuses have no buff value in the fight record.
     }
     if (joutaiDataBiosGetStatus(dataId) != POKEMON_STATUS_FIELD_FIGHT_JOUTAI) {
         return 0;
