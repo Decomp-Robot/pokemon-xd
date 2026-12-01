@@ -11,6 +11,7 @@
 #include <people.h>
 #include <mailMain.h>
 #include <GSflag.h>
+#include <flagIds.h>
 #include <GSfsys.h>
 #include <fade.h>
 #include <sound.h>
@@ -18,13 +19,12 @@
 
 FIGHT_ENCOUNT _fightEncount;
 
-enum {
-    FIGHT_ENCOUNT_FIELD_SOUND_FLAG = 782,
-    FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG = 803,
-    FIGHT_ENCOUNT_RETURN_FADE_SCRIPT = 0x5960008,
-    FIGHT_ENCOUNT_DEFAULT_BGM = 8,
-    FIGHT_ENCOUNT_SOUND_FADE_TIME = 1000
-};
+static const u32 COMMON_SCRIPT_GROUP_ID = 1430;
+static const u32 COMMON_SCRIPT_FADE_IN_FUNCTION = 8;
+static const s32 COMMON_SCRIPT_FADE_IN =
+    (COMMON_SCRIPT_GROUP_ID << 16) | COMMON_SCRIPT_FADE_IN_FUNCTION;
+static const s32 FIGHT_ENCOUNT_SOUND_FADE_TIME = 1000;
+static const u8 FIGHT_ENCOUNT_RETURN_VOLUME = 127;
 
 void fightEncountAnnihilationRecovery()
 {
@@ -62,12 +62,12 @@ u8 fightEncountCheckZenmetu()
     FIGHT_ENCOUNT *encount = fightEncountGetStrObj();
     encount->clear();
     encount->setDirtyFlag(true);
-    GSflagOff(FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG);
+    GSflagOff(GSFLAG_SKIP_BATTLE_RETURN_FADE_IN);
     fightEncountAnnihilationRecovery();
     peopleAllBlockMoveScript();
     floorSetFloorChangeInfo(hero->getBattleResumeFloorID(), hero->getBattleResumeFloorIndex());
     floorPopAndChange(hero->getBattleResumeFloorID());
-    floorSetFadeScript(0, FIGHT_ENCOUNT_RETURN_FADE_SCRIPT);
+    floorSetFadeScript(0, COMMON_SCRIPT_FADE_IN);
     floorWaitForChange();
     return 1;
 }
@@ -99,7 +99,7 @@ u16 fightEncount(u16 encountId)
     encountData = fightEncountDataBiosGetPtr(encountId);
     fightKind = fightEncountDataBiosGetFightKind(encountData);
     fightSetFightResultId(0);
-    GSflagOff(FIGHT_ENCOUNT_FIELD_SOUND_FLAG);
+    GSflagOff(GSFLAG_BATTLE_RETURN_FIELD_AUDIO);
     fightSetFightEncountDataId(encountId);
     fightColosseumTrainerIndex = -1;
     fightDataRewrite();
@@ -110,14 +110,14 @@ u16 fightEncount(u16 encountId)
     fightTrainerSetNameHearFlag(encountId);
     fieldBgm = soundGetBGMID();
     fieldEnv = soundGetEnvID();
-    soundOpenPlay(FIGHT_ENCOUNT_DEFAULT_BGM, FIGHT_ENCOUNT_SOUND_FADE_TIME, 255);
+    soundOpenPlay(SOUND_SILENT_BGM, FIGHT_ENCOUNT_SOUND_FADE_TIME, SOUND_VOLUME_MAX);
     soundStopEnv(FIGHT_ENCOUNT_SOUND_FADE_TIME);
     if ((u8)fightKind == FIGHT_BATTLE_KIND_BATTLE_DISK &&
         fightEncountDataBiosGetDiskId(fightEncountDataBiosGetPtr(encountId)) == 0) {
         fadeSet(FADE_OUT_BLACK, 0.5f);
         u32 bgm = fightEncountGetBgmSndDataId(encountId);
         if (bgm) {
-            soundOpenPlay(bgm, 0, 255);
+            soundOpenPlay(bgm, 0, SOUND_VOLUME_MAX);
         }
     } else {
         wipe = fightEncountWipeDataBiosGetPtr(fightEncountDataBiosGetWipeId(encountData));
@@ -142,22 +142,22 @@ u16 fightEncount(u16 encountId)
     if (fightEncountDataBiosGetZenmetuFlag(encountData) &&
         !fightFloorIsGcHeroWin(0, fightGetFightResultId())) {
         fightSetFightEncountDataId(0);
-        GSflagOff(FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG);
+        GSflagOff(GSFLAG_SKIP_BATTLE_RETURN_FADE_IN);
         fightEncountAnnihilationRecovery();
         peopleAllBlockMoveScript();
         hero = Hero::getHeroPtr();
         floorLinkWithSE(hero->getBattleResumeFloorID(), hero->getBattleResumeFloorIndex(), 0);
-        floorSetFadeScript(0, FIGHT_ENCOUNT_RETURN_FADE_SCRIPT);
+        floorSetFadeScript(0, COMMON_SCRIPT_FADE_IN);
         floorWaitForChange();
         fightFloorSetStatus(0, 0, FIGHT_FLOOR_STATUS_ENCOUNT_DATA_ID, 0, 0);
         return fightGetFightResultId();
     }
-    soundOpenPlay(fieldBgm, FIGHT_ENCOUNT_SOUND_FADE_TIME, 127);
-    soundOpenPlayEnv(fieldEnv, FIGHT_ENCOUNT_SOUND_FADE_TIME, 127);
-    GSflagOn(FIGHT_ENCOUNT_FIELD_SOUND_FLAG);
+    soundOpenPlay(fieldBgm, FIGHT_ENCOUNT_SOUND_FADE_TIME, FIGHT_ENCOUNT_RETURN_VOLUME);
+    soundOpenPlayEnv(fieldEnv, FIGHT_ENCOUNT_SOUND_FADE_TIME, FIGHT_ENCOUNT_RETURN_VOLUME);
+    GSflagOn(GSFLAG_BATTLE_RETURN_FIELD_AUDIO);
     floorExecSoundScript();
     floorClearReturnPoint();
-    if (!GSflagTest(FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG)) {
+    if (!GSflagTest(GSFLAG_SKIP_BATTLE_RETURN_FADE_IN)) {
         fadeSet(FADE_IN_BLACK, 0.5f);
         fadeCheck(1);
     }
@@ -193,7 +193,7 @@ u32 fightEncountGetBgmSndDataId(u16 encountId)
             }
         }
     }
-    return FIGHT_ENCOUNT_DEFAULT_BGM;
+    return SOUND_SILENT_BGM;
 }
 
 void FIGHT_ENCOUNT::setDirtyFlag(bool value)
@@ -211,7 +211,7 @@ bool FIGHT_ENCOUNT::getDirtyFlag() const
     return mDirty;
 }
 
-void FIGHT_ENCOUNT::setRoundNo(unsigned long value)
+void FIGHT_ENCOUNT::setRoundNo(u32 value)
 {
     if (this) {
         mRoundNo = value;

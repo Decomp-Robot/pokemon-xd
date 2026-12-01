@@ -17,7 +17,7 @@ private:
     u8 mTrainerKind;
     u8 mDestroyFlag;
     u8 mUnknownByte;
-    unsigned long mRoundNo;
+    u32 mRoundNo;
     bool mDirty;
 
 public:
@@ -28,7 +28,7 @@ public:
     void setMsg(u8, u16);
     u16 getSwapDeckNO() const;
     void setSwapDeckNO(u16);
-    void setRoundNo(unsigned long);
+    void setRoundNo(u32);
     u32 getRoundNo() const;
     void setDestroyFlag(u8);
     u32 getDestroyFlag() const;

@@ -3,6 +3,7 @@
 #include <fightEncountData.h>
 #include <fightTrainer.h>
 #include <GSflag.h>
+#include <flagIds.h>
 #include <GSmsg.h>
 #include <hero.h>
 #include <heroBios.h>
@@ -38,7 +39,6 @@ enum {
 };
 
 enum { RANDOM_BATTLE_FLOOR = 6 };
-enum { FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG = 803 };
 enum { VS_PLAYER_TRAINER_DATA_ID = 5000 };
 enum { VS_FIRST_RANK_BGM = 1485 };
 
@@ -126,7 +126,7 @@ s32 menuCB_Battle(_MENUCBWORK *work)
         }
     }
 
-    GSflagOff(FIGHT_ENCOUNT_SKIP_RETURN_FADE_FLAG);
+    GSflagOff(GSFLAG_SKIP_BATTLE_RETURN_FADE_IN);
     soundStop(soundGetBGMID(), 0);
     menuTitleBattleSelectFree();
     menuCB_SetToolBattleModeFlag(1);
