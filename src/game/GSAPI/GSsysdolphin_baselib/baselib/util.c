@@ -25,7 +25,7 @@ GXPosNrmMtx HSD_Index2PosNrmMtx(u32 idx)
     case 9:
         return GX_PNMTX9;
     }
-    __assert(__FILE__, 132, "0");
+    HSD_ASSERTLINE(132, 0);
     return GX_PNMTX0;
 }
 
