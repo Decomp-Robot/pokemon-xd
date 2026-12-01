@@ -18,11 +18,6 @@
 Hero* _getHero();
 void _heroExitFloor(unsigned int, FloorEnterMode);
 void _heroEnterFloor(unsigned int, FloorEnterMode);
-const char* _heroGetUniqueModuleName();
-void _heroMakeStateData(FloorStateMode, void*, u32);
-void _heroRestoreStateData(FloorStateMode, void*, u32);
-u32 _heroGetStateSize(FloorStateMode);
-u32 _heroGetUID();
 
 static FloorModuleInterface _floorModuleHero;
 static u32 _hModuleHero;
@@ -56,19 +51,20 @@ const char* _heroGetUniqueModuleName()
     return "hero";
 }
 
-u32 _heroGetStateSize(FloorStateMode mode)
+u32 _heroGetStateSize(FloorStateMode)
 {
     return 0;
 }
 
-void _heroRestoreStateData(FloorStateMode mode, void* data, u32 size)
+void _heroRestoreStateData(FloorStateMode, void*, u32)
 {
 }
 
-void _heroMakeStateData(FloorStateMode mode, void* data, u32 size)
+void _heroMakeStateData(FloorStateMode mode, void*, u32)
 {
     if (mode == FLOOR_STATE_MODE_SAVE) {
-        ((Hero*)savedataGetStatus(0, SAVE_DATA_HERO))->setRestertPos();
+        Hero* hero = (Hero*)savedataGetStatus(0, SAVE_DATA_HERO);
+        hero->setRestertPos();
     }
 }
 
