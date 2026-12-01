@@ -5,7 +5,14 @@
 #include <hsd/objalloc.h>
 #include <hsd/util.h>
 
-u32 obj_heap[4] = { 0, 0, -1, -1 };
+typedef struct {
+    void *top;
+    void *curr;
+    u32 size;
+    u32 remain;
+} HSD_ObjHeap;
+
+HSD_ObjHeap obj_heap = { NULL, NULL, ~0UL, ~0UL };
 
 static HSD_ObjAllocData *alloc_datas;
 
@@ -35,9 +42,9 @@ void HSD_ObjAllocInit(HSD_ObjAllocData *data, u32 size, u32 align)
     }
 
     memset(data, 0, sizeof(HSD_ObjAllocData));
-    data->allocation_limit = -1;
-    data->unknown_18 = 0;
-    data->unknown_1C = -1;
+    data->allocation_limit = ~0UL;
+    data->heap_limit_size = 0;
+    data->heap_limit_num = ~0UL;
 
     HSD_ASSERTLINE(392, align <= 32);
     HSD_ASSERTLINE(393, HSD_GetNbBits(align) == 1);
@@ -56,7 +63,7 @@ void HSD_ObjFree(HSD_ObjAllocData *data, void *object)
 
 void *HSD_ObjAlloc(HSD_ObjAllocData *data)
 {
-    if (((data->flags >> HSD_OBJALLOC_FLAG_LIMIT_BIT) & 1) && data->allocated_count >= data->allocation_limit) {
+    if (data->num_limit_flag && data->allocated_count >= data->allocation_limit) {
         return NULL;
     }
 
@@ -67,8 +74,10 @@ void *HSD_ObjAlloc(HSD_ObjAllocData *data)
     return HSD_Alloc(data->object_size);
 }
 
-void HSD_ObjSetHeap(u32 heap_size, u32 heap_start)
+void HSD_ObjSetHeap(u32 heap_size, void *heap_start)
 {
-    obj_heap[0] = obj_heap[1] = heap_start;
-    obj_heap[2] = obj_heap[3] = heap_size;
+    obj_heap.curr = heap_start;
+    obj_heap.top = heap_start;
+    obj_heap.remain = heap_size;
+    obj_heap.size = heap_size;
 }
