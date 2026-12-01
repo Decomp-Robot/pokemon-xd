@@ -13,9 +13,9 @@ extern unsigned int fight_abicnt_data_number;
 extern FightAbicntData fight_abicnt_data[];
 
 int fightAbicntFitMinMax(int abicnt);
-unsigned int fightAbicntDoKakeWaru(unsigned short abicnt, unsigned int value);
-unsigned int fightAbicntGetWaru(unsigned short abicnt);
-unsigned int fightAbicntGetKake(unsigned short abicnt);
+unsigned int fightAbicntDoKakeWaru(unsigned short abicntId, unsigned int value);
+unsigned int fightAbicntGetWaru(unsigned short abicntId);
+unsigned int fightAbicntGetKake(unsigned short abicntId);
 unsigned int fightAbicntDataBiosGetWaru(const FightAbicntData* data);
 unsigned int fightAbicntDataBiosGetKake(const FightAbicntData* data);
 FightAbicntData* fightAbicntDataBiosGetPtr(unsigned short abicntId);
