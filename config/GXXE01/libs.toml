@@ -4324,7 +4324,7 @@ completed = true
 
 [[lib.object]]
 name = "game/GSAPI/GSsnd/GSsnd.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/game/GSAPI/GSsnd", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-i src/ext/musyx_sdk/include", "-DMUSY_VERSION_MAJOR=2", "-DMUSY_VERSION_MINOR=0", "-DMUSY_VERSION_PATCH=3"]
 
 [[lib.object]]
