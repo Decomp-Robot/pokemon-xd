@@ -1,8 +1,6 @@
 #include <fightTarget.h>
 #include <status.h>
 
-// One record per target id, storing its status kind, relative-side flag and
-// buff value. Entry 0 is reserved.
 FIGHT_TARGET_DATA fight_target_data[] = {
     { 0, 0, 0 },
     { STATUS_KIND_FIGHT_FLOOR, 1, 0 },
@@ -36,5 +34,4 @@ FIGHT_TARGET_DATA fight_target_data[] = {
     { STATUS_KIND_ITEM, 0, 0 },
 };
 
-// Number of records in the target table.
 u32 fight_target_data_number = 30;

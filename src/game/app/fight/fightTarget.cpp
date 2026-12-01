@@ -7,10 +7,8 @@
 
 #include <app/fight/fightType.h>
 
-// Private helper: the side of the fight the given target pointer belongs to.
-void *_fightTargetGetTargetPtrToFightSidePtr(void *target, u16 fightType);
+FIGHT_SIDE *_fightTargetGetTargetPtrToFightSidePtr(void *target, u16 fightType);
 
-// Whether the target belongs to the host side of the fight.
 bool fightTargetIsHostSide(void *target, u16 fightType) {
     void *hostSide = fightTargetGetPtr(FIGHT_TARGET_ID_HOST_SIDE, 0, fightType);
     if (hostSide == 0) {
@@ -23,8 +21,6 @@ bool fightTargetIsHostSide(void *target, u16 fightType) {
     return ownSide == hostSide;
 }
 
-// Turns a target id relative to the host side into the target it names in the
-// fight the fight type describes.
 void *fightTargetGetRelativeHostSideFightTargetIdToTragetPtr(u16 targetId, u16 fightType) {
     void *hostSide = fightTargetGetPtr(FIGHT_TARGET_ID_HOST_SIDE, 0, fightType);
     if (hostSide == 0) {
@@ -37,19 +33,17 @@ void *fightTargetGetRelativeHostSideFightTargetIdToTragetPtr(u16 targetId, u16 f
     return target;
 }
 
-// Turns a target of the fight into the target id the host side knows it by.
 u16 fightTargetGetTragetPtrToRelativeHostSideFightTargetId(void *target, u16 fightType) {
     void *hostSide = fightTargetGetPtr(FIGHT_TARGET_ID_HOST_SIDE, 0, fightType);
     if (hostSide == 0) {
-        return 0;
+        return FIGHT_TARGET_ID_NONE;
     }
     return fightTargetGetTragetPtrToRelativeFightTargetId(hostSide, target, fightType);
 }
 
-// Turns a target of the fight into the target id relative to the given side.
 u16 fightTargetGetTragetPtrToRelativeFightTargetId(void *base, void *target, u16 fightType) {
     for (u16 targetId = 0; targetId < fight_target_data_number; targetId++) {
-        if (targetId == 0) {
+        if (targetId == FIGHT_TARGET_ID_NONE) {
             continue;
         }
         FIGHT_TARGET_DATA *targetData = fightTargetDataBiosGetPtr(targetId);
@@ -63,7 +57,7 @@ u16 fightTargetGetTragetPtrToRelativeFightTargetId(void *base, void *target, u16
             return targetId;
         }
     }
-    return 0;
+    return FIGHT_TARGET_ID_NONE;
 }
 
 u8 fightTargetDataBiosGetRelativeFlag(FIGHT_TARGET_DATA *targetData) {
@@ -94,12 +88,10 @@ FIGHT_TARGET_DATA *fightTargetDataBiosGetPtr(u16 target) {
     return &fight_target_data[target];
 }
 
-// Resolves a target id against the fight type that is running right now.
 void *fightTargetGetPtrAsNowFightType(u16 kind, void *target) {
     return fightTargetGetPtr(kind, target, fightFloor_GetFightType(0));
 }
 
-// Resolves a target id of the given fight type to the target it names.
 void *fightTargetGetPtr(u16 kind, void *target, u16 fightType) {
     FIGHT_SIDE *sides[FIGHT_FLOOR_SIDE_COUNT];
     FIGHT_FLOOR *floor;
@@ -117,7 +109,7 @@ void *fightTargetGetPtr(u16 kind, void *target, u16 fightType) {
     void *targetPtr;
     u8 trainerNum;
 
-    if (kind == 0) {
+    if (kind == FIGHT_TARGET_ID_NONE) {
         return 0;
     }
     floor = (FIGHT_FLOOR *)fightFloorGetNowPtr();
@@ -241,9 +233,7 @@ void *fightTargetGetPtr(u16 kind, void *target, u16 fightType) {
     return 0;
 }
 
-// The side of the fight the given target pointer belongs to, or null when the
-// pointer is not part of the fight.
-void *_fightTargetGetTargetPtrToFightSidePtr(void *target, u16 fightType) {
+FIGHT_SIDE *_fightTargetGetTargetPtrToFightSidePtr(void *target, u16 fightType) {
     FIGHT_FLOOR *floor;
     FIGHT_TYPE_DATA *fightTypeData;
     u8 trainerNum;
