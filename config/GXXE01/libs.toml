@@ -3155,7 +3155,7 @@ completed = true
 
 [[lib.object]]
 name = "game/dbgMenuGSgfx.c"
-completed = false
+completed = true
 extra_cflags = ["-lang=c"]
 
 [[lib.object]]

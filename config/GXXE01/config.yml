@@ -374,6 +374,7 @@ force_active:
   - dbgMenuGBAClearCouponFlag
   - dbgMenuGBAResetCoupon
   - dbgMenuGBASetClearFlag
+  - dbgMenuGSgfxChangeDisp
   - dbgMenuGSmemCheck
   - dbgMenuGSmemDispMap
   - dbgMenuGSmemOptimize
@@ -398,6 +399,7 @@ force_active:
   - dbgMenuHeroPokemonSelect4
   - dbgMenuHeroPokemonSelect5
   - dbgMenuKleinPTin
+  - dbgMenuLayerFifoDisp
   - dbgMenuLogChangeDisp
   - dbgMenuManaPTin
   - dbgMenuMemcardDebugLoad
