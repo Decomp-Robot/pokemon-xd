@@ -37,15 +37,15 @@ inline void randomRotation(Quaternion* rotation)
 {
     f32 sinLongitude;
     f32 sinLatitude;
-    f32 longitude = 6.2831855f * HSD_Randf();
-    f32 latitude = 3.1415927f * HSD_Randf();
+    f32 longitude = (2.0f * M_PI) * HSD_Randf();
+    f32 latitude = M_PI * HSD_Randf();
     sinLatitude = sin(latitude);
     GSvec axis;
     sinLongitude = sin(longitude);
     f32 cosLatitude = cos(latitude);
     f32 cosLongitude = cos(longitude);
     axis.set(sinLatitude * cosLongitude, cosLatitude, sinLatitude * sinLongitude);
-    C_QUATRotAxisRad(rotation, (Vec*)&axis, 6.2831855f * HSD_Randf());
+    C_QUATRotAxisRad(rotation, (Vec*)&axis, (2.0f * M_PI) * HSD_Randf());
 }
 
 }
@@ -229,8 +229,8 @@ void leafEffect::UpdateLeafData(leafData* leaf)
         f32 longitude;
         f32 cosLatitude;
         f32 cosLongitude;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         distance = mDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mDistance;
         distance *= leaf->scale;
@@ -251,8 +251,8 @@ void leafEffect::UpdateLeafData(leafData* leaf)
         f32 distance;
         f32 cosLatitude;
         f32 cosLongitude;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         distance = mControlDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mControlDistance;
         distance *= leaf->scale;
@@ -284,14 +284,14 @@ bool leafEffect::GenerateLeafData(leafData* leaf)
         f32 cosLatitude;
         f32 cosLongitude;
         GSvec axis;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         sinLongitude = sin(longitude);
         cosLatitude = cos(latitude);
         cosLongitude = cos(longitude);
         axis.set(sinLatitude * cosLongitude, cosLatitude, sinLatitude * sinLongitude);
-        C_QUATRotAxisRad(&leaf->rotationStart, (Vec*)&axis, 6.2831855f * HSD_Randf());
+        C_QUATRotAxisRad(&leaf->rotationStart, (Vec*)&axis, (2.0f * M_PI) * HSD_Randf());
     }
     {
         f32 sinLatitude;
@@ -301,14 +301,14 @@ bool leafEffect::GenerateLeafData(leafData* leaf)
         f32 cosLatitude;
         f32 cosLongitude;
         GSvec axis;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         sinLongitude = sin(longitude);
         cosLatitude = cos(latitude);
         cosLongitude = cos(longitude);
         axis.set(sinLatitude * cosLongitude, cosLatitude, sinLatitude * sinLongitude);
-        C_QUATRotAxisRad(&leaf->rotationEnd, (Vec*)&axis, 6.2831855f * HSD_Randf());
+        C_QUATRotAxisRad(&leaf->rotationEnd, (Vec*)&axis, (2.0f * M_PI) * HSD_Randf());
     }
     leaf->points[0] = mPosition;
     GSvec* point;
@@ -323,8 +323,8 @@ bool leafEffect::GenerateLeafData(leafData* leaf)
         f32 cosLongitude;
         distance = mControlDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mControlDistance;
         distance *= leaf->scale;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         sinLongitude = sin(longitude);
         cosLatitude = cos(latitude);
@@ -342,8 +342,8 @@ bool leafEffect::GenerateLeafData(leafData* leaf)
         f32 distance;
         f32 cosLatitude;
         f32 cosLongitude;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 1.5707964f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = (M_PI / 2.0f) * HSD_Randf();
         sinLatitude = sin(latitude);
         distance = mDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mDistance;
         distance *= mInitialDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mInitialDistance;
@@ -364,8 +364,8 @@ bool leafEffect::GenerateLeafData(leafData* leaf)
         f32 distance;
         f32 cosLatitude;
         f32 cosLongitude;
-        longitude = 6.2831855f * HSD_Randf();
-        latitude = 3.1415927f * HSD_Randf();
+        longitude = (2.0f * M_PI) * HSD_Randf();
+        latitude = M_PI * HSD_Randf();
         sinLatitude = sin(latitude);
         distance = mControlDistanceRandom * (2.0f * HSD_Randf() - 1.0f) + mControlDistance;
         distance *= leaf->scale;
