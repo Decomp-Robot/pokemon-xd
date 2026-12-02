@@ -606,7 +606,7 @@ void GSmodelSetShadowSurface(_GSmodel *model, s32 count, _GSmodel **surfaces)
         model->mShadowSurfaces = (_GSmodel **)GSmemAlloc(MODEL_SHADOW_SURFACE_MAX * sizeof(_GSmodel *));
         model->mShadowSurfaceCount = 0;
         if (_modelShadowLayerUseCount == 0) {
-            modelShadowLayerID = GSgfxLayerConfig::Add((char *)"model shadow",
+            modelShadowLayerID = GSgfxLayerConfig::Add("model shadow",
                                                        MODEL_SHADOW_LAYER_PASS0_FIFO_SIZE,
                                                        MODEL_SHADOW_LAYER_PASS1_FIFO_SIZE,
                                                        MODEL_SHADOW_LAYER_MATRIX_STACK_CAPACITY,
