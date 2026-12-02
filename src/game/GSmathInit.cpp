@@ -9,6 +9,6 @@ extern "C" void GSmathInit(void)
 {
     OSInitFastCast();
     OSSetGQR6(OS_GQR_TYPE_S16, 6);
-    *__hsd_rand_seed_hold = (u32)OSGetTime();
+    *__hsd_rand_seed_hold = OSGetTime();
     GSmathInitCosTable();
 }

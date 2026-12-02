@@ -5,8 +5,6 @@
 extern "C" {
 #endif
 
-// Set up GSmath quantization registers, seed the random generator and
-// build the cosine table
 void GSmathInit(void);
 
 #ifdef __cplusplus
