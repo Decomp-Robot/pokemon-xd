@@ -4394,7 +4394,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/item/itemBios.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/app/status/status.cpp"
