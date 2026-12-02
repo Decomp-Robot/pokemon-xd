@@ -123,11 +123,16 @@ void gamedatasaveBiosSetFloorid(GamedataSaveMetadata *metadata, u32 floorid)
     }
 }
 
-void gamedatasaveBiosSetSavecount(GamedataSaveMetadata *metadata, u32 count)
+static inline void setSaveCount(GamedataSaveMetadata *metadata, u32 count)
 {
     if (metadata != NULL) {
         metadata->savecount = count;
     }
+}
+
+void gamedatasaveBiosSetSavecount(GamedataSaveMetadata *metadata, u32 count)
+{
+    setSaveCount(metadata, count);
 }
 
 void gamedatasaveBiosSetMemcardID(GamedataSaveMetadata *metadata, u64 memcardID)
@@ -224,7 +229,7 @@ void gamedatasaveBiosSetPtr(GamedataSave *save, GamedataSaveMetadata *metadata)
     save->metadata = *metadata;
 }
 
-GamedataSaveMetadata *gamedatasaveBiosGetPtr(GamedataSave *save)
+static inline GamedataSaveMetadata *getSaveMetadata(GamedataSave *save)
 {
     if (save == NULL) {
         return NULL;
@@ -232,8 +237,12 @@ GamedataSaveMetadata *gamedatasaveBiosGetPtr(GamedataSave *save)
     return &save->metadata;
 }
 
+GamedataSaveMetadata *gamedatasaveBiosGetPtr(GamedataSave *save)
+{
+    return getSaveMetadata(save);
+}
+
 void gamedatasaveInit(GamedataSave *save)
 {
-    GamedataSaveMetadata *metadata = gamedatasaveBiosGetPtr(save);
-    gamedatasaveBiosSetSavecount(metadata, 0);
+    setSaveCount(getSaveMetadata(save), 0);
 }
