@@ -64,7 +64,7 @@ s32 fightTrainerAiSelectFightActionItem(FIGHT_TRAINER *trainer, FightOutPokemon 
     for (itemIndex = 0; itemIndex < itemNum; itemIndex++) {
         itemDataId = itemDataIdAry[itemIndex];
 
-        if (itemDataId == FIGHT_ITEM_DATA_ID_NONE) {
+        if (itemDataId == ITEM_NONE) {
             continue;
         }
         if (!itemDataCheckValid(itemDataId)) {
@@ -153,14 +153,14 @@ s32 fightTrainerAiSelectFightActionItem(FIGHT_TRAINER *trainer, FightOutPokemon 
     }
 
     itemDataId = itemDataIdAry[itemIndex];
-    if (itemDataId == FIGHT_ITEM_DATA_ID_NONE) {
+    if (itemDataId == ITEM_NONE) {
         return 0;
     }
 
     fightOutPokemonCreateFightActionUseItem(
         pokemon, 0, FIGHT_ACTION_KIND_FIGHT_TRAINER_USE_ITEM, 0, fight_action_data_item,
         itemDataId, fightTargetGetTragetPtrToRelativeHostSideFightTargetId(pokemon, fightType),
-        FIGHT_ITEM_SLOT_NONE, 0);
+        FIGHT_ITEM_COUNT_NONE, 0);
     return 1;
 }
 

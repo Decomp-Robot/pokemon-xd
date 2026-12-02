@@ -3,12 +3,7 @@
 
 #include <itemFightItem.h>
 
-// Values fightItemInit stores into a battle item that carries no selection.
-enum {
-    FIGHT_ITEM_DATA_ID_NONE = 0, // no item selected.
-    FIGHT_ITEM_TARGET_DATA_ID_NONE = 0, // no fight target selected.
-    FIGHT_ITEM_SLOT_NONE = -1 // no bag slot; the item ID selects the slot.
-};
+static const s32 FIGHT_ITEM_COUNT_NONE = -1;
 
 #ifdef __cplusplus
 extern "C" {
