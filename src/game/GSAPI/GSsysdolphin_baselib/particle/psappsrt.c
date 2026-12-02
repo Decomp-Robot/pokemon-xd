@@ -15,6 +15,39 @@ static inline void releaseAppSRT(_psAppSRT *appSRT)
     numActivePSAppSRT--;
 }
 
+static inline int removeGeneratorAppSRT(_psGenerator *generator)
+{
+    int remaining;
+
+    if (generator->mAppSRT == NULL) {
+        return -1;
+    }
+    if (generator->mAppSRT->generator == generator) {
+        generator->mAppSRT->generator = NULL;
+    }
+    remaining = --generator->mAppSRT->referenceCount;
+    if (remaining == 0) {
+        releaseAppSRT(generator->mAppSRT);
+    }
+    generator->mAppSRT = NULL;
+    return remaining;
+}
+
+static inline int removeParticleAppSRT(_psParticle *particle)
+{
+    int remaining;
+
+    if (particle->appSRT == NULL) {
+        return -1;
+    }
+    remaining = --particle->appSRT->referenceCount;
+    if (remaining == 0) {
+        releaseAppSRT(particle->appSRT);
+    }
+    particle->appSRT = NULL;
+    return remaining;
+}
+
 int psRemoveGeneratorAppSRT(_psGenerator *generator)
 {
     int remaining;
@@ -54,7 +87,7 @@ int psChangeGeneratorAppSRT(_psGenerator *generator, _psAppSRT *appSRT)
         return -1;
     }
     if (generator->mAppSRT) {
-        psRemoveGeneratorAppSRT(generator);
+        removeGeneratorAppSRT(generator);
     }
     generator->mAppSRT = appSRT;
     return ++appSRT->referenceCount;
@@ -66,7 +99,7 @@ int psChangeParticleAppSRT(_psParticle *particle, _psAppSRT *appSRT)
         return -1;
     }
     if (particle->appSRT) {
-        psRemoveParticleAppSRT(particle);
+        removeParticleAppSRT(particle);
     }
     particle->appSRT = appSRT;
     return ++appSRT->referenceCount;
