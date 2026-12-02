@@ -424,18 +424,12 @@ int AppScript::execExtendGlobalFunction(int functionId, GSscript::tigaVariant* a
 
 int AppScript::getExtendVariable(GSscript::tigaVariant* value, int variable, int index)
 {
-    enum {
-        FirstPeopleVariable = 128,
-        LastPeopleVariable = 288,
-        FirstArrayVariable = 512,
-        LastArrayVariable = 767
-    };
-    if (variable >= FirstPeopleVariable && variable <= LastPeopleVariable) {
-        value->setPeople(&mPeople[variable - FirstPeopleVariable]);
+    if (variable >= GSscript::PresetVariableFirstPeople && variable <= GSscript::PresetVariableLastPeople) {
+        value->setPeople(&mPeople[variable - GSscript::PresetVariableFirstPeople]);
         return 1;
     }
-    if (variable >= FirstArrayVariable && variable <= LastArrayVariable) {
-        int array = variable - FirstArrayVariable;
+    if (variable >= GSscript::PresetVariableFirstArray && variable <= GSscript::PresetVariableLastArray) {
+        int array = variable - GSscript::PresetVariableFirstArray;
         if (array >= 0 && array < mArrayCount) {
             SetArray(value, mArrays[array]);
         } else {

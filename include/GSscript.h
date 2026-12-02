@@ -17,8 +17,6 @@ struct TPCCode {
     u8 operand;
     u16 immediate;
 };
-// Entry of the function table of a mapped script: the code a script function
-// starts at and the name it is registered under.
 struct TPCFunc {
     TPCCode* code;
     char* name;
@@ -45,6 +43,14 @@ public:
 
 
 namespace GSscript {
+enum PresetVariableId {
+    PresetVariableThreadHandle = 5,
+    PresetVariableFirstPeople = 128,
+    PresetVariableLastPeople = 288,
+    PresetVariableFirstArray = 512,
+    PresetVariableLastArray = 767
+};
+
 enum VariantKind {
     VariantEmpty = 0,
     VariantInteger = 1,

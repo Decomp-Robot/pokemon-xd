@@ -50,7 +50,6 @@ bool Tiga::restoreStateData(void* data, unsigned long size)
     } th;
     int i;
     int j;
-    struct FloatBits { union { u32 word; float value; }; u32 pad; } conv;
     GSBinReadStream stream(data, size);
     CurrentObjectScope scope(this);
     if (size == 0) {
@@ -77,8 +76,7 @@ bool Tiga::restoreStateData(void* data, unsigned long size)
 
     mRunThreadCount = stream.readU32();
     for (i = 0; i < 4; i++) {
-        conv.word = stream.readU32();
-        mTimer[i] = conv.value;
+        mTimer[i] = stream.readFloat();
     }
     for (i = 0; i < LocalFlagCount; i++) {
         mLocalFlags[i] = stream.readU8();
@@ -95,7 +93,6 @@ bool Tiga::restoreStateData(void* data, unsigned long size)
 
     mArrayCount = stream.readU32();
     for (i = 0; i < mArrayCount; i++) {
-        /* the saved array flag and length are not restored */
         stream.skip(1);
         if (mArrays[i]->mOmitStateData == 0) {
             stream.skip(4);
@@ -182,7 +179,7 @@ void Tiga::makeStateData(GSBinWriteStream* stream)
 
 int Tiga::getNameToFuncId(const char* name)
 {
-    enum { FunctionIdTag = 0x01000000 };
+    const int FunctionIdTag = 0x01000000;
     int id = 0;
     if (mCodeCount == 0) {
         return 0;
@@ -209,7 +206,8 @@ long Tiga::getResultValue(long threadHandle)
 
 TPCCode* Tiga::getIdToCodeAdress(int id)
 {
-    int index = id & 0xFFFF;
+    const int FunctionIndexMask = 0xFFFF;
+    int index = id & FunctionIndexMask;
     if (index < 0 || index > mFuncCount) {
         return 0;
     }
@@ -236,11 +234,9 @@ void Tiga::setPresetVar(tigaVariant* variant, int variable, int index)
 
 void Tiga::getPresetVar(tigaVariant* variant, int variable, int index)
 {
-    enum { VariableThreadHandle = 5 };
     variant->kind = VariantEmpty;
     switch (variable) {
-    case VariableThreadHandle:
-        // The current thread reports its own handle.
+    case PresetVariableThreadHandle:
         variant->kind = VariantInteger;
         variant->value = mCurrentThread != 0 ? mCurrentThread->mHandle : 0;
         break;

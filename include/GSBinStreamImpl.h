@@ -7,16 +7,15 @@
 extern "C" void* memcpy(void*, const void*, unsigned int);
 
 union GSBinaryScalar {
-    unsigned long word;
+    unsigned long words[2];
     float single;
-    double real;
 };
 
 inline unsigned long GSBinWriteStream::getWriteSize() const { return mCurrent - mTop; }
 inline void GSBinWriteStream::writeFloat(float single) {
     GSBinaryScalar value;
     value.single = single;
-    writeU32(value.word);
+    writeU32(value.words[0]);
 }
 inline void GSBinWriteStream::writeU32(unsigned long value) {
     if (!mWrite) { mCurrent += 4; return; }
@@ -54,7 +53,7 @@ inline GSBinWriteStream::GSBinWriteStream() {
 }
 inline float GSBinReadStream::readFloat() {
     GSBinaryScalar value;
-    value.word = readU32();
+    value.words[0] = readU32();
     return value.single;
 }
 inline unsigned long GSBinReadStream::readU32() {
