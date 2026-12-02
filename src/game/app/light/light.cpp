@@ -12,7 +12,7 @@
 static const unsigned char LIGHT_MODULE_PRIORITY = 128;
 
 static FloorModuleInterface _floorModuleLight;
-static unsigned long _hModuleLight;
+static u32 _hModuleLight;
 static u8 _lightFlag;
 static GSlight* _eventGSlight;
 static u8 _lightDebugMode;
