@@ -5,7 +5,7 @@
 #include <stdarg.h>
 #include <string.h>
 
-enum { LOG_HEX_DIGIT_MASK = 0xF };
+static const u32 LOG_HEX_DIGIT_MASK = 0xF;
 
 char* _logBuffer;
 u16* _lenBuffer;
@@ -317,7 +317,7 @@ void logInt2Str(int value, char* str) {
         value = -value;
     }
     do {
-        int digit = value - value / 10 * 10;
+        int digit = value % 10;
         *p++ = _inthexTable[digit];
         value /= 10;
     } while (value != 0);
