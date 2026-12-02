@@ -4092,7 +4092,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/flashmenu/flashcalc.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/app/flashmenu/vecGraph.cpp"

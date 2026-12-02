@@ -40,9 +40,6 @@ typedef struct FLASHMATRIXF {
 extern "C" {
 #endif
 
-__declspec(section ".sdata2") extern const f32 lbl_804EF3D0;
-__declspec(section ".sdata2") extern const f32 lbl_804EF3D4;
-
 void flcalcBezier3(GSvec2* point, GSvec2* control, f32 t);
 void flcalcConvFlashMatrix(FLASHMATRIXF* matrix, FLASHMATRIX* flashMatrix);
 u32 flcalcBlendColor(u32 first, u32 second, f32 t);
@@ -50,8 +47,14 @@ s32 flcalcBlend(s32 first, s32 second, f32 t);
 void flcalcCreateCxform(FLASHCXFORM* transform, u32 color);
 u32 flcalcMultiTransformColor(const FLASHCXFORM* transform, u32 color);
 void flcalcUnitCxform(FLASHCXFORM* transform);
-void flcalcUnitMatrix2(FLASHMATRIX* matrix);
 void flcalcMulCxform(FLASHCXFORM* destination, FLASHCXFORM* first, FLASHCXFORM* second);
+void flcalcMulMatrixf(FLASHMATRIXF* destination, FLASHMATRIXF* first, FLASHMATRIXF* second);
+void flcalcUnitMatrix2(FLASHMATRIX* matrix);
+void flcalcUnitMatrix(FLASHMATRIXF* matrix);
+void flcalcMatrixCopy(FLASHMATRIXF* destination, FLASHMATRIXF* source);
+void flcalcMatrixTranslate(FLASHMATRIXF* destination, FLASHMATRIXF* matrix, GSvec2* translation);
+void flcalcMatrixScale(FLASHMATRIXF* destination, FLASHMATRIXF* matrix, GSvec2* scale);
+void flcalcMatrix(GSvec2* destination, FLASHMATRIXF* matrix, GSvec2* point);
 
 #ifdef __cplusplus
 }
