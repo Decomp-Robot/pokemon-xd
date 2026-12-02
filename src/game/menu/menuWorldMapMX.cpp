@@ -19,6 +19,7 @@
 #include <GSparticle.h>
 #include <GSres.h>
 #include <GSmath.h>
+#include <math.h>
 #include <WorldMap.h>
 #include <heroMove.h>
 #include <time.h>
@@ -28,22 +29,22 @@
 extern u8 worldMapMenuOpen;
 
 enum WorldMapFlagState {
-    WORLD_MAP_FLAG_LOCKED = 0,
-    WORLD_MAP_FLAG_UNLOCKED = 1,
-    WORLD_MAP_FLAG_VISITED = 2
+    WORLD_MAP_FLAG_LOCKED,
+    WORLD_MAP_FLAG_UNLOCKED,
+    WORLD_MAP_FLAG_VISITED
 };
 
 enum WorldMapIconMotion {
-    WORLD_MAP_ICON_HIDDEN = 0,
-    WORLD_MAP_ICON_APPEAR = 1,
-    WORLD_MAP_ICON_IDLE = 2,
-    WORLD_MAP_ICON_SCRIPT_SELECTED = 3,
-    WORLD_MAP_ICON_SELECTED = 4,
-    WORLD_MAP_ICON_CONFIRMED = 5,
-    WORLD_MAP_ICON_UNLOCKED_APPEAR = 6,
-    WORLD_MAP_ICON_UNLOCKED_IDLE = 7,
-    WORLD_MAP_ICON_UNLOCKED_SELECTED = 8,
-    WORLD_MAP_ICON_UNLOCKED_CONFIRMED = 9
+    WORLD_MAP_ICON_HIDDEN,
+    WORLD_MAP_ICON_APPEAR,
+    WORLD_MAP_ICON_IDLE,
+    WORLD_MAP_ICON_SCRIPT_SELECTED,
+    WORLD_MAP_ICON_SELECTED,
+    WORLD_MAP_ICON_CONFIRMED,
+    WORLD_MAP_ICON_UNLOCKED_APPEAR,
+    WORLD_MAP_ICON_UNLOCKED_IDLE,
+    WORLD_MAP_ICON_UNLOCKED_SELECTED,
+    WORLD_MAP_ICON_UNLOCKED_CONFIRMED
 };
 
 extern f32 _a0;
@@ -78,9 +79,6 @@ extern "C" u8 menuScriptGetOpenWorldMapFlag();
 extern "C" void GSthreadSwitch();
 
 extern "C" void GSgfxVideoSetLockFrameRate(long rate);
-
-extern "C" double atan2(double y, double x);
-extern "C" double tan(double x);
 
 enum {
     worldMapKeyUp        = 0x01,
@@ -140,7 +138,6 @@ extern u32* worldmap_cameradata_number;
 extern WorldMapCamData* worldmap_cameradata;
 
 extern f32 _waittime;
-extern "C" double sin(double angle);
 extern "C" f32 GSlerpGetLinearInterpolationFloat(f32 start, f32 end, f32 blend);
 
 
@@ -1202,9 +1199,7 @@ void WorldMap::SetCameraNextWork(GSvec* pos, f32 distance, f32 height, f32 yaw, 
     work->next.height = height;
     work->next.yaw = yaw;
     work->next.fov = fov;
-    work->next.up.x = 0.0f;
-    work->next.up.y = 1.0f;
-    work->next.up.z = 0.0f;
+    work->next.up.set(0.0f, 1.0f, 0.0f);
 }
 
 void WorldMap::SetCameraWork(GSvec* pos, f32 distance, f32 height, f32 yaw, f32 fov)
@@ -1220,9 +1215,7 @@ void WorldMap::SetCameraWork(GSvec* pos, f32 distance, f32 height, f32 yaw, f32 
     work->current.height = height;
     work->current.yaw = yaw;
     work->current.fov = fov;
-    work->current.up.x = 0.0f;
-    work->current.up.y = 1.0f;
-    work->current.up.z = 0.0f;
+    work->current.up.set(0.0f, 1.0f, 0.0f);
 }
 
 bool WorldMap::Blendf(f32* result, f32 start, f32 end, f32 blend)
@@ -1360,7 +1353,7 @@ s32 WorldMap::GetInfoLevel()
 
 f32 WorldMap::GetAngle(long menuIndex)
 {
-    return menuIndex * (3.1415927f / 8.0f);
+    return menuIndex * (M_PI / 8.0f);
 }
 
 void WorldMap::SetFlagData(long index)
@@ -1516,15 +1509,14 @@ void WorldMap::SetIconMotion(long index, unsigned long model, short motion, f32 
 
 void WorldMap::GetCameraData(long index, GSvec* pos, f32* distance, f32* height, f32* yaw, f32* fov)
 {
-    WorldMapCamData* entry;
-
-    if ((u32)index >= *worldmap_cameradata_number) {
+    if (static_cast<u32>(index) >= *worldmap_cameradata_number) {
         return;
     }
-    entry = &worldmap_cameradata[index];
-    *pos = GSvec(entry->pos.x, entry->pos.y, entry->pos.z);
-    *distance = entry->distance;
-    *height = entry->height;
-    *yaw = entry->yaw;
-    *fov = entry->fov;
+
+    const WorldMapCamData& entry = worldmap_cameradata[index];
+    pos->set(entry.pos.x, entry.pos.y, entry.pos.z);
+    *distance = entry.distance;
+    *height = entry.height;
+    *yaw = entry.yaw;
+    *fov = entry.fov;
 }
