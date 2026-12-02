@@ -193,85 +193,64 @@ inline void FlashMenu::ParseMovie(FlashTag* tag)
     }
 }
 
-void FlashMenu::InitDataPointer()
+GStexture* FlashMenu::GetGStexture(s32 textureID)
 {
-    FlashDefinition* definition = definitions;
-    FlashDisplayObject* display = rootDisplay;
-    FlashMovieHeader* header = movie;
-    s32 i;
-
-    for (i = 0; i < FLASH_DEFINITION_MAX; i++) {
-        definition->kind = FLASH_DEFINITION_NONE;
-        definition->data = NULL;
-        ++definition;
+    for (s32 i = 0; i < FLASH_TEXTURE_BINDING_COUNT; i++) {
+        if (textures[i].characterId == textureID)
+            return textures[i].texture;
     }
+    return NULL;
+}
 
-    for (i = 0; i < header->depthCapacity; i++) {
-        display->previousPlacement = NULL;
-        display->placement = NULL;
-        display->characterId = 0;
-        display->morphRatio = 0.0f;
-        display->placementFlags = 0;
-        flcalcUnitCxform(&display->colorTransform);
-        flcalcUnitMatrix2(&display->matrix);
-        ++display;
-    }
+FlashMenu::~FlashMenu()
+{
+}
 
-    for (s32 sprite = 0; sprite < header->spriteCapacity; sprite++) {
-        for (s32 depth = 0; depth < header->depthCapacity; depth++)
-            ResetSpriteDisplay(sprite, depth);
+FlashMenu::FlashMenu()
+{
+    currentDepth = 0;
+    fixPointers = 0;
+    shapeCount = 0;
+}
+
+void FlashMenu::Draw(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
+{
+    if (definitions) {
+        GSgfxLayerID layer = winSpriteGetLayerID(window, sprite);
+        GSgfxLayerSetActive(layer);
+        GSgfxLayerFindByID(layer);
+        DrawSub(layer, window, sprite);
+        AdvanceFrame();
+        GSgfxLayerSetActive(GSGFX_LAYER_MENU);
     }
 }
 
-void FlashMenu::Release()
+void FlashMenu::Update()
 {
-    FlashMovieHeader* header = GetMovieHeader();
-    u16 i;
-    u16 j;
-    FlashFrameLabel* label;
-    FlashFrameLabel* node;
+    FlashTag* tag;
+    u32 frame;
 
-    if (definitions != NULL) {
-        FreeBuffer(definitions);
-        definitions = NULL;
-    }
+    if (!definitions)
+        return;
 
-    for (i = 0; i < header->spriteCapacity; i++) {
-        if (sprites[i].displayList != NULL) {
-            for (j = 0; j < header->depthCapacity; j++) {
-                if (sprites[i].displayList[j].spriteFrames != NULL) {
-                    delete[] sprites[i].displayList[j].spriteFrames;
-                    sprites[i].displayList[j].spriteFrames = NULL;
-                }
-            }
-            delete[] sprites[i].displayList;
-            sprites[i].displayList = NULL;
+    ResetDisplays();
+
+    GSprimSetup2DRender(NULL);
+    GSprimSetBlendMode(GS_GFX_BLEND_ALPHA);
+
+    frame = playFrame;
+    if (movie->frameCount > frame) {
+        tagOffset = firstTagOffset;
+        parseFrame = frame;
+        tag = (FlashTag*)((u8*)movie + tagOffset);
+        spriteNesting = 0;
+        while (true) {
+            if (ParseTag(tag->tagID, tag->tagLength, false, false, false))
+                break;
+            tag = (FlashTag*)((u8*)movie + tagOffset);
         }
     }
-    if (sprites != NULL) {
-        FreeBuffer(sprites);
-        sprites = NULL;
-    }
-
-    for (i = 0; i < header->depthCapacity; i++) {
-        if (rootDisplay[i].spriteFrames != NULL) {
-            delete[] rootDisplay[i].spriteFrames;
-            rootDisplay[i].spriteFrames = NULL;
-        }
-    }
-    if (rootDisplay != NULL) {
-        FreeBuffer(rootDisplay);
-        rootDisplay = NULL;
-    }
-
-    label = labels;
-    do {
-        node = label;
-        if (node != NULL) {
-            label = label->next;
-            delete node;
-        }
-    } while (label != NULL);
+    shapeCount = 0;
 }
 
 s32 FlashMenu::Init(void* resource, u32 resourceID)
@@ -351,61 +330,85 @@ s32 FlashMenu::Init(void* resource, u32 resourceID)
     return frame;
 }
 
-void FlashMenu::Update()
+void FlashMenu::Release()
 {
-    FlashTag* tag;
+    FlashMovieHeader* header = GetMovieHeader();
+    u16 i;
+    u16 j;
+    FlashFrameLabel* label;
+    FlashFrameLabel* node;
 
-    if (!definitions)
-        return;
+    if (definitions != NULL) {
+        FreeBuffer(definitions);
+        definitions = NULL;
+    }
 
-    ResetDisplays();
-
-    GSprimSetup2DRender(NULL);
-    GSprimSetBlendMode(GS_GFX_BLEND_ALPHA);
-
-    u32 frame = playFrame;
-    if (movie->frameCount > frame) {
-        tagOffset = firstTagOffset;
-        parseFrame = frame;
-        tag = (FlashTag*)((u8*)movie + tagOffset);
-        spriteNesting = 0;
-        while (true) {
-            if (ParseTag(tag->tagID, tag->tagLength, false, false, false))
-                break;
-            tag = (FlashTag*)((u8*)movie + tagOffset);
+    for (i = 0; i < header->spriteCapacity; i++) {
+        if (sprites[i].displayList != NULL) {
+            for (j = 0; j < header->depthCapacity; j++) {
+                if (sprites[i].displayList[j].spriteFrames != NULL) {
+                    delete[] sprites[i].displayList[j].spriteFrames;
+                    sprites[i].displayList[j].spriteFrames = NULL;
+                }
+            }
+            delete[] sprites[i].displayList;
+            sprites[i].displayList = NULL;
         }
     }
-    shapeCount = 0;
+    if (sprites != NULL) {
+        FreeBuffer(sprites);
+        sprites = NULL;
+    }
+
+    for (i = 0; i < header->depthCapacity; i++) {
+        if (rootDisplay[i].spriteFrames != NULL) {
+            delete[] rootDisplay[i].spriteFrames;
+            rootDisplay[i].spriteFrames = NULL;
+        }
+    }
+    if (rootDisplay != NULL) {
+        FreeBuffer(rootDisplay);
+        rootDisplay = NULL;
+    }
+
+    label = labels;
+    do {
+        node = label;
+        if (node != NULL) {
+            label = label->next;
+            delete node;
+        }
+    } while (label != NULL);
 }
-void FlashMenu::Draw(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
+
+void FlashMenu::InitDataPointer()
 {
-    if (definitions) {
-        GSgfxLayerID layer = winSpriteGetLayerID(window, sprite);
-        GSgfxLayerSetActive(layer);
-        GSgfxLayerFindByID(layer);
-        DrawSub(layer, window, sprite);
-        AdvanceFrame();
-        GSgfxLayerSetActive(GSGFX_LAYER_MENU);
+    FlashDefinition* definition = definitions;
+    FlashDisplayObject* display = rootDisplay;
+    FlashMovieHeader* header = movie;
+    s32 i;
+    s32 sprite;
+    s32 depth;
+
+    for (i = 0; i < FLASH_DEFINITION_MAX; i++) {
+        definition->kind = FLASH_DEFINITION_NONE;
+        definition->data = NULL;
+        ++definition;
+    }
+
+    for (i = 0; i < header->depthCapacity; i++) {
+        display->previousPlacement = NULL;
+        display->placement = NULL;
+        display->characterId = 0;
+        display->morphRatio = 0.0f;
+        display->placementFlags = 0;
+        flcalcUnitCxform(&display->colorTransform);
+        flcalcUnitMatrix2(&display->matrix);
+        ++display;
+    }
+
+    for (sprite = 0; sprite < header->spriteCapacity; sprite++) {
+        for (depth = 0; depth < header->depthCapacity; depth++)
+            ResetSpriteDisplay(sprite, depth);
     }
 }
-
-FlashMenu::FlashMenu()
-{
-    currentDepth = 0;
-    fixPointers = 0;
-    shapeCount = 0;
-}
-
-FlashMenu::~FlashMenu()
-{
-}
-
-GStexture* FlashMenu::GetGStexture(s32 textureID)
-{
-    for (s32 i = 0; i < FLASH_TEXTURE_BINDING_COUNT; i++) {
-        if (textures[i].characterId == textureID)
-            return textures[i].texture;
-    }
-    return NULL;
-}
-
