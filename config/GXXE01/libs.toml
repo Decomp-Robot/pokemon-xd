@@ -4101,7 +4101,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/flashmenu/flashsystem.cpp"
-completed = false
+completed = true
 
 [[lib]]
 name = "app_pokemon"
