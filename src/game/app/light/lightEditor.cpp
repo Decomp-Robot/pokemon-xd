@@ -13,6 +13,7 @@
 #include <GSAPI/GSvec/GSvec.h>
 #include <people.h>
 #include <peopleTalk.h>
+#include <hero.h>
 #include <floorBios.h>
 #include <app/floor/floorDataBios.h>
 #include <app/camera/camera.h>
@@ -41,17 +42,10 @@ enum LightPositionMode {
     LIGHT_POSITION_PEOPLE = 1
 };
 
-enum LightEditCommand {
-    LIGHT_EDIT_COMMAND = -1
-};
+static const s8 LIGHT_EDIT_COMMAND_INDEX = -1;
 
-enum LightEditPeopleFocus {
-    LIGHT_EDIT_PEOPLE_FOCUS_GROUP = 0,
-    LIGHT_EDIT_PEOPLE_FOCUS_ID = 100
-};
-
-#define LIGHT_EDIT_COLOR_NORMAL 0xFFFFFFFF
-#define LIGHT_EDIT_COLOR_SELECT 0xFFFF80FF
+static const unsigned int LIGHT_EDIT_COLOR_NORMAL = (255u << 24) | (255u << 16) | (255u << 8) | 255u;
+static const unsigned int LIGHT_EDIT_COLOR_SELECT = (255u << 24) | (255u << 16) | (128u << 8) | 255u;
 
 static void editVectorComponent(GSvec *pos, s8 item)
 {
@@ -211,7 +205,7 @@ void LightEditor::editPosition(GSlight *light)
     if (GSinputButtonsRepeat(GS_INPUT_PORT_1) & PAD_TRIGGER_Z) {
         mPositionMode = !mPositionMode;
         if (mPositionMode) {
-            peopleGetPos(LIGHT_EDIT_PEOPLE_FOCUS_GROUP, LIGHT_EDIT_PEOPLE_FOCUS_ID, &pos);
+            peopleGetPos(PEOPLE_GROUP_GLOBAL, HERO_RESOURCE_HERO, &pos);
             pos.y += 18.0f;
         } else {
             GSvec offset;
@@ -352,7 +346,7 @@ void LightEditor::dispLightModel(GSlight *light, bool selected)
     if (selected) {
         size += ABS((f32)sin(mBlinkPhase) / 2.0f);
         mBlinkPhase += 0.1f;
-        if (mBlinkPhase > 6.2831855f) {
+        if (mBlinkPhase > 2.0f * M_PI) {
             mBlinkPhase = 0.0f;
         }
     }
@@ -597,12 +591,12 @@ void LightEditor::editUpdate()
             mLightIndex++;
         }
         if (mLightIndex >= lightGetLightSize()) {
-            mLightIndex = LIGHT_EDIT_COMMAND;
+            mLightIndex = LIGHT_EDIT_COMMAND_INDEX;
         }
         if (repeat & PAD_BUTTON_UP) {
             mLightIndex--;
         }
-        if (mLightIndex < LIGHT_EDIT_COMMAND) {
+        if (mLightIndex < LIGHT_EDIT_COMMAND_INDEX) {
             mLightIndex = lightGetLightSize() - 1;
         }
         if (mLightIndex < 0) {
