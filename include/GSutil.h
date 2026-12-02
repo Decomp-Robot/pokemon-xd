@@ -7,7 +7,6 @@
 extern "C" {
 #endif
 
-// Cosine lookup table produced by GSmathInitCosTable. Entries 0 through 180 hold cos(i * 0.5 degrees).
 void GSmathInitCosTable(void);
 extern f32 gCosTable[181];
 

@@ -1,15 +1,18 @@
 #include <GSutil.h>
 #include <math.h>
 
-static f32 GSutilHalfDegrees(f32 halfDegrees) {
+static const f32 DEG_TO_RAD = M_PI / 180.0f;
+
+static f32 HalfDegreesToDegrees(f32 halfDegrees) {
     return halfDegrees * 0.5f;
 }
 
 f32 gCosTable[181];
 
+static const int COS_TABLE_SIZE = sizeof(gCosTable) / sizeof(gCosTable[0]);
+
 void GSmathInitCosTable(void) {
-    int i;
-    for (i = 0; i < 181; i++) {
-        gCosTable[i] = cos(0.017453292f * GSutilHalfDegrees(i));
+    for (int i = 0; i < COS_TABLE_SIZE; ++i) {
+        gCosTable[i] = cos(DEG_TO_RAD * HalfDegreesToDegrees(i));
     }
 }
