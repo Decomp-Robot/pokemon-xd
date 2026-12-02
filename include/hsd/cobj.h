@@ -85,6 +85,7 @@ extern "C" {
 #endif
 _HSD_CObj *HSD_CObjLoadDesc(_HSD_CObjDesc *desc);
 int HSD_CObjSetCurrent(_HSD_CObj *camera);
+_HSD_CObj *HSD_CObjGetCurrent(void);
 MtxPtr HSD_CObjGetViewingMtxPtr(_HSD_CObj *camera);
 void HSD_CObjGetEyePosition(_HSD_CObj *camera, Vec *position);
 BOOL HSD_CObjGetUpVector(_HSD_CObj *camera, Vec *up);

@@ -7,36 +7,36 @@
 
 #include <hsd/forward.h>
 
-/* Flags of a fog range adjustment. Each flag selects where the matching GX
- * range adjustment argument comes from; no flag disables the adjustment. */
-#define HSD_FOGADJ_FLAG_CENTER 0x1
-#define HSD_FOGADJ_FLAG_WIDTH 0x2
-#define HSD_FOGADJ_FLAG_MTX 0x4
-#define HSD_FOGADJ_FLAG_ANY \
-    (HSD_FOGADJ_FLAG_CENTER | HSD_FOGADJ_FLAG_WIDTH | HSD_FOGADJ_FLAG_MTX)
+enum HSD_FogAdjFlags {
+    HSD_FOGADJ_FLAG_NONE = 0,
+    HSD_FOGADJ_FLAG_CENTER = 0x1,
+    HSD_FOGADJ_FLAG_WIDTH = 0x2,
+    HSD_FOGADJ_FLAG_MTX = 0x4,
+    HSD_FOGADJ_FLAG_ANY = HSD_FOGADJ_FLAG_CENTER | HSD_FOGADJ_FLAG_WIDTH | HSD_FOGADJ_FLAG_MTX
+};
 
 struct _HSD_FogAdj {
-    u8 _00[0x08];
-    u32 flags;  // 0x08
-    s16 center; // 0x0C: signed offset from the middle of the 640 pixel field.
-    u16 width;  // 0x0E
-    Mtx44 mtx;  // 0x10
+    u8 objectHeader[8];
+    enum HSD_FogAdjFlags flags;
+    s16 center;
+    u16 width;
+    Mtx44 mtx;
 };
 
 struct _HSD_Fog {
-    u8 _00[0x08];
-    GXFogType type;      // 0x08
-    _HSD_FogAdj *adjust; // 0x0C
-    f32 start;           // 0x10
-    f32 end;             // 0x14
-    GXColor color;       // 0x18
-    _HSD_AObj *mAObj;
+    u8 objectHeader[8];
+    GXFogType type;
+    HSD_FogAdj *adjust;
+    f32 start;
+    f32 end;
+    GXColor color;
+    HSD_AObj *mAObj;
 };
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-void HSD_FogSet(_HSD_Fog *fog);
+void HSD_FogSet(HSD_Fog *fog);
 #ifdef __cplusplus
 }
 #endif

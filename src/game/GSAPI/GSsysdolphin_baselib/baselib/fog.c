@@ -1,80 +1,115 @@
 #include <string.h>
+
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+
+#include <hsd/cobj.h>
+#include <hsd/debug.h>
 #include <hsd/fog.h>
 
-typedef struct _HSD_CObj _HSD_CObj;
-
-_HSD_CObj *HSD_CObjGetCurrent(void);
-f32 HSD_CObjGetNear(_HSD_CObj *camera);
-f32 HSD_CObjGetFar(_HSD_CObj *camera);
-void HSD_Panic(const char *file, int line, const char *message);
-
-/* The GX range adjustment is expressed in a 640 pixel wide field whose origin
- * is the left edge, while a fog adjustment offset is signed and centred. */
-enum {
-    HSD_FOG_ADJ_OFFSET_BIAS = 320
-};
-
-#define HSD_FOG_ADJ_FIELD_WIDTH 640.0f
-
-/* Values applied when the fog is disabled and when a fog range adjustment
- * falls back to an orthographic projection matrix. */
-static const f32 fogRangeAdjNone[1] = { 0.0f };
-static const f32 fogRangeAdjUnit[1] = { 1.0f };
-
-void HSD_FogSet(_HSD_Fog *fog)
+static inline HSD_FogAdj *HSD_FogGetAdj(HSD_Fog *fog)
 {
-    _HSD_CObj *camera;
-    _HSD_FogAdj *adjust;
+    return fog != NULL ? fog->adjust : NULL;
+}
+
+static inline enum HSD_FogAdjFlags HSD_FogAdjGetFlags(HSD_FogAdj *adjust)
+{
+    return adjust != NULL ? adjust->flags : HSD_FOGADJ_FLAG_NONE;
+}
+
+static inline s32 HSD_FogAdjGetCenter(HSD_FogAdj *adjust)
+{
+    return adjust != NULL ? adjust->center : -1;
+}
+
+static inline s32 HSD_FogAdjGetWidth(HSD_FogAdj *adjust)
+{
+    return adjust != NULL ? adjust->width : -1;
+}
+
+static inline Mtx44Ptr HSD_FogAdjGetProjection(HSD_FogAdj *adjust)
+{
+    if (adjust != NULL) {
+        return adjust->mtx;
+    }
+    return NULL;
+}
+
+static void DisableFog(void)
+{
+    GXColor color = { 0 };
+
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, color);
+}
+
+static inline void SetFogForCamera(HSD_Fog *fog, HSD_CObj *camera)
+{
+    GXSetFog(fog->type, fog->start, fog->end, HSD_CObjGetNear(camera),
+             HSD_CObjGetFar(camera), fog->color);
+}
+
+static void MakeOrthographicFogProjection(Mtx44 matrix, const f32 projection[7])
+{
+    matrix[0][0] = projection[1];
+    matrix[0][3] = projection[2];
+    matrix[1][1] = projection[3];
+    matrix[1][3] = projection[4];
+    matrix[2][2] = projection[5];
+    matrix[2][3] = projection[6];
+    matrix[3][3] = 1.0f;
+}
+
+void HSD_FogSet(HSD_Fog *fog)
+{
+    HSD_FogAdj *adjust;
+    enum HSD_FogAdjFlags flags;
+    HSD_CObj *camera;
     GXFogAdjTable table;
     Mtx44 matrix;
     Mtx44Ptr projmtx;
     f32 viewport[6];
     f32 projection[7];
-    u32 flags;
     s32 center;
     s32 width;
-    f32 half = 0.5f;
 
     if (fog == NULL) {
-        GXSetFog(GX_FOG_NONE, fogRangeAdjNone[0], fogRangeAdjNone[0],
-                 fogRangeAdjNone[0], fogRangeAdjNone[0], (GXColor){0, 0, 0, 0});
+        DisableFog();
         return;
     }
 
     camera = HSD_CObjGetCurrent();
 
     if (camera == NULL) {
-        HSD_Panic("fog.c", 87, "You must specify CObj first.\n");
+        HSD_Panic(__FILE__, 87, "You must specify CObj first.\n");
     }
 
-    GXSetFog(fog->type, fog->start, fog->end, HSD_CObjGetNear(camera),
-             HSD_CObjGetFar(camera), fog->color);
+    SetFogForCamera(fog, camera);
 
-    adjust = (fog != NULL) ? fog->adjust : NULL;
-    flags = (adjust != NULL) ? adjust->flags : 0;
+    adjust = HSD_FogGetAdj(fog);
+    flags = HSD_FogAdjGetFlags(adjust);
 
     if (adjust != NULL && (flags & HSD_FOGADJ_FLAG_ANY) != 0) {
         GXGetViewportv(viewport);
 
         if (flags & HSD_FOGADJ_FLAG_CENTER) {
+            const s32 HSD_FOG_ADJ_OFFSET_BIAS = 320;
+            const f32 HSD_FOG_ADJ_FIELD_WIDTH = 640.0f;
+            s32 offset = HSD_FogAdjGetCenter(adjust);
+
             center = (s32)(viewport[0] + viewport[2] *
-                                              (f32)(((adjust != NULL) ? adjust->center : -1) +
-                                                    HSD_FOG_ADJ_OFFSET_BIAS) /
-                                              HSD_FOG_ADJ_FIELD_WIDTH);
+                           (f32)(offset + HSD_FOG_ADJ_OFFSET_BIAS) / HSD_FOG_ADJ_FIELD_WIDTH);
         } else {
-            center = (s32)(viewport[0] + viewport[2] * half);
+            center = (s32)(viewport[0] + viewport[2] / 2.0f);
         }
 
         if (flags & HSD_FOGADJ_FLAG_WIDTH) {
-            width = (adjust != NULL) ? adjust->width : -1;
+            width = HSD_FogAdjGetWidth(adjust);
         } else {
             width = (s32)viewport[2];
         }
 
         if (flags & HSD_FOGADJ_FLAG_MTX) {
-            projmtx = (adjust != NULL) ? adjust->mtx : NULL;
+            projmtx = HSD_FogAdjGetProjection(adjust);
         } else {
             projmtx = matrix;
             memset(matrix, 0, sizeof(matrix));
@@ -91,13 +126,7 @@ void HSD_FogSet(_HSD_Fog *fog)
                 matrix[3][2] = -1.0f;
                 break;
             default:
-                matrix[0][0] = projection[1];
-                matrix[0][3] = projection[2];
-                matrix[1][1] = projection[3];
-                matrix[1][3] = projection[4];
-                matrix[2][2] = projection[5];
-                matrix[2][3] = projection[6];
-                matrix[3][3] = fogRangeAdjUnit[0];
+                MakeOrthographicFogProjection(matrix, projection);
                 break;
             }
         }
