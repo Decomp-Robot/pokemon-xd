@@ -11,107 +11,86 @@
 #include <pokemonDB.h>
 #include <waza.h>
 
-// Opponents that Perish Song can still be sung on, counted by the fight-out
-// traversal below.  The trainer supplies the AI data the eligibility queries
-// are answered with.
 typedef struct {
     FIGHT_TRAINER *mTrainer;
     u32 mCount;
 } HOROBINOUTA_CHECK_WORK;
 
-// Trainer used for the battle-wide Damp check.
 typedef struct {
     FIGHT_TRAINER *mTrainer;
 } SIMERIKE_CHECK_WORK;
 
-// Trainer and the pokemon whose sleep is being checked.
 typedef struct {
     FIGHT_TRAINER *mTrainer;
-    FightOutPokemon *mPokemon;
+    FightOutPokemon *mSleepTarget;
 } SAWAGU_CHECK_WORK;
 
-extern "C" u8 _fightTrainerAiSawaguCheckSub(void *target, u16 fightType, void *argument)
+extern "C" u8 _fightTrainerAiCheckHorobinoutaSub(void *target, u16 fightType, void *argument);
+extern "C" u8 _fightTrainerAiSimerikeCheckSub(void *target, u16 fightType, void *argument);
+extern "C" u8 _fightTrainerAiSawaguCheckSub(void *target, u16 fightType, void *argument);
+
+u8 fightTrainerAiCheckJoutaiKieWazaHitWazaDataId(FIGHT_TRAINER *trainer, u16 joutaiDataId, u16 wazaDataId)
 {
-    FIGHT_TRAINER *trainer = ((SAWAGU_CHECK_WORK *)argument)->mTrainer;
-    FightOutPokemon *sleepTarget = ((SAWAGU_CHECK_WORK *)argument)->mPokemon;
+    u16 seqId = wazaDB_GetSeqId(wazaDataId);
+
+    if (joutaiDataId == JOUTAI_FLYING
+        && (seqId == WAZA_SEQUENCE_ID_TWISTER
+            || seqId == WAZA_SEQUENCE_ID_GUST
+            || seqId == WAZA_SEQUENCE_ID_THUNDER
+            || seqId == WAZA_SEQUENCE_ID_SKY_UPPERCUT)) {
+        return 1;
+    }
+    if (joutaiDataId == JOUTAI_DIGGING && seqId == WAZA_SEQUENCE_ID_EARTHQUAKE) {
+        return 1;
+    }
+    if (joutaiDataId == JOUTAI_DIVING
+        && (wazaDataId == WAZA_DATA_ID_SURF || wazaDataId == WAZA_DATA_ID_WHIRLPOOL)) {
+        return 1;
+    }
+    if (seqId == WAZA_SEQUENCE_ID_LOCK_ON) {
+        return 1;
+    }
+    return 0;
+}
+
+u16 fightTrainerAiCheckHorobinouta(FIGHT_TRAINER *trainer)
+{
+    HOROBINOUTA_CHECK_WORK work;
+
+    work.mTrainer = trainer;
+    work.mCount = 0;
+    fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiCheckHorobinoutaSub, &work, 0);
+    return work.mCount;
+}
+
+extern "C" u8 _fightTrainerAiCheckHorobinoutaSub(void *target, u16 fightType, void *argument)
+{
+    HOROBINOUTA_CHECK_WORK *work = (HOROBINOUTA_CHECK_WORK *)argument;
     FightOutPokemon *pokemon = (FightOutPokemon *)target;
+    FIGHT_TRAINER *trainer = work->mTrainer;
 
     if (!fightOutPokemonCheckFightOut(pokemon)) {
         return 1;
     }
-    if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, pokemon, JOUTAI_UPROAR) == 1
-        && fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, sleepTarget, TOKUSEI_DATA_ID_SOUNDPROOF) == 0) {
-        return 0;
-    }
-    return 1;
-}
-
-u8 fightTrainerAiCheckSawagu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
-{
-    SAWAGU_CHECK_WORK work;
-
-    work.mTrainer = trainer;
-    work.mPokemon = pokemon;
-    if (fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiSawaguCheckSub, &work, 0) == 1) {
-        return 0;
-    }
-    return 1;
-}
-
-extern "C" u8 _fightTrainerAiSimerikeCheckSub(void *target, u16 fightType, void *argument)
-{
-    FIGHT_TRAINER *trainer = ((SIMERIKE_CHECK_WORK *)argument)->mTrainer;
-    FightOutPokemon *pokemon = (FightOutPokemon *)target;
-
-    if (!fightOutPokemonCheckFightOut(pokemon)) {
+    if (fightTrainerIsAllyFightTargetPtr(trainer, pokemon, fightType) == 1) {
         return 1;
     }
-    if (fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_DAMP) == 1) {
-        return 0;
+    if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, pokemon, JOUTAI_PERISH_SONG) != 1
+        && fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_SOUNDPROOF) != 1) {
+        work->mCount++;
     }
     return 1;
 }
 
-u8 fightTrainerAiCheckSimerike(FIGHT_TRAINER *trainer)
+u8 fightTrainerAiCheckTextureZokusei(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
 {
-    SIMERIKE_CHECK_WORK work;
+    s32 textureZokusei[4];
 
-    work.mTrainer = trainer;
-    if (fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiSimerikeCheckSub, &work, 0) == 1) {
-        return 0;
+    if (fightTrainerAiDB_GetZokuseiCheckFlag(fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer)))
+        == 1) {
+        return fightSeqGetTextureZokuseiAry(pokemon, textureZokusei) >= 1;
     }
     return 1;
-}
-
-u16 fightTrainerAiCheckOumu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
-{
-    u16 oumuWazaDataIdAry[4];
-    u16 oumuWazaDataId;
-    u16 wazaDataId;
-    u8 count;
-
-    oumuWazaDataId = fightOutPokemon_GetOumuWazaDataId(pokemon);
-    if (oumuWazaDataId != WAZA_DATA_ID_NONE && oumuWazaDataId != WAZA_SHADOW_SPECIAL && oumuWazaDataId != WAZA_DATA_ID_INVALID) {
-        return oumuWazaDataId;
-    }
-    count = fightOutPokemonGetFightOutPokemonEnemyOumuWazaDataIdAry(pokemon, oumuWazaDataIdAry);
-    if (count != 0) {
-        wazaDataId = oumuWazaDataIdAry[(u8)((u16)HSD_Rand() % count)];
-        if (wazaDataId != WAZA_DATA_ID_NONE && wazaDataId != WAZA_SHADOW_SPECIAL) {
-            return wazaDataId;
-        }
-    }
-    return 0;
-}
-
-u8 fightTrainerAiCheckGuard(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId)
-{
-    if (fightTrainerAiDB_GetPokemonJoutaiFlag(fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer)))
-            == 1
-        && fightSeqIsGuard(pokemon, wazaDataId) == 1) {
-        return 1;
-    }
-    return 0;
 }
 
 u8 fightTrainerAiCheckAbiCnt(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, FightOutPokemon *defender,
@@ -176,69 +155,87 @@ u8 fightTrainerAiCheckAbiCnt(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, 
     return 1;
 }
 
-u8 fightTrainerAiCheckTextureZokusei(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
+u8 fightTrainerAiCheckGuard(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId)
 {
-    s32 textureZokusei[4];
+    if (fightTrainerAiDB_GetPokemonJoutaiFlag(fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer)))
+            == 1
+        && fightSeqIsGuard(pokemon, wazaDataId) == 1) {
+        return 1;
+    }
+    return 0;
+}
 
-    if (fightTrainerAiDB_GetZokuseiCheckFlag(fightTrainerDB_GetAiDataId(fightTrainer_GetFightTrainerDataId(trainer)))
-        == 1) {
-        return fightSeqGetTextureZokuseiAry(pokemon, textureZokusei) >= 1;
+u16 fightTrainerAiCheckOumu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
+{
+    u16 oumuWazaDataIdAry[4];
+    u16 oumuWazaDataId;
+    u16 wazaDataId;
+    u8 count;
+
+    oumuWazaDataId = fightOutPokemon_GetOumuWazaDataId(pokemon);
+    if (oumuWazaDataId != WAZA_DATA_ID_NONE && oumuWazaDataId != WAZA_SHADOW_SPECIAL && oumuWazaDataId != WAZA_DATA_ID_INVALID) {
+        return oumuWazaDataId;
+    }
+    count = fightOutPokemonGetFightOutPokemonEnemyOumuWazaDataIdAry(pokemon, oumuWazaDataIdAry);
+    if (count != 0) {
+        wazaDataId = oumuWazaDataIdAry[(u8)((u16)HSD_Rand() % count)];
+        if (wazaDataId != WAZA_DATA_ID_NONE && wazaDataId != WAZA_SHADOW_SPECIAL) {
+            return wazaDataId;
+        }
+    }
+    return 0;
+}
+
+u8 fightTrainerAiCheckSimerike(FIGHT_TRAINER *trainer)
+{
+    SIMERIKE_CHECK_WORK work;
+
+    work.mTrainer = trainer;
+    if (fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiSimerikeCheckSub, &work, 0) == 1) {
+        return 0;
     }
     return 1;
 }
 
-// Anyone still in the battle on the opposing side who is not counting down
-// already and has no soundproof ability can be sung at.  Traversal always
-// keeps walking the fight-out list.
-extern "C" u8 _fightTrainerAiCheckHorobinoutaSub(void *target, u16 fightType, void *argument)
+extern "C" u8 _fightTrainerAiSimerikeCheckSub(void *target, u16 fightType, void *argument)
 {
-    HOROBINOUTA_CHECK_WORK *work = (HOROBINOUTA_CHECK_WORK *)argument;
+    FIGHT_TRAINER *trainer = ((SIMERIKE_CHECK_WORK *)argument)->mTrainer;
     FightOutPokemon *pokemon = (FightOutPokemon *)target;
-    FIGHT_TRAINER *trainer = work->mTrainer;
 
     if (!fightOutPokemonCheckFightOut(pokemon)) {
         return 1;
     }
-    if (fightTrainerIsAllyFightTargetPtr(trainer, pokemon, fightType) == 1) {
-        return 1;
-    }
-    if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, pokemon, JOUTAI_PERISH_SONG) != 1
-        && fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_SOUNDPROOF) != 1) {
-        work->mCount++;
+    if (fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, pokemon, TOKUSEI_DATA_ID_DAMP) == 1) {
+        return 0;
     }
     return 1;
 }
 
-u16 fightTrainerAiCheckHorobinouta(FIGHT_TRAINER *trainer)
+u8 fightTrainerAiCheckSawagu(FIGHT_TRAINER *trainer, FightOutPokemon *sleepTarget)
 {
-    HOROBINOUTA_CHECK_WORK work;
+    SAWAGU_CHECK_WORK work;
 
     work.mTrainer = trainer;
-    work.mCount = 0;
-    fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiCheckHorobinoutaSub, &work, 0);
-    return work.mCount;
+    work.mSleepTarget = sleepTarget;
+    if (fightFloorLoopValidFightOutPokemon(0, _fightTrainerAiSawaguCheckSub, &work, 0) == 1) {
+        return 0;
+    }
+    return 1;
 }
 
-u8 fightTrainerAiCheckJoutaiKieWazaHitWazaDataId(FIGHT_TRAINER *trainer, u16 joutaiDataId, u16 wazaDataId)
+extern "C" u8 _fightTrainerAiSawaguCheckSub(void *target, u16 fightType, void *argument)
 {
-    u16 seqId = wazaDB_GetSeqId(wazaDataId);
+    SAWAGU_CHECK_WORK *work = (SAWAGU_CHECK_WORK *)argument;
+    FIGHT_TRAINER *trainer = work->mTrainer;
+    FightOutPokemon *sleepTarget = work->mSleepTarget;
+    FightOutPokemon *pokemon = (FightOutPokemon *)target;
 
-    if (joutaiDataId == JOUTAI_FLYING
-        && (seqId == WAZA_SEQUENCE_ID_TWISTER
-            || seqId == WAZA_SEQUENCE_ID_GUST
-            || seqId == WAZA_SEQUENCE_ID_THUNDER
-            || seqId == WAZA_SEQUENCE_ID_SKY_UPPERCUT)) {
+    if (!fightOutPokemonCheckFightOut(pokemon)) {
         return 1;
     }
-    if (joutaiDataId == JOUTAI_DIGGING && seqId == WAZA_SEQUENCE_ID_EARTHQUAKE) {
-        return 1;
+    if (fightTrainerAiIsFightOutPokemonJoutaiDataId(trainer, pokemon, JOUTAI_UPROAR) == 1
+        && fightTrainerAiIsFightOutPokemonTokuseiDataId(trainer, sleepTarget, TOKUSEI_DATA_ID_SOUNDPROOF) == 0) {
+        return 0;
     }
-    if (joutaiDataId == JOUTAI_DIVING
-        && (wazaDataId == WAZA_DATA_ID_SURF || wazaDataId == WAZA_DATA_ID_WHIRLPOOL)) {
-        return 1;
-    }
-    if (seqId == WAZA_SEQUENCE_ID_LOCK_ON) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }

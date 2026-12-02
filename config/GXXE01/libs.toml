@@ -4656,7 +4656,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAi2.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiWazaHit.cpp"
