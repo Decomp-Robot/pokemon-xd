@@ -44,12 +44,6 @@ enum VEC_FLAG {
     VEC_FLAG_MASK_BLEND = 0x40
 };
 
-void vectroGraphSetBlendMode(GSgfxBlendFactor source, GSgfxBlendFactor destination)
-{
-    _src = source;
-    _dst = destination;
-}
-
 void vectorGraph(u32 characterId, _FILLSTYLEARRAY* fills, _LINESTYLEARRAY* lines,
                  _SHAPERECORD* records, FLASHMATRIXF* objectMatrix,
                  FLASHMATRIXF* parentMatrix, FLASHCXFORM* colorTransform, u8 flags)
@@ -83,4 +77,10 @@ void vectorGraph(u32 characterId, _FILLSTYLEARRAY* fills, _LINESTYLEARRAY* lines
     gVecDat.right = -32768;
     memset(scanline_buffer, 0, sizeof(scanline_buffer));
     vecExec(characterId, fills, lines, records, objectMatrix, parentMatrix, colorTransform);
+}
+
+void vectroGraphSetBlendMode(GSgfxBlendFactor source, GSgfxBlendFactor destination)
+{
+    _src = source;
+    _dst = destination;
 }
