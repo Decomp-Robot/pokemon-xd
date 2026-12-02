@@ -25,6 +25,7 @@ s32 menuGetSelectItemNum(s32 menuID)
     }
     return count;
 }
+
 s32 menuGetCursorFromItemID(s32 menuID, s32 itemID)
 {
     MenuData *data = menuDataBiosGetPtr(menuID);
@@ -34,6 +35,7 @@ s32 menuGetCursorFromItemID(s32 menuID, s32 itemID)
 
     s16 currentID;
     s32 cursor = 0;
+
     currentID = data->mFirstItemID;
     while (true) {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(menuID, currentID);
@@ -89,6 +91,7 @@ s32 menuGetCursorItemID(s32 menuID)
 
     s16 itemID;
     s32 index = 0;
+
     itemID = data->mFirstItemID;
     while (true) {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(menuID, itemID);
