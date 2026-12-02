@@ -18,7 +18,7 @@ struct GSdvdFile {
     u32 readSize;
 };
 
-enum {
+typedef enum GSdvdErrorState {
     GSDVD_ERROR_STATE_NONE,
     GSDVD_ERROR_STATE_COVEROPEN,
     GSDVD_ERROR_STATE_COVEROPEN_WAIT,
@@ -30,9 +30,13 @@ enum {
     GSDVD_ERROR_STATE_RETRY_WAIT,
     GSDVD_ERROR_STATE_FATALERROR,
     GSDVD_ERROR_STATE_FATALERROR_WAIT
-};
-enum { GSDVD_READ_PRIORITY = 2, GSDVD_ERROR_TASK_PRIORITY = 19 };
-enum { GSDVD_ROM_VERSION_EX = 4 };
+} GSdvdErrorState;
+
+static const s32 GSDVD_READ_PRIORITY = 2;
+static const s32 GSDVD_ERROR_TASK_PRIORITY = 19;
+static const u32 GSDVD_READ_BUFFER_ALIGNMENT_MASK = 0x1f;
+static const u32 GSDVD_READ_SIZE_ALIGNMENT_MASK = 0x1f;
+static const s32 GSDVD_READ_OFFSET_ALIGNMENT_MASK = 0x3;
 
 static u8 _DvdServerAddr[4] = {0};
 static u8 _ReportServerAddr[4] = {0};
@@ -53,7 +57,7 @@ static u8 _DvdServerEnabled = 0;
 static u16 _ReportServerPort = 0;
 static u8 _ReportServerEnabled = 0;
 static u8 _GCClientEnabled = 0;
-static u32 _errorState = 0;
+static GSdvdErrorState _errorState = GSDVD_ERROR_STATE_NONE;
 static s32 _GappHandle = 0;
 static GSdvdFile *_dvdWork = 0;
 static u32 _maxDvdWork = 0;
@@ -197,9 +201,9 @@ u8 GSdvdReadAsync(GSdvdFile *file, void *buffer, u32 size, s32 offset, GSdvdRead
     if (_dvdInitialized == 0) return 0;
     if (file == NULL) return 0;
     file->completion = completion;
-    if ((u32)buffer & 0x1f) return 0;
-    if (size & 0x1f) return 0;
-    if (offset & 3) return 0;
+    if ((u32)buffer & GSDVD_READ_BUFFER_ALIGNMENT_MASK) return 0;
+    if (size & GSDVD_READ_SIZE_ALIGNMENT_MASK) return 0;
+    if (offset & GSDVD_READ_OFFSET_ALIGNMENT_MASK) return 0;
     file->readBuffer = buffer;
     file->readSize = size;
     return DVDReadAsyncPrio(&file->info, buffer, size, offset, _AsyncReadCallback, GSDVD_READ_PRIORITY);
@@ -208,9 +212,9 @@ s32 GSdvdRead(GSdvdFile *file, void *buffer, u32 size, s32 offset)
 {
     if (_dvdInitialized == 0) return -1;
     if (file == NULL) return -1;
-    if ((u32)buffer & 0x1f) return -1;
-    if (size & 0x1f) return -1;
-    if (offset & 3) return -1;
+    if ((u32)buffer & GSDVD_READ_BUFFER_ALIGNMENT_MASK) return -1;
+    if (size & GSDVD_READ_SIZE_ALIGNMENT_MASK) return -1;
+    if (offset & GSDVD_READ_OFFSET_ALIGNMENT_MASK) return -1;
     return DVDReadPrio(&file->info, buffer, size, offset, GSDVD_READ_PRIORITY);
 }
 u8 GSdvdOpenTest(const char *fileName)
@@ -260,7 +264,7 @@ u8 GSdvdInit(u32 maxFiles)
     if (_dvdWork == NULL) return 0;
     _initDvdWork();
     DVDInit();
-    if (pokecoloGetRomVersion() != GSDVD_ROM_VERSION_EX) {
+    if (pokecoloGetRomVersion() != POKECOLO_ROM_VERSION_EX) {
         switch (pokecoloGetCountryCode()) {
         case POKECOLO_COUNTRY_CODE_JAPAN: _diskid_gameName = "GXXJ"; break;
         case POKECOLO_COUNTRY_CODE_USA: _diskid_gameName = "GXXE"; break;
