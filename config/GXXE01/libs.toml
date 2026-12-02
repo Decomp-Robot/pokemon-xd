@@ -4674,7 +4674,7 @@ extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmovie/THPDraw.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
 [[lib.object]]

@@ -6,13 +6,42 @@
 
 static GSgfxLayer *thpLayer;
 
-void THPGXSetRenderLayer(GSgfxLayer *layer)
+u16 THPGXYuv2RgbDraw(void *yImage, void *uImage, void *vImage, s16 x, s16 y,
+                     s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight)
 {
-    thpLayer = layer;
-}
+    GStexture yTexture, uTexture, vTexture;
 
-void THPGXRestore(void)
-{
+    GStextureCreateFromMemory(&yTexture, textureWidth, textureHeight, yImage,
+                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
+    thpLayer->texSelect(0, &yTexture);
+    GStextureCreateFromMemory(&uTexture, textureWidth >> 1, textureHeight >> 1, uImage,
+                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
+    thpLayer->texSelect(1, &uTexture);
+    GStextureCreateFromMemory(&vTexture, textureWidth >> 1, textureHeight >> 1, vImage,
+                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
+    thpLayer->texSelect(2, &vTexture);
+
+    thpLayer->mVertexFormat = GSgfxVFGetPredef(GSGFX_VF_PREDEFINED_XY_S16_TEXCOORD_U8);
+    thpLayer->mPrimitiveType = GSGFX_QUADS;
+    thpLayer->beginSurface(4);
+    GSgfxFifo.s16 = x;
+    GSgfxFifo.s16 = y;
+    GSgfxFifo.u8 = 0;
+    GSgfxFifo.u8 = 0;
+    GSgfxFifo.s16 = x + polygonWidth;
+    GSgfxFifo.s16 = y;
+    GSgfxFifo.u8 = 1;
+    GSgfxFifo.u8 = 0;
+    GSgfxFifo.s16 = x + polygonWidth;
+    GSgfxFifo.s16 = y + polygonHeight;
+    GSgfxFifo.u8 = 1;
+    GSgfxFifo.u8 = 1;
+    GSgfxFifo.s16 = x;
+    GSgfxFifo.s16 = y + polygonHeight;
+    GSgfxFifo.u8 = 0;
+    GSgfxFifo.u8 = 1;
+    thpLayer->endSurface();
+    return thpLayer->tokenMark();
 }
 
 void THPGXYuv2RgbSetup(void)
@@ -78,41 +107,11 @@ void THPGXYuv2RgbSetup(void)
     thpLayer->tunitSwapTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 }
 
-u16 THPGXYuv2RgbDraw(void *yImage, void *uImage, void *vImage, s16 x, s16 y,
-                     s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight)
+void THPGXRestore(void)
 {
-    GStexture yTexture, uTexture, vTexture;
-
-    GStextureCreateFromMemory(&yTexture, textureWidth, textureHeight, yImage,
-                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
-    thpLayer->texSelect(0, &yTexture);
-    GStextureCreateFromMemory(&uTexture, textureWidth >> 1, textureHeight >> 1, uImage,
-                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
-    thpLayer->texSelect(1, &uTexture);
-    GStextureCreateFromMemory(&vTexture, textureWidth >> 1, textureHeight >> 1, vImage,
-                              GS_TEXTURE_FORMAT_I8, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
-    thpLayer->texSelect(2, &vTexture);
-
-    thpLayer->mVertexFormat = GSgfxVFGetPredef(GSGFX_VF_PREDEFINED_XY_S16_TEXCOORD_U8);
-    thpLayer->mPrimitiveType = GSGFX_QUADS;
-    thpLayer->beginSurface(4);
-    GSgfxFifo.s16 = x;
-    GSgfxFifo.s16 = y;
-    GSgfxFifo.u8 = 0;
-    GSgfxFifo.u8 = 0;
-    GSgfxFifo.s16 = x + polygonWidth;
-    GSgfxFifo.s16 = y;
-    GSgfxFifo.u8 = 1;
-    GSgfxFifo.u8 = 0;
-    GSgfxFifo.s16 = x + polygonWidth;
-    GSgfxFifo.s16 = y + polygonHeight;
-    GSgfxFifo.u8 = 1;
-    GSgfxFifo.u8 = 1;
-    GSgfxFifo.s16 = x;
-    GSgfxFifo.s16 = y + polygonHeight;
-    GSgfxFifo.u8 = 0;
-    GSgfxFifo.u8 = 1;
-    thpLayer->endSurface();
-    return thpLayer->tokenMark();
 }
 
+void THPGXSetRenderLayer(GSgfxLayer *layer)
+{
+    thpLayer = layer;
+}
