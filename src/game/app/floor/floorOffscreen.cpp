@@ -1,5 +1,4 @@
 #include <floor.h>
-#include <relglobal.h>
 #include <GSmodel.h>
 #include <GStexture.h>
 #include <GSmovie.h>
@@ -12,7 +11,7 @@ enum {
     OFFSCREEN_USER_INDEX = 1000
 };
 
-struct OffscreenData {
+struct FloorOffscreenData {
     u8 isMovie;
     u8 animationIndex;
     u16 index;
@@ -25,14 +24,14 @@ struct OffscreenData {
 
 struct FloorOffscreenResources {
     u32 *count;
-    OffscreenData *data;
+    FloorOffscreenData *data;
 };
 
-static OffscreenData _userOffData;
+static FloorOffscreenData _userOffData;
 static s32 _lastOffIdx = -1;
-static OffscreenData *_offRootDataPtr;
+static FloorOffscreenData *_offRootDataPtr;
 static u32 _offRootDataCnt;
-static OffscreenData *_offData;
+static FloorOffscreenData *_offData;
 static GStexture *_offTex;
 static GSmodel *_offMdl;
 static void *_offCam;
