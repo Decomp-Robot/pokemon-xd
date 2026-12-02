@@ -3415,7 +3415,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuPdaMailListCursor.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/gbaCommand.cpp"
