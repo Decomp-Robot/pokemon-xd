@@ -103,6 +103,7 @@ class ConfigLoader:
             cflags_base=build_data.get("cflags_base", []),
             cflags_runtime=build_data.get("cflags_runtime", []),
             cflags_rel=build_data.get("cflags_rel", []),
+            cflags_game=build_data.get("cflags_game", []),
             cflags_debug=build_data.get("cflags_debug", []),
             cflags_release=build_data.get("cflags_release", []),
             cflags_warn_all=build_data.get("cflags_warn_all", []),
@@ -274,6 +275,7 @@ class ConfigLoader:
             cflags_base=default.build.cflags_base.copy(),
             cflags_runtime=default.build.cflags_runtime.copy(),
             cflags_rel=default.build.cflags_rel.copy(),
+            cflags_game=default.build.cflags_game.copy(),
         )
         merged_build.cflags_base.extend(version_flags.cflags_extra)
 

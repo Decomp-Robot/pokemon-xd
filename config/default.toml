@@ -88,6 +88,14 @@ cflags_runtime = [
     "-inline auto",
 ]
 
+# Game code C flags (inherits cflags_base + cflags_game)
+cflags_game = [
+    "-use_lmw_stmw on",
+    "-i src/ext/msl/include",
+    "-i src/ext/dolphin_sdk/include",
+    "-i src/ext/dolphin_sdk/include/libc",
+]
+
 # REL module C flags (inherits cflags_base + cflags_rel)
 cflags_rel = [
     "-sdata 0",

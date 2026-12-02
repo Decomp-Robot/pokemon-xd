@@ -40,6 +40,7 @@ class BuildFlags:
 
     # REL module C flags
     cflags_rel: List[str] = field(default_factory=list)
+    cflags_game: List[str] = field(default_factory=list)
 
     # Debug flags (appended when --debug is used)
     cflags_debug: List[str] = field(default_factory=list)

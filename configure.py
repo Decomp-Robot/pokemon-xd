@@ -252,6 +252,7 @@ if args.map:
 # Get cflags for runtime and REL
 cflags_runtime = cflags_base + toml_config.build.cflags_runtime
 cflags_rel = cflags_base + toml_config.build.cflags_rel
+cflags_game = cflags_base + toml_config.build.cflags_game
 
 config.linker_version = toml_config.build.linker_version
 
@@ -265,7 +266,7 @@ for lib in toml_config.libs:
     elif lib.cflags_preset == "rel":
         lib_cflags = cflags_rel
     elif lib.cflags_preset == "game":
-        lib_cflags = cflags_base + lib.cflags_extra
+        lib_cflags = cflags_game + lib.cflags_extra
     else:
         lib_cflags = cflags_base + lib.cflags_extra
 
