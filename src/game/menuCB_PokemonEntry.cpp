@@ -147,7 +147,7 @@ extern "C" s32 menuCB_PokemonEntry(_MENUCBWORK *work)
     _menuCBBattleStartWork.soundID = 0x5DB;
     soundOpenPlay(0x5DB, 0, 0xFF);
     _menuCBPokemonEntryWorkInit();
-    gba_SIProbe_ErrorCntClear(-1);
+    gba_SIProbe_ErrorCntClear(GBA_CHANNEL_ALL);
     _CB.mEntry.mAbortRequest = -1;
     _CB.mEntry.mEntryState = ENTRY_STATE_SELECT;
     _CB.mVersus.selectResult = 0;

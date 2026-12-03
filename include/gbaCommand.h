@@ -16,11 +16,19 @@ enum {
     GBA_KEY_COMMAND_IDLE = 3,     // sends the idle word and reads its answer.
 };
 
+enum GBAChannel {
+    GBA_CHANNEL_ALL = -1,
+    GBA_CHANNEL_0,
+    GBA_CHANNEL_1,
+    GBA_CHANNEL_2,
+    GBA_CHANNEL_3
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-void gba_SIProbe_ErrorCntClear(s32 chan);
+void gba_SIProbe_ErrorCntClear(GBAChannel chan);
 u32 gba_SIProbe(long chan);
 void gbaCommandChangePokemonEnd(long channel);
 long gbaCommandChangePokemonIsPrepared(long channel);

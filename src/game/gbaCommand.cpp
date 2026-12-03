@@ -138,11 +138,11 @@ extern u32 gbaProbeGateCnt[4];
 static u32 _swap32(u32 value);
 static u16 _swap16(u16 value);
 
-// Clear the selected channel's probe error counter, or all counters for chan -1.
-void gba_SIProbe_ErrorCntClear(s32 chan)
+void gba_SIProbe_ErrorCntClear(GBAChannel chan)
 {
-    if (chan == -1) {
-        gba_SIProbe_ErrorCnt[0] = gba_SIProbe_ErrorCnt[1] = gba_SIProbe_ErrorCnt[2] = gba_SIProbe_ErrorCnt[3] = 0;
+    if (chan == GBA_CHANNEL_ALL) {
+        gba_SIProbe_ErrorCnt[GBA_CHANNEL_0] = gba_SIProbe_ErrorCnt[GBA_CHANNEL_1] =
+            gba_SIProbe_ErrorCnt[GBA_CHANNEL_2] = gba_SIProbe_ErrorCnt[GBA_CHANNEL_3] = 0;
     } else {
         gba_SIProbe_ErrorCnt[chan] = 0;
     }
@@ -547,7 +547,7 @@ extern "C" long gbaCommandRequestAction(u32 chan, void *target, u32 slot, long f
         PKJB_BattleRequest(channelIndex, (const u8 *)&packet.header,
             sizeof(GbaBattleRequestHeader) + pokemonNum * sizeof(GbaBattleRequestEntry)
                 + count * sizeof(GbaBattleSummary));
-        gba_SIProbe_ErrorCntClear(channelIndex);
+        gba_SIProbe_ErrorCntClear(static_cast<GBAChannel>(channelIndex));
         while (true) {
             if (fightGetFightResultId() == kFightResultCommunicationError) {
                 PKJB_ReturnTitle(channelIndex);
@@ -564,7 +564,7 @@ extern "C" long gbaCommandRequestAction(u32 chan, void *target, u32 slot, long f
                     ret = -1;
                 }
             } else {
-                gba_SIProbe_ErrorCntClear(channelIndex);
+                gba_SIProbe_ErrorCntClear(static_cast<GBAChannel>(channelIndex));
             }
             if (ret > 0) {
                 return ret | GBA_ACTION_BATTLE_RESULT;
@@ -613,7 +613,7 @@ extern "C" long gbaCommandEntryResult(long chan, u32 *result)
             ret = -1;
         }
     } else {
-        gba_SIProbe_ErrorCntClear(channel);
+        gba_SIProbe_ErrorCntClear(static_cast<GBAChannel>(channel));
     }
     if (ret < 0) {
         data = GBA_ENTRY_RESULT_NONE;
