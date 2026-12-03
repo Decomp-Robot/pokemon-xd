@@ -53,7 +53,7 @@ u8 pachiruEffectCreate(PachiruEffect* effect, _GSmodel* model,
     }
     effect->mMaterial = NULL;
     effect->mTexture = NULL;
-    effect->mMaterial = (GSmaterial*)GSpartGetMaterial(part, pachiruMaterialIndex);
+    effect->mMaterial = GSpartGetMaterial(part, pachiruMaterialIndex);
     if (effect->mMaterial != NULL) {
         GStexture* baseTexture = (GStexture*)GSresGetResource(
             pachiruResourceGroup, PACHIRU_BASE_TEXTURE_RESOURCE);
