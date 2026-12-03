@@ -1375,6 +1375,8 @@ extern u16 _tokenMaximum;
 
 u16 GSgfxTokenMark_Sub(void);
 extern "C" void GSgfx_GCReset(void);
+extern "C" void GSgfx_GCFirstInit(void);
+extern "C" void GSgfx_GCInitState(void);
 extern "C" void GSgfxRelocToScratch(void);
 extern "C" void GSgfx_GCWriteIndTexMtx(GXIndTexMtxID id, f32 (*matrix)[3], signed char scaleExponent);
 extern "C" void GSgfx_GCInvalidateState(void);
@@ -1562,6 +1564,10 @@ void GSgfxVFSetElement(GSgfxVF *vf, s32 attribute, u32 componentCount, u32 compo
 void GSgfxVFSetArray(GSgfxVF *vf, s32 attribute, u32 inputType, void *arrayBase, u32 byteStride, s32 arrayBytes);
 }
 void GSgfxShutdown(void);
+void GSgfxHaltInit(void);
+void GSgfxVFInit(void);
+void GSgfxLayerInit(void);
+void GSgfxResetInit(void);
 void GSgfxGPUProcessBlock(GSgfx_GCFifoObj *fifo, void *start, void *end);
 void GSgfxGPUInitFifoBase(GSgfx_GCFifoObj *fifo, void *base, u32 size);
 void GSgfxGPUSetBreakpointCallback(void (*callback)(void));

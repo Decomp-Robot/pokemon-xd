@@ -49,6 +49,9 @@ void GSgfxVideoSetClearColor(const GScolor *color);
 f32 *GSgfxVideoGetViewport(void);
 #ifdef __cplusplus
 }
+void GSgfxVideoInit(u8 xfbCount, u16 efbHeight, GSgfxVideoMode mode);
+void GSgfxVideoSecondInit(void);
+void GSgfxVideoShutdown(void);
 GXRenderModeObj *GSgfxVideoGetRenderMode(void);
 void GSgfxVideoResetViewport(bool enable);
 void GSgfxVideoSetupNextFrame(void);

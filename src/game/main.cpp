@@ -6,29 +6,17 @@
 #include <GSmem.h>
 #include <GSlog.h>
 #include <GSdvd.h>
+#include <GSgfxInit.h>
+#include <pokecolo.h>
 #include <sysvars.h>
 
-struct _GSgfxInitParms {
-    u8 displayEnabled;
-    u8 pad_01[3];
-    u8 field_04;
-    u8 pad_05;
-    u16 field_06;
-    s32 region;
-    u32 field_0C;
-    u32 field_10;
-    u32 field_14;
-};
-
 extern "C" {
-void pokecoloInitRomVersion(void);
 void sysvarsReadSettings(int *, char ***);
 void *GSmemInit(void *, void *, s32);
 u32 GSfsysCreateLocalHeap(void);
 u32 GSfsysCreateCacheHeap(void);
 u32 floorCreateLocalHeap(void);
 void GSmemInitSysdolAllocator(void);
-s32 pokecoloGetCountryCode(void);
 void sysvarsShowDebug(void);
 s32 gameRuntimeMain(s32, char **);
 extern StartupSettings startupSettings;
@@ -39,7 +27,6 @@ u8 aiStackMem[0x4000];
 
 /* ARAM allocation stack indices ARInit manages. */
 u32 aramMemArray[2];
-void GSgfxInit(_GSgfxInitParms *);
 
 int main(int argc, char **argv)
 {
@@ -74,21 +61,21 @@ int main(int argc, char **argv)
     GSmemInitSysdolAllocator();
 
     _GSgfxInitParms init;
-    init.displayEnabled = startupSettings.errorTrap != 0;
-    init.field_0C = 0x50000;
-    init.field_10 = 0x50000;
-    init.field_14 = 16;
+    init.enableErrorTrap = startupSettings.errorTrap != 0;
+    init.pass0FifoSize = 320 * 1024;
+    init.pass1FifoSize = 320 * 1024;
+    init.matrixStackCapacity = 16;
     switch (pokecoloGetCountryCode()) {
-    case 0:
-    case 1:
-        init.region = 0;
+    case POKECOLO_COUNTRY_CODE_JAPAN:
+    case POKECOLO_COUNTRY_CODE_USA:
+        init.video.mode = GSGFX_VIDEO_MODE_NTSC;
         break;
-    case 2:
-        init.region = 1;
+    case POKECOLO_COUNTRY_CODE_EUROPE:
+        init.video.mode = GSGFX_VIDEO_MODE_PAL;
         break;
     }
-    init.field_04 = 2;
-    init.field_06 = 0x1E0;
+    init.video.xfbCount = 2;
+    init.video.efbHeight = 480;
     GSgfxInit(&init);
 
     if (startupSettings.debugSysvars == 1) {

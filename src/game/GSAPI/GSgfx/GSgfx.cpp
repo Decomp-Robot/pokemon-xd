@@ -1,42 +1,24 @@
 #include <GSgfx.h>
+#include <GSgfxInit.h>
 #include <GSgfxVideo.h>
 #include <GSlog.h>
 #include <GSmathInit.h>
 #include <GSscratch.h>
+#include <hsd/initialize.h>
 #include <string.h>
 
-extern "C" void GSgfxRelocToScratch(void);
-extern "C" void GSgfx_GCFirstInit(void);
-extern "C" void GSgfx_GCInitState(void);
-extern "C" void HSD_Init(void);
-
-void GSgfxVideoShutdown(void);
-void GSgfxVideoInit(u8 xfbCount, u16 efbHeight, GSgfxVideoMode mode);
-void GSgfxVideoSecondInit(void);
-void GSgfxHaltInit(void);
-void GSgfxVFInit(void);
-void GSgfxLayerInit(void);
-void GSgfxResetInit(void);
 void _gfxScratchNotify(GSscratchNotify notify, void* ptr, u8);
 
-struct _GSgfxInitParms {
-    u8 displayEnabled;
-    u8 pad_01[3];
-    u8 field_04;
-    u8 pad_05;
-    u16 field_06;
-    s32 region;
-    u32 field_0C;
-    u32 field_10;
-    u32 field_14;
-};
+static const u8 GSGFX_SCRATCH_BLOCK_COUNT = 12;
+static const u8 GSGFX_PERFBAR_FRAME_COUNT = 4;
 
 GSgfxState _gfxMemoryState;
 GSgfxState *gsgfxState;
 
 void GSgfxRelocToScratch(void)
 {
-    GSgfxState* scratch = static_cast<GSgfxState*>(GSscratchAlloc(12, _gfxScratchNotify));
+    GSgfxState* scratch =
+        static_cast<GSgfxState*>(GSscratchAlloc(GSGFX_SCRATCH_BLOCK_COUNT, _gfxScratchNotify));
     memcpy(scratch, gsgfxState, sizeof(GSgfxState));
     gsgfxState = scratch;
 }
@@ -54,11 +36,11 @@ void GSgfxInit(_GSgfxInitParms* parms)
 
     GSgfx_GCFirstInit();
     GSgfx_GCInitState();
-    GSgfxVideoInit(parms->field_04, parms->field_06, static_cast<GSgfxVideoMode>(parms->region));
+    GSgfxVideoInit(parms->video.xfbCount, parms->video.efbHeight, parms->video.mode);
     GSgfxGPUInit();
     GSgfxVideoSecondInit();
 
-    if (parms->displayEnabled == 1) {
+    if (parms->enableErrorTrap == 1) {
         GSgfxHaltInit();
     }
 
@@ -67,13 +49,13 @@ void GSgfxInit(_GSgfxInitParms* parms)
     GSgfxVFInit();
     GSgfxLayerInit();
     GSgfxTokenInit();
-    GSgfxPerfbarInit(4);
+    GSgfxPerfbarInit(GSGFX_PERFBAR_FRAME_COUNT);
     GSgfxBackFBInit();
     GSgfxResetInit();
     HSD_Init();
 
-    new GSgfxLayer(GSGFX_LAYER_DEFAULT, "main", parms->field_0C, parms->field_10,
-                   parms->field_14, GS_GFX_LAYER_NORMAL);
+    new GSgfxLayer(GSGFX_LAYER_DEFAULT, "main", parms->pass0FifoSize, parms->pass1FifoSize,
+                   parms->matrixStackCapacity, GS_GFX_LAYER_NORMAL);
 
     GSgfxRenderSetupFirstFrame();
     GSlogWrite("GSgfx: Init OK, state located at %08Xh (size=%d)\n",
