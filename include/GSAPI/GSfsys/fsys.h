@@ -79,6 +79,44 @@ struct FsysArq {
     u32 length;
 };
 
+/*! How the file is read.  Streaming files go through the ARAM cache with
+ *  high ARQ priority and own their caches at teardown; other files may still
+ *  read through cached data.  A pre-read fills the cache ahead of use and
+ *  releases it unless the caller asks to keep it. */
+typedef enum FsysFileMode {
+    FSYS_FILE_TYPE_NORMAL = 1,
+    FSYS_FILE_TYPE_PREREAD,
+    FSYS_FILE_TYPE_SEEK,
+    FSYS_FILE_TYPE_STREAM
+} FsysFileMode;
+
+/*! Task states of an open file. */
+typedef enum FsysFileTask {
+    FSYS_TASK_NONE,
+    FSYS_TASK_READY_WAIT,
+    FSYS_TASK_READY,
+    FSYS_TASK_HEADERSIZE_READ,
+    FSYS_TASK_HEADERSIZE_READ_WAIT,
+    FSYS_TASK_START,
+    FSYS_TASK_READ,
+    FSYS_TASK_PREREAD,
+    FSYS_TASK_SEEK,
+    FSYS_TASK_STREAMING,
+    FSYS_TASK_READ_COMPLETE,
+    FSYS_TASK_COMPLETE,
+    FSYS_TASK_COMPLETE_WAIT,
+    FSYS_TASK_ERROR = -1000,
+    FSYS_TASK_ERROR_WAIT,
+    FSYS_TASK_ERROR_FILEOPEN,
+    FSYS_TASK_ERROR_FILECLOSE,
+    FSYS_TASK_ERROR_READ,
+    FSYS_TASK_ERROR_PREREAD,
+    FSYS_TASK_ERROR_SEEK
+} FsysFileTask;
+
+/*! No pending task state is waiting to replace the active state. */
+static const s32 FSYS_PENDING_STATE_NONE = 0xFFFF;
+
 /*! An open file.  A file belongs to a group, and that group together with the
  *  cache index below keys the ARAM cache its reads go through.  The table is
  *  an array of 64-byte slots. */
@@ -87,10 +125,10 @@ struct FsysFile {
     u32 cacheIndex; /* index the reads of the file look their cache up with */
     u32 resourceId; /* resource being opened or read */
     GSdvdFile* dvdHandle; /* disc file while the file is open */
-    s32 fileMode; /* FSYS_FILE_TYPE_STREAM streams through the ARAM cache,
-                     FSYS_FILE_TYPE_NORMAL takes the plain handling */
-    s32 fileState; /* task state the scheduler runs */
-    s32 pendingState; /* staged state copied into fileState */
+    FsysFileMode fileMode; /* FSYS_FILE_TYPE_STREAM streams through the ARAM cache,
+                              FSYS_FILE_TYPE_NORMAL takes the plain handling */
+    FsysFileTask fileState; /* task state the scheduler runs */
+    FsysFileTask pendingState; /* staged state copied into fileState */
     FsysGroup* dvdEntry; /* group entry the length is read from */
     FsysHeader* header; /* resource table */
     u32 selectedIndex; /* table index the current request was filed with */
@@ -185,7 +223,7 @@ struct FsysResHeader {
     FsysBlock* spareBlockList; /* staging blocks queued behind the list above */
     GSdvdFile* dvdHandle;
     FsysResTask taskStatus;          /* task the file system is carrying out for the resource */
-    s32 requestedTaskStatus;         /* task a caller has asked for; 0xFFFF while none is pending */
+    FsysResTask requestedTaskStatus; /* task a caller has asked for; 0xFFFF while none is pending */
     u32 readRemain;
     u32 blockByteOffset; /* byte offset advanced by each cache block */
     u32 readBlockFlags;
@@ -274,15 +312,6 @@ struct FsysBGWork {
         }                            \
     } while (0)
 
-/* How the file is read.  Streaming files go through the ARAM cache with
- * high ARQ priority and own their caches at teardown; other files may still
- * read through cached data.  A pre-read fills the cache ahead of use and
- * releases it unless the caller asks to keep it. */
-#define FSYS_FILE_TYPE_NORMAL 1
-#define FSYS_FILE_TYPE_PREREAD 2
-#define FSYS_FILE_TYPE_SEEK 3
-#define FSYS_FILE_TYPE_STREAM 4
-
 /*! Set when data is read out of the cache into main memory. */
 #define FSYS_RES_STATUS_CACHED 0x8000000
 
@@ -317,31 +346,6 @@ struct FsysBGWork {
 /*! Set in a resource header when the resource does not loop.  Stream reads
  *  that reach the loop end with this bit set stop instead of wrapping. */
 #define FSYS_RES_STATUS_NO_LOOP 0x800
-
-/*! Task states of an open file. */
-#define FSYS_TASK_NONE 0
-#define FSYS_TASK_READY_WAIT 1
-#define FSYS_TASK_READY 2
-#define FSYS_TASK_HEADERSIZE_READ 3
-#define FSYS_TASK_HEADERSIZE_READ_WAIT 4
-#define FSYS_TASK_START 5
-#define FSYS_TASK_READ 6
-#define FSYS_TASK_PREREAD 7
-#define FSYS_TASK_SEEK 8
-#define FSYS_TASK_STREAMING 9
-#define FSYS_TASK_READ_COMPLETE 10
-#define FSYS_TASK_COMPLETE 11
-#define FSYS_TASK_COMPLETE_WAIT 12
-#define FSYS_TASK_ERROR (-1000)
-#define FSYS_TASK_ERROR_WAIT (-999)
-#define FSYS_TASK_ERROR_FILEOPEN (-998)
-#define FSYS_TASK_ERROR_FILECLOSE (-997)
-#define FSYS_TASK_ERROR_READ (-996)
-#define FSYS_TASK_ERROR_PREREAD (-995)
-#define FSYS_TASK_ERROR_SEEK (-994)
-
-/*! No pending task state is waiting to replace the active state. */
-#define FSYS_PENDING_STATE_NONE 65535
 
 /*! ARAM the file system keeps for itself. */
 #define FSYS_CACHE_RESERVE 0xA00000
@@ -550,9 +554,9 @@ void* _fsysAlloc(u32 size);
 /* Work-pool and expand-engine routines the TOC catalog callbacks drive. */
 FsysGroup* _fsysGetGROUP(unsigned int groupID);
 FsysFile* _fsysInfo2Work(GSdvdFile* file);
-void _fsysWorkSetTaskStatus(FsysFile* file, s32 status);
+void _fsysWorkSetTaskStatus(FsysFile* file, FsysFileTask status);
 void _fsysResHeaderSetTaskStatus(FsysResHeader* header, FsysResTask status);
-s32 _fsysGetActiveTask(s32 fileMode);
+s32 _fsysGetActiveTask(FsysFileMode fileMode);
 FsysFile* _fsysGetNewWork(void);
 FsysFile* _fsysGetNewWork_Sub(s32 ignoreDone);
 FsysFile* _fsysGetWork(unsigned int groupID, u8 busyOnly);
