@@ -4928,7 +4928,7 @@ completed = true
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/initialize.c"
-completed = false
+completed = true
 extra_cflags = ["-lang=c"]
 
 [[lib.object]]
