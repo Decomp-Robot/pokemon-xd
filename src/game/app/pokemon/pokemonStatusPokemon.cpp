@@ -1,5 +1,6 @@
 #include <Pokemon.h>
 #include <GSmsg.h>
+#include <joutaiData.h>
 #include <pokemonDataBios.h>
 #include <relglobal.h>
 #include <libc/memory.h>
@@ -8,7 +9,6 @@ const u16 POKEMON_POOL_FRIEND_LEVEL_MAX = 255;
 const u16 POKEMON_EFFORT_MAX = 255;
 const int POKEMON_STATUS_RND_MAX = 31;
 const int POKEMON_SEIKAKU_COUNT = 25;
-const int POKEMON_NAME_LENGTH = 11;
 
 const long POKEMON_DARK_POINT_MAX = 6553500;
 const unsigned long POKEMON_RARE_PARAM_LIMIT = 8;
@@ -639,7 +639,7 @@ void Pokemon::setItemDataId(u16 id)
     mItemDataId = id;
 }
 
-void Pokemon::setExp(unsigned long exp)
+void Pokemon::setExp(u32 exp)
 {
     mExp = exp;
 }
@@ -647,14 +647,14 @@ void Pokemon::setExp(unsigned long exp)
 void Pokemon::setNicknameOrgPtr(u16 *name)
 {
     if (name != 0) {
-        GScharLenCpy(mOriginalNickname, name, POKEMON_NAME_LENGTH);
+        GScharLenCpy(mOriginalNickname, name, POKEMON_NAME_CAPACITY);
     }
 }
 
 void Pokemon::setNicknamePtr(u16 *name)
 {
     if (name != 0) {
-        GScharLenCpy(mNickname, name, POKEMON_NAME_LENGTH);
+        GScharLenCpy(mNickname, name, POKEMON_NAME_CAPACITY);
         setNicknameOrgPtr(name);
     }
 }
@@ -662,7 +662,7 @@ void Pokemon::setNicknamePtr(u16 *name)
 void Pokemon::setCatchTrainerNamePtr(u16 *name)
 {
     if (name != 0) {
-        GScharLenCpy(mTrainerName, name, POKEMON_NAME_LENGTH);
+        GScharLenCpy(mTrainerName, name, POKEMON_NAME_CAPACITY);
     }
 }
 
@@ -858,7 +858,7 @@ u8 Pokemon::getSeikaku() const
 
 void Pokemon::initCondition()
 {
-    mCondition = 0;
+    mCondition = JOUTAI_NONE;
     mConditionCount = 0;
     mConditionTurn = 0;
     mConditionTurnNow = 0;

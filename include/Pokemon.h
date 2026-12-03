@@ -85,6 +85,8 @@ enum PokemonLimit {
     POKEMON_PP_UP_LIMIT = 3
 };
 
+#define POKEMON_NAME_CAPACITY 11
+
 struct FightPokemon;
 struct Pokemon {
     u16 mPokemonDataId; // 0x00: species data ID.
@@ -119,12 +121,12 @@ struct Pokemon {
     u32 mConditionAmari; // 0x2C: spare status-condition bits kept for GBA link conversion.
     u32 mEventGetFlag; // 0x30: event acquisition flag.
     GamedataAttest mAttest; // 0x34: origin/version attestation.
-    u16 mTrainerName[11]; // 0x38: trainer name copy buffer.
-    u16 mNickname[11]; // 0x4E: nickname copy buffer.
-    u16 mOriginalNickname[11]; // 0x64: original nickname copy buffer.
+    u16 mTrainerName[POKEMON_NAME_CAPACITY];
+    u16 mNickname[POKEMON_NAME_CAPACITY];
+    u16 mOriginalNickname[POKEMON_NAME_CAPACITY];
     u8 _7A[2];
     PokemonRibbon mRibbonData;
-    PokemonWaza mWaza[4]; // 0x80: four move records.
+    PokemonWaza mWaza[POKEMON_WAZA_COUNT];
     u16 mHpStat; // 0x90
     u16 mAttackStat; // 0x92
     u16 mDefenseStat; // 0x94
@@ -169,7 +171,7 @@ struct Pokemon {
     void setPhyDefRnd(u16 value);
     void setPhyAtkRnd(u16 value);
     void setMaxHpRnd(u16 value);
-    void setExp(unsigned long exp);
+    void setExp(u32 exp);
     void setMaxHpEffort(u16 value);
     void setPhyAtkEffort(u16 value);
     void setPhyDefEffort(u16 value);
