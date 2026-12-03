@@ -202,7 +202,7 @@ struct GSgfxState {
     GSgfxLayer *activeLayer;
     void *pendingXFB;
     GSgfxRenderPhase renderPhase;
-    GSgfxRenderFifoEntry *renderFifoCursor;
+    volatile GSgfxRenderFifoEntry *renderFifoCursor;
     GSgfx_GCFifoObj *blockFifo;
     GSgfx_GCFifoObj *blockGpuFifo;
     void *blockStart;

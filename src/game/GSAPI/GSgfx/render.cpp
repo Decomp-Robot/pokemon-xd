@@ -5,14 +5,13 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 
-enum {
-    RENDER_FIFO_LIST_MAX = 64,
-    RENDER_XFB_COMMAND_SIZE = 96,
-    RENDER_XFB_FIFO_SIZE = 65536,
-    RENDER_PREPARE_FRAME_COLOR = 0x00808080,
-    RENDER_WAIT_COLOR = 0xFFFF00
-};
-#define RENDER_XFB_COPY_PENDING ((void *)0xFEFEFEFE)
+const int RENDER_FIFO_LIST_MAX = 64;
+const int RENDER_XFB_COMMAND_SIZE = 96;
+const u32 RENDER_XFB_FIFO_SIZE = 64 * 1024;
+const u32 RENDER_PREPARE_FRAME_COLOR = (128u << 16) | (128u << 8) | 128u;
+const u32 RENDER_WAIT_COLOR = (255u << 16) | (255u << 8) | 0u;
+const u32 RENDER_WAIT_TIMEOUT_SECONDS = 3;
+void *const RENDER_XFB_COPY_PENDING = (void *)0xFEFEFEFE;
 
 u8 _renderXFBCommandBuf[RENDER_XFB_COMMAND_SIZE] ATTRIBUTE_ALIGN(32);
 GSgfx_GCFifoObj _renderXFBCommandFifo;
@@ -29,69 +28,223 @@ void _renderBreakpointCallback(void);
 void _renderXFBCopyCallback(void *xfb);
 void _renderDrawDoneCallback(void);
 
-void _renderDrawDoneCallback(void)
+static inline void abortFrame(void)
 {
-    if (GSgfxVideoGetXFBCount() != 1) {
-        _renderLastXFBPtr = gsgfxState->pendingXFB;
-        GSgfxVideoSetXFBReady(_renderLastXFBPtr);
-        gsgfxState->pendingXFB = 0;
+    gsgfx_layer_surface_active = 0;
+    GSgfxVideoSetOneShotPostCallback(0);
+    GXAbortFrame();
+    GSgfxTokenAbortFrame();
+    if (gsgfxState->pendingXFB != 0 && gsgfxState->pendingXFB != RENDER_XFB_COPY_PENDING)
+        GSgfxVideoSetXFBReady(gsgfxState->pendingXFB);
+    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
+    gsgfxState->pendingXFB = 0;
+    GSgfxLayerInvalidateAll();
+    _renderResetGX();
+}
+
+static inline void beginDrawWait(GSgfxRenderWaitData *data)
+{
+    data->savedPerfColor = GSgfxPerfbarCPUEntry(RENDER_WAIT_COLOR);
+    data->startVsync = GSgfxVideoGetVsyncCount();
+}
+
+static inline void pollDrawWait(GSgfxRenderWaitData *data)
+{
+    OSYieldThread();
+    if (GSgfxGPUIsIdle() != true) {
+        u32 now = GSgfxVideoGetVsyncCount();
+        u32 timeout = GSgfxVideoGetVsyncRate() * RENDER_WAIT_TIMEOUT_SECONDS;
+        s32 elapsed = now - data->startVsync;
+        if (elapsed < 0)
+            data->startVsync = now;
+        else if (elapsed > timeout)
+            abortFrame();
     }
 }
 
-void _renderXFBCopyCallback(void *xfb)
+static inline void endDrawWait(GSgfxRenderWaitData *data)
 {
-    gsgfxState->pendingXFB = xfb;
-    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_XFB_COPY;
-    GSgfxVideoBuildEFB2XFBCopy(_renderXFBCommandBuf, gsgfxState->pendingXFB);
-    if (!GSgfxTokenCleared(_renderXFBCopyToken)) {
-        u32 startVsync = GSgfxVideoGetVsyncCount();
-        while (!GSgfxTokenCleared(_renderXFBCopyToken)) {}
-    }
-    GSgfxGPUProcessBlock(&_renderXFBCommandFifo, _renderXFBCommandBuf,
-                        _renderXFBCommandBuf + RENDER_XFB_COMMAND_SIZE);
+    GSgfxPerfbarCPUEntry(data->savedPerfColor);
 }
 
-void _renderBreakpointCallback(void)
+static inline void waitForDrawComplete(void)
 {
-    BOOL interrupts;
-    GSgfxRenderFifoEntry *entry;
-    switch (gsgfxState->renderPhase) {
-    case GSGFX_RENDER_PHASE_BLOCKS: {
-        entry = gsgfxState->renderFifoCursor;
-        if (entry->completionCallback != 0) {
-            interrupts = OSEnableInterrupts();
-            entry->completionCallback(entry->callbackArgument);
-            OSRestoreInterrupts(interrupts);
+    GSgfxRenderWaitData wait;
+    beginDrawWait(&wait);
+    while (gsgfxState->pendingXFB) {
+        pollDrawWait(&wait);
+    }
+    endDrawWait(&wait);
+}
+
+static inline void prepareNextFrame(void)
+{
+    GXFifoObj *fifo;
+    void *readPtr;
+    if (gsgfx_gpu_mode == GSGFX_GPU_MODE_BUFFERED) {
+        GSgfxLayerPrepareNextFrame();
+        GSgfxLayerUpdateActiveFifoStats();
+        fifo = (GXFifoObj *)GSgfxGPUGetImmediateFifo();
+        GXSetCPUFifo(fifo);
+        GXGetFifoPtrs(fifo, &readPtr, &_renderPrepareFrameStart);
+    }
+    GSgfxVideoSetupNextFrame();
+    if (gsgfx_gpu_mode == GSGFX_GPU_MODE_BUFFERED) {
+        GXSaveCPUFifo(fifo);
+        GXGetFifoPtrs(fifo, &readPtr, &_renderPrepareFrameEnd);
+        GXSetCPUFifo((GXFifoObj *)&gsgfx_layer_activeFifo->fifo);
+    }
+    GSgfxTokenMarkFrame();
+}
+
+void GSgfxRender(void)
+{
+    f32 delta = GSgfxVideoGetLastRenderTime();
+    GSgfxRenderModuleDoPreUpdate(delta);
+
+    switch (gsgfx_gpu_mode) {
+    case GSGFX_GPU_MODE_IMMEDIATE: {
+        GSgfxTokenMark_Sub();
+        GSgfxPerfbarCPUEnd();
+        GSgfxPerfbarGPUEnd();
+        GSgfxPerfbarRender(gsgfxState->activeLayer);
+        if (GSgfxVideoGetXFBCount() > 1)
+            waitForDrawComplete();
+        GSgfxResetUpdate();
+        GSgfxSSUpdate();
+        GSgfxCaptureUpdate(_renderLastXFBPtr);
+        void *xfb = GSgfxVideoCopyEFBToXFB();
+        if (GSgfxVideoGetXFBCount() > 1) {
+            gsgfxState->pendingXFB = xfb;
+            GXSetDrawDone();
         }
-        gsgfxState->renderFifoCursor++;
-        GSgfxRenderFifoEntry *nextEntry = gsgfxState->renderFifoCursor;
-        if (nextEntry->fifo != 0) {
-            GSgfxPerfbarGPUEntry(nextEntry->color);
-            GSgfxGPUProcessBlock(nextEntry->fifo, nextEntry->start, nextEntry->end);
-        } else {
-            GSgfxPerfbarGPUEnd();
-            void *xfb = GSgfxVideoFindFreeXFB(false);
-            if (xfb == 0) GSgfxVideoSetOneShotPostCallback(_renderXFBCopyCallback);
-            else _renderXFBCopyCallback(xfb);
-        }
+        GSgfxPerfbarCPUStart();
+        GSgfxPerfbarGPUStart();
+        GSgfxLayerInvalidateAll();
         break;
     }
-    case GSGFX_RENDER_PHASE_XFB_COPY:
-        _renderLastXFBPtr = gsgfxState->pendingXFB;
-        GSgfxVideoSetXFBReady(_renderLastXFBPtr);
-        gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
-        gsgfxState->pendingXFB = 0;
+    case GSGFX_GPU_MODE_BUFFERED: {
+        GSgfxLayer *layer = GSgfxLayerPrerender();
+        GSgfxCaptureRenderFrameNumber(layer);
+        GSgfxBackFBDoFrame(layer);
+        GSgfxPerfbarCPUEnd();
+        GSgfxPerfbarRender(layer);
+        GSgfxLayerRenderStats(layer);
+        if (GSgfxVideoGetXFBCount() > 1)
+            waitForDrawComplete();
+        _renderXFBCopyToken = GSgfxTokenMark_Sub();
+        GSgfxResetUpdate();
+        GSgfxSSUpdate();
+        GSgfxCaptureUpdate(_renderLastXFBPtr);
+        gsgfxState->pendingXFB = RENDER_XFB_COPY_PENDING;
+        _renderFifoList[0].fifo = GSgfxGPUGetImmediateFifo();
+        _renderFifoList[0].start = _renderPrepareFrameStart;
+        _renderFifoList[0].end = _renderPrepareFrameEnd;
+        _renderFifoList[0].color = RENDER_PREPARE_FRAME_COLOR;
+        _renderFifoList[1].fifo = 0;
+        gsgfxState->renderFifoCursor = &_renderFifoList[1];
+        GSgfxLayerBuildRenderList();
+        GSgfxPerfbarGPUStart();
+        gsgfxState->renderFifoCursor = _renderFifoList;
+        volatile GSgfxRenderFifoEntry *entry = gsgfxState->renderFifoCursor;
+        GSgfxPerfbarGPUEntry(entry->color);
+        GSgfxGPUProcessBlock(entry->fifo, entry->start, entry->end);
+        GSgfxPerfbarCPUStart();
         break;
     }
+    }
+
+    prepareNextFrame();
+
+    if (_renderPauseCount)
+        delta = 0.0f;
+    GSgfxRenderModuleDoPostUpdate(delta);
+}
+
+bool GSgfxRenderIsPaused(void)
+{
+    return _renderPauseCount != 0;
+}
+
+void GSgfxRenderUnpause(void)
+{
+    if (_renderPauseCount != 0)
+        _renderPauseCount--;
+}
+
+void GSgfxRenderPause(void)
+{
+    _renderPauseCount++;
+}
+
+void GSgfxRenderSetupFirstFrame(void)
+{
+    prepareNextFrame();
+}
+
+void GSgfxRenderAddToFifoList(GSgfx_GCFifoObj *fifo, void *start, void *end,
+                            u32 color, void (*callback)(void *), void *argument)
+{
+    if (start == end)
+        return;
+
+    fifo->blockComplete = 0;
+    gsgfxState->renderFifoCursor->fifo = fifo;
+    gsgfxState->renderFifoCursor->start = start;
+    gsgfxState->renderFifoCursor->end = end;
+    gsgfxState->renderFifoCursor->color = color;
+    gsgfxState->renderFifoCursor->completionCallback = callback;
+    gsgfxState->renderFifoCursor->callbackArgument = argument;
+    gsgfxState->renderFifoCursor++;
+    gsgfxState->renderFifoCursor->fifo = 0;
+}
+
+void GSgfxRenderWaitForDrawComplete(void)
+{
+    waitForDrawComplete();
+}
+
+void GSgfxRenderWaitExit(GSgfxRenderWaitData *data)
+{
+    endDrawWait(data);
+}
+
+void GSgfxRenderWaitTick(GSgfxRenderWaitData *data)
+{
+    pollDrawWait(data);
+}
+
+void GSgfxRenderWaitInit(GSgfxRenderWaitData *data)
+{
+    beginDrawWait(data);
+}
+
+void GSgfxRenderAbortFrame(void)
+{
+    abortFrame();
+}
+
+void GSgfxRenderInit(void)
+{
+    gsgfxState->pendingXFB = 0;
+    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
+    GSgfxGPUInitFifoBase(&_renderXFBCommandFifo, _renderXFBCommandBuf, RENDER_XFB_FIFO_SIZE);
+    GXInitFifoPtrs((GXFifoObj *)&_renderXFBCommandFifo, _renderXFBCommandBuf, _renderXFBCommandBuf);
+    GSgfxGPUSetDrawDoneCallback(_renderDrawDoneCallback);
+    GSgfxGPUSetBreakpointCallback(_renderBreakpointCallback);
+    GXLoadPosMtxImm(mtxIdent[0].m, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GSgfx_GCReset();
+    GSgfxRenderModuleInit();
 }
 
 void _renderResetGX(void)
 {
-    Mtx identity_mtx;
+    Mtx identity;
     GXColor black = {0, 0, 0, 0};
     int stage;
 
-    PSMTXIdentity(identity_mtx);
+    PSMTXIdentity(identity);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX2, GX_IDENTITY);
@@ -114,11 +267,11 @@ void _renderResetGX(void)
     GXEnableTexOffsets(GX_TEXCOORD5, 0, 0);
     GXEnableTexOffsets(GX_TEXCOORD6, 0, 0);
     GXEnableTexOffsets(GX_TEXCOORD7, 0, 0);
-    GXLoadPosMtxImm(identity_mtx, GX_PNMTX0);
-    GXLoadNrmMtxImm(identity_mtx, GX_PNMTX0);
+    GXLoadPosMtxImm(identity, GX_PNMTX0);
+    GXLoadNrmMtxImm(identity, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXLoadTexMtxImm(identity_mtx, GX_IDENTITY, GX_MTX3x4);
-    GXLoadTexMtxImm(identity_mtx, GX_PTIDENTITY, GX_MTX3x4);
+    GXLoadTexMtxImm(identity, GX_IDENTITY, GX_MTX3x4);
+    GXLoadTexMtxImm(identity, GX_PTIDENTITY, GX_MTX3x4);
     GXSetCoPlanar(GX_DISABLE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetClipMode(GX_CLIP_ENABLE);
@@ -195,176 +348,66 @@ void _renderResetGX(void)
     GXClearGPMetric();
 }
 
-void GSgfxRenderInit(void)
+static inline void beginXFBCopy(void *xfb)
 {
-    gsgfxState->pendingXFB = 0;
-    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
-    GSgfxGPUInitFifoBase(&_renderXFBCommandFifo, _renderXFBCommandBuf, RENDER_XFB_FIFO_SIZE);
-    GXInitFifoPtrs((GXFifoObj *)&_renderXFBCommandFifo, _renderXFBCommandBuf, _renderXFBCommandBuf);
-    GSgfxGPUSetDrawDoneCallback(_renderDrawDoneCallback);
-    GSgfxGPUSetBreakpointCallback(_renderBreakpointCallback);
-    GXLoadPosMtxImm(mtxIdent[0].m, GX_PNMTX0);
-    GXSetCurrentMtx(GX_PNMTX0);
-    GSgfx_GCReset();
-    GSgfxRenderModuleInit();
-}
-
-void GSgfxRenderAbortFrame(void)
-{
-    gsgfx_layer_surface_active = 0;
-    GSgfxVideoSetOneShotPostCallback(0);
-    GXAbortFrame();
-    GSgfxTokenAbortFrame();
-    if (gsgfxState->pendingXFB != 0 && gsgfxState->pendingXFB != RENDER_XFB_COPY_PENDING)
-        GSgfxVideoSetXFBReady(gsgfxState->pendingXFB);
-    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
-    gsgfxState->pendingXFB = 0;
-    GSgfxLayerInvalidateAll();
-    _renderResetGX();
-}
-
-void GSgfxRenderWaitInit(GSgfxRenderWaitData *data)
-{
-    data->savedPerfColor = GSgfxPerfbarCPUEntry(RENDER_WAIT_COLOR);
-    data->startVsync = GSgfxVideoGetVsyncCount();
-}
-
-void GSgfxRenderWaitTick(GSgfxRenderWaitData *data)
-{
-    OSYieldThread();
-    if (GSgfxGPUIsIdle() != true) {
-        u32 now = GSgfxVideoGetVsyncCount();
-        u32 timeout = GSgfxVideoGetVsyncRate() * 3;
-        s32 elapsed = now - data->startVsync;
-        if (elapsed < 0) data->startVsync = now;
-        else if (elapsed > timeout) GSgfxRenderAbortFrame();
-    }
-}
-
-void GSgfxRenderWaitExit(GSgfxRenderWaitData *data)
-{
-    GSgfxPerfbarCPUEntry(data->savedPerfColor);
-}
-
-void GSgfxRenderWaitForDrawComplete(void)
-{
-    GSgfxRenderWaitData wait;
-    GSgfxRenderWaitInit(&wait);
-    while (gsgfxState->pendingXFB != 0)
-        GSgfxRenderWaitTick(&wait);
-    GSgfxRenderWaitExit(&wait);
-}
-
-void GSgfxRenderAddToFifoList(GSgfx_GCFifoObj *fifo, void *start, void *end,
-                            u32 color, void (*callback)(void *), void *argument)
-{
-    if (start == end) return;
-    fifo->blockComplete = 0;
-    gsgfxState->renderFifoCursor->fifo = fifo;
-    gsgfxState->renderFifoCursor->start = start;
-    gsgfxState->renderFifoCursor->end = end;
-    gsgfxState->renderFifoCursor->color = color;
-    gsgfxState->renderFifoCursor->completionCallback = callback;
-    gsgfxState->renderFifoCursor->callbackArgument = argument;
-    gsgfxState->renderFifoCursor++;
-    gsgfxState->renderFifoCursor->fifo = 0;
-}
-
-void GSgfxRenderSetupFirstFrame(void)
-{
-    GSgfx_GCFifoObj *fifo;
-    void *readPtr;
-    if (gsgfx_gpu_mode == GSGFX_GPU_MODE_BUFFERED) {
-        GSgfxLayerPrepareNextFrame();
-        GSgfxLayerUpdateActiveFifoStats();
-        fifo = GSgfxGPUGetImmediateFifo();
-        GXSetCPUFifo((GXFifoObj *)fifo);
-        GXGetFifoPtrs((GXFifoObj *)fifo, &readPtr, &_renderPrepareFrameStart);
-    }
-    GSgfxVideoSetupNextFrame();
-    if (gsgfx_gpu_mode == GSGFX_GPU_MODE_BUFFERED) {
-        GXSaveCPUFifo((GXFifoObj *)fifo);
-        GXGetFifoPtrs((GXFifoObj *)fifo, &readPtr, &_renderPrepareFrameEnd);
-        GXSetCPUFifo((GXFifoObj *)&gsgfx_layer_activeFifo->fifo);
-    }
-    GSgfxTokenMarkFrame();
-}
-
-void GSgfxRenderPause(void)
-{
-    _renderPauseCount++;
-}
-
-void GSgfxRenderUnpause(void)
-{
-    if (_renderPauseCount != 0) _renderPauseCount--;
-}
-
-bool GSgfxRenderIsPaused(void)
-{
-    return _renderPauseCount != 0;
-}
-
-extern "C" void GSgfxRender(void)
-{
-    f32 delta = GSgfxVideoGetLastRenderTime();
-    GSgfxRenderModuleDoPreUpdate(delta);
-
-    switch (gsgfx_gpu_mode) {
-    case GSGFX_GPU_MODE_IMMEDIATE: {
-        GSgfxTokenMark_Sub();
-        GSgfxPerfbarCPUEnd();
-        GSgfxPerfbarGPUEnd();
-        GSgfxPerfbarRender(gsgfxState->activeLayer);
-        if (GSgfxVideoGetXFBCount() > 1)
-            GSgfxRenderWaitForDrawComplete();
-        GSgfxResetUpdate();
-        GSgfxSSUpdate();
-        GSgfxCaptureUpdate(_renderLastXFBPtr);
-        void *xfb = GSgfxVideoCopyEFBToXFB();
-        if (GSgfxVideoGetXFBCount() > 1) {
-            gsgfxState->pendingXFB = xfb;
-            GXSetDrawDone();
+    gsgfxState->pendingXFB = xfb;
+    gsgfxState->renderPhase = GSGFX_RENDER_PHASE_XFB_COPY;
+    GSgfxVideoBuildEFB2XFBCopy(_renderXFBCommandBuf, gsgfxState->pendingXFB);
+    if (!GSgfxTokenCleared(_renderXFBCopyToken)) {
+        GSgfxVideoGetVsyncCount();
+        while (!GSgfxTokenCleared(_renderXFBCopyToken)) {
         }
-        GSgfxPerfbarCPUStart();
-        GSgfxPerfbarGPUStart();
-        GSgfxLayerInvalidateAll();
+    }
+    GSgfxGPUProcessBlock(&_renderXFBCommandFifo, _renderXFBCommandBuf,
+                        _renderXFBCommandBuf + RENDER_XFB_COMMAND_SIZE);
+}
+
+void _renderBreakpointCallback(void)
+{
+    switch (gsgfxState->renderPhase) {
+    case GSGFX_RENDER_PHASE_BLOCKS: {
+        BOOL interrupts;
+        volatile GSgfxRenderFifoEntry *entry = gsgfxState->renderFifoCursor;
+        if (entry->completionCallback != 0) {
+            interrupts = OSEnableInterrupts();
+            void (*callback)(void *) = entry->completionCallback;
+            callback(entry->callbackArgument);
+            OSRestoreInterrupts(interrupts);
+        }
+        gsgfxState->renderFifoCursor++;
+        volatile GSgfxRenderFifoEntry *nextEntry = gsgfxState->renderFifoCursor;
+        if (nextEntry->fifo != 0) {
+            GSgfxPerfbarGPUEntry(nextEntry->color);
+            GSgfxGPUProcessBlock(nextEntry->fifo, nextEntry->start, nextEntry->end);
+        } else {
+            GSgfxPerfbarGPUEnd();
+            void *xfb = GSgfxVideoFindFreeXFB(false);
+            if (xfb == 0)
+                GSgfxVideoSetOneShotPostCallback(_renderXFBCopyCallback);
+            else
+                beginXFBCopy(xfb);
+        }
         break;
     }
-    case GSGFX_GPU_MODE_BUFFERED: {
-        GSgfxLayer *layer = GSgfxLayerPrerender();
-        GSgfxCaptureRenderFrameNumber(layer);
-        GSgfxBackFBDoFrame(layer);
-        GSgfxPerfbarCPUEnd();
-        GSgfxPerfbarRender(layer);
-        GSgfxLayerRenderStats(layer);
-        if (GSgfxVideoGetXFBCount() > 1)
-            GSgfxRenderWaitForDrawComplete();
-        _renderXFBCopyToken = GSgfxTokenMark_Sub();
-        GSgfxResetUpdate();
-        GSgfxSSUpdate();
-        GSgfxCaptureUpdate(_renderLastXFBPtr);
-        gsgfxState->pendingXFB = RENDER_XFB_COPY_PENDING;
-        _renderFifoList[0].fifo = GSgfxGPUGetImmediateFifo();
-        _renderFifoList[0].start = _renderPrepareFrameStart;
-        _renderFifoList[0].end = _renderPrepareFrameEnd;
-        _renderFifoList[0].color = RENDER_PREPARE_FRAME_COLOR;
-        _renderFifoList[1].fifo = 0;
-        gsgfxState->renderFifoCursor = (GSgfxRenderFifoEntry *)&_renderFifoList[1];
-        GSgfxLayerBuildRenderList();
-        GSgfxPerfbarGPUStart();
-        gsgfxState->renderFifoCursor = (GSgfxRenderFifoEntry *)_renderFifoList;
-        GSgfxRenderFifoEntry *entry = gsgfxState->renderFifoCursor;
-        GSgfxPerfbarGPUEntry(entry->color);
-        GSgfxGPUProcessBlock(entry->fifo, entry->start, entry->end);
-        GSgfxPerfbarCPUStart();
+    case GSGFX_RENDER_PHASE_XFB_COPY:
+        _renderLastXFBPtr = gsgfxState->pendingXFB;
+        GSgfxVideoSetXFBReady(_renderLastXFBPtr);
+        gsgfxState->renderPhase = GSGFX_RENDER_PHASE_BLOCKS;
+        gsgfxState->pendingXFB = 0;
         break;
     }
+}
+
+void _renderXFBCopyCallback(void *xfb)
+{
+    beginXFBCopy(xfb);
+}
+
+void _renderDrawDoneCallback(void)
+{
+    if (GSgfxVideoGetXFBCount() != 1) {
+        _renderLastXFBPtr = gsgfxState->pendingXFB;
+        GSgfxVideoSetXFBReady(_renderLastXFBPtr);
+        gsgfxState->pendingXFB = 0;
     }
-
-    GSgfxRenderSetupFirstFrame();
-
-    if (_renderPauseCount)
-        delta = 0.0f;
-    GSgfxRenderModuleDoPostUpdate(delta);
 }

@@ -4780,7 +4780,7 @@ completed = true
 
 [[lib.object]]
 name = "game/GSAPI/GSgfx/render.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/GSAPI/GSgfx/perfbar.cpp"
