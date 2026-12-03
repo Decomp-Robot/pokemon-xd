@@ -100,6 +100,8 @@ enum ModelAnimFlag {
 extern u8 modelLoading;
 extern u8 modelShadowDebugEnabled;
 extern GSgfxLayerID modelShadowLayerID;
+void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
+                          _GSmodel *model);
 void modelShadowRenderDebug(void);
 void modelShadowRender(GSgfxLayer *layer);
 void modelShadowUpdate(void);

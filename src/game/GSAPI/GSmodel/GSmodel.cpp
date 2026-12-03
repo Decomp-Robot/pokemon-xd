@@ -9,13 +9,6 @@
 #include <hsd/jobj.h>
 #include <dolphin/gx/GXEnum.h>
 
-extern "C" void GSmodelDrawModel(_GSmodel *model, GSgfxLayer *layer,
-                                   GSgfxLayerPass pass);
-extern void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
-                                 _GSmodel *model);
-
-enum { kModelRenderPriority = 32 };
-
 void _modelFastRender(void)
 {
     if (modelShadowDebugEnabled == 1) modelShadowRenderDebug();
@@ -40,16 +33,16 @@ static inline void modelLayerViewport(GSgfxLayer *layer, f32 viewportLeft, f32 v
     layer->mRenderState.mProjectionState.mViewportTop = viewportTop;
     layer->mRenderState.mProjectionState.mViewportCentreX = halfWidth;
     layer->mRenderState.mProjectionState.mViewportCentreY = halfHeight;
-    layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-    layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+    for (s32 i = 0; i < 2; ++i) {
+        layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
+        layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+    }
 }
 
 void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
 {
     u32 perfbarEntry;
-    u8 layerID = (u8)layer->mLayerID;
+    u8 layerID = layer->mLayerID;
 
     if (modelLoading == 1) {
         layer->mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_VERTEX_CACHE;
@@ -67,10 +60,10 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         layer->mRenderState.mProjectionState.mScissorTop = 0;
         GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
                              &layer->mRenderState.mProjectionState.mScissorHeight);
-        layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-        layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+        for (s32 i = 0; i < 2; ++i) {
+            layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+            layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+        }
         layer->FlushState();
     } else {
         bool fog;
@@ -84,9 +77,8 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         HSD_InitColorSwapTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
         HSD_InitColorSwapTable(GX_TEV_SWAP2, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
         HSD_InitColorSwapTable(GX_TEV_SWAP3, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-        model = _modelTopPtr;
         fog = layer->mFog != 0;
-        for (; model != 0; model = model->mNext) {
+        for (model = _modelTopPtr; model != 0; model = model->mNext) {
             GSgfxTokenIfClearedReset(&model->mRenderToken);
             if (model->mFlags & MODEL_FLAG_FRAME_VISIBLE) {
                 for (s32 i = 0; i < 8; ++i) {
@@ -108,8 +100,7 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
     GSgfxPerfbarCPUEntry(perfbarEntry);
 }
 
-extern "C" void GSmodelDrawModel(_GSmodel *model, GSgfxLayer *layer,
-                                  GSgfxLayerPass pass)
+void GSmodelDrawModel(_GSmodel *model, GSgfxLayer *layer, GSgfxLayerPass pass)
 {
     bool oldFog;
 
@@ -240,7 +231,7 @@ void _modelPostUpdate(f32 delta)
     GSgfxPerfbarCPUEntry(perfbarEntry);
 }
 
-void _modelPreUpdate(f32)
+void _modelPreUpdate(f32 delta)
 {
     u32 perfbarEntry;
     _GSmodel *model;
@@ -280,8 +271,7 @@ void _modelPreUpdate(f32)
 extern "C" void GSmodelIterateList(void (*callback)(GSmodel *, void *),
                                    void *userContext)
 {
-    for (GSmodel *model = (GSmodel *)_modelTopPtr; model != 0;
-         model = model->mNext)
+    for (_GSmodel *model = _modelTopPtr; model != 0; model = model->mNext)
         callback(model, userContext);
 }
 
@@ -433,12 +423,12 @@ extern "C" void GSmodelSetVisibility(_GSmodel *model, bool visible)
     if (visible) {
         model->mFlags |= MODEL_FLAG_VISIBLE;
         if (model->mLinkedParticleBank) {
-            GSparticleSetBankVisibility(model->mLinkedParticleBank, 1);
+            GSparticleSetBankVisibility(model->mLinkedParticleBank, true);
         }
     } else {
         model->mFlags &= ~MODEL_FLAG_VISIBLE;
         if (model->mLinkedParticleBank) {
-            GSparticleSetBankVisibility(model->mLinkedParticleBank, 0);
+            GSparticleSetBankVisibility(model->mLinkedParticleBank, false);
         }
     }
 }
@@ -575,7 +565,7 @@ extern "C" void GSmodelFree(_GSmodel *model)
     GSmodelDisableAnimBlend(model);
     HSD_JObjUnref(model->mJObj);
     if (model->mLinkedParticleBank != 0) {
-        GSparticleDestroyAllGenerators(model->mLinkedParticleBank, 1);
+        GSparticleDestroyAllGenerators(model->mLinkedParticleBank, true);
     }
     GSmodelFreeDistortion(model);
     GSboundFree(&model->mBound);
@@ -620,6 +610,7 @@ extern "C" _GSmodel *GSmodelLoad(_HSD_SceneModelSet *resource,
 
 extern "C" void GSmodelInit(void)
 {
+    const u8 MODEL_RENDER_PRIORITY = 32;
     GSgfxRenderModule renderModule = {
         0,
         _modelPreUpdate,
@@ -632,7 +623,7 @@ extern "C" void GSmodelInit(void)
 
     modelBankInit();
     modelShadowInit();
-    GSgfxRenderModuleRegister(kModelRenderPriority, &renderModule, 0);
+    GSgfxRenderModuleRegister(MODEL_RENDER_PRIORITY, &renderModule, 0);
     HSD_SetVertexBuffer(GSmemAlloc(2000 * sizeof(Vec)), 2000);
     HSD_SetNormalBuffer(GSmemAlloc(2000 * sizeof(Vec)), 2000);
     HSD_SetExpArgBuffer(GSmemAlloc(100 * sizeof(f32)), 100);
@@ -688,16 +679,13 @@ _GSmodel *_modelLoad(_HSD_SceneModelSet *resource, _HSD_Joint *joint,
     model->mRenderLayers[0] = GSGFX_LAYER_DEFAULT;
     model->mDustParticleBank = 0;
     model->mDustScale = 1.0f;
-    model->mDust[0].mPrevY = 0.0f;
-    model->mDust[0].mEmitter = 0;
-    model->mDust[0].mPart = 0;
-    model->mDust[0].mPending = 0;
-    model->mDust[0].mActive = 0;
-    model->mDust[1].mPrevY = 0.0f;
-    model->mDust[1].mEmitter = 0;
-    model->mDust[1].mPart = 0;
-    model->mDust[1].mPending = 0;
-    model->mDust[1].mActive = 0;
+    for (u32 i = 0; i < 2; ++i) {
+        model->mDust[i].mPrevY = 0.0f;
+        model->mDust[i].mEmitter = 0;
+        model->mDust[i].mPart = 0;
+        model->mDust[i].mPending = 0;
+        model->mDust[i].mActive = 0;
+    }
     model->mDistortionFlags = 0;
     model->mDistortionPart = 0;
     model->mDistortionMaterial = 0;
@@ -779,7 +767,7 @@ _GSmodel *_modelLoad(_HSD_SceneModelSet *resource, _HSD_Joint *joint,
         GSpartFree(part);
     }
     if (materialCount != 0) {
-        if ((material = static_cast<GSmaterial *>(GSmemAlloc(materialCount * sizeof(GSmaterial)))) != 0) {
+        if ((material = (GSmaterial *)GSmemAlloc(materialCount * sizeof(GSmaterial))) != 0) {
             model->mMaterials = material;
             model->mMaterialCount = materialCount;
             for (j = 0; j < partCount; ++j) {

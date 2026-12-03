@@ -175,7 +175,8 @@ extern "C" {
 _GSmodel* GSmodelLoad(_HSD_SceneModelSet* modelSet, GSboundAnimHeader *boundHeader);
 void GSmodelDestroyLinkedParticles(_GSmodel *model);
 void GSmodelFree(_GSmodel* model);
-void GSmodelAttachToGSpart(_GSmodel* model, GSpart* part, GSattachMode mode, u8 inheritScale, u8 keepTransform);
+void GSmodelAttachToGSpart(_GSmodel* model, GSpart* part, GSattachMode mode,
+                           u8 detachAfterUpdate, u8 snapToPart);
 #endif
 u16 GSmodelCenterNull(_GSmodel *model);
 GSbound *GSmodelGetBound(_GSmodel *model);
