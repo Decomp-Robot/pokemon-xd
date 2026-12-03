@@ -7,9 +7,11 @@
 static const s32 NON_STORY_MODE_FLAG = 781;
 enum { HERO_PARTY_POKEMON_COUNT = 6 };
 
-enum { HERO_STYLE_NORMAL = 0,
-HERO_STYLE_VISOR = 1,
-HERO_STYLE_SNATCH = 2 };
+enum HeroStyle {
+    HERO_STYLE_NORMAL,
+    HERO_STYLE_VISOR,
+    HERO_STYLE_SNATCH
+};
 #include <Pokemon.h>
 #include <item.h>
 

@@ -1,7 +1,11 @@
 #include <fightTrainer.h>
 #include <fightTrainerDB.h>
 #include <deck.h>
+#include <itemData.h>
 #include <menuCBTrainer.h>
+#include <Pokemon.h>
+#include <pokemonDB.h>
+#include <waza.h>
 #include <trainerPKXData.h>
 #include <savedata.h>
 #include <app/fight/fightTrainerEnemy.h>
@@ -1370,7 +1374,7 @@ u8 fightTrainerPokemonDB_GetKeyPlayerFlag(u16 index)
 
     pokemon = getDeckPokemonObj(index);
     if (pokemon == 0) {
-        return 0;
+        return FIGHT_AI_KEY_PLAYER_NONE;
     }
     return pokemon->getKeyPlayer();
 }
@@ -1392,7 +1396,7 @@ u16 fightTrainerPokemonDB_GetWazaDataId(u16 index, u8 wazaIndex)
 
     pokemon = getDeckPokemonObj(index);
     if (pokemon == 0) {
-        return 0;
+        return WAZA_DATA_ID_NONE;
     }
     return pokemon->getWazaID(wazaIndex);
 }
@@ -1470,7 +1474,7 @@ u16 fightTrainerPokemonDB_GetItemDataId(u16 index)
 
     pokemon = getDeckPokemonObj(index);
     if (pokemon == 0) {
-        return 0;
+        return ITEM_NONE;
     }
     return pokemon->getHoldItem();
 }
@@ -1602,14 +1606,14 @@ u16 fightTrainerPokemonDB_GetPokemonDataId(u16 index)
 
     pokemon = getDeckPokemonObj(index);
     if (pokemon == 0) {
-        return 0;
+        return POKEMON_DATA_ID_NONE;
     }
     return pokemon->getPokemonID();
 }
 
 u8 fightTrainerDB_GetSexDataId(u16 trainerDataId)
 {
-    return 0;
+    return POKEMON_SEX_MALE;
 }
 
 void fightTrainerDB_SetTemotiItemDataId(u16 trainerDataId, u8 index, u16 itemDataId)
@@ -1632,13 +1636,13 @@ u16 fightTrainerDB_GetTemotiItemDataId(u16 trainerDataId, u8 index)
 
     trainer = DeckTrainer::getDeckTrainerObj(trainerDataId);
     if (trainerDataId >= MENU_CB_TRAINER_DEFAULT_PLAYER) {
-        return 0;
+        return ITEM_NONE;
     }
     if (trainer == 0) {
-        return 0;
+        return ITEM_NONE;
     }
     if (index >= TRAINER_ITEM_SLOT_COUNT) {
-        return 0;
+        return ITEM_NONE;
     }
     return trainer->getTrainerItem(index);
 }
@@ -1788,13 +1792,13 @@ u16 fightTrainerDB_GetPkxDataId(u16 trainerDataId)
         return FIGHT_TRAINER_PKX_RUBY_SAPPHIRE_MALE;
     case MENU_CB_TRAINER_RUBY_SAPPHIRE_FEMALE:
         return FIGHT_TRAINER_PKX_RUBY_SAPPHIRE_FEMALE;
-    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_MALE:
+    case MENU_CB_TRAINER_EMERALD_FIRERED_MALE:
         return FIGHT_TRAINER_PKX_FIRERED_LEAFGREEN_MALE;
-    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_FEMALE:
+    case MENU_CB_TRAINER_EMERALD_FIRERED_FEMALE:
         return FIGHT_TRAINER_PKX_FIRERED_LEAFGREEN_FEMALE;
-    case MENU_CB_TRAINER_EMERALD_MALE:
+    case MENU_CB_TRAINER_LEAFGREEN_MALE:
         return FIGHT_TRAINER_PKX_EMERALD_MALE;
-    case MENU_CB_TRAINER_EMERALD_FEMALE:
+    case MENU_CB_TRAINER_LEAFGREEN_FEMALE:
         return FIGHT_TRAINER_PKX_EMERALD_FEMALE;
     }
     if (trainer == 0) {
@@ -1823,12 +1827,12 @@ u8 fightTrainerDB_GetKindDataId(u16 trainerDataId)
     case MENU_CB_TRAINER_DEFAULT_PLAYER:
         return FIGHT_TRAINER_KIND_PLAYER;
     case MENU_CB_TRAINER_RUBY_SAPPHIRE_MALE:
-    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_MALE:
-    case MENU_CB_TRAINER_EMERALD_MALE:
+    case MENU_CB_TRAINER_EMERALD_FIRERED_MALE:
+    case MENU_CB_TRAINER_LEAFGREEN_MALE:
         return FIGHT_TRAINER_KIND_VS_MALE;
     case MENU_CB_TRAINER_RUBY_SAPPHIRE_FEMALE:
-    case MENU_CB_TRAINER_FIRERED_LEAFGREEN_FEMALE:
-    case MENU_CB_TRAINER_EMERALD_FEMALE:
+    case MENU_CB_TRAINER_EMERALD_FIRERED_FEMALE:
+    case MENU_CB_TRAINER_LEAFGREEN_FEMALE:
         return FIGHT_TRAINER_KIND_VS_FEMALE;
     }
     if (trainer == 0) {

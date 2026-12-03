@@ -316,11 +316,17 @@ public:
     u8 mStatusRnd[6];
     u8 mStatusEffort[6];
     u16 mWazaID[4];
+
+private:
     u8 mReserved;
     u8 mComboPartnerAll;
+
+public:
     u8 mSeikakuID : 5;
     u8 mSex : 2;
     u8 mTokuseiFlag : 1;
+
+private:
     u8 mRandomSetting : 1;
     u8 mReservedFlags : 7;
 };
