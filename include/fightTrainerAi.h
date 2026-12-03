@@ -11,7 +11,58 @@ extern "C" {
 #endif
 
 enum { FIGHT_AI_MAX_COMBINATIONS = 64 };
-enum { FIGHT_AI_COMBO_ID_NONE = 0 };
+enum FightAiComboId {
+    FIGHT_AI_COMBO_ID_NONE,
+    FIGHT_AI_COMBO_ID_NIHONBARE_SOORAABIIMU,
+    FIGHT_AI_COMBO_ID_NIHONBARE_HONOO,
+    FIGHT_AI_COMBO_ID_AMAGOI_KAMINARI,
+    FIGHT_AI_COMBO_ID_AMAGOI_MIZU,
+    FIGHT_AI_COMBO_ID_NIHONBARE_WHEZAABOORU,
+    FIGHT_AI_COMBO_ID_AMAGOI_WHEZAABOORU,
+    FIGHT_AI_COMBO_ID_SUNAARASI_WHEZAABOORU,
+    FIGHT_AI_COMBO_ID_ARARE_WHEZAABOORU,
+    FIGHT_AI_COMBO_ID_KINOKONOHOUSI_KIAIPANTI,
+    FIGHT_AI_COMBO_ID_NEMURASE_YUMEKUI,
+    FIGHT_AI_COMBO_ID_DAIBAKUHATU_KORAERU,
+    FIGHT_AI_COMBO_ID_TEDASUKE_IRYOKU,
+    FIGHT_AI_COMBO_ID_ZISIN_MAMORU,
+    FIGHT_AI_COMBO_ID_HARADAIKO_ZIKOANZI,
+    FIGHT_AI_COMBO_ID_DAIBAKUHATU_DAIBAKUHATU,
+    FIGHT_AI_COMBO_ID_HURAHURADANSU_IREKAE,
+    FIGHT_AI_COMBO_ID_ZISIN_IREKAE,
+    FIGHT_AI_COMBO_ID_DAIBAKUHATU_IREKAE,
+    FIGHT_AI_COMBO_ID_STATUSUP_BATONTATTI,
+    FIGHT_AI_COMBO_ID_BATONTATTI_NEKODAMASI,
+    FIGHT_AI_COMBO_ID_BATONTATTI_ZIKOANZI,
+    FIGHT_AI_COMBO_ID_MAKIBISI_HOERU,
+    FIGHT_AI_COMBO_ID_KONRAN_DEFDOWN_PAIR,
+    FIGHT_AI_COMBO_ID_AMAIKAORI_HUBUKI_PAIR,
+    FIGHT_AI_COMBO_ID_NIHONBARE_ASANOHIZASI,
+    FIGHT_AI_COMBO_ID_NIHONBARE_IREKAE,
+    FIGHT_AI_COMBO_ID_AMAGOI_IREKAE,
+    FIGHT_AI_COMBO_ID_SUNAARASI_IREKAE,
+    FIGHT_AI_COMBO_ID_SUKIRUSUWAPPU_IREKAE_PAIR,
+    FIGHT_AI_COMBO_ID_KONOYUBITOMARE_STATUSUP,
+    FIGHT_AI_COMBO_ID_KONOYUBITOMARE_KIAIPANTI,
+    FIGHT_AI_COMBO_ID_HOROBINOUTA_IREKAE,
+    FIGHT_AI_COMBO_ID_DOKUDOKU_KARAGENKI,
+    FIGHT_AI_COMBO_ID_HONOO_IREKAE,
+    FIGHT_AI_COMBO_ID_HOROBINOUTA_IREKAE2,
+    FIGHT_AI_COMBO_ID_IBARU_IREKAE,
+    FIGHT_AI_COMBO_ID_HAKAIKOUSEN_HOERU,
+    FIGHT_AI_COMBO_ID_DAIBAKUHATU_HOROBINOUTA,
+    FIGHT_AI_COMBO_ID_MIGAWARI_KISIKAISEI,
+    FIGHT_AI_COMBO_ID_TORIKKU_KODAWARIHATIMAKI,
+    FIGHT_AI_COMBO_ID_KONRAN_DEFDOWN_SOLO,
+    FIGHT_AI_COMBO_ID_AMAIKAORI_HUBUKI_SOLO,
+    FIGHT_AI_COMBO_ID_SUKIRUSUWAPPU_IREKAE_SOLO,
+    FIGHT_AI_COMBO_ID_DARKWEATHER_DARKIRYOKU,
+    FIGHT_AI_COMBO_ID_DARKMIST_DARKPANIC,
+    FIGHT_AI_COMBO_ID_DARKMIST_DARKHOLD,
+    FIGHT_AI_COMBO_ID_DARKMIST_DARKEND,
+    FIGHT_AI_COMBO_ID_DARKDOWN_PHYATKIRYOKU,
+    FIGHT_AI_COMBO_ID_DARKWEATHER_WHEZAABOORU
+};
 
 enum FightAiValueBound {
     FIGHT_AI_VALUE_MAX = 200,
@@ -30,6 +81,11 @@ enum FightAiZokuseiAisyouMode {
     FIGHT_AI_ZOKUSEI_AISYOU_MODE_NONE,
     FIGHT_AI_ZOKUSEI_AISYOU_MODE_RESISTANCE,
     FIGHT_AI_ZOKUSEI_AISYOU_MODE_WEAKNESS
+};
+
+enum FightAiDamageTargetMode {
+    FIGHT_AI_DAMAGE_TARGET_SPECIFIED,
+    FIGHT_AI_DAMAGE_TARGET_MOVE_RANGE
 };
 
 enum AI_ADDSUB_ID {
@@ -1633,7 +1689,7 @@ u8 fightTrainerAiWazaHit215(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u
 u8 fightTrainerAiWazaHit216(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 u8 fightTrainerAiWazaHit217(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 u8 fightTrainerAiWazaHitNull(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
-s32 fightTrainerAiWazaDoWazaDamageFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender, u8 isSimulation);
+s32 fightTrainerAiWazaDoWazaDamageFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender, u8 useMoveRange);
 u8 fightTrainerAiWazaDoWazaHitFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueAbareru(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueAkumu(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
@@ -1833,7 +1889,7 @@ u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemo
 u16 fightTrainerAiGetFightPokemonSubayasa(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 s32 fightTrainerAiGetFightPokemonZokuseiAisyouValue(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u8 mode);
 u16 fightTrainerAiGetFightPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 *wazaDataIdAry, s16 *wazaBanmeAry, u8 checkCanUse);
-s32 fightTrainerAiWazaDoWazaDamageFightPokemonFunc(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId, FightPokemon *target, u8 checkFlag);
+s32 fightTrainerAiWazaDoWazaDamageFightPokemonFunc(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId, FightPokemon *target, u8 useMoveRange);
 s32 fightTrainerAiReviseValueByAddsubDataId(s32 value, u8 reviseValue, FIGHT_TRAINER *trainer, u16 addsubDataId);
 u8 fightTrainerAiGetFightPokemonKeyPlayerFlag(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u8 fightTrainerAiIsFightPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId);
