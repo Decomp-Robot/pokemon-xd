@@ -1,11 +1,11 @@
 #include "app/fight/fightKouka.h"
 
+#include "app/fight/fightJouken.h"
 #include "app/fight/fightKoukaBios.h"
 #include <fightFloor.h>
 #include <fightTarget.h>
 
 extern "C" {
-unsigned char fightJoukenExec(unsigned short joukenDataId, void *target);
 void koukaExec(unsigned long koukaDataId, void *target, void *param, long *result);
 }
 

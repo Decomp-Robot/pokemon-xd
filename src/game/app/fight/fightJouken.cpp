@@ -1,3 +1,5 @@
+#include "app/fight/fightJouken.h"
+
 #include "app/fight/fightJoukenBios.h"
 #include <fightFloor.h>
 #include <fightTarget.h>
@@ -9,21 +11,22 @@ enum FightJoukenForm { FIGHT_JOUKEN_FORM_ALWAYS = 0, FIGHT_JOUKEN_FORM_EQUAL = 1
 enum FightJoukenValueKind { FIGHT_JOUKEN_VALUE_NONE = 0, FIGHT_JOUKEN_VALUE_IMMEDIATE = 1, FIGHT_JOUKEN_VALUE_RANDOM_RANGE = 2, FIGHT_JOUKEN_VALUE_TARGET_STATUS = 3 };
 enum FightJoukenCorrectionMode { FIGHT_JOUKEN_CORRECTION_STATUS = 0, FIGHT_JOUKEN_CORRECTION_MULTIPLY_DIVIDE = 1 };
 
-unsigned char _fightJoukenExecOne(unsigned short joukenDataId, void *target);
-s32 _fightJoukenGetValue(unsigned short joukenDataId, unsigned short valueIndex, void *target);
+u8 _fightJoukenExecOne(u16 joukenDataId, void *target);
+s32 _fightJoukenGetValue(u16 joukenDataId, u16 valueIndex, void *target);
 
-// Evaluates a jouken (battle condition) and every condition chained onto it.
-extern "C" unsigned char fightJoukenExec(unsigned short joukenDataId, void *target) {
+u8 fightJoukenExec(u16 joukenDataId, void *target) {
+    const u16 FIGHT_JOUKEN_LINK_NONE = 0;
     u8 result = _fightJoukenExecOne(joukenDataId, target);
     u16 linkJoukenDataId;
     u16 link = fightJoukenDataBiosGetLink(joukenDataId);
 
-    if (link == 0) return result;
+    if (link == FIGHT_JOUKEN_LINK_NONE) return result;
 
     do {
         linkJoukenDataId = fightJoukenLinkDataBiosGetJoukenDataId(link);
         u8 linkResult = _fightJoukenExecOne(linkJoukenDataId, target);
-        u8 joint = fightJoukenLinkDataBiosGetJoint(linkJoukenDataId);
+        FightJoukenJoint joint =
+            static_cast<FightJoukenJoint>(fightJoukenLinkDataBiosGetJoint(linkJoukenDataId));
 
         switch (joint) {
         case FIGHT_JOUKEN_JOINT_OR:
@@ -37,13 +40,12 @@ extern "C" unsigned char fightJoukenExec(unsigned short joukenDataId, void *targ
         }
 
         link = fightJoukenLinkDataBiosGetNextLinkDataId(link);
-    } while (link != 0);
+    } while (link != FIGHT_JOUKEN_LINK_NONE);
 
     return result;
 }
 
-// Evaluates a single jouken by comparing the two values it resolves as its form requests.
-unsigned char _fightJoukenExecOne(unsigned short joukenDataId, void *target) {
+u8 _fightJoukenExecOne(u16 joukenDataId, void *target) {
     s32 values[2];
     u8 i;
 
@@ -80,8 +82,7 @@ unsigned char _fightJoukenExecOne(unsigned short joukenDataId, void *target) {
     return result;
 }
 
-// Resolves one operand of a jouken: an immediate value, a random value or a fight status value.
-s32 _fightJoukenGetValue(unsigned short joukenDataId, unsigned short valueIndex, void *target) {
+s32 _fightJoukenGetValue(u16 joukenDataId, u16 valueIndex, void *target) {
     s32 value = 0;
     u8 kind = fightJoukenDataBiosGetValueKind(joukenDataId, valueIndex);
     u16 valueTarget = fightJoukenDataBiosGetValueTarget(joukenDataId, valueIndex);
