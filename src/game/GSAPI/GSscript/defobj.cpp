@@ -8,7 +8,9 @@
 namespace GSscript {
 
 enum ArrayOperation {
+    ArrayOpUNK0 = 0,
     ArrayOpWithoutReceiver = 1,
+    ArrayOpUNK2 = 2,
     ArrayOpFormat = 3,
     ArrayOpGet = 16,
     ArrayOpSet = 17,
@@ -19,6 +21,7 @@ enum ArrayOperation {
     ArrayOpNext = 23,
     ArrayOpAtEnd = 24,
     ArrayOpAppendMany = 25,
+    ArrayOpUNK26 = 26,
 };
 
 static inline void setStringResult(Tiga* tiga, const char* text)
@@ -48,9 +51,9 @@ int Tiga::cmpArray(int op, tigaVariant* args, tigaVariant* result)
             return 0;
     }
     switch (op) {
-    case 0:
+    case ArrayOpUNK0:
     case ArrayOpWithoutReceiver:
-    case 2:
+    case ArrayOpUNK2:
         break;
     case ArrayOpFormat: {
         char buffer[ScriptResultContext::StringBufferSize];
@@ -103,7 +106,7 @@ int Tiga::cmpArray(int op, tigaVariant* args, tigaVariant* result)
         else
             result->value = 0;
         break;
-    case 26:
+    case ArrayOpUNK26:
         break;
     }
     return 0;
@@ -230,7 +233,8 @@ int Tiga::cmpVector(int op, tigaVariant* args, tigaVariant* result)
             GSvec b;
             PSVECNormalize(v, &a);
             PSVECNormalize(args[1].getVector(), &b);
-            f32 angle = MTXRadToDeg((f32)acos(PSVECDotProduct(&a, &b)));
+            f32 radians = acos(PSVECDotProduct(&a, &b));
+            f32 angle = MTXRadToDeg(radians);
             while (angle > 360.0f)
                 angle -= 360.0f;
             while (angle < 0.0f)
@@ -254,6 +258,7 @@ enum ThreadOperation {
     ThreadOpGetLocalFlag = 21,
     ThreadOpWaitUntilFlagBelow = 22,
     ThreadOpWaitUntilFlagEqual = 23,
+    ThreadOpUNK24 = 24,
 };
 
 enum FlagWaitKind {
@@ -333,7 +338,7 @@ bool Tiga::cmpThread(int op, tigaVariant* args, tigaVariant* result)
         }
         break;
     }
-    case 24:
+    case ThreadOpUNK24:
         break;
     }
     return ret;
