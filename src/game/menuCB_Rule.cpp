@@ -725,8 +725,6 @@ extern "C" s32 menuCBRule_GetBattleTimeLimit(void)
     return menuCBBios_CurrentRule()->m14 * 60;
 }
 
-/* Whether a link battle may carry `itemID` as a held item. An empty slot is
-   always accepted and item 175 is always refused. */
 extern "C" bool menuCBRule_CheckValidItem(u16 itemID)
 {
     switch (itemID) {
