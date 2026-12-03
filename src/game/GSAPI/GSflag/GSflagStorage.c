@@ -1,14 +1,3 @@
-/*
- * GSflagStorage.c
- *
- * The flag store. GSflagGet and GSflagSet resolve a flag id to its record
- * and to the level array the record is assigned to;
- * _flagGet and _flagSet read and write the value inside that array using the
- * record's width and bit slot. GSflagClear resets one level's array,
- * GSflagInit registers the three level arrays, and GSflagInitBitPos
- * normalizes every catalog record's width and assigns it its bit position.
- */
-
 #include <types.h>
 #include <GSflag.h>
 #include <GSlog.h>
@@ -16,11 +5,13 @@
 u32 _flagGetBitLength(u32 value);
 u32 _flagGet(u32 *bits, FlagEntry *entries, s32 flag);
 void _flagSet(u32 *bits, FlagEntry *entries, s32 flag, u32 value);
-void GSflagInitBitPos(FlagEntry *entries, u32 count, u32 size1, u32 size2, u32 size3);
+void GSflagInitBitPos(FlagEntry *entries, u32 count, u32 size0, u32 size1, u32 size2);
 
-/* Masks with the low n bits set, indexed by a flag's stored width. The
- * table spans every storable width. */
-u32 _flagAND[33] = {
+static const u32 FLAG_WORD_SHIFT = 5;
+static const u32 FLAG_WORD_OFFSET_MASK = 0x1F;
+static const int FLAG_MAX_WIDTH = 32;
+
+u32 _flagAND[FLAG_MAX_WIDTH + 1] = {
     0x00000000, 0x00000001, 0x00000003, 0x00000007,
     0x0000000F, 0x0000001F, 0x0000003F, 0x0000007F,
     0x000000FF, 0x000001FF, 0x000003FF, 0x000007FF,
@@ -34,7 +25,7 @@ u32 _flagAND[33] = {
 
 u32 GSflagGet(s32 flag)
 {
-    u32 level;
+    GSFlagLevelId level;
 
     level = flag_data[flag].level;
     return _flagGet(flag_level[level].buffer, flag_data, flag);
@@ -42,7 +33,7 @@ u32 GSflagGet(s32 flag)
 
 void GSflagSet(s32 flag, u32 value)
 {
-    u32 level;
+    GSFlagLevelId level;
 
     level = flag_data[flag].level;
     _flagSet(flag_level[level].buffer, flag_data, flag, value);
@@ -63,8 +54,8 @@ u32 _flagGet(u32 *bits, FlagEntry *entries, s32 flag)
     }
     width = entries[flag].width;
     bitPosition = entries[flag].bitPosition;
-    word = bitPosition >> 5;
-    shift = bitPosition & 0x1F;
+    word = bitPosition >> FLAG_WORD_SHIFT;
+    shift = bitPosition & FLAG_WORD_OFFSET_MASK;
     if (width > 1) {
         low = bits[word];
         high = bits[word + 1];
@@ -88,7 +79,7 @@ void _flagSet(u32 *bits, FlagEntry *entries, s32 flag, u32 value)
     u32 high;
     u32 w0;
     u32 w1;
-    u32 over;
+    u32 spillWidth;
 
     if (bits == NULL) {
         GSlogWrite("ERROR[GSflagSet]:Initialization has not finished.\n");
@@ -102,8 +93,8 @@ void _flagSet(u32 *bits, FlagEntry *entries, s32 flag, u32 value)
                    flag, value, value, bitLength, width);
         value &= _flagAND[width];
     }
-    word = bitPosition >> 5;
-    shift = bitPosition & 0x1F;
+    word = bitPosition >> FLAG_WORD_SHIFT;
+    shift = bitPosition & FLAG_WORD_OFFSET_MASK;
     if (width > 1) {
         shifted = value << shift;
         mask = _flagAND[width] << shift;
@@ -111,10 +102,10 @@ void _flagSet(u32 *bits, FlagEntry *entries, s32 flag, u32 value)
         w0 &= ~mask;
         bits[word] = shifted | w0;
         if (width + shift >= 32) {
-            over = width + shift - 32;
-            high = value >> (width - over);
+            spillWidth = width + shift - 32;
+            high = value >> (width - spillWidth);
             w1 = bits[word + 1];
-            w1 &= ~_flagAND[over];
+            w1 &= ~_flagAND[spillWidth];
             bits[word + 1] = high | w1;
         }
     } else if (value == 0) {
@@ -129,7 +120,7 @@ u32 _flagGetBitLength(u32 value)
     return 32 - __cntlzw(value);
 }
 
-void GSflagClear(s32 level)
+void GSflagClear(GSFlagLevelId level)
 {
     u32 *buffer;
     u32 size;
@@ -146,60 +137,62 @@ void GSflagClear(s32 level)
     }
 }
 
-void GSflagInit(u32 *buffer1, u32 size1, u32 *buffer2, u32 size2, u32 *buffer3, u32 size3)
+void GSflagInit(u32 *buffer0, u32 size0, u32 *buffer1, u32 size1, u32 *buffer2, u32 size2)
 {
-    GSflagInitBitPos(flag_data, flag_data_number->count, size1, size2, size3);
-    flag_level[1].buffer = buffer1;
-    flag_level[2].buffer = buffer2;
-    flag_level[3].buffer = buffer3;
-    flag_level[1].size = size1;
-    flag_level[2].size = size2;
-    flag_level[3].size = size3;
-    GSflagClear(1);
-    GSflagClear(2);
-    GSflagClear(3);
+    GSflagInitBitPos(flag_data, flag_data_number->count, size0, size1, size2);
+    flag_level[GSFLAG_LEVEL_0].buffer = buffer0;
+    flag_level[GSFLAG_LEVEL_1].buffer = buffer1;
+    flag_level[GSFLAG_LEVEL_2].buffer = buffer2;
+    flag_level[GSFLAG_LEVEL_0].size = size0;
+    flag_level[GSFLAG_LEVEL_1].size = size1;
+    flag_level[GSFLAG_LEVEL_2].size = size2;
+    GSflagClear(GSFLAG_LEVEL_0);
+    GSflagClear(GSFLAG_LEVEL_1);
+    GSflagClear(GSFLAG_LEVEL_2);
 }
 
-void GSflagInitBitPos(FlagEntry *entries, u32 count, u32 size1, u32 size2, u32 size3)
+void GSflagInitBitPos(FlagEntry *entries, u32 count, u32 size0, u32 size1, u32 size2)
 {
     FlagEntry *entry = entries;
+    u16 bitPos0 = 0;
     u16 bitPos1 = 0;
     u16 bitPos2 = 0;
-    u16 bitPos3 = 0;
     u32 i;
 
     for (i = 0; i < count; entry++, i++) {
         u32 width = entry->width;
 
-        if (width > 32) {
-            GSlogWrite("ERROR[GSflagInit]:Overflow BitLength FlagID=%d (Length=%d)>(Limit=%dBit).\n", i, width, 32);
-            entry->width = 32;
+        if (width > FLAG_MAX_WIDTH) {
+            GSlogWrite("ERROR[GSflagInit]:Overflow BitLength FlagID=%d (Length=%d)>(Limit=%dBit).\n",
+                       i, width, FLAG_MAX_WIDTH);
+            entry->width = FLAG_MAX_WIDTH;
         } else if (width == 0) {
-            GSlogWrite("ERROR[GSflagInit]:Zero BitLength FlagID=%d (Length=%d)>(Limit=%dBit).\n", i, width, 32);
+            GSlogWrite("ERROR[GSflagInit]:Zero BitLength FlagID=%d (Length=%d)>(Limit=%dBit).\n",
+                       i, width, FLAG_MAX_WIDTH);
             entry->width = 1;
         }
         switch (entry->level) {
-        case 1:
+        case GSFLAG_LEVEL_0:
+            entry->bitPosition = bitPos0;
+            bitPos0 += entry->width;
+            break;
+        case GSFLAG_LEVEL_1:
             entry->bitPosition = bitPos1;
             bitPos1 += entry->width;
             break;
-        case 2:
+        case GSFLAG_LEVEL_2:
             entry->bitPosition = bitPos2;
             bitPos2 += entry->width;
             break;
-        case 3:
-            entry->bitPosition = bitPos3;
-            bitPos3 += entry->width;
-            break;
         }
     }
+    if (size0 <= (bitPos0 + 31) / 32) {
+        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel0 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos0 + 31) / 32, size0);
+    }
     if (size1 <= (bitPos1 + 31) / 32) {
-        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel0 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos1 + 31) / 32, size1);
+        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel1 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos1 + 31) / 32, size1);
     }
     if (size2 <= (bitPos2 + 31) / 32) {
-        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel1 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos2 + 31) / 32, size2);
-    }
-    if (size3 <= (bitPos3 + 31) / 32) {
-        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel2 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos3 + 31) / 32, size3);
+        GSlogWrite("ERROR[GSflagInit]:Overflow FlagLevel2 (Use Bytes=%d)>=(Limit Bytes=%d).\n", (bitPos2 + 31) / 32, size2);
     }
 }

@@ -20,8 +20,13 @@ typedef struct FlagEntry {
     s16 nextId;
 } FlagEntry;
 
-/* One registered flag level: its capacity in words and the array that
- * holds the packed bits. Entry 0 stays unused; GSflagInit registers 1-3. */
+typedef enum GSFlagLevelId {
+    GSFLAG_LEVEL_UNUSED,
+    GSFLAG_LEVEL_0,
+    GSFLAG_LEVEL_1,
+    GSFLAG_LEVEL_2
+} GSFlagLevelId;
+
 typedef struct FlagLevel {
     u32 size;
     u32 *buffer;
@@ -30,8 +35,8 @@ typedef struct FlagLevel {
 #ifdef __cplusplus
 extern "C" {
 #endif
-void GSflagInit(u32 *buffer1, u32 size1, u32 *buffer2, u32 size2, u32 *buffer3, u32 size3);
-void GSflagClear(s32 level);
+void GSflagInit(u32 *buffer0, u32 size0, u32 *buffer1, u32 size1, u32 *buffer2, u32 size2);
+void GSflagClear(GSFlagLevelId level);
 u8 GSflagTest(s32 flag);
 u32 GSflagGet(s32 flag);
 void GSflagSet(s32 flag, u32 value);

@@ -292,9 +292,9 @@ void savedataInit(void *saveData) {
     pcboxInit((PCStorageRecord *)savedataGetStatus(saveData, SAVE_DATA_PCBOX));
 
     if (saveData == NULL || saveData == savedataGetStatus(NULL, SAVE_DATA_IMAGE)) {
-        GSflagClear(1);
-        GSflagClear(2);
-        GSflagClear(3);
+        GSflagClear(GSFLAG_LEVEL_0);
+        GSflagClear(GSFLAG_LEVEL_1);
+        GSflagClear(GSFLAG_LEVEL_2);
         GSflagOn(SAVEDATA_FLAG_ETC_SAVE_ENABLE);
     }
 
