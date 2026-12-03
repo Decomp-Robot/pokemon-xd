@@ -15,8 +15,7 @@ s32 fightTrainerAiWazaDamage000(FIGHT_TRAINER *trainer, FightOutPokemon *attacke
     return damage;
 }
 
-s32 fightTrainerAiWazaDamageNull(FIGHT_TRAINER *trainer, FightOutPokemon *attacker,
-                                             u16 wazaDataId, FightOutPokemon *defender) {
+s32 fightTrainerAiWazaDamageNull(FIGHT_TRAINER *, FightOutPokemon *, u16, FightOutPokemon *) {
     return 0;
 }
 
