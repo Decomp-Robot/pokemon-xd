@@ -11,8 +11,8 @@ struct GStexture;
 extern "C" {
 #endif
 enum THPAudioOutputMode {
-    THP_AUDIO_INTERLEAVED = 0,
-    THP_AUDIO_PLANAR = 1
+    THP_AUDIO_INTERLEAVED,
+    THP_AUDIO_PLANAR
 };
 
 u32 THPAudioDecode(s16 *audioBuffer, u8 *audioFrame, enum THPAudioOutputMode outputMode);
