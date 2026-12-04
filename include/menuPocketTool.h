@@ -60,10 +60,10 @@ void menuPtSpriteDrawColor(unsigned short spriteID, long x, long y, unsigned lon
 // Sound state the pocket menus set aside while they are open: the BGM and
 // environment IDs with the volumes they were playing at.
 struct MenuPtWorkSound {
-    u32 mBgmID;
-    u32 mEnvID;
-    u8 mBgmVolume;
-    u8 mEnvVolume;
+    unsigned long mBgmID;
+    unsigned long mEnvID;
+    unsigned char mBgmVolume;
+    unsigned char mEnvVolume;
 };
 
 void menuPtSaveSound(MenuPtWorkSound *sound);

@@ -3379,7 +3379,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuPocketTool.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/menuPocket.cpp"
