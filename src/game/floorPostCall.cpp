@@ -1,10 +1,6 @@
 #include <string.h>
 #include <floorPostCall.h>
 
-// Floor/map resource reads hand their post-read work to this manager: a read
-// that could not finish in place registers a callback here, and the floor
-// update loop drains the registered calls once a frame.
-
 void FloorPostCallManager::update(void)
 {
     PendingCall *call;
