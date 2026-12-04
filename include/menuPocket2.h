@@ -72,6 +72,11 @@ struct MenuPocket2ItemScript {
 
 extern MenuPocket2ItemScript menuPocketWork;
 
+extern u16 item_ball_sort[];
+extern u16 item_dougu_sort[];
+extern s32 item_ball_sort_number;
+extern s32 item_dougu_sort_number;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

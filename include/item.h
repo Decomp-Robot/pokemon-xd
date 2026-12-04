@@ -1,7 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 #include <types.h>
-typedef struct ItemSlot {
+typedef struct ITEM {
     u16 mItemID;
     u16 mNum;
 } ItemSlot;
@@ -45,23 +45,34 @@ enum ItemStatusKind {
     ITEM_STATUS_FIGHT_BUFF = 33,
     ITEM_STATUS_LIMIT = 35
 };
+
+enum ItemSortMode {
+    ITEM_SORT_COMPACT,
+    ITEM_SORT_BY_ID
+};
+
+enum ItemInsertionMode {
+    ITEM_INSERT_SINGLE_STACK,
+    ITEM_INSERT_MULTIPLE_STACKS
+};
+
 s32 itemGetStatus(ItemSlot* item, u16 itemID, u16 kind, u16 index);
 void itemSetStatus(ItemSlot* item, u16 itemID, u16 kind, u16 index, s32 value);
 void itemReplace(ItemSlot* first, ItemSlot* second);
 s32 itemCheckAddItemDataIdAry(ItemSlot* items, u16 count, u16 itemID,
-                              u16 maxQuantity, u8 insertionMode);
+                             u16 maxQuantity, u8 insertionMode);
 s32 itemDecItemDataIdAry(ItemSlot* items, u16 count, u16 itemID, u16 quantity,
-                         s16 firstSlot, u16 maxQuantity, u8 sort);
+                        s16 firstSlot, u16 maxQuantity, u8 sortMode);
 s32 itemAddItemDataIdAry(ItemSlot* items, u16 count, u16 itemID, u16 quantity,
-                         s16 firstSlot, u16 maxQuantity, u8 sort, u8 option);
+                        s16 firstSlot, u16 maxQuantity, u8 sortMode, u8 insertionMode);
 void itemInitAry(ItemSlot* items, u16 count);
 u8 itemCheckValid(ItemSlot *slot);
 void item_SetNum(ItemSlot *item, u16 quantity);
 void item_SetItemDataId(ItemSlot *item, u16 itemID);
 u16 item_GetNum(ItemSlot *item);
 u16 item_GetItemDataId(ItemSlot *item);
-void itemSortAryByPriority(void *ary, u16 num, long kind);
-int itemGetQuantityInAry(const void *ary, u16 num, u16 itemID, u16 max);
+void itemSortAryByPriority(ItemSlot* items, u16 num, s32 kind);
+s32 itemGetQuantityInAry(ItemSlot* items, u16 num, u16 itemID, u16 max);
 enum ItemSearchMode {
     ITEM_SEARCH_MATCH = 0,
     ITEM_SEARCH_MATCH_WITH_ROOM = 1,

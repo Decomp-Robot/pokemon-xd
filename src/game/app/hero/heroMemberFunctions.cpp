@@ -35,7 +35,7 @@ bool Hero::itemSort(u8 kind)
 {
     u16 num;
     u8 index = kind - 1;
-    void *ary = heroItemGetItemKindToItemAryPtr(this, kind, &num, 0, 0, 0);
+    ItemSlot *ary = heroItemGetItemKindToItemAryPtr(this, kind, &num, 0, 0, 0);
 
     if (index > 1) {
         return false;
@@ -206,7 +206,7 @@ int Hero::itemQuantity(u16 itemID)
     u16 num = 0;
     u16 max = 0;
     u8 sortMode;
-    void *ary;
+    ItemSlot *ary;
 
     ary = heroItemGetItemDataIdToItemAryPtr(this, itemID, &num, &max, &sortMode, 0);
     if (ary == 0) {
