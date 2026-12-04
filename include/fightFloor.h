@@ -1,6 +1,7 @@
 #ifndef FIGHT_FLOOR_H
 #define FIGHT_FLOOR_H
 
+#include <app/fight/fightFloorBios.h>
 #include <fightEncountData.h>
 
 #include <fightPokemon.h>
@@ -175,25 +176,17 @@ enum FightFloorSwitchResult {
     FIGHT_FLOOR_SWITCH_BLOCKED_BY_ABILITY = 2
 };
 
-enum {
-    FIGHT_FLOOR_SIDE_COUNT = 2,
-    FIGHT_OUT_POKEMON_COUNT = 8,
-    FIGHT_FLOOR_JOUTAI_COUNT = 1
-};
-
-enum FightFloorStockPokemonCount {
-    FIGHT_FLOOR_STOCK_POKEMON_COUNT = 6
-};
+static const int FIGHT_FLOOR_SIDE_COUNT = 2;
+static const int FIGHT_OUT_POKEMON_COUNT = 8;
+static const int FIGHT_FLOOR_JOUTAI_COUNT = 1;
+static const int FIGHT_FLOOR_STOCK_POKEMON_COUNT = 6;
 
 typedef struct FIGHT_FLOOR_STOCK_POKEMON FIGHT_FLOOR_STOCK_POKEMON;
 
 struct FIGHT_FLOOR_STOCK_POKEMON {
     Pokemon mPokemon;
     u8 mBallId;
-    u8 mReserved[3];
 };
-
-typedef struct FIGHT_FLOOR FIGHT_FLOOR;
 
 struct FIGHT_FLOOR {
     _JOUTAI mJoutaiAry[FIGHT_FLOOR_JOUTAI_COUNT];
@@ -226,7 +219,6 @@ struct FIGHT_FLOOR {
     FightOutPokemon *mFightOutPokemonPtrAry[FIGHT_OUT_POKEMON_COUNT];
     u16 mFirstAttackRnd;
     u8 mStockPokemonNum;
-    u8 mStockPokemonPadding;
     FIGHT_FLOOR_STOCK_POKEMON mStockPokemonAry[FIGHT_FLOOR_STOCK_POKEMON_COUNT];
 };
 
@@ -338,7 +330,6 @@ u16 fightFloorDB_GetFightSideDataId(u16 floorDataId, u8 side);
 u16 fightFloorDB_GetFloorDataId(u16 floorDataId);
 FIGHT_TRAINER *fightFloorGetGcHeroFightTrainerPtr(FIGHT_FLOOR *floor);
 FIGHT_TRAINER *fightFloorGetFightPokemonPtrToFightTrainerPtr(FIGHT_FLOOR *floor, FightPokemon *pokemon);
-FIGHT_FLOOR *fightFloorBiosGetFightFloorPtr(void);
 void *fightFloorGetNowPtr(void);
 void fightFloorSetTimeOutAllFightResult(void *floor);
 void fightFloor_SetStockPokemonBallID(FIGHT_FLOOR *floor, u8 slot, u8 ballId);

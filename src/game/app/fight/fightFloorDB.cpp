@@ -4,7 +4,7 @@
 #include <fightKindDataBios.h>
 #include <app/fight/fightType.h>
 #include <fightMenu.h>
-#include <fightSeq.h>
+#include <msgctrl.h>
 #include <fightTarget.h>
 #include <GSmsg.h>
 #include <itemData.h>
@@ -121,7 +121,7 @@ void fightFloor_SetAppointTokuseiDataId(FIGHT_FLOOR *floor, u16 dataId)
     if (floor == 0) {
         floor = fightFloorBiosGetFightFloorPtr();
     }
-    fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME,
+    fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_C,
         (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(dataId))));
     fightFloorBiosSetAppointTokuseiDataId(floor, dataId);
 }
@@ -131,7 +131,7 @@ void fightFloor_SetAppointItemDataId(FIGHT_FLOOR *floor, u16 dataId)
     if (floor == 0) {
         floor = fightFloorBiosGetFightFloorPtr();
     }
-    fightMsgctrlSetValue(FIGHT_MSG_SLOT_ITEM_NAME, (unsigned long)GSmsgGetStringPtr(itemDB_GetName(dataId)));
+    fightMsgctrlSetValue(MSGCTRL_VALUE_ITEM_NAME, (unsigned long)GSmsgGetStringPtr(itemDB_GetName(dataId)));
     fightFloorBiosSetAppointItemDataId(floor, dataId);
 }
 
@@ -190,17 +190,17 @@ void fightFloor_SetAppointPokemonPtr(FIGHT_FLOOR *floor, FightOutPokemon *pokemo
     }
     if (pokemon != 0) {
         if (fightOutPokemonCheckValid(pokemon) == 1) {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_POKEMON, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME,
+            fightMsgctrlSetValue(MSGCTRL_VALUE_CLIENT_NO_WORK, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_C,
                 (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(
                     pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
         } else {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_POKEMON, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_CLIENT_NO_WORK, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_C, 0);
         }
     } else {
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_POKEMON, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_CLIENT_NO_WORK, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_C, 0);
     }
     fightFloorBiosSetAppointPokemonPtr(floor, pokemon);
 }
@@ -240,15 +240,15 @@ void fightFloor_SetTuikakoukaPokemonPtr(FIGHT_FLOOR *floor, FightOutPokemon *pok
     }
     if (pokemon != 0) {
         if (fightOutPokemonCheckValid(pokemon) == 1) {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_POKEMON, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
+            fightMsgctrlSetValue(MSGCTRL_VALUE_TSUIKA_MONS, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_T, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
         } else {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_POKEMON, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_TSUIKA_MONS, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_T, 0);
         }
     } else {
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_POKEMON, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_TSUIKA_MONS, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_T, 0);
     }
     fightFloorBiosSetTuikakoukaPokemonPtr(floor, pokemon);
 }
@@ -295,24 +295,24 @@ void fightFloor_SetDefensePokemonPtr(FIGHT_FLOOR *floor, FightOutPokemon *pokemo
     }
     if (pokemon != 0) {
         if (fightOutPokemonCheckValid(pokemon) == 1) {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_SECOND, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_FOURTH, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_THIRD, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_DEFENCE_MONS, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_D, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_HA, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_NO, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_WO, (unsigned long)pokemon);
         } else {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_ABILITY_NAME, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_SECOND, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_FOURTH, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_THIRD, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_DEFENCE_MONS, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_D, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_HA, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_NO, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_WO, 0);
         }
     } else {
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_ABILITY_NAME, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_SECOND, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_FOURTH, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_THIRD, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_DEFENCE_MONS, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_D, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_HA, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_NO, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_DEFENCE_NAME_WO, 0);
     }
     fightFloorBiosSetDefensePokemonPtr(floor, pokemon);
 }
@@ -340,24 +340,24 @@ void fightFloor_SetAttackPokemonPtr(FIGHT_FLOOR *floor, FightOutPokemon *pokemon
     }
     if (pokemon != 0) {
         if (fightOutPokemonCheckValid(pokemon) == 1) {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_SECOND, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_FOURTH, (unsigned long)pokemon);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_THIRD, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_ATTACK_MONS, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_A, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId(pokemon)))));
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_HA, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_NO, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_WO, (unsigned long)pokemon);
         } else {
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_ABILITY_NAME, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_SECOND, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_FOURTH, 0);
-            fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_THIRD, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_ATTACK_MONS, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_A, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_HA, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_NO, 0);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_WO, 0);
         }
     } else {
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_ABILITY_NAME, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_SECOND, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_FOURTH, 0);
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_THIRD, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_ATTACK_MONS, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SPEABI_NAME_A, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_HA, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_NO, 0);
+        fightMsgctrlSetValue(MSGCTRL_VALUE_SIDE_ATTACK_NAME_WO, 0);
     }
     fightFloorBiosSetAttackPokemonPtr(floor, pokemon);
 }
