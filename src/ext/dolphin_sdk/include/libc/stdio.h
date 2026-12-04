@@ -55,6 +55,10 @@ typedef struct FILE {
     struct FILE *next_file;     /* 0x4c */
 } FILE;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int fflush(FILE *stream);
 int fclose(FILE *stream);
 int fseek(FILE *stream, long offset, int whence);
@@ -66,5 +70,9 @@ int printf(const char *, ...);
 int sprintf(char *s, const char *format, ...);
 int vprintf(const char *format, va_list arg);
 int vsprintf(char *s, const char *format, va_list arg);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

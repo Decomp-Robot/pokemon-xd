@@ -4,17 +4,20 @@
 #include <GSlog.h>
 #include <libc/memory.h>
 #include <dolphin/gx/GXTexture.h>
-#include <dolphin/os/OSCache.h>
+#include <dolphin/os.h>
 
 static GStexture* _textureStructList;
 static u32 _textureStructCount;
 
-enum { GS_TEXTURE_TLUT_BITS_PER_ENTRY = 16 };
+static const u16 MIN_TEXTURE_DIMENSION = 4;
+static const u16 MAX_TEXTURE_DIMENSION = 1024;
+static const u16 CI4_TLUT_ENTRIES = 16;
+static const u16 CI8_TLUT_ENTRIES = 256;
+static const u16 CI14X2_TLUT_ENTRIES = 1024;
+static const s32 TLUT_BITS_PER_ENTRY = 16;
 
-/* One row of 4x4 texel tiles for a 16-bit texture up to 640 texels wide. */
 static u16 _texXformBuf[2560];
 
-/* Rearrange a linear 16-bit image into the GX 4x4 tiled layout, in place. */
 extern "C" void GStextureConvertToHW(GStexture* tex)
 {
     u16* image;
@@ -52,7 +55,6 @@ extern "C" void GStextureConvertToHW(GStexture* tex)
     tex->mLockCount--;
 }
 
-/* Rearrange a GX 4x4 tiled 16-bit image back into linear rows, in place. */
 extern "C" void GStextureConvertFromHW(GStexture* tex)
 {
     u16* image;
@@ -125,7 +127,7 @@ extern "C" void GStextureUnlockImage(GStexture* tex)
 }
 extern "C" void* GStextureLockImage(GStexture* tex, u8 level)
 {
-    if (level >= 8) return NULL;
+    if (level >= GS_TEXTURE_MAX_MIP_LEVELS) return NULL;
     tex->mLockCount++;
     return tex->mImage[level];
 }
@@ -133,6 +135,7 @@ extern "C" void* GStextureLockImage(GStexture* tex, u8 level)
 extern "C" void GStextureSetFilter(GStexture* tex, s32 minFilter, s32 magFilter, s32 mipFilter)
 {
     GXTexFilter gxMinFilter;
+    GXTexFilter gxMagFilter;
 
     tex->mMinFilter = minFilter;
     tex->mMagFilter = magFilter;
@@ -161,9 +164,9 @@ extern "C" void GStextureSetFilter(GStexture* tex, s32 minFilter, s32 magFilter,
         }
         break;
     }
-    GXInitTexObjLOD(&tex->mTexObj, gxMinFilter,
-                    tex->mMagFilter == GS_TEXTURE_FILTER_LINEAR ? GX_LINEAR : GX_NEAR,
-                    0.0f, tex->mMipCount - 1, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    gxMagFilter = tex->mMagFilter == GS_TEXTURE_FILTER_LINEAR ? GX_LINEAR : GX_NEAR;
+    GXInitTexObjLOD(&tex->mTexObj, gxMinFilter, gxMagFilter,
+                   0.0f, tex->mMipCount - 1, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     tex->mStateDirty = TRUE;
 }
 
@@ -176,14 +179,26 @@ extern "C" void GStextureSetWrap(GStexture* tex, s32 wrapU, s32 wrapV)
     tex->mWrapV = wrapV;
 
     switch (tex->mWrapU) {
-    case GS_TEXTURE_WRAP_CLAMP: gxWrapU = GX_CLAMP; break;
-    case GS_TEXTURE_WRAP_REPEAT: gxWrapU = GX_REPEAT; break;
-    case GS_TEXTURE_WRAP_MIRROR: gxWrapU = GX_MIRROR; break;
+    case GS_TEXTURE_WRAP_CLAMP:
+        gxWrapU = GX_CLAMP;
+        break;
+    case GS_TEXTURE_WRAP_REPEAT:
+        gxWrapU = GX_REPEAT;
+        break;
+    case GS_TEXTURE_WRAP_MIRROR:
+        gxWrapU = GX_MIRROR;
+        break;
     }
     switch (tex->mWrapV) {
-    case GS_TEXTURE_WRAP_CLAMP: gxWrapV = GX_CLAMP; break;
-    case GS_TEXTURE_WRAP_REPEAT: gxWrapV = GX_REPEAT; break;
-    case GS_TEXTURE_WRAP_MIRROR: gxWrapV = GX_MIRROR; break;
+    case GS_TEXTURE_WRAP_CLAMP:
+        gxWrapV = GX_CLAMP;
+        break;
+    case GS_TEXTURE_WRAP_REPEAT:
+        gxWrapV = GX_REPEAT;
+        break;
+    case GS_TEXTURE_WRAP_MIRROR:
+        gxWrapV = GX_MIRROR;
+        break;
     }
     GXInitTexObjWrapMode(&tex->mTexObj, gxWrapU, gxWrapV);
     tex->mStateDirty = TRUE;
@@ -191,10 +206,13 @@ extern "C" void GStextureSetWrap(GStexture* tex, s32 wrapU, s32 wrapV)
 
 extern "C" void GStextureFree(GStexture* tex)
 {
-    if (tex->mInUse) {
-        GSgfxRenderWaitForDrawComplete();
-        tex->mInUse = FALSE;
-        if (tex->mAllocation != NULL) GSmemFree(tex->mAllocation);
+    if (!tex->mInUse) {
+        return;
+    }
+    GSgfxRenderWaitForDrawComplete();
+    tex->mInUse = FALSE;
+    if (tex->mOwnedImageData != NULL) {
+        GSmemFree(tex->mOwnedImageData);
     }
 }
 
@@ -219,9 +237,9 @@ static inline void GStextureInitObjects(GStexture* tex)
 
         ciFormat = GStextureGetGXCIformat(tex);
         switch (tex->mFormat) {
-        case GS_TEXTURE_FORMAT_CI4:    numEntries = 16; break;
-        case GS_TEXTURE_FORMAT_CI8:    numEntries = 256; break;
-        case GS_TEXTURE_FORMAT_CI14X2: numEntries = 1024; break;
+        case GS_TEXTURE_FORMAT_CI4:    numEntries = CI4_TLUT_ENTRIES; break;
+        case GS_TEXTURE_FORMAT_CI8:    numEntries = CI8_TLUT_ENTRIES; break;
+        case GS_TEXTURE_FORMAT_CI14X2: numEntries = CI14X2_TLUT_ENTRIES; break;
         }
         switch (tex->mTlutFormat) {
         case GS_TEXTURE_TLUT_FORMAT_IA8:    gxTlutFormat = GX_TL_IA8; break;
@@ -235,14 +253,14 @@ static inline void GStextureInitObjects(GStexture* tex)
         GXInitTexObj(&tex->mTexObj, tex->mImage[0], tex->mXsize, tex->mYsize, GStextureGetGXformat(tex, TRUE),
                      GX_CLAMP, GX_CLAMP, tex->mMipCount > 1);
     }
-
 }
 
-extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, void* data, s32 format, s32 tlutFormat, u8 mipLevels)
+extern "C" BOOL GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, void* imageData,
+                                           s32 format, s32 tlutFormat, u8 extraMipLevels)
 {
     s32 tlutEntries = 0;
-    int i;
-    u32 size;
+    int level;
+    u32 levelSize;
 
     memset(tex, 0, sizeof(GStexture));
     tex->mXsize = xsize;
@@ -250,13 +268,13 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
 
     switch (format) {
     case GS_TEXTURE_FORMAT_CI4:
-        tlutEntries = 16;
+        tlutEntries = CI4_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_I4:
     case GS_TEXTURE_FORMAT_CMPR:
         tex->mBitsPerPixel = 4;
         break;
     case GS_TEXTURE_FORMAT_CI8:
-        tlutEntries = 256;
+        tlutEntries = CI8_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_IA4:
     case GS_TEXTURE_FORMAT_I8:
     case GS_TEXTURE_FORMAT_A8:
@@ -266,7 +284,7 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
         tex->mBitsPerPixel = 8;
         break;
     case GS_TEXTURE_FORMAT_CI14X2:
-        tlutEntries = 1024;
+        tlutEntries = CI14X2_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_IA8:
     case GS_TEXTURE_FORMAT_RGB565:
     case GS_TEXTURE_FORMAT_RGB5A3:
@@ -279,7 +297,7 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
         return FALSE;
     }
 
-    tex->mMipCount = mipLevels + 1;
+    tex->mMipCount = extraMipLevels + 1;
     tex->mInUse = TRUE;
     tex->mStateDirty = TRUE;
     tex->mFormat = format;
@@ -289,16 +307,16 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
     tex->mMinFilter = GS_TEXTURE_FILTER_LINEAR;
     tex->mMagFilter = GS_TEXTURE_FILTER_LINEAR;
     tex->mMipFilter = GS_TEXTURE_MIP_FILTER_NONE;
-    tex->mAllocation = NULL;
-    tex->mImage[0] = data;
+    tex->mOwnedImageData = NULL;
+    tex->mImage[0] = imageData;
     tex->mImage[1] = NULL;
     tex->mTlut = NULL;
 
-    size = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
+    levelSize = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
     tex->mDataSize = 0;
-    for (i = 0; i < mipLevels; i++) {
-        tex->mDataSize += (size + 31) & ~31;
-        size >>= 1;
+    for (level = 0; level < extraMipLevels; level++) {
+        tex->mDataSize += OSRoundUp32B(levelSize);
+        levelSize >>= 1;
     }
 
     if (tlutEntries != 0) {
@@ -306,7 +324,7 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
         case GS_TEXTURE_TLUT_FORMAT_IA8:
         case GS_TEXTURE_TLUT_FORMAT_RGB565:
         case GS_TEXTURE_TLUT_FORMAT_RGB5A3:
-            tex->mDataSize += tlutEntries * GS_TEXTURE_TLUT_BITS_PER_ENTRY >> 3;
+            tex->mDataSize += tlutEntries * TLUT_BITS_PER_ENTRY >> 3;
             break;
         case GS_TEXTURE_TLUT_FORMAT_NONE:
         default:
@@ -314,13 +332,13 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
         }
     }
 
-    size = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
-    for (i = 1; i < 8; i++) {
-        if (i < tex->mMipCount) {
-            tex->mImage[i] = (u8*)tex->mImage[i - 1] + size;
-            size >>= 1;
+    levelSize = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
+    for (level = 1; level < GS_TEXTURE_MAX_MIP_LEVELS; level++) {
+        if (level < tex->mMipCount) {
+            tex->mImage[level] = (u8*)tex->mImage[level - 1] + levelSize;
+            levelSize >>= 1;
         } else {
-            tex->mImage[i] = NULL;
+            tex->mImage[level] = NULL;
         }
     }
 
@@ -328,7 +346,7 @@ extern "C" int GStextureCreateFromMemory(GStexture* tex, u16 xsize, u16 ysize, v
     case GS_TEXTURE_TLUT_FORMAT_IA8:
     case GS_TEXTURE_TLUT_FORMAT_RGB565:
     case GS_TEXTURE_TLUT_FORMAT_RGB5A3:
-        tex->mTlut = (u8*)tex->mImage[tex->mMipCount - 1] + size;
+        tex->mTlut = (u8*)tex->mImage[tex->mMipCount - 1] + levelSize;
         break;
     default:
         tex->mTlut = NULL;
@@ -354,33 +372,35 @@ static inline GStexture* GStextureFindFree(void)
     return NULL;
 }
 
-extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlutFormat, u8 mipLevels)
+extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlutFormat, u8 extraMipLevels)
 {
     GStexture* tex;
-    u32 alignment;
+    u32 dimensionAlignment;
     u16 alignedXsize;
     u16 alignedYsize;
     u16 mipXsize;
     u16 mipYsize;
     u8 maxMipLevels;
+    u8 mipLevels;
     s32 tlutEntries;
-    u32 size;
-    int i;
+    u32 levelSize;
+    int level;
 
-    // a zero size asks for a texture the size of the embedded frame buffer
     if (xsize == 0 && ysize == 0) {
         GSgfxVideoGetEFBSize(&xsize, &ysize);
     }
-    if (xsize > 1024 || ysize > 1024 || xsize < 4 || ysize < 4) {
+    if (xsize > MAX_TEXTURE_DIMENSION || ysize > MAX_TEXTURE_DIMENSION ||
+        xsize < MIN_TEXTURE_DIMENSION || ysize < MIN_TEXTURE_DIMENSION) {
         return NULL;
     }
 
+    mipLevels = extraMipLevels;
     switch (format) {
     case GS_TEXTURE_FORMAT_CI4:
     case GS_TEXTURE_FORMAT_I4:
     case GS_TEXTURE_FORMAT_IA4:
     case GS_TEXTURE_FORMAT_CMPR:
-        alignment = 8;
+        dimensionAlignment = 8;
         break;
     case GS_TEXTURE_FORMAT_CI8:
     case GS_TEXTURE_FORMAT_I8:
@@ -389,22 +409,21 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     case GS_TEXTURE_FORMAT_R8:
     case GS_TEXTURE_FORMAT_G8:
     case GS_TEXTURE_FORMAT_B8:
-        alignment = 4;
+        dimensionAlignment = 4;
         break;
     case GS_TEXTURE_FORMAT_CI14X2:
     case GS_TEXTURE_FORMAT_RGB565:
     case GS_TEXTURE_FORMAT_32BIT:
     case GS_TEXTURE_FORMAT_RGB5A3:
-        alignment = 4;
+        dimensionAlignment = 4;
         break;
     default:
         GSlogWrite("GStexture: invalid texture format\n");
         return NULL;
     }
 
-    // round the size up to whole texture tiles
-    alignedXsize = (xsize + alignment - 1) & ~(alignment - 1);
-    alignedYsize = (ysize + alignment - 1) & ~(alignment - 1);
+    alignedXsize = (xsize + dimensionAlignment - 1) & ~(dimensionAlignment - 1);
+    alignedYsize = (ysize + dimensionAlignment - 1) & ~(dimensionAlignment - 1);
     if (alignedXsize != xsize || alignedYsize != ysize) {
         GSlogWrite("GStexture: warning -- texture size adjusted from [%d,%d] to [%d,%d]\n",
                    xsize, ysize, alignedXsize, alignedYsize);
@@ -412,11 +431,11 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     xsize = alignedXsize;
     ysize = alignedYsize;
 
-    // no mip level may be smaller than 4x4
     mipXsize = xsize;
     mipYsize = ysize;
     maxMipLevels = 0;
-    while (mipXsize > 4 && mipYsize > 4 && maxMipLevels < 7) {
+    while (mipXsize > MIN_TEXTURE_DIMENSION && mipYsize > MIN_TEXTURE_DIMENSION &&
+           maxMipLevels < GS_TEXTURE_MAX_MIP_LEVELS - 1) {
         mipXsize >>= 1;
         mipYsize >>= 1;
         maxMipLevels++;
@@ -433,13 +452,13 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     tlutEntries = 0;
     switch (format) {
     case GS_TEXTURE_FORMAT_CI4:
-        tlutEntries = 16;
+        tlutEntries = CI4_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_I4:
     case GS_TEXTURE_FORMAT_CMPR:
         tex->mBitsPerPixel = 4;
         break;
     case GS_TEXTURE_FORMAT_CI8:
-        tlutEntries = 256;
+        tlutEntries = CI8_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_IA4:
     case GS_TEXTURE_FORMAT_I8:
     case GS_TEXTURE_FORMAT_A8:
@@ -449,7 +468,7 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
         tex->mBitsPerPixel = 8;
         break;
     case GS_TEXTURE_FORMAT_CI14X2:
-        tlutEntries = 1024;
+        tlutEntries = CI14X2_TLUT_ENTRIES;
     case GS_TEXTURE_FORMAT_IA8:
     case GS_TEXTURE_FORMAT_RGB565:
     case GS_TEXTURE_FORMAT_RGB5A3:
@@ -463,11 +482,11 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     }
 
     mipLevels++;
-    size = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
+    levelSize = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
     tex->mDataSize = 0;
-    for (i = 0; i < mipLevels; i++) {
-        tex->mDataSize += (size + 31) & ~31;
-        size >>= 1;
+    for (level = 0; level < mipLevels; level++) {
+        tex->mDataSize += OSRoundUp32B(levelSize);
+        levelSize >>= 1;
     }
 
     if (tlutEntries != 0) {
@@ -475,7 +494,7 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
         case GS_TEXTURE_TLUT_FORMAT_IA8:
         case GS_TEXTURE_TLUT_FORMAT_RGB565:
         case GS_TEXTURE_TLUT_FORMAT_RGB5A3:
-            tex->mDataSize += tlutEntries * GS_TEXTURE_TLUT_BITS_PER_ENTRY >> 3;
+            tex->mDataSize += tlutEntries * TLUT_BITS_PER_ENTRY >> 3;
             break;
         case GS_TEXTURE_TLUT_FORMAT_NONE:
         default:
@@ -483,11 +502,11 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
         }
     }
 
-    tex->mAllocation = GSmemAllocAlign(tex->mDataSize, 32);
-    if (tex->mAllocation == NULL) {
+    tex->mOwnedImageData = GSmemAllocAlign(tex->mDataSize, DOLPHIN_ALIGNMENT);
+    if (tex->mOwnedImageData == NULL) {
         return NULL;
     }
-    tex->mImage[0] = tex->mAllocation;
+    tex->mImage[0] = tex->mOwnedImageData;
     DCStoreRange(tex->mImage[0], tex->mDataSize);
 
     tex->mInUse = TRUE;
@@ -508,13 +527,13 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     tex->mLockCount = 0;
     tex->mUnknown = 0;
 
-    size = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
-    for (i = 1; i < 8; i++) {
-        if (i < tex->mMipCount) {
-            tex->mImage[i] = (u8*)tex->mImage[i - 1] + size;
-            size >>= 1;
+    levelSize = tex->mBitsPerPixel * (u32)(xsize * ysize) >> 3;
+    for (level = 1; level < GS_TEXTURE_MAX_MIP_LEVELS; level++) {
+        if (level < tex->mMipCount) {
+            tex->mImage[level] = (u8*)tex->mImage[level - 1] + levelSize;
+            levelSize >>= 1;
         } else {
-            tex->mImage[i] = NULL;
+            tex->mImage[level] = NULL;
         }
     }
 
@@ -522,7 +541,7 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     case GS_TEXTURE_TLUT_FORMAT_IA8:
     case GS_TEXTURE_TLUT_FORMAT_RGB565:
     case GS_TEXTURE_TLUT_FORMAT_RGB5A3:
-        tex->mTlut = (u8*)tex->mImage[tex->mMipCount - 1] + size;
+        tex->mTlut = (u8*)tex->mImage[tex->mMipCount - 1] + levelSize;
         break;
     default:
         tex->mTlut = NULL;
@@ -535,45 +554,46 @@ extern "C" GStexture* GStextureCreate(u16 xsize, u16 ysize, s32 format, s32 tlut
     return tex;
 }
 
-// Fixes up a texture image that was converted offline: the file starts with a
-// GStexture header whose image and TLUT pointers are byte offsets from the
-// start of the header, followed by the texel and palette data.
-extern "C" GStexture* GStextureLoad(void* data)
+extern "C" GStexture* GStextureLoad(void* textureData)
 {
-    GStexture* tex = (GStexture*)data;
-    int i;
+    GStexture* tex = (GStexture*)textureData;
+    int level;
 
-    for (i = 0; i < tex->mMipCount; i++) {
-        tex->mImage[i] = (u8*)tex + (u32)tex->mImage[i];
+    for (level = 0; level < tex->mMipCount; level++) {
+        const u32 imageOffset = (u32)tex->mImage[level];
+        tex->mImage[level] = (u8*)tex + imageOffset;
     }
-    for (i = tex->mMipCount; i < 8; i++) {
-        tex->mImage[i] = NULL;
+    for (level = tex->mMipCount; level < GS_TEXTURE_MAX_MIP_LEVELS; level++) {
+        tex->mImage[level] = NULL;
     }
     if (tex->mTlut != NULL) {
-        tex->mTlut = (u8*)tex + (u32)tex->mTlut;
+        const u32 tlutOffset = (u32)tex->mTlut;
+        tex->mTlut = (u8*)tex + tlutOffset;
     }
 
     GStextureInitObjects(tex);
     GStextureSetWrap(tex, tex->mWrapU, tex->mWrapV);
     GStextureSetFilter(tex, tex->mMinFilter, tex->mMagFilter, tex->mMipFilter);
     tex->mStateDirty = TRUE;
-    tex->mAllocation = NULL;
+    tex->mOwnedImageData = NULL;
 
     DCStoreRange(tex->mImage[0], tex->mDataSize);
     return tex;
 }
 
-extern "C" void GStextureInit(u32 count)
+extern "C" void GStextureInit(u32 textureCount)
 {
-    _textureStructCount = count;
-    _textureStructList = (GStexture*)GSmemAlloc(count * sizeof(GStexture));
-    if (_textureStructList != NULL) {
-        for (u32 i = 0; i < _textureStructCount; i++) {
-            _textureStructList[i].mInUse = FALSE;
-        }
+    _textureStructCount = textureCount;
+    _textureStructList = (GStexture*)GSmemAlloc(textureCount * sizeof(GStexture));
+    if (_textureStructList == NULL) {
+        return;
+    }
+    for (u32 i = 0; i < _textureStructCount; i++) {
+        _textureStructList[i].mInUse = FALSE;
     }
 }
-extern "C" s32 GXFmtToGStextureFmt(GXTexFmt format)
+
+extern "C" GStextureFormat GXFmtToGStextureFmt(GXTexFmt format)
 {
     switch (format) {
     case GX_TF_C4: return GS_TEXTURE_FORMAT_CI4;
@@ -592,5 +612,5 @@ extern "C" s32 GXFmtToGStextureFmt(GXTexFmt format)
     case GX_CTF_G8: return GS_TEXTURE_FORMAT_G8;
     case GX_CTF_B8: return GS_TEXTURE_FORMAT_B8;
     }
-    return -1;
+    return GS_TEXTURE_FORMAT_INVALID;
 }

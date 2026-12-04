@@ -1,15 +1,12 @@
 #ifndef GSTEXTURE_H
 #define GSTEXTURE_H
+
 #include <types.h>
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
-#ifdef __cplusplus
-}
-#endif
 
 enum GStextureFormat {
+    GS_TEXTURE_FORMAT_INVALID = -1,
     GS_TEXTURE_FORMAT_CI4 = 0, GS_TEXTURE_FORMAT_CI8 = 1, GS_TEXTURE_FORMAT_CI14X2 = 48,
     GS_TEXTURE_FORMAT_I4 = 64, GS_TEXTURE_FORMAT_IA4 = 65, GS_TEXTURE_FORMAT_I8 = 66, GS_TEXTURE_FORMAT_IA8 = 67,
     GS_TEXTURE_FORMAT_RGB565 = 68, GS_TEXTURE_FORMAT_32BIT = 69, GS_TEXTURE_FORMAT_RGB5A3 = 144,
@@ -21,6 +18,8 @@ enum GStextureTlutFormat { GS_TEXTURE_TLUT_FORMAT_NONE = 0, GS_TEXTURE_TLUT_FORM
 
 enum GStextureWrapMode { GS_TEXTURE_WRAP_CLAMP = 0, GS_TEXTURE_WRAP_REPEAT = 1, GS_TEXTURE_WRAP_MIRROR = 2 };
 enum GStextureMipFilterMode { GS_TEXTURE_MIP_FILTER_NONE = 0, GS_TEXTURE_MIP_FILTER_NEAREST = 1, GS_TEXTURE_MIP_FILTER_LINEAR = 2 };
+
+#define GS_TEXTURE_MAX_MIP_LEVELS 8
 
 typedef struct GStexture {
     u16 mXsize;
@@ -36,8 +35,8 @@ typedef struct GStexture {
     s32 mMinFilter;
     s32 mMagFilter;
     s32 mMipFilter;
-    void* mAllocation;
-    void* mImage[8];
+    void* mOwnedImageData;
+    void* mImage[GS_TEXTURE_MAX_MIP_LEVELS];
     void* mTlut;
     u32 mDataSize;
     u16 mLockCount;
@@ -62,11 +61,12 @@ void* GStextureLockImage(GStexture* texture, u8 level);
 void GStextureSetFilter(GStexture* texture, s32 minFilter, s32 magFilter, s32 mipFilter);
 void GStextureSetWrap(GStexture* texture, s32 wrapU, s32 wrapV);
 void GStextureFree(GStexture* texture);
-int GStextureCreateFromMemory(GStexture* texture, u16 width, u16 height, void* image, s32 format, s32 tlutFormat, u8 mipLevels);
-GStexture* GStextureCreate(u16 width, u16 height, s32 format, s32 tlutFormat, u8 mipLevels);
-GStexture* GStextureLoad(void* data);
-void GStextureInit(u32 count);
-s32 GXFmtToGStextureFmt(GXTexFmt format);
+BOOL GStextureCreateFromMemory(GStexture* texture, u16 width, u16 height, void* imageData,
+                               s32 format, s32 tlutFormat, u8 extraMipLevels);
+GStexture* GStextureCreate(u16 width, u16 height, s32 format, s32 tlutFormat, u8 extraMipLevels);
+GStexture* GStextureLoad(void* textureData);
+void GStextureInit(u32 textureCount);
+enum GStextureFormat GXFmtToGStextureFmt(GXTexFmt format);
 #ifdef __cplusplus
 }
 #endif
