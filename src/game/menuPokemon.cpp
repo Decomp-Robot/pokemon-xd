@@ -171,7 +171,6 @@ void _menuPokemonMakeStatus(MENU_POKEMON_STATUS_TBL *tbl);
 Pokemon *_menuPokemonGetPokemonPtr(unsigned short index);
 Hero *_menuPokemonGetHeroPtr(void);
 
-
 // Party panels and the frame counter used to blink their icons.
 MenuPokemonWork _menuPokemon;
 MENU_POKEMON_STATUS_TBL _menuPokemonStatusAll;
@@ -210,7 +209,6 @@ enum PartyConditionPanelIndex {
 static u16 menuPokemonConditionIconTable[CONDITION_PANEL_COUNT] = {CONDITION_ICON_NONE, CONDITION_ICON_FAINTED, CONDITION_ICON_POISON, CONDITION_ICON_PARALYSIS, CONDITION_ICON_BURN, CONDITION_ICON_FREEZE, CONDITION_ICON_SLEEP};
 static u16 menuPokemonConditionSpriteTable[CONDITION_PANEL_COUNT] = {CONDITION_SPRITE_NONE, CONDITION_SPRITE_FAINTED, CONDITION_SPRITE_POISON, CONDITION_SPRITE_PARALYSIS, CONDITION_SPRITE_BURN, CONDITION_SPRITE_FREEZE, CONDITION_SPRITE_SLEEP};
 
-// Clears the party-menu work block before the menu is opened.
 void menuPokemonInitWork(void)
 {
     memset(&_menuPokemon, 0, sizeof(_menuPokemon));
@@ -224,16 +222,13 @@ s32 menuPokemonCtrlWaza(void)
 }
 
 // Closes the move-panel light window the party menu opened.
-
 void menuPokemonCloseWazaLight(void)
 {
     menuCloseCustom(MENU_ID_WAZA_LIGHT, 0, 1);
 }
 
-
 // Opens the move-select window over the pokemon's known moves and returns the
 // chosen move slot.
-
 s32 menuPokemonOpenWazaLight(s8 index)
 {
     static MENU_WAZA_STATUS wazaStatus;
@@ -271,7 +266,6 @@ s32 menuPokemonOpenWazaLight(s8 index)
     menuOffScreenSetPriority(1);
     return selected;
 }
-
 
 // Status-menu callback: steps the party cursor and returns the pokemon the
 // status menu should show.
@@ -1244,7 +1238,6 @@ s32 menuPokemonOpen(unsigned char mode, unsigned short itemId, FIGHT_TRAINER *tr
     return _menuPokemonOpen(mode, 0, 0, itemId, trainer, 1);
 }
 
-
 s32 menuPokemonMain(void)
 {
     menuOffScreenSetPriority(0);
@@ -1253,8 +1246,6 @@ s32 menuPokemonMain(void)
     menuOffScreenSetPriority(1);
     return 0;
 }
-
-
 
 // Face-load callback: fetches the pokemon of the current counter slot and
 // advances the counter.
@@ -1627,7 +1618,6 @@ void menuPokemonUpdate(void)
 {
     _menuPokemonMakeStatus(&_menuPokemonStatusAll);
 }
-
 
 // Select the condition or fainted icon for the requested panel layout.
 u16 menuPokemonGetJoutaiSpriteID(Pokemon *pokemon, bool sprite)
