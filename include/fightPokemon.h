@@ -150,6 +150,7 @@ u8 fightOutPokemonCheckValid(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsAlly(FightOutPokemon *a, FightOutPokemon *b);
 u16 fightOutPokemonIsJoutaiKie(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckNoAttackFlag(FightOutPokemon *pokemon);
+u8 fightOutPokemonGetSex(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetVanishoffFlag(FightOutPokemon *pokemon);
 void fightOutPokemonInitJoutaiKie(FightOutPokemon *pokemon);
 void fightOutPokemon_SetLastReceiveWazaTargetDataId(FightOutPokemon *pokemon, u16 targetId);

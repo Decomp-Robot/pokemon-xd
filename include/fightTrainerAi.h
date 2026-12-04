@@ -1059,6 +1059,12 @@ u8 fightTrainerAiGetWazaAddKoukaAvg(FIGHT_TRAINER *trainer, u16 wazaDataId);
 s32 fightTrainerAiAddValueByAddsubDataId(s32 value, FIGHT_TRAINER *trainer, u16 addsubDataId);
 s32 fightTrainerAiReviseValue(s32 value, u8 rate, s32 addValue);
 s32 fightTrainerAiAddValue(s32 value, s32 addValue);
+enum FightAiWazaUsabilityCheck {
+    FIGHT_AI_WAZA_SKIP_USABILITY_CHECK,
+    FIGHT_AI_WAZA_CHECK_USABILITY
+};
+
+static const u16 FIGHT_AI_WAZA_LIST_CAPACITY = 8;
 u16 fightTrainerAiGetFightOutPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     u16 *wazaDataIdAry, s16 *wazaBanmeAry, u8 checkCanUse);
 
@@ -1858,6 +1864,11 @@ u8 fightTrainerAiIsFightOutPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightOut
 s16 fightTrainerAiGetWazaIryoku(FIGHT_TRAINER *trainer, u16 wazaDataId);
 u16 fightTrainerAiGetFightOutPokemonZokuseiDataIdWazaJoutaiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 typeId, s16 power);
 u16 fightTrainerAiGetFightOutPokemonNowHp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerAiGetFightOutPokemonLevel(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerAiGetFightOutPokemonWazaNowPp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 wazaIndex);
+u16 fightTrainerAiGetFightOutPokemonLastSelectWazaDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonSketchWazaDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerAiIsFightPokemonJoutaiNormal(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u16 fightTrainerAiGetWazaZokuseiDataId(FIGHT_TRAINER *trainer, u16 wazaDataId, FightOutPokemon *attacker);
 
 u8 fightTrainerAiCheckJoutaiKieWazaHitWazaDataId(FIGHT_TRAINER *trainer, u16 joutaiDataId, u16 wazaDataId);

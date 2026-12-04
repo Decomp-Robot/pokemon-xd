@@ -19,7 +19,6 @@
 static const int FIGHT_AI_IREKAE_CANDIDATE_COUNT = 6;
 static const int FIGHT_AI_COMBO_SLOT_COUNT = 4;
 static const int FIGHT_AI_ZOKUSEI_REVISE_COUNT = 2;
-static const int FIGHT_AI_WAZA_LIST_CAPACITY = 8;
 
 static const s32 MIN_AISYOU_VALUE = -65535;
 static const u16 MAX_TRAINER_POKEMON_DATA_ID = 65535;
