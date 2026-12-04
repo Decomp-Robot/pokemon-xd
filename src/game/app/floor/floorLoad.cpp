@@ -10,13 +10,15 @@ static bool _unloadModel(void *model, unsigned long group, unsigned long resourc
 
 extern "C" void loadCamera(HSD_Archive *archive, unsigned long group, unsigned long resource)
 {
-    if (archive != 0) {
-        _HSD_SceneDesc *scene = (_HSD_SceneDesc *)HSD_ArchiveGetPublicAddress(archive, "scene_data");
-        if (scene != 0) {
-            GScamera *camera = GScameraLoad(scene->mCamera);
-            GSresRegisterResource(camera, group, resource, _unloadCamera);
-        }
+    if (archive == 0) {
+        return;
     }
+    _HSD_SceneDesc *scene = (_HSD_SceneDesc *)HSD_ArchiveGetPublicAddress(archive, "scene_data");
+    if (scene == 0) {
+        return;
+    }
+    GScamera *camera = GScameraLoad(scene->mCamera);
+    GSresRegisterResource(camera, group, resource, _unloadCamera);
 }
 
 extern "C" void loadModel(void *archiveData, unsigned long group,
