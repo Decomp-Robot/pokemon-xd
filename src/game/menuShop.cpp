@@ -557,21 +557,21 @@ int getItemPrice(u16 itemID)
 
 int getNbHaveItem(u16 itemID)
 {
-    u16 num;
-    ItemSlot *ary;
+    u16 slotCount;
+    ItemSlot *slot;
     int i;
-    int count = 0;
+    int quantity = 0;
 
     if (itemID == ITEM_NONE) {
         return 0;
     }
-    ary = heroItemGetItemKindToItemAryPtr(
-        NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)), &num, NULL, NULL, NULL);
-    for (i = 0; i < num; i++, ary++) {
-        u16 id = itemGetStatus(ary, 0, ITEM_STATUS_ITEM_DATA_ID, 0);
-        if (id == itemID) {
-            count += itemGetStatus(ary, 0, ITEM_STATUS_NUM, 0);
+    slot = heroItemGetItemKindToItemAryPtr(
+        NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)), &slotCount, NULL, NULL, NULL);
+    for (i = 0; i < slotCount; i++, slot++) {
+        u16 slotItemID = itemGetStatus(slot, 0, ITEM_STATUS_ITEM_DATA_ID, 0);
+        if (slotItemID == itemID) {
+            quantity += itemGetStatus(slot, 0, ITEM_STATUS_NUM, 0);
         }
     }
-    return count;
+    return quantity;
 }
