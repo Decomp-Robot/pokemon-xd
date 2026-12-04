@@ -151,3 +151,9 @@ int floorGetScriptMode(int scriptID)
         return ScriptModeModule;
     return ScriptModeFloor;
 }
+
+void GSscript::tigaVariant::setPeople(GSresID* people)
+{
+    kind = VariantPeople;
+    this->people = people;
+}

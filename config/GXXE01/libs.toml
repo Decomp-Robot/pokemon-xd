@@ -4064,7 +4064,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/floor/floorScript.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/app/floor/floorsound.cpp"

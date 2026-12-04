@@ -99,11 +99,7 @@ struct tigaVariant {
             return single;
         return getCnvSingle();
     }
-    void setInteger(long integer)
-    {
-        kind = VariantInteger;
-        value = integer;
-    }
+    void setInteger(long integer);
     GSvec* getVector()
     {
         if (kind == VariantVector)
@@ -124,11 +120,7 @@ struct tigaVariant {
         tigaErrMessage("pokemon not access");
         return 0;
     }
-    void setPeople(GSresID* people)
-    {
-        kind = VariantPeople;
-        this->people = people;
-    }
+    void setPeople(GSresID* people);
     void setSingle(float single)
     {
         kind = VariantSingle;

@@ -24,6 +24,12 @@ enum ArrayOperation {
     ArrayOpUNK26 = 26,
 };
 
+static inline void setIntegerResult(tigaVariant* result, long value)
+{
+    result->kind = VariantInteger;
+    result->value = value;
+}
+
 static inline void setStringResult(Tiga* tiga, const char* text)
 {
     strncpy(tiga->mResultContext->stringBuffer, text, sizeof(tiga->mResultContext->stringBuffer) - 1);
@@ -65,7 +71,7 @@ int Tiga::cmpArray(int op, tigaVariant* args, tigaVariant* result)
         int length = array->mLength;
         long index = args[1].getInteger();
         if (index >= length) {
-            result->setInteger(0);
+            setIntegerResult(result, 0);
         } else {
             tigaVariant* elem = array->get(index);
             setArrayElementResult(this, result, elem);
@@ -76,7 +82,7 @@ int Tiga::cmpArray(int op, tigaVariant* args, tigaVariant* result)
         array->set(args[1].getInteger(), &args[2]);
         break;
     case ArrayOpLength:
-        result->setInteger(args[0].array->mLength);
+        setIntegerResult(result, args[0].array->mLength);
         break;
     case ArrayOpResize:
         array->resize(args[1].getInteger());
@@ -204,9 +210,9 @@ int Tiga::cmpVector(int op, tigaVariant* args, tigaVariant* result)
         else
             nearZero = false;
         if (nearZero)
-            result->setInteger(1);
+            setIntegerResult(result, 1);
         else
-            result->setInteger(0);
+            setIntegerResult(result, 0);
         break;
     }
     case VectorOpCross:
@@ -292,14 +298,14 @@ bool Tiga::cmpThread(int op, tigaVariant* args, tigaVariant* result)
         long codeIndex = args[1].getInteger();
         TPCCode* code = &mCodeSection[codeIndex];
         if (makeThread(code, threadIndex, threadHandle))
-            result->setInteger(threadHandle);
+            setIntegerResult(result, threadHandle);
         break;
     }
     case ThreadOpSetZeroResult:
-        result->setInteger(0);
+        setIntegerResult(result, 0);
         break;
     case ThreadOpCount:
-        result->setInteger(mRunThreadCount);
+        setIntegerResult(result, mRunThreadCount);
         break;
     case ThreadOpDelete:
         deleteThread(args[1].getInteger());
@@ -315,7 +321,7 @@ bool Tiga::cmpThread(int op, tigaVariant* args, tigaVariant* result)
         long index = args[1].getInteger();
         bool inRange = isLocalFlagIndex(index);
         u8 value = inRange ? mLocalFlags[index] : 0;
-        result->setInteger(value);
+        setIntegerResult(result, value);
         break;
     }
     case ThreadOpWaitUntilFlagBelow: {
