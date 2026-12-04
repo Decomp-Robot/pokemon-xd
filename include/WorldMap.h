@@ -306,6 +306,8 @@ private:
     WorldMapCamWork* mCamWork;
 };
 
+extern "C" void menuWorldMapMXDebug(void);
+
 _GScamera* _cameraPlayAnime(unsigned long cameraRes, long startFrame, bool loop);
 
 

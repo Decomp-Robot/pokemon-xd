@@ -1,3 +1,4 @@
+#include <menuMoveDemo.h>
 #include <GSsnd.h>
 #include <GSres.h>
 #include <GSthread.h>

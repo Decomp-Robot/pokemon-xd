@@ -110,7 +110,7 @@ u8 darkPokemonBiosGetFightFlag(u16 darkID)
     return 0;
 }
 
-void darkPokemonBiosSetFightFlag(u16 darkID)
+void darkPokemonBiosSetFightFlag(u16 darkID, bool fightFlag)
 {
     u32 floorID;
     u32 catchFloorID;

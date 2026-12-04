@@ -2,6 +2,7 @@
 #include <charNameBios.h>
 #include <HSD_Rand.h>
 #include <fade.h>
+#include <messageIds.h>
 #include <msgctrl.h>
 #include <glow.h>
 #include <GSflag.h>
@@ -115,9 +116,6 @@ enum {
     worldMapSpecialScooterParticle0 = 0x213E1400,
     worldMapSpecialScooterParticle1 = 0x213D1400,
 };
-
-/* Message id of the name shown in place of a character that has none of their own. */
-enum { worldMapUnnamedSpeakerMsgID = 6002 };
 
 enum {
     worldMapScooterSeID        = 1458,
@@ -757,7 +755,7 @@ void WorldMap::MainSub2()
         menuCloseSync(MENU_ID_WORLD_MAP, 1);
         menuScriptSetOpenWorldMapFlag(0);
         /* Drop the speaker name the map script may have set. */
-        msgctrlSetValue(MSGCTRL_VALUE_NPC, worldMapUnnamedSpeakerMsgID);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, MSG_NPC_NAME_UNKNOWN);
         GSfloorPop();
     }
 }
@@ -1315,7 +1313,7 @@ void WorldMap::SetInfo(long index, tagWINDOW_WORK* window, tagSPRITE_WORK* sprit
     SearchData(_cursor_index[index]);
     if (mModelWork->mScriptFlag) {
         u32 name = charNameBiosGetNameID(GetNpcID(index));
-        if (!name) name = worldMapUnnamedSpeakerMsgID;
+        if (!name) name = MSG_NPC_NAME_UNKNOWN;
         msgctrlSetValue(MSGCTRL_VALUE_NPC, name);
     }
     GSmsgPrint2(window->mLayerID, 0, -4, 0xFFFFFF00 | sprite->mRgba.mAlpha, GetInfoMsgID(index));

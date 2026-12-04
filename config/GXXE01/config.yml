@@ -577,3 +577,41 @@ force_active:
   - tunaide_select
   - tunaide_select_field
   - winMsgOpenLevelUpFiledStatus
+  # Callbacks imported by debugMenuData.
+  - dbgMenuMenuTestPdaAddFunc
+  - dbgMenuMenuTestMailRead
+  - dbgMenuMenuTestMailReceive
+  - dbgMenuMenuTestPdaSyougou
+  - dbgMenuMenuTestPdaMR
+  - dbgMenuMenuTestPdaEsa
+  - dbgMenuMenuTestPdaDPM
+  - dbgMenuMenuTestPdaEnable
+  - dbgMenuMenuTestD2Present
+  - dbgMenuMenuTestWorlMapSetAllFlag
+  - dbgMenuEntrySnatchListRelive
+  - dbgMenuEntrySnatchListSuccess
+  - dbgMenuEntrySnatchListAll
+  - dbgMenuEntrySnatchList
+  - dbgMenuMenuTestTeacherMemo
+  - dbgMenuMenuTestCompleteMemo
+  - dbgMenuMenuTestAddPokemonMemo
+  - dbgMenuMenuTestEnableMemo
+  - dbgMenuMenuTestEvolution
+  - dbgMenuMenuTestWazaMenu
+  - dbgMenuMenuTestPokemonChangeMenu
+  - dbgMenuMenuTestPCBox
+  - dbgMenuMenuTestRelivehallTutorialMenu
+  - dbgMenuMenuTestPcBoxPokemonSetFull
+  - dbgMenuMenuTestReliveHallPokemonSetBest
+  - dbgMenuMenuTestReliveHallPokemonSet1
+  - dbgMenuMenuTestReliveHallPokemonSet0
+  - dbgMenuMenuTestHologramMenu
+  - dbgMenuMenuTestReliveHallMenu
+  - dbgMenuMenuTestBingoClear
+  - dbgMenuMenuTestBingoSelect
+  - dbgMenuMenuTestBingo
+  - dbgMenuMenuTestBattleDiskExec
+  - dbgMenuMenuTestBattleDisk
+  - dbgMenuMenuTestPokemonMenu
+  - dbgMenuMenuTestShopMenu
+  - dbgMenuMenuTestNameEntryMenu

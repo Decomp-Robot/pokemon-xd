@@ -54,6 +54,8 @@ extern MenuBattleDiskWork gBDisk;
 extern "C" {
 #endif
 long menuBattleDiskOpenDocPush(u8 disk);
+void menuBattleDiskOpenFight(void);
+void menuBattleDiskOpen(void);
 #ifdef __cplusplus
 }
 #endif

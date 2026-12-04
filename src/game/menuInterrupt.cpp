@@ -1,3 +1,4 @@
+#include <menuInterrupt.h>
 #include <types.h>
 #include <menu.h>
 #include <gamedata.h>

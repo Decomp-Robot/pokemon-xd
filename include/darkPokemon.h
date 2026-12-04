@@ -230,7 +230,7 @@ void darkPokemonBiosSetRnd(u16 darkID, u32 rnd);
 s32 darkPokemonBiosGetStatusRnd(u16 darkID, u16 status);
 void darkPokemonBiosSetStatusRnd(u16 darkID, u16 status, u16 rnd);
 u8 darkPokemonBiosGetFightFlag(u16 darkID);
-void darkPokemonBiosSetFightFlag(u16 darkID);
+void darkPokemonBiosSetFightFlag(u16 darkID, bool fightFlag);
 u8 darkPokemonBiosGetSnatchSuccessFlag(u16 darkID);
 void darkPokemonBiosSetReliveFlag(u16 darkID, u8 reliveFlag);
 u8 darkPokemonBiosGetLevel(u16 darkID);

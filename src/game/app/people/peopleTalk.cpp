@@ -8,6 +8,7 @@
 #include <GSflag.h>
 #include <GSlog.h>
 #include <GSthread.h>
+#include <messageIds.h>
 #include <msgctrl.h>
 #include <time.h>
 #include <winMsg.h>
@@ -17,7 +18,6 @@ enum {
     TALK_FACE_NECK = 0x10,
     TALK_FACE_BODY = 0x20,
     TALK_RESTORE_FACING = 0x40,
-    TALK_UNNAMED_SPEAKER = 6002,
     TALK_HERO_GROUP = 0,
     TALK_HERO_ID = 100,
     TALK_START_DISABLED = 3,
@@ -81,13 +81,13 @@ void peopleTalkMsgEnd(u32 group, u32 id) {
     while (winMsgCheckField() != -1) GSthreadSwitch();
     _peopleTalkRes[0] = 0;
     _peopleTalkRes[1] = 0;
-    msgctrlSetValue(MSGCTRL_VALUE_NPC, TALK_UNNAMED_SPEAKER);
+    msgctrlSetValue(MSGCTRL_VALUE_NPC, MSG_NPC_NAME_UNKNOWN);
 }
 void peopleSetTalkFlagCallback() {
     if (!_peopleTalkRes[0] && !_peopleTalkRes[1]) {
-        msgctrlSetValue(MSGCTRL_VALUE_NPC, TALK_UNNAMED_SPEAKER);
+        msgctrlSetValue(MSGCTRL_VALUE_NPC, MSG_NPC_NAME_UNKNOWN);
     } else {
-        u32 name = TALK_UNNAMED_SPEAKER;
+        u32 name = MSG_NPC_NAME_UNKNOWN;
         FloorCharacter* character = floorCharacterBiosFindByResID(_peopleTalkRes[0], _peopleTalkRes[1]);
         if (character) {
             u16 nameIndex = floorCharacterBiosGetNameID(character);
@@ -128,12 +128,12 @@ static inline void _peopleTalkPrepare(u32 group, u32 id, tagPeopleWork* people, 
         }
         tagPeopleInfoBios* info = peopleInfoBiosGetPtr(people->state.infoId);
         if (info) sound = peopleInfoBiosGetTalkSe(info);
-        name = TALK_UNNAMED_SPEAKER;
+        name = MSG_NPC_NAME_UNKNOWN;
         FloorCharacter* character = floorCharacterBiosFindByResID(people->state.group, people->state.id);
         if (character) {
             nameIndex = floorCharacterBiosGetNameID(character);
             hearFlag = charNameBiosGetHearFlag(nameIndex);
-            if (!hearFlag) name = TALK_UNNAMED_SPEAKER;
+            if (!hearFlag) name = MSG_NPC_NAME_UNKNOWN;
             else if (GSflagTest(hearFlag) == 1) name = charNameBiosGetNameID(nameIndex);
         }
         msgctrlSetValue(MSGCTRL_VALUE_NPC, name);

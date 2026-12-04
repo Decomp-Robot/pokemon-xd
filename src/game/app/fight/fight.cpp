@@ -22,6 +22,7 @@
 #include <hero.h>
 #include <menu.h>
 #include <menuFight.h>
+#include <messageIds.h>
 #include <msgctrl.h>
 #include <sound.h>
 #include <string.h>
@@ -33,7 +34,6 @@ enum {
     FIGHT_MAIN_THREAD_STACK_SIZE = 16384,
     FIGHT_STATUS_MENU_COUNT = 4,
     FIGHT_STATUS_MENU_CLOSE_MODE = 2,
-    FIGHT_DEFAULT_CHARACTER_NAME_ID = 6002,
     FIGHT_SOUND_VOLUME_MAX = 255
 };
 
@@ -295,7 +295,7 @@ void _fightFinalize(unsigned int groupID, FloorEnterMode mode)
     fightSetFightFlag(0);
     fightFreeDeck(fightGetFightEncountDataId());
     fightSetFightEncountDataId(0);
-    msgctrlSetValue(MSGCTRL_VALUE_NPC, FIGHT_DEFAULT_CHARACTER_NAME_ID);
+    msgctrlSetValue(MSGCTRL_VALUE_NPC, MSG_NPC_NAME_UNKNOWN);
     GSlogWrite("---------- fight end !! ---------- \n");
 }
 
