@@ -46,8 +46,8 @@ void menuSubDrawMsgWindow2(s32 layer, s32 x, s32 y, s32 width, s32 height,
 
     const s32 marginX = 15;
     const s32 marginY = 10;
-    MenuSpriteValue *corner =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_CORNER));
+    MenuSpriteValue *corner = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_CORNER));
     s16 left = x - corner->mWidth / 2 - marginX;
     s16 right = x + width - corner->mWidth / 2 + marginX;
     s16 top = y - corner->mHeight / 2 - marginY;
@@ -63,16 +63,16 @@ void menuSubDrawMsgWindow2(s32 layer, s32 x, s32 y, s32 width, s32 height,
     windowDrawSprite2(right, bottom, corner->mWidth, corner->mHeight, color, 0,
                       TOOL_SPRITE_MSG_WINDOW_CORNER, WINDOW_DRAW_FLIP_X | WINDOW_DRAW_FLIP_Y, layerID);
 
-    MenuSpriteValue *horizontalEdge =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_HORIZONTAL_EDGE));
+    MenuSpriteValue *horizontalEdge = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_HORIZONTAL_EDGE));
     s16 spanX = right - left - corner->mWidth;
     windowDrawSprite2(left + corner->mWidth, top, spanX, horizontalEdge->mHeight, color, 0,
                       TOOL_SPRITE_MSG_WINDOW_HORIZONTAL_EDGE, 0, layerID);
     windowDrawSprite2(left + corner->mWidth, bottom, spanX, horizontalEdge->mHeight, color, 0,
                       TOOL_SPRITE_MSG_WINDOW_HORIZONTAL_EDGE, WINDOW_DRAW_FLIP_Y, layerID);
 
-    MenuSpriteValue *sideEdge =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_SIDE_EDGE));
+    MenuSpriteValue *sideEdge = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_MSG_WINDOW_SIDE_EDGE));
     s16 spanY = bottom - top - corner->mHeight;
     windowDrawSprite2(left, top + corner->mHeight, sideEdge->mWidth, spanY, color, 0,
                       TOOL_SPRITE_MSG_WINDOW_SIDE_EDGE, 0, layerID);
@@ -93,12 +93,12 @@ void menuSubDrawNormalWindow2(s32 layer, s32 x, s32 y, s32 width, s32 height,
     }
 
     const s32 margin = 10;
-    MenuSpriteValue *topCorner =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_TOP_CORNER));
+    MenuSpriteValue *topCorner = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_TOP_CORNER));
     s16 left = x - topCorner->mWidth / 2 - margin;
     s16 right = x + width - topCorner->mWidth / 2 + margin;
-    MenuSpriteValue *bottomCorner =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_CORNER));
+    MenuSpriteValue *bottomCorner = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_CORNER));
     s16 top = y - topCorner->mHeight / 2 - margin;
     s32 bottom = (s16)(y + height - topCorner->mHeight / 2 + margin);
     u32 color = alpha | COLOR_WHITE_RGB;
@@ -112,19 +112,19 @@ void menuSubDrawNormalWindow2(s32 layer, s32 x, s32 y, s32 width, s32 height,
     windowDrawSprite2(right, bottom, bottomCorner->mWidth, bottomCorner->mHeight, color, 0,
                       TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_CORNER, WINDOW_DRAW_FLIP_X, layerID);
 
-    MenuSpriteValue *topEdge =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_TOP_EDGE));
+    MenuSpriteValue *topEdge = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_TOP_EDGE));
     s16 spanX = right - left - topCorner->mWidth;
     windowDrawSprite2(left + topCorner->mWidth, top, spanX, topEdge->mHeight, color, 0,
                       TOOL_SPRITE_NORMAL_WINDOW_TOP_EDGE, 0, layerID);
 
-    MenuSpriteValue *bottomEdge =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_EDGE));
+    MenuSpriteValue *bottomEdge = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_EDGE));
     windowDrawSprite2(left + topCorner->mWidth, bottom, spanX, bottomEdge->mHeight, color, 0,
                       TOOL_SPRITE_NORMAL_WINDOW_BOTTOM_EDGE, 0, layerID);
 
-    MenuSpriteValue *sideEdge =
-        menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_SIDE_EDGE));
+    MenuSpriteValue *sideEdge = menuSpriteBiosGetValPtr(
+        menuSpriteBiosGetPtr(TOOL_SPRITE_NORMAL_WINDOW_SIDE_EDGE));
     s16 spanY = bottom - top - topCorner->mHeight;
     windowDrawSprite2(left, top + topCorner->mHeight, sideEdge->mWidth, spanY, color, 0,
                       TOOL_SPRITE_NORMAL_WINDOW_SIDE_EDGE, 0, layerID);
