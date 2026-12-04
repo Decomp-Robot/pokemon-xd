@@ -308,7 +308,7 @@ extern "C" void SCA_End(void)
     }
     fightSeqClearOneSelfTurnCount();
     ServerStatusFlag &= ~FIGHT_SEQ_END_CLEAR_BITS;
-    fightSeqWazaWork[SEQ_STATUS_PARAMETER] = 0;
+    fightSeqWazaWork[SEQ_WORK_ADDITIONAL_EFFECT] = WAZA_FIGHT_EFFECT_NONE;
     fightSeqWazaEffectFlag = 0;
     fightSeqWazaWork[4] = 0;
     UserWork[FIGHT_SEQ_WORK_WAZA_EFFECT_VARIATION] = 0;
@@ -723,19 +723,27 @@ extern "C" void fightSeqItemExec(FIGHT_ACTION *action, u16 itemID)
         if (up < 0) {
             if (up == 1 || up == -1) {
                 fightMsgctrlSetValue(FIGHT_MSG_STATUS_DEGREE, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_ONE_STAGE));
-                UserWork[FIGHT_SEQ_WORK_STAT_ACTION] = (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) + FIGHT_STAT_MESSAGE_LOWER_ONE;
+                UserWork[FIGHT_SEQ_WORK_STAT_ACTION] =
+                    (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) +
+                    (WAZA_FIGHT_EFFECT_ATTACK_DOWN - FIGHT_STAT_ATTACK);
             } else {
                 fightMsgctrlSetValue(FIGHT_MSG_STATUS_DEGREE, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_LOWER_MULTIPLE));
-                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] = (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) + FIGHT_STAT_MESSAGE_LOWER_MULTIPLE;
+                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] =
+                    (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) +
+                    (WAZA_FIGHT_EFFECT_ATTACK_DOWN_TWO - FIGHT_STAT_ATTACK);
             }
             fightMsgctrlSetValue(FIGHT_MSG_STATUS_DIRECTION, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_LOWER_DIRECTION));
         } else {
             if (up == 1 || up == -1) {
                 fightMsgctrlSetValue(FIGHT_MSG_STATUS_DEGREE, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_ONE_STAGE));
-                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] = (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) + FIGHT_STAT_MESSAGE_RAISE_ONE;
+                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] =
+                    (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) +
+                    (WAZA_FIGHT_EFFECT_ATTACK_UP - FIGHT_STAT_ATTACK);
             } else {
                 fightMsgctrlSetValue(FIGHT_MSG_STATUS_DEGREE, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_RAISE_MULTIPLE));
-                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] = (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) + FIGHT_STAT_MESSAGE_RAISE_MULTIPLE;
+                UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] =
+                    (UserWork[FIGHT_SEQ_WORK_STAT_ACTION] & FIGHT_STAT_ACTION_STAT_MASK) +
+                    (WAZA_FIGHT_EFFECT_ATTACK_UP_TWO - FIGHT_STAT_ATTACK);
             }
             fightMsgctrlSetValue(FIGHT_MSG_STATUS_DIRECTION, (u32)GSmsgGetStringPtr(FIGHT_STAT_TEXT_RAISE_DIRECTION));
         }
@@ -838,7 +846,7 @@ extern "C" void fightSeqPre(void)
     fightFloorLoopValidFightOutPokemon(0, _fightSeqPreSub, 0, 1);
     fightFloorLoopValidFightOutPokemon(0, fightSeqWazaOutBeforeCheckSub, 0, 1);
     fightSeqWazaEffectFlag = 0;
-    fightSeqWazaWork[SEQ_STATUS_PARAMETER] = 0;
+    fightSeqWazaWork[SEQ_WORK_ADDITIONAL_EFFECT] = WAZA_FIGHT_EFFECT_NONE;
     fightSeqWazaWork[4] = 0;
     UserWork[FIGHT_SEQ_WORK_WAZA_EFFECT_VARIATION] = 0;
     UserWork[FIGHT_SEQ_WORK_WAZA_EFFECT_INVOCATION] = 0;

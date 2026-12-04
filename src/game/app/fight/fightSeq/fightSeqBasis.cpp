@@ -413,9 +413,9 @@ extern "C" void WS_COND_CHG_BIT_CHECK(void)
 
     if ((flags & COND_CHG_FLAG_LOWER) != 0) {
         if ((flags & COND_CHG_FLAG_MULTIPLE) != 0)
-            base = FIGHT_STAT_MESSAGE_LOWER_MULTIPLE;
+            base = WAZA_FIGHT_EFFECT_ATTACK_DOWN_TWO - FIGHT_STAT_ATTACK;
         else
-            base = FIGHT_STAT_MESSAGE_LOWER_ONE;
+            base = WAZA_FIGHT_EFFECT_ATTACK_DOWN - FIGHT_STAT_ATTACK;
         while (mask != 0) {
             if ((mask & 1) != 0) {
                 statusId = fightSeqCondChgActTypeToPokemonStatusId(idx);
@@ -442,15 +442,15 @@ extern "C" void WS_COND_CHG_BIT_CHECK(void)
         }
         if (count > 1) {
             if ((flags & COND_CHG_FLAG_MULTIPLE) != 0)
-                message = FIGHT_STAT_MESSAGE_LOWER_MANY_MORE;
+                message = WAZA_FIGHT_EFFECT_MULTI_STAT_DOWN_TWO;
             else
-                message = FIGHT_STAT_MESSAGE_LOWER_MANY;
+                message = WAZA_FIGHT_EFFECT_MULTI_STAT_DOWN;
         }
     } else {
         if ((flags & COND_CHG_FLAG_MULTIPLE) != 0)
-            base = FIGHT_STAT_MESSAGE_RAISE_MULTIPLE;
+            base = WAZA_FIGHT_EFFECT_ATTACK_UP_TWO - FIGHT_STAT_ATTACK;
         else
-            base = FIGHT_STAT_MESSAGE_RAISE_ONE;
+            base = WAZA_FIGHT_EFFECT_ATTACK_UP - FIGHT_STAT_ATTACK;
         while (mask != 0) {
             if ((mask & 1) != 0) {
                 statusId = fightSeqCondChgActTypeToPokemonStatusId(idx);
@@ -465,9 +465,9 @@ extern "C" void WS_COND_CHG_BIT_CHECK(void)
         }
         if (count > 1) {
             if ((flags & COND_CHG_FLAG_MULTIPLE) != 0)
-                message = FIGHT_STAT_MESSAGE_RAISE_MANY_MORE;
+                message = WAZA_FIGHT_EFFECT_MULTI_STAT_UP_TWO;
             else
-                message = FIGHT_STAT_MESSAGE_RAISE_MANY;
+                message = WAZA_FIGHT_EFFECT_MULTI_STAT_UP;
         }
     }
 
@@ -489,58 +489,58 @@ void _fightSeqStatusUpDownEffect(u16 messageId, u8 target)
 {
     FightOutPokemon *pokemon = (FightOutPokemon *)fightTargetGetPtrAsNowFightType(target, 0);
 
-    if (messageId == FIGHT_STAT_MESSAGE_RAISE_MANY || messageId == FIGHT_STAT_MESSAGE_RAISE_MANY_MORE) {
+    if (messageId == WAZA_FIGHT_EFFECT_MULTI_STAT_UP || messageId == WAZA_FIGHT_EFFECT_MULTI_STAT_UP_TWO) {
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ACCURACY_UP, pokemon, 0, 1);
         return;
     }
-    if (messageId == FIGHT_STAT_MESSAGE_LOWER_MANY || messageId == FIGHT_STAT_MESSAGE_LOWER_MANY_MORE) {
+    if (messageId == WAZA_FIGHT_EFFECT_MULTI_STAT_DOWN || messageId == WAZA_FIGHT_EFFECT_MULTI_STAT_DOWN_TWO) {
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ACCURACY_DOWN, pokemon, 0, 1);
         return;
     }
 
     switch (messageId) {
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_ATTACK:
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_SPECIAL_ATTACK:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_ATTACK:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_SPECIAL_ATTACK:
+    case WAZA_FIGHT_EFFECT_ATTACK_UP:
+    case WAZA_FIGHT_EFFECT_SPECIAL_ATTACK_UP:
+    case WAZA_FIGHT_EFFECT_ATTACK_UP_TWO:
+    case WAZA_FIGHT_EFFECT_SPECIAL_ATTACK_UP_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ATTACK_UP, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_DEFENSE:
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_SPECIAL_DEFENSE:
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_EVASION:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_DEFENSE:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_SPECIAL_DEFENSE:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_EVASION:
+    case WAZA_FIGHT_EFFECT_DEFENSE_UP:
+    case WAZA_FIGHT_EFFECT_SPECIAL_DEFENSE_UP:
+    case WAZA_FIGHT_EFFECT_EVASION_UP:
+    case WAZA_FIGHT_EFFECT_DEFENSE_UP_TWO:
+    case WAZA_FIGHT_EFFECT_SPECIAL_DEFENSE_UP_TWO:
+    case WAZA_FIGHT_EFFECT_EVASION_UP_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_DEFENSE_UP, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_SPEED:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_SPEED:
+    case WAZA_FIGHT_EFFECT_SPEED_UP:
+    case WAZA_FIGHT_EFFECT_SPEED_UP_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_SPEED_UP, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_ACCURACY:
-    case FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_ACCURACY:
+    case WAZA_FIGHT_EFFECT_ACCURACY_UP:
+    case WAZA_FIGHT_EFFECT_ACCURACY_UP_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ACCURACY_UP, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_ATTACK:
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_SPECIAL_ATTACK:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_ATTACK:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_SPECIAL_ATTACK:
+    case WAZA_FIGHT_EFFECT_ATTACK_DOWN:
+    case WAZA_FIGHT_EFFECT_SPECIAL_ATTACK_DOWN:
+    case WAZA_FIGHT_EFFECT_ATTACK_DOWN_TWO:
+    case WAZA_FIGHT_EFFECT_SPECIAL_ATTACK_DOWN_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ATTACK_DOWN, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_DEFENSE:
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_SPECIAL_DEFENSE:
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_EVASION:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_DEFENSE:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_SPECIAL_DEFENSE:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_EVASION:
+    case WAZA_FIGHT_EFFECT_DEFENSE_DOWN:
+    case WAZA_FIGHT_EFFECT_SPECIAL_DEFENSE_DOWN:
+    case WAZA_FIGHT_EFFECT_EVASION_DOWN:
+    case WAZA_FIGHT_EFFECT_DEFENSE_DOWN_TWO:
+    case WAZA_FIGHT_EFFECT_SPECIAL_DEFENSE_DOWN_TWO:
+    case WAZA_FIGHT_EFFECT_EVASION_DOWN_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_DEFENSE_DOWN, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_SPEED:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_SPEED:
+    case WAZA_FIGHT_EFFECT_SPEED_DOWN:
+    case WAZA_FIGHT_EFFECT_SPEED_DOWN_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_SPEED_DOWN, pokemon, 0, 1);
         break;
-    case FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_ACCURACY:
-    case FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_ACCURACY:
+    case WAZA_FIGHT_EFFECT_ACCURACY_DOWN:
+    case WAZA_FIGHT_EFFECT_ACCURACY_DOWN_TWO:
         fightSeqFightOutPokemonEffect(FIGHT_SEQ_FIGHT_EFFECT_ACCURACY_DOWN, pokemon, 0, 1);
         break;
     }
@@ -555,16 +555,16 @@ extern "C" void WS_COND_CHG_WORK_SET(void)
     action = UserWork[FIGHT_SEQ_WORK_STAT_ACTION];
     switch (action & FIGHT_STAT_ACTION_KIND_MASK) {
     case FIGHT_STAT_ACTION_RAISE_ONE:
-        message = FIGHT_STAT_MESSAGE_RAISE_ONE + FIGHT_STAT_ATTACK;
+        message = WAZA_FIGHT_EFFECT_ATTACK_UP;
         break;
     case FIGHT_STAT_ACTION_RAISE_TWO:
-        message = FIGHT_STAT_MESSAGE_RAISE_MULTIPLE + FIGHT_STAT_ATTACK;
+        message = WAZA_FIGHT_EFFECT_ATTACK_UP_TWO;
         break;
     case FIGHT_STAT_ACTION_LOWER_ONE:
-        message = FIGHT_STAT_MESSAGE_LOWER_ONE + FIGHT_STAT_ATTACK;
+        message = WAZA_FIGHT_EFFECT_ATTACK_DOWN;
         break;
     case FIGHT_STAT_ACTION_LOWER_TWO:
-        message = FIGHT_STAT_MESSAGE_LOWER_MULTIPLE + FIGHT_STAT_ATTACK;
+        message = WAZA_FIGHT_EFFECT_ATTACK_DOWN_TWO;
         break;
     }
     UserWork[FIGHT_SEQ_WORK_STAT_MESSAGE] = message + (action & FIGHT_STAT_ACTION_STAT_MASK) - FIGHT_STAT_ATTACK;
