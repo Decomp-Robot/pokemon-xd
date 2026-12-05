@@ -1,5 +1,6 @@
 #include <fightTrainerAiCombo.h>
 
+#include <Pokemon.h>
 #include <fightFloor.h>
 #include <pokemonDB.h>
 #include <fightSeq.h>
@@ -7,25 +8,20 @@
 #include <hsdRandom.h>
 #include <waza.h>
 
-// Initial score given to the moves a continuing combo may still pick.
-enum { FIGHT_AI_COMBO_CONTINUE_WAZA_VALUE = 50 };
+static const u8 FIGHT_AI_COMBO_CONTINUE_WAZA_VALUE = 50;
 
-// Ability count a Pokemon needs before its continuing combo acts.
-enum { FIGHT_AI_COMBO_CONTINUE_ABICNT_HIGH = 7 };
-
-// Number of moves a trainer AI Pokemon can hold.
-enum { FIGHT_AI_COMBO_CONTINUE_WAZA_NUM = 4 };
+static const u8 FIGHT_AI_COMBO_CONTINUE_ABICNT_HIGH = 7;
 
 u8 fightAiCombo_Batontatti_Zikoanzi_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     FightOutPokemon **enemies, u16 enemyCount)
 {
-    u16 wazaDataIdAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    s16 wazaBanmeAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    u8 valueAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
+    u16 wazaDataIdAry[POKEMON_WAZA_COUNT];
+    s16 wazaBanmeAry[POKEMON_WAZA_COUNT];
+    u8 valueAry[POKEMON_WAZA_COUNT];
     u8 i;
     u16 wazaCount;
     u16 prevWazaDataId;
-    u16 wazaDataId = 0;
+    u16 wazaDataId = WAZA_DATA_ID_NONE;
     u32 fightType;
     u8 phyAtkCnt;
     u8 speedCnt;
@@ -72,7 +68,7 @@ u8 fightAiCombo_Batontatti_Zikoanzi_Continue(FIGHT_TRAINER *trainer, FightOutPok
         if (fightAi_CanMoveAppointWaza(trainer, pokemon, wazaDataIdAry[i]) == 0) {
             valueAry[wazaBanmeAry[i]] = 0;
         }
-        if (wazaDataId != wazaDataIdAry[i] || wazaDataId == 0) {
+        if (wazaDataId != wazaDataIdAry[i] || wazaDataId == WAZA_DATA_ID_NONE) {
             valueAry[wazaBanmeAry[i]] = 0;
         }
     }
@@ -93,13 +89,13 @@ u8 fightAiCombo_Batontatti_Zikoanzi_Continue(FIGHT_TRAINER *trainer, FightOutPok
 u8 fightAiCombo_Batontatti_Nekodamasi_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     FightOutPokemon **enemies, u16 enemyCount)
 {
-    u16 wazaDataIdAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    s16 wazaBanmeAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    u8 valueAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
+    u16 wazaDataIdAry[POKEMON_WAZA_COUNT];
+    s16 wazaBanmeAry[POKEMON_WAZA_COUNT];
+    u8 valueAry[POKEMON_WAZA_COUNT];
     u8 i;
     u16 wazaCount;
     u16 prevWazaDataId;
-    u16 wazaDataId = 0;
+    u16 wazaDataId = WAZA_DATA_ID_NONE;
     u8 phyAtkCnt;
     u8 speedCnt;
     s8 index;
@@ -124,7 +120,7 @@ u8 fightAiCombo_Batontatti_Nekodamasi_Continue(FIGHT_TRAINER *trainer, FightOutP
         if (fightAi_CanMoveAppointWaza(trainer, pokemon, wazaDataIdAry[i]) == 0) {
             valueAry[wazaBanmeAry[i]] = 0;
         }
-        if (wazaDataId != wazaDataIdAry[i] || wazaDataId == 0) {
+        if (wazaDataId != wazaDataIdAry[i] || wazaDataId == WAZA_DATA_ID_NONE) {
             valueAry[wazaBanmeAry[i]] = 0;
         }
     }
@@ -144,13 +140,14 @@ u8 fightAiCombo_Batontatti_Nekodamasi_Continue(FIGHT_TRAINER *trainer, FightOutP
 u8 fightAiCombo_Sukirusuwappu_Irekae_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     FightOutPokemon **enemies, u16 enemyCount)
 {
-    u16 wazaDataIdAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    s16 wazaBanmeAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
+    u16 wazaDataIdAry[POKEMON_WAZA_COUNT];
+    s16 wazaBanmeAry[POKEMON_WAZA_COUNT];
     u32 fightType;
     s16 index;
 
     fightType = fightFloor_GetFightType(0);
-    fightTrainerAiGetFightOutPokemonWazaDataIdAry(trainer, pokemon, wazaDataIdAry, wazaBanmeAry, 1);
+    fightTrainerAiGetFightOutPokemonWazaDataIdAry(trainer, pokemon, wazaDataIdAry,
+        wazaBanmeAry, 1);
     if (fightAi_GetTokuseiHaveFlag(trainer, pokemon, TOKUSEI_DATA_ID_TRUANT)
         != FIGHT_AI_TOKUSEI_KNOWN) {
         return 0;
@@ -170,9 +167,9 @@ u8 fightAiCombo_Sukirusuwappu_Irekae_Continue(FIGHT_TRAINER *trainer, FightOutPo
 u8 fightAiCombo_Amaikaori_Hubuki_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
     FightOutPokemon **enemies, u16 enemyCount)
 {
-    u16 wazaDataIdAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    s16 wazaBanmeAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
-    u8 valueAry[FIGHT_AI_COMBO_CONTINUE_WAZA_NUM];
+    u16 wazaDataIdAry[POKEMON_WAZA_COUNT];
+    s16 wazaBanmeAry[POKEMON_WAZA_COUNT];
+    u8 valueAry[POKEMON_WAZA_COUNT];
     u16 wazaCount;
     FightOutPokemon *target;
     u8 hikuiNum;
@@ -228,7 +225,6 @@ u8 fightAiCombo_Amaikaori_Hubuki_Continue(FIGHT_TRAINER *trainer, FightOutPokemo
     return 1;
 }
 
-// The strategy has nothing left to continue, so the combo ends on the next turn.
 u8 fightAiCombo_null_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, FightOutPokemon **enemies,
     u16 enemyCount)
 {
