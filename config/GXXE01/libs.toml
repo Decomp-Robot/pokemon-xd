@@ -3295,7 +3295,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuScript.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/menuReliveMeter.cpp"

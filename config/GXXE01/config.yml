@@ -502,6 +502,12 @@ force_active:
   - menuPokeCouponInit
   - menuPokeCouponMain
   - menuPokemonMain
+  - menuScriptMailOpenExit
+  - menuScriptMailOpenInit
+  - menuScriptMailOpenMain
+  - menuScriptPdaAddFuncExit
+  - menuScriptPdaAddFuncInit
+  - menuScriptPdaAddFuncMain
   - menuTitleExit
   - menuTitleMain
   - menuTitleStartBattleSelect
