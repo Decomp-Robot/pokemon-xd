@@ -24,6 +24,7 @@ extern "C" {
 struct _GSmodel *Sequence_GetGSmodel(u32 modelID);
 s32 Sequence_GetModelSize(u32 modelID);
 void Sequence_SetCamera(struct NullSequence *sequence, struct _GScamera *camera);
+void Sequence_SetLookTarget(struct NullSequence *sequence, struct NullSequence *target);
 void Sequence_DoAnimation(struct NullSequence *sequence, int animation);
 void Sequence_Free(struct NullSequence *sequence);
 void Sequence_SetVisibility(struct NullSequence *sequence, bool visible);

@@ -75,7 +75,10 @@ public:
     bool colorSwapEnabled;      // 0x5E: enable model color swapping.
     bool modulationEnabled;     // 0x5F: enable model modulation.
     bool colorStateApplied;     // 0x60: model color settings are applied.
-    u8 _61[0x33];               // 0x61: other model-sequence state.
+    bool lookTargetEnabled;
+    u8 _62[22];
+    NullSequence *lookTarget;
+    u8 _7C[24];
     _GSmodel *model;            // 0x94: engine model used for transforms.
     u8 _98[4];
     TemplateExpFileHeader *templates;

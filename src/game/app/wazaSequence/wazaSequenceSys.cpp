@@ -1,4 +1,6 @@
+#include <ModelSequence.h>
 #include <NullSequence.h>
+#include <sequence.h>
 #include <wazaSequence.h>
 
 // Default scale and placement for stages that are not on the active list.
@@ -24,6 +26,43 @@ static inline bool isStageOnList(NullSequence *sequence)
         seq = seq->next;
     }
     return false;
+}
+
+void Sequence_SetCamera(NullSequence *sequence, _GScamera *camera)
+{
+    if (sequence == NULL) {
+        return;
+    }
+    if (isStageOnList(sequence)) {
+        sequence->renderCamera = camera;
+    }
+}
+
+void Sequence_SetLookTarget(NullSequence *sequence, NullSequence *target)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL || model->useExtendedWazaCameraShots) {
+        return;
+    }
+    if (isStageOnList(target) && target != NULL) {
+        target = (target->isModel == 1) ? target : NULL;
+    } else {
+        target = NULL;
+    }
+    if (target != NULL && !((ModelSequence *)target)->useExtendedWazaCameraShots) {
+        target = NULL;
+    }
+    if (model->lookTargetEnabled) {
+        model->lookTarget = target;
+    }
 }
 
 void Sequence_GetScale(NullSequence *sequence, GSvec *scale)
