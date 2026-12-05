@@ -68,6 +68,7 @@ void HSD_StateSetNumTexGens(void);
 void HSD_StateRegisterTexGen(GXTexCoordID texgen);
 void HSD_SetTevRegAll(void);
 void HSD_SetupTevStage(HSD_TevDesc *desc);
+void HSD_SetupTevStageAll(HSD_TevDesc *desc);
 void HSD_SetupChannel(HSD_Chan *chan);
 void HSD_SetupChannelAll(HSD_Chan *chan);
 void HSD_DisableChannelLighting(GXChannelID chan);
