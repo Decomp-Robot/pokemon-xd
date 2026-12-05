@@ -16,6 +16,11 @@ typedef struct FightOutPokemon FightOutPokemon;
 struct FIGHT_SIDE;
 struct NullSequence;
 struct MENU_POKEMON_STATUS;
+#ifdef __cplusplus
+class Hero;
+#else
+typedef struct Hero Hero;
+#endif
 
 enum FIGHT_AI_FIX_WAZA {
     FIGHT_AI_FIX_WAZA_CLEAR,
@@ -62,6 +67,7 @@ u8 fightPokemonCheckFightOut(FightPokemon *pokemon);
 u8 fightPokemonCheckMotoFightPokemon(FightPokemon *pokemon, FightOutPokemon *fightoutPokemon);
 u16 fightPokemonGetSoubiItemDataId(FightPokemon *pokemon);
 u16 fightPokemonGetSoubiItemSoubiDataId(FightPokemon *pokemon);
+s32 fightPokemonGetSoubiItemBuff(FightPokemon *pokemon);
 void fightPokemonGetFriendFormPokemonFriendFilterId(FightPokemon *pokemon, u32 filterID);
 void fightPokemonGetEffortFromPokemon(FightPokemon *pokemon, u8 pokerus, u16 speciesID);
 s32 fightPokemonGetLevelToExp(FightPokemon *pokemon, u8 level);
@@ -78,6 +84,10 @@ u8 fightOutPokemonCheckFightActionWazaSelect(FightOutPokemon *pokemon, u8 checkF
 void fightOutPokemonGetRndStatus(FightOutPokemon *pokemon, u32 *random1, u32 *random2);
 u16 fightOutPokemonMaxHpWaruValue(FightOutPokemon *pokemon, u16 divisor);
 u16 fightOutPokemonNowHpWaruValue(FightOutPokemon *pokemon, u16 divisor);
+s32 fightOutPokemonGetNowHpPercentage(FightOutPokemon *pokemon);
+u8 fightOutPokemonIsJoutaiKaragenki(FightOutPokemon *pokemon);
+u32 fightOutPokemonGetNowNimbleness(FightOutPokemon *pokemon, u8 doBadgeCheckFlag, u8 tenkouDataId,
+                                   u16 firstAttackRnd, Hero *hero);
 u8 fightOutPokemonIsJoutaiDataId(FightOutPokemon *pokemon, u16 status);
 void fightOutPokemonInitOneTurn(FightOutPokemon *pokemon);
 void fightOutPokemonInitOneSelfTurn(FightOutPokemon *pokemon);

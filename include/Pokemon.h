@@ -411,6 +411,12 @@ u16 pokemon_GetFriend(Pokemon *pokemon);
 u8 pokemon_GetLevel(Pokemon *pokemon);
 u32 pokemon_GetExp(Pokemon *pokemon);
 u16 pokemon_GetItemDataId(Pokemon *pokemon);
+u16 pokemon_GetNimbleness(Pokemon *pokemon);
+u8 pokemon_GetHinsi(Pokemon *pokemon);
+s32 pokemonGetNowHpPercentage(Pokemon *pokemon);
+u16 pokemonGetNowHpWaruValue(Pokemon *pokemon, u16 divisor, u16 wazaDataId);
+u16 pokemonGetMaxHpWaruValue(Pokemon *pokemon, u16 divisor);
+u8 pokemonIsNokoriHpFollowing(Pokemon *pokemon, u16 divisor);
 void pokemon_SetHp(Pokemon *pokemon, u16 hp);
 void pokemonInitJoutai(Pokemon *pokemon);
 u32 pokemonGetJoutaiMsgId(Pokemon *pokemon);
@@ -486,6 +492,7 @@ void pokemon_SetCatchTrainerRnd(Pokemon *pokemon, u32 rnd);
 void pokemon_SetRnd(Pokemon *pokemon, u32 rnd);
 u8 pokemonIsDarkPokemon(Pokemon *pokemon);
 u8 pokemonIsJoutaiNormal(Pokemon *pokemon);
+u8 pokemonIsJoutaiKaragenki(Pokemon *pokemon);
 u16 pokemonGetJoutaiMenuSpriteId(Pokemon *pokemon);
 u16 pokemonGetJoutaiDataId(Pokemon *pokemon);
 f32 pokemonGetDp(Pokemon *pokemon);
@@ -514,6 +521,7 @@ u16 pokemonBiosGetItemDataId(Pokemon *pokemon);
 u16 pokemonGetSoubiItemDataId(Pokemon *pokemon);
 // Held item's equipment effect id.
 u16 pokemonGetSoubiItemSoubiDataId(Pokemon *pokemon);
+u16 pokemonGetSoubiItemBuff(Pokemon *pokemon);
 void pokemonGetFriendFormPokemonFriendFilterId(Pokemon *pokemon, u16 heldEffectID, u32 filterID);
 void pokemonGetEffortFromPokemon(Pokemon *pokemon, u16 heldEffectID, u8 pokerus, u16 speciesID);
 // Removes and returns the held item when apply is zero; otherwise equips itemID.
