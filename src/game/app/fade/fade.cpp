@@ -162,6 +162,7 @@ u8 myBackFB(GStexture *, u32, void *)
 void fadeDaemon()
 {
     u8 red, green, blue, alpha;
+    f32 rate;
     GSgfxColAu8 white = fadeWhite;
     GSgfxColAu8 black = fadeBlack;
     GSgfxLayer *layer = GSgfxLayerFindByID(GSGFX_LAYER_MENU);
@@ -212,7 +213,6 @@ void fadeDaemon()
     case FADE_STATE_IN:
     case FADE_STATE_BLACK:
     case FADE_STATE_BLACK_AFTER_EFFECT:
-        f32 rate;
         if (_fadeWork.duration == 0.0f) rate = 1.0f;
         else rate = _fadeWork.elapsed / _fadeWork.duration;
         if (_fadeWork.type & FADE_FLAG_OUT) alpha = (u8)(255.0f * rate);
