@@ -4607,7 +4607,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/fight/fightSeq/fightWazaWzx.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/app/fight/fightSeq/fightSeqWSWaza.cpp"

@@ -230,7 +230,6 @@ void fightWazaWzxTypeFuncMigawari(u16 wazaId, FightOutPokemon *attacker, FightOu
 void fightWazaWzxTypeFuncNegaigoto(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncNormal(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncNormal2(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
-void fightWazaWzxTypeFuncNull(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncSpc(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncTame(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncTedasuke(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
@@ -243,7 +242,6 @@ u8 fightWazaWzxVariationFuncKorogaru(u16 wazaId, FightOutPokemon *attacker, Figh
 u8 fightWazaWzxVariationFuncMagnitude(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
 u8 fightWazaWzxVariationFuncNomikomu(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
 u8 fightWazaWzxVariationFuncNormal(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
-u8 fightWazaWzxVariationFuncNull(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
 u8 fightWazaWzxVariationFuncOiuchi(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
 u8 fightWazaWzxVariationFuncOngaesi(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
 u8 fightWazaWzxVariationFuncPresent(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation);
