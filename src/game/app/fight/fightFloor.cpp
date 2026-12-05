@@ -24,7 +24,7 @@ void _fightFloorInitFightOutPokemonPtrAry(FightOutPokemon **pokemonArray);
 
 void fightFloorInitFightTarget(FIGHT_FLOOR *floor)
 {
-    u16 targetReset[13] = {
+    const u16 targetReset[] = {
         FIGHT_FLOOR_STATUS_ATTACK_POKEMON_PTR,
         FIGHT_FLOOR_STATUS_DEFENSE_POKEMON_PTR,
         FIGHT_FLOOR_STATUS_ESCAPE_POKEMON_PTR,
@@ -40,7 +40,7 @@ void fightFloorInitFightTarget(FIGHT_FLOOR *floor)
         FIGHT_FLOOR_STATUS_APPOINT_ITEM_PTR
     };
 
-    for (u16 i = 0; i < 13; i++) {
+    for (u16 i = 0; i < sizeof(targetReset) / sizeof(targetReset[0]); i++) {
         fightFloorSetStatus(floor, 0, targetReset[i], 0, 0);
     }
     fightFloor_SetAppointMsgPtr(floor, 0);
@@ -56,61 +56,65 @@ void fightFloorInitFightTarget(FIGHT_FLOOR *floor)
 u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 index, u32 value)
 {
     u8 result = 0;
-    u8 fightType = (u8)fightFloor_GetFightType(floor);
+    u16 fightType = fightFloor_GetFightType(floor);
 
     if (status == FIGHT_FLOOR_STATUS_FIGHT_FLOOR_PTR || status >= FIGHT_FLOOR_STATUS_SELECTOR_LIMIT) {
         return 0;
     }
+    void *statusTarget = floor;
     if (status < FIGHT_FLOOR_STATUS_FIGHT_FLOOR_DATA_LIMIT) {
-        floor = (FIGHT_FLOOR *)fightFloorDataBiosGetPtr(floorDataId);
-        if (floor == 0) {
+        statusTarget = fightFloorDataBiosGetPtr(floorDataId);
+        if (statusTarget == 0) {
             return 0;
         }
-    } else if (status < FIGHT_FLOOR_STATUS_RESERVED && floor == 0) {
-        floor = (FIGHT_FLOOR *)fightFloorBiosGetFightFloorPtr();
-        if (floor == 0) {
+    } else if (status < FIGHT_FLOOR_STATUS_RESERVED && statusTarget == 0) {
+        statusTarget = fightFloorBiosGetFightFloorPtr();
+        if (statusTarget == 0) {
             return 0;
         }
     }
+
+    FIGHT_FLOOR_DATA *floorData = static_cast<FIGHT_FLOOR_DATA *>(statusTarget);
+    floor = static_cast<FIGHT_FLOOR *>(statusTarget);
     switch (status) {
     case FIGHT_FLOOR_STATUS_NAME:
-        fightFloorDataBiosSetName((FIGHT_FLOOR_DATA *)floor, value);
+        fightFloorDataBiosSetName(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_FLOOR_DATA_ID:
-        fightFloorDataBiosSetFloorDataId((FIGHT_FLOOR_DATA *)floor, (u16)value);
+        fightFloorDataBiosSetFloorDataId(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_FIGHT_SIDE_DATA_ID:
-        fightFloorDataBiosSetFightSideDataId((FIGHT_FLOOR_DATA *)floor, (u8)index, (u16)value);
+        fightFloorDataBiosSetFightSideDataId(floorData, index, value);
         break;
     case FIGHT_FLOOR_STATUS_TIKEI_DATA_ID:
-        fightFloorDataBiosSetTikeiDataId((FIGHT_FLOOR_DATA *)floor, (u8)value);
+        fightFloorDataBiosSetTikeiDataId(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_SYOUKAI_WZX_DATA_ID:
-        fightFloorDataBiosSetSyoukaiWzxDataId((FIGHT_FLOOR_DATA *)floor, value);
+        fightFloorDataBiosSetSyoukaiWzxDataId(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_BGM_SND_ID:
-        fightFloorDataBiosSetBgmSndId((FIGHT_FLOOR_DATA *)floor, value);
+        fightFloorDataBiosSetBgmSndId(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_ENV_SND_ID:
-        fightFloorDataBiosSetEnvSndId((FIGHT_FLOOR_DATA *)floor, value);
+        fightFloorDataBiosSetEnvSndId(floorData, value);
         break;
     case FIGHT_FLOOR_STATUS_JOUTAI_DATA_ID:
-        result = fightFloorCheckWriteJoutaiDataId(floor, (u16)value);
-        if (result == 2) {
-            fightFloorWriteJoutaiDataId(floor, (u16)value, index);
+        result = fightFloorCheckWriteJoutaiDataId(floor, value);
+        if (result == JOUTAI_WRITE_ACCEPT) {
+            fightFloorWriteJoutaiDataId(floor, value, index);
         }
         break;
     case FIGHT_FLOOR_STATUS_TURN_COUNT:
-        fightFloorBiosSetTurnCount(floor, (u16)value);
+        fightFloorBiosSetTurnCount(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_ENCOUNT_DATA_ID:
-        fightFloorBiosSetEncountDataId(floor, (u16)value);
+        fightFloorBiosSetEncountDataId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_ATTACK_POKEMON_PTR:
         if (value != 0) {
             if (fightOutPokemonCheckValid((FightOutPokemon *)value) == 1) {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON, value);
-                fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
+                fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_ABILITY_NAME, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_SECOND, value);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_FOURTH, value);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_ATTACK_POKEMON_THIRD, value);
@@ -131,19 +135,19 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         fightFloorBiosSetAttackPokemonPtr(floor, (FightOutPokemon *)value);
         break;
     case FIGHT_FLOOR_STATUS_USE_WAZA_DATA_ID:
-        fightOutPokemon_SetUseWazaDataId(fightFloorBiosGetAttackPokemonPtr(floor), (u16)value);
+        fightOutPokemon_SetUseWazaDataId(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_MOTO_WAZA_DATA_ID:
-        fightOutPokemon_SetMotoWazaDataId(fightFloorBiosGetAttackPokemonPtr(floor), (u16)value);
+        fightOutPokemon_SetMotoWazaDataId(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_DAMAGE_VALUE:
-        fightOutPokemon_SetWazaDamageValue(fightFloorBiosGetAttackPokemonPtr(floor), (u8)value);
+        fightOutPokemon_SetWazaDamageValue(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_CRITICAL:
         fightOutPokemon_SetWazaCritical(fightFloorBiosGetAttackPokemonPtr(floor), (u8)value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_JOUTAI_DATA_ID:
-        fightOutPokemon_SetWazaJoutaiDataId(fightFloorBiosGetAttackPokemonPtr(floor), (u16)value);
+        fightOutPokemon_SetWazaJoutaiDataId(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_INIT_JOUTAI_DATA_ID:
         fightOutPokemon_SetWazaInitJoutaiDataId(fightFloorBiosGetAttackPokemonPtr(floor), (u8)value);
@@ -155,10 +159,10 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         fightOutPokemon_SetWazaDamage(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_IRYOKU:
-        fightOutPokemon_SetWazaIryoku(fightFloorBiosGetAttackPokemonPtr(floor), (u16)value);
+        fightOutPokemon_SetWazaIryoku(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_TARGET_ID:
-        fightOutPokemon_SetWazaTargetId(fightFloorBiosGetAttackPokemonPtr(floor), (u16)value);
+        fightOutPokemon_SetWazaTargetId(fightFloorBiosGetAttackPokemonPtr(floor), value);
         break;
     case FIGHT_FLOOR_STATUS_WAZA_HIT_DAMAGE:
         fightOutPokemon_SetWazaHitDamage(fightFloorBiosGetAttackPokemonPtr(floor), value);
@@ -167,7 +171,7 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         if (value != 0) {
             if (fightOutPokemonCheckValid((FightOutPokemon *)value) == 1) {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON, value);
-                fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
+                fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_ABILITY_NAME, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_SECOND, value);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_FOURTH, value);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_DEFENSE_POKEMON_THIRD, value);
@@ -204,7 +208,7 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         if (value != 0) {
             if (fightOutPokemonCheckValid((FightOutPokemon *)value) == 1) {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_POKEMON, value);
-                fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
+                fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
             } else {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_POKEMON, 0);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_TUIKAKOUKA_ABILITY_NAME, 0);
@@ -231,7 +235,7 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         if (value != 0) {
             if (fightOutPokemonCheckValid((FightOutPokemon *)value) == 1) {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_POKEMON, value);
-                fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
+                fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(fightOutPokemonGetTokuseiDataId((FightOutPokemon *)value)))));
             } else {
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_POKEMON, 0);
                 fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, 0);
@@ -267,21 +271,21 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         fightFloorBiosSetWazakoukaMsgId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_APPOINT_POKEMON_DATA_ID:
-        fightFloorBiosSetAppointPokemonDataId(floor, (u16)value);
+        fightFloorBiosSetAppointPokemonDataId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_APPOINT_WAZA_DATA_ID:
-        fightFloorBiosSetAppointWazaDataId(floor, (u16)value);
+        fightFloorBiosSetAppointWazaDataId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_APPOINT_ITEM_DATA_ID:
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ITEM_NAME, (unsigned long)GSmsgGetStringPtr(itemDB_GetName((u16)value)));
-        fightFloorBiosSetAppointItemDataId(floor, (u16)value);
+        fightMsgctrlSetValue(FIGHT_MSG_SLOT_ITEM_NAME, (u32)GSmsgGetStringPtr(itemDB_GetName(value)));
+        fightFloorBiosSetAppointItemDataId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_APPOINT_TOKUSEI_DATA_ID:
-        fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, (unsigned long)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr((u16)value))));
-        fightFloorBiosSetAppointTokuseiDataId(floor, (u16)value);
+        fightMsgctrlSetValue(FIGHT_MSG_SLOT_BLOCKING_ABILITY_NAME, (u32)GSmsgGetStringPtr(pokemonTokuseiDataBiosGetName(pokemonTokuseiDataBiosGetPtr(value))));
+        fightFloorBiosSetAppointTokuseiDataId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_FIGHT_POKEMON_ENTRY_CNT:
-        fightFloorBiosSetFightPokemonEntryCnt(floor, (s16)value);
+        fightFloorBiosSetFightPokemonEntryCnt(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_FIGHT_OUT_POKEMON_PTR:
         fightFloorBiosSetFightOutPokemonPtrAry(floor, index, (FightOutPokemon *)value);
@@ -290,10 +294,10 @@ u32 fightFloorSetStatus(FIGHT_FLOOR *floor, u16 floorDataId, u16 status, u16 ind
         fightFloorBiosSetFightOutPokemonPtrAryPtr(floor, (FightOutPokemon **)value);
         break;
     case FIGHT_FLOOR_STATUS_FIRST_ATTACK_RND:
-        fightFloorBiosSetFirstAttackRnd(floor, (u16)value);
+        fightFloorBiosSetFirstAttackRnd(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_FIGHT_RESULT_ID:
-        fightFloorSetFightResultId(floor, (u16)value);
+        fightFloorSetFightResultId(floor, value);
         break;
     case FIGHT_FLOOR_STATUS_ITEM_QUANTITY_MSG_VALUE:
         fightMsgctrlSetValue(MSGCTRL_VALUE_DIGIT, value);
@@ -310,32 +314,36 @@ u32 fightFloorGetStatus(FIGHT_FLOOR *floor, u16 dataId, u16 selector, u16 index)
     if (selector == FIGHT_FLOOR_STATUS_FIGHT_FLOOR_PTR) {
         return (u32)fightFloorBiosGetFightFloorPtr();
     }
+    void *statusTarget = floor;
     if (selector < FIGHT_FLOOR_STATUS_FIGHT_FLOOR_DATA_LIMIT) {
-        floor = (FIGHT_FLOOR *)fightFloorDataBiosGetPtr(dataId);
-        if (floor == 0) {
+        statusTarget = fightFloorDataBiosGetPtr(dataId);
+        if (statusTarget == 0) {
             return 0;
         }
-    } else if (selector < FIGHT_FLOOR_STATUS_RESERVED && floor == 0) {
-        floor = (FIGHT_FLOOR *)fightFloorBiosGetFightFloorPtr();
-        if (floor == 0) {
+    } else if (selector < FIGHT_FLOOR_STATUS_RESERVED && statusTarget == 0) {
+        statusTarget = fightFloorBiosGetFightFloorPtr();
+        if (statusTarget == 0) {
             return 0;
         }
     }
+
+    FIGHT_FLOOR_DATA *floorData = static_cast<FIGHT_FLOOR_DATA *>(statusTarget);
+    floor = static_cast<FIGHT_FLOOR *>(statusTarget);
     switch (selector) {
     case FIGHT_FLOOR_STATUS_NAME:
-        return (u32)fightFloorDataBiosGetName((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetName(floorData);
     case FIGHT_FLOOR_STATUS_FLOOR_DATA_ID:
-        return fightFloorDataBiosGetFloorDataId((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetFloorDataId(floorData);
     case FIGHT_FLOOR_STATUS_FIGHT_SIDE_DATA_ID:
-        return fightFloorDataBiosGetFightSideDataId((FIGHT_FLOOR_DATA *)floor, (u8)index);
+        return fightFloorDataBiosGetFightSideDataId(floorData, index);
     case FIGHT_FLOOR_STATUS_TIKEI_DATA_ID:
-        return fightFloorDataBiosGetTikeiDataId((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetTikeiDataId(floorData);
     case FIGHT_FLOOR_STATUS_SYOUKAI_WZX_DATA_ID:
-        return fightFloorDataBiosGetSyoukaiWzxDataId((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetSyoukaiWzxDataId(floorData);
     case FIGHT_FLOOR_STATUS_BGM_SND_ID:
-        return fightFloorDataBiosGetBgmSndId((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetBgmSndId(floorData);
     case FIGHT_FLOOR_STATUS_ENV_SND_ID:
-        return fightFloorDataBiosGetEnvSndId((FIGHT_FLOOR_DATA *)floor);
+        return fightFloorDataBiosGetEnvSndId(floorData);
     case FIGHT_FLOOR_STATUS_JOUTAI_PTR:
         return (u32)fightFloorBiosGetJoutaiPtr(floor, index);
     case FIGHT_FLOOR_STATUS_JOUTAI_DATA_ID:
@@ -508,7 +516,7 @@ u32 fightFloorGetStatus(FIGHT_FLOOR *floor, u16 dataId, u16 selector, u16 index)
 
 void *fightFloorGetNowPtr(void)
 {
-    return (void *)fightFloorGetStatus(0, 0, 0, 0);
+    return (void *)fightFloorGetStatus(0, 0, FIGHT_FLOOR_STATUS_FIGHT_FLOOR_PTR, 0);
 }
 
 s32 _fightFloorCreateFightOutPokemonPtrAry(FIGHT_FLOOR *floor, FightOutPokemon **pokemonArray, bool deployedOnly, u8 sideFilter, FightOutPokemon *referencePokemon)
@@ -521,10 +529,8 @@ s32 _fightFloorCreateFightOutPokemonPtrAry(FIGHT_FLOOR *floor, FightOutPokemon *
     u16 side;
     u16 trainerNum;
     u16 pokemonNum;
-    s32 count;
-    u16 fightType;
-    count = 0;
-    fightType = fightFloor_GetFightType(floor);
+    s32 addedCount = 0;
+    const u16 fightType = fightFloor_GetFightType(floor);
     trainerNum = fightFloor_GetFightTypeTrainerNum(floor);
     pokemonNum = fightFloor_GetFightTypeFightoutPokemonNum(floor);
 
@@ -560,19 +566,19 @@ s32 _fightFloorCreateFightOutPokemonPtrAry(FIGHT_FLOOR *floor, FightOutPokemon *
                 if (fightOutPokemon == 0) {
                     continue;
                 }
-                if (deployedOnly == 1 && !fightOutPokemonCheckFightOut(fightOutPokemon)) {
+                if (deployedOnly == true && !fightOutPokemonCheckFightOut(fightOutPokemon)) {
                     continue;
                 }
                 if (sideFilter == FIGHT_FLOOR_SIDE_FILTER_EXCLUDE_REFERENCE && fightOutPokemon == referencePokemon) {
                     continue;
                 }
                 if (_fightFloorSetFightOutPokemonPtrAry(pokemonArray, fightOutPokemon) >= 0) {
-                    count++;
+                    addedCount++;
                 }
             }
         }
     }
-    return count;
+    return addedCount;
 }
 
 s16 _fightFloorSetFightOutPokemonPtrAry(FightOutPokemon **pokemonArray, FightOutPokemon *pokemon)
