@@ -3,7 +3,6 @@
 
 #include <types.h>
 #include <winSprite.h>
-#include <menuOrreFrames.h>
 #include <menuPokemonStatus.h>
 
 struct Pokemon;
@@ -68,18 +67,18 @@ public:
     s32 SelectPokemon(u16 id, bool alreadySelected);
     void CreatePokemonList();
 
-    /* 0x00 */ u8 mMaxPokemonLevel;       // highest level in the player's party
-    /* 0x01 */ u8 mReserved;
-    /* 0x02 */ u16 mEncountNo;            // encounter the winner plays through
-    /* 0x04 */ s16 mSelectCount;          // team size picked so far (0..4)
-    /* 0x06 */ s16 mSelectList[4];        // Pokemon picked so far, -1 = empty
-    /* 0x0E */ u16 mSelectID;             // Pokemon the cursor is on (0..5)
-    /* 0x10 */ s16 mFrameCount;           // frame counter, wraps at 1000
-    /* 0x12 */ u8 mFloorPushed;           // a floor was pushed for the selection
-    /* 0x14 */ u16 mTrainerDataID;        // deck trainer of the encounter
-    /* 0x16 */ u16 mFlashStep;            // flash step played so far (0..4)
-    /* 0x18 */ f32 mTimer;                // flash step hold time
-    /* 0x1C */ Pokemon *mPokemonList[13]; // party + deck Pokemon, id -> record
+    u8 mMaxPokemonLevel;       // highest level in the player's party
+    u8 mReserved;
+    u16 mEncountNo;            // encounter the winner plays through
+    s16 mSelectCount;          // team size picked so far (0..4)
+    s16 mSelectList[4];        // Pokemon picked so far, -1 = empty
+    u16 mSelectID;             // Pokemon the cursor is on (0..5)
+    s16 mFrameCount;           // frame counter, wraps at 1000
+    u8 mFloorPushed;           // a floor was pushed for the selection
+    u16 mTrainerDataID;        // deck trainer of the encounter
+    u16 mFlashStep;            // flash step played so far (0..4)
+    f32 mTimer;                // flash step hold time
+    Pokemon *mPokemonList[13]; // party + deck Pokemon, id -> record
 };
 
 #ifdef __cplusplus

@@ -38,45 +38,6 @@ enum MenuOrreTexID {
     TEX_ID_TEAM_SLOT_4 = 799,
 };
 
-enum MenuOrreItem {
-    MENU_ITEM_TEMOCHI_ROW_1 = 1,
-    MENU_ITEM_TEMOCHI_ROW_2,
-    MENU_ITEM_TEMOCHI_ROW_3,
-    MENU_ITEM_TEMOCHI_ROW_4,
-    MENU_ITEM_TEMOCHI_ROW_5,
-    MENU_ITEM_TEMOCHI_ROW_6,
-    MENU_ITEM_DECK_ROW_1,
-    MENU_ITEM_DECK_ROW_2,
-    MENU_ITEM_DECK_ROW_3,
-    MENU_ITEM_DECK_ROW_4,
-    MENU_ITEM_DECK_ROW_5,
-    MENU_ITEM_DECK_ROW_6,
-    MENU_ITEM_SELECTION_CURSOR_1,
-    MENU_ITEM_SELECTION_CURSOR_2,
-    MENU_ITEM_SELECTION_CURSOR_3,
-    MENU_ITEM_SELECTION_CURSOR_4,
-    MENU_ITEM_SELECTION_CURSOR_5,
-    MENU_ITEM_SELECTION_CURSOR_6,
-    MENU_ITEM_TEAM_SLOT_NUMBER_1,
-    MENU_ITEM_TEAM_SLOT_NUMBER_2,
-    MENU_ITEM_TEAM_SLOT_NUMBER_3,
-    MENU_ITEM_TEAM_SLOT_NUMBER_4,
-    MENU_ITEM_TEAM_SLOT_NUMBER_5,
-    MENU_ITEM_TEAM_SLOT_NUMBER_6,
-    MENU_ITEM_PLAYER_CAPTION,
-    MENU_ITEM_OPPONENT_CAPTION,
-    MENU_ITEM_DECK_FACE = 28,
-    MENU_ITEM_DECK_ITEM = 30,
-    MENU_ITEM_DECK_NAME,
-    MENU_ITEM_DECK_LEVEL,
-    MENU_ITEM_DECK_GENDER,
-    MENU_ITEM_TEMOCHI_FACE = 34,
-    MENU_ITEM_TEMOCHI_ITEM = 36,
-    MENU_ITEM_TEMOCHI_NAME,
-    MENU_ITEM_TEMOCHI_LEVEL,
-    MENU_ITEM_TEMOCHI_GENDER,
-};
-
 enum MenuOrreSequence {
     ORRE_SEQ_OPEN = 36,
 };
@@ -92,9 +53,9 @@ enum OrreFlashHandle {
 };
 
 enum MenuOrreSelectResult {
-    MENU_ORRE_SELECT_PICKED = 0,
-    MENU_ORRE_SELECT_STATUS = 1,
-    MENU_ORRE_SELECT_CANCELLED = 2,
+    MENU_ORRE_SELECT_PICKED,
+    MENU_ORRE_SELECT_STATUS,
+    MENU_ORRE_SELECT_CANCELLED,
 };
 
 enum MenuOrreTextColor {
@@ -110,7 +71,7 @@ struct MenuOrreItemRowIDs {
 };
 
 struct MenuOrreCursorItemIDs {
-    s32 itemID[6];
+    XDMenuItemID itemID[6];
 };
 
 struct MenuOrreSelectMessages {
@@ -124,16 +85,31 @@ u16 _fightresult;
 menuOrre *pOrre;
 u16 _loadFaceCount;
 
-static inline void menuOrreJumpToTeamSlotFrame(u32 flash, s32 index)
+static inline void menuOrreSeekTeamSlotFrame(OrreFlashHandle flash, s32 index)
 {
-    MenuOrreFrameLabels labels = {
-        { "1_start", "1_end", "2_end", "3_end", "4_end" },
-    };
+    const char *const labels[] = { "1_start", "1_end", "2_end", "3_end", "4_end" };
 
-    FlashSystemSetNowFrame(flash, FlashSystemGetFrameFromLabel(flash, labels.label[index]));
+    FlashSystemSetNowFrame(flash, FlashSystemGetFrameFromLabel(flash, labels[index]));
 }
 
-static inline u8 menuOrreFlashFrameReached(u32 flash)
+static inline void menuOrrePlayTeamSlotFrame(OrreFlashHandle flash, s32 index)
+{
+    struct FrameRange {
+        const char *start;
+        const char *end;
+    };
+    const FrameRange ranges[] = {
+        { "1_start", "1_start" },
+        { "1_start", "1_end" },
+        { "1_start", "2_end" },
+        { "1_start", "3_end" },
+        { "1_start", "4_end" },
+    };
+
+    FlashSystemSetPlayFrameLabel(flash, ranges[index].start, ranges[index].end);
+}
+
+static inline u8 menuOrreFlashFrameReached(OrreFlashHandle flash)
 {
     u8 reached;
 
@@ -143,19 +119,6 @@ static inline u8 menuOrreFlashFrameReached(u32 flash)
         reached = 0;
     }
     return reached;
-}
-
-static inline void menuOrrePlayTeamSlotFrame(u32 flash, s32 index)
-{
-    MenuOrreFramePairs pairs = {
-        { "1_start", "1_start",
-          "1_start", "1_end",
-          "1_start", "2_end",
-          "1_start", "3_end",
-          "1_start", "4_end" },
-    };
-
-    FlashSystemSetPlayFrameLabel(flash, pairs.pair[index * 2], pairs.pair[index * 2 + 1]);
 }
 
 static inline MenuOrreNumberTexIDs menuOrreGetNumberTexIDs()
@@ -174,7 +137,7 @@ inline u8 menuOrreTeamSelectRemoveLastSlot(menuOrre *work)
     if (work->mSelectCount != 0) {
         work->mSelectCount--;
         work->mSelectList[work->mSelectCount] = -1;
-        menuOrreJumpToTeamSlotFrame(FLASH_SELECT, work->mSelectCount);
+        menuOrreSeekTeamSlotFrame(FLASH_SELECT, work->mSelectCount);
         menuOrrePlayTeamSlotFrame(FLASH_SELECT, work->mSelectCount);
         removed = 1;
     } else {
@@ -204,8 +167,8 @@ static inline MenuOrreSelectMessages menuOrreGetDropMessages()
 static inline MenuOrreItemRowIDs menuOrreGetTemochiItemIDs()
 {
     MenuOrreItemRowIDs items = {
-        { MENU_ITEM_TEMOCHI_ROW_1, MENU_ITEM_TEMOCHI_ROW_2, MENU_ITEM_TEMOCHI_ROW_3,
-          MENU_ITEM_TEMOCHI_ROW_4, MENU_ITEM_TEMOCHI_ROW_5, MENU_ITEM_TEMOCHI_ROW_6 },
+        { XD_ITEM_ORRE_TEMOCHI_ROW_1, XD_ITEM_ORRE_TEMOCHI_ROW_2, XD_ITEM_ORRE_TEMOCHI_ROW_3,
+          XD_ITEM_ORRE_TEMOCHI_ROW_4, XD_ITEM_ORRE_TEMOCHI_ROW_5, XD_ITEM_ORRE_TEMOCHI_ROW_6 },
     };
 
     return items;
@@ -214,8 +177,8 @@ static inline MenuOrreItemRowIDs menuOrreGetTemochiItemIDs()
 static inline MenuOrreItemRowIDs menuOrreGetDeckItemIDs()
 {
     MenuOrreItemRowIDs items = {
-        { MENU_ITEM_DECK_ROW_1, MENU_ITEM_DECK_ROW_2, MENU_ITEM_DECK_ROW_3,
-          MENU_ITEM_DECK_ROW_4, MENU_ITEM_DECK_ROW_5, MENU_ITEM_DECK_ROW_6 },
+        { XD_ITEM_ORRE_DECK_ROW_1, XD_ITEM_ORRE_DECK_ROW_2, XD_ITEM_ORRE_DECK_ROW_3,
+          XD_ITEM_ORRE_DECK_ROW_4, XD_ITEM_ORRE_DECK_ROW_5, XD_ITEM_ORRE_DECK_ROW_6 },
     };
 
     return items;
@@ -224,9 +187,9 @@ static inline MenuOrreItemRowIDs menuOrreGetDeckItemIDs()
 static inline MenuOrreItemRowIDs menuOrreGetNumberItems()
 {
     MenuOrreItemRowIDs items = {
-        { MENU_ITEM_TEAM_SLOT_NUMBER_1, MENU_ITEM_TEAM_SLOT_NUMBER_2,
-          MENU_ITEM_TEAM_SLOT_NUMBER_3, MENU_ITEM_TEAM_SLOT_NUMBER_4,
-          MENU_ITEM_TEAM_SLOT_NUMBER_5, MENU_ITEM_TEAM_SLOT_NUMBER_6 },
+        { XD_ITEM_ORRE_TEAM_SLOT_NUMBER_1, XD_ITEM_ORRE_TEAM_SLOT_NUMBER_2,
+          XD_ITEM_ORRE_TEAM_SLOT_NUMBER_3, XD_ITEM_ORRE_TEAM_SLOT_NUMBER_4,
+          XD_ITEM_ORRE_TEAM_SLOT_NUMBER_5, XD_ITEM_ORRE_TEAM_SLOT_NUMBER_6 },
     };
 
     return items;
@@ -235,9 +198,9 @@ static inline MenuOrreItemRowIDs menuOrreGetNumberItems()
 static inline MenuOrreCursorItemIDs menuOrreGetCursorItems()
 {
     MenuOrreCursorItemIDs items = {
-        { MENU_ITEM_SELECTION_CURSOR_1, MENU_ITEM_SELECTION_CURSOR_2,
-          MENU_ITEM_SELECTION_CURSOR_3, MENU_ITEM_SELECTION_CURSOR_4,
-          MENU_ITEM_SELECTION_CURSOR_5, MENU_ITEM_SELECTION_CURSOR_6 },
+        { XD_ITEM_ORRE_SELECTION_CURSOR_1, XD_ITEM_ORRE_SELECTION_CURSOR_2,
+          XD_ITEM_ORRE_SELECTION_CURSOR_3, XD_ITEM_ORRE_SELECTION_CURSOR_4,
+          XD_ITEM_ORRE_SELECTION_CURSOR_5, XD_ITEM_ORRE_SELECTION_CURSOR_6 },
     };
 
     return items;
@@ -406,7 +369,7 @@ void menuOrre::Main(void)
                             for (; search < 3; search++) {
                                 mSelectList[search] = mSelectList[search + 1];
                             }
-                            menuOrreJumpToTeamSlotFrame(FLASH_SELECT, mSelectCount);
+                            menuOrreSeekTeamSlotFrame(FLASH_SELECT, mSelectCount);
                             menuOrrePlayTeamSlotFrame(FLASH_SELECT, mSelectCount);
                             removedSlot = 1;
                         } else {
@@ -545,43 +508,43 @@ s32 menuOrre::Hook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     u32 width;
 
     switch (sprite->mItemID) {
-    case MENU_ITEM_TEMOCHI_ROW_1:
-    case MENU_ITEM_TEMOCHI_ROW_2:
-    case MENU_ITEM_TEMOCHI_ROW_3:
-    case MENU_ITEM_TEMOCHI_ROW_4:
-    case MENU_ITEM_TEMOCHI_ROW_5:
-    case MENU_ITEM_TEMOCHI_ROW_6:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_1:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_2:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_3:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_4:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_5:
+    case XD_ITEM_ORRE_TEMOCHI_ROW_6:
         LeftPanel(window, sprite);
         break;
 
-    case MENU_ITEM_DECK_ROW_1:
-    case MENU_ITEM_DECK_ROW_2:
-    case MENU_ITEM_DECK_ROW_3:
-    case MENU_ITEM_DECK_ROW_4:
-    case MENU_ITEM_DECK_ROW_5:
-    case MENU_ITEM_DECK_ROW_6:
+    case XD_ITEM_ORRE_DECK_ROW_1:
+    case XD_ITEM_ORRE_DECK_ROW_2:
+    case XD_ITEM_ORRE_DECK_ROW_3:
+    case XD_ITEM_ORRE_DECK_ROW_4:
+    case XD_ITEM_ORRE_DECK_ROW_5:
+    case XD_ITEM_ORRE_DECK_ROW_6:
         RightPanel(window, sprite);
         break;
 
-    case MENU_ITEM_TEAM_SLOT_NUMBER_1:
-    case MENU_ITEM_TEAM_SLOT_NUMBER_2:
-    case MENU_ITEM_TEAM_SLOT_NUMBER_3:
-    case MENU_ITEM_TEAM_SLOT_NUMBER_4:
-    case MENU_ITEM_TEAM_SLOT_NUMBER_5:
-    case MENU_ITEM_TEAM_SLOT_NUMBER_6:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_1:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_2:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_3:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_4:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_5:
+    case XD_ITEM_ORRE_TEAM_SLOT_NUMBER_6:
         SetNumber(window, sprite);
         break;
 
-    case MENU_ITEM_SELECTION_CURSOR_1:
-    case MENU_ITEM_SELECTION_CURSOR_2:
-    case MENU_ITEM_SELECTION_CURSOR_3:
-    case MENU_ITEM_SELECTION_CURSOR_4:
-    case MENU_ITEM_SELECTION_CURSOR_5:
-    case MENU_ITEM_SELECTION_CURSOR_6:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_1:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_2:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_3:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_4:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_5:
+    case XD_ITEM_ORRE_SELECTION_CURSOR_6:
         ControlCursor(window, sprite);
         break;
 
-    case MENU_ITEM_PLAYER_CAPTION:
+    case XD_ITEM_ORRE_PLAYER_CAPTION:
         msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                         (s32)heroBiosGetNamePtr(GetHeroPtr(0)));
         item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, sprite->mItemID);
@@ -591,7 +554,7 @@ s32 menuOrre::Hook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                     MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_PRINT_TEXT);
         break;
 
-    case MENU_ITEM_OPPONENT_CAPTION:
+    case XD_ITEM_ORRE_OPPONENT_CAPTION:
         msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE,
                         (s32)GSmsgGetStringPtr(
                             fightTrainerDB_GetName(
@@ -770,16 +733,14 @@ void menuOrre::RightPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                             TEX_ID_ROW, 0,
                             winSpriteGetLayerID(window, sprite));
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_DECK_NAME);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_DECK_NAME);
     name = GetDeckPokemonName(i);
     msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (s32)name);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite), item->mX, item->mY,
                 sprite->mWidth, sprite->mHeight,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_POKEMON_NAME);
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_DECK_LEVEL);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_DECK_LEVEL);
     GSmsgPrint2(winSpriteGetLayerID(window, sprite), item->mX, item->mY + 2,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL_LABEL);
     width = GSmsgGetMessageSize(MSG_ROW_LEVEL_LABEL);
@@ -791,8 +752,7 @@ void menuOrre::RightPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL);
 
     sex = GetDeckPokemonSex(i);
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_DECK_GENDER);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_DECK_GENDER);
     switch (sex) {
     case POKEMON_SEX_MALE:
         gender = MSG_SEX_MALE;
@@ -811,16 +771,14 @@ void menuOrre::RightPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     }
 
     if (GetDeckPokemonMochimono(i) != 0) {
-        item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                    MENU_ITEM_DECK_ITEM);
+        item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_DECK_ITEM);
         windowDrawSprite2(item->mX, item->mY, item->mWidth, item->mHeight,
                                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, window,
                                 TEX_ID_ITEM, 0,
                                 winSpriteGetLayerID(window, sprite));
     }
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_DECK_FACE);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_DECK_FACE);
     pos.x = item->mX;
     pos.y = item->mY;
     size.x = item->mWidth;
@@ -856,16 +814,14 @@ void menuOrre::LeftPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                             TEX_ID_ROW, 0,
                             winSpriteGetLayerID(window, sprite));
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_TEMOCHI_NAME);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_TEMOCHI_NAME);
     name = GetTemochiPokemonName(i);
     msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (s32)name);
     GSmsgPrintRect(winSpriteGetLayerID(window, sprite), item->mX, item->mY,
                 sprite->mWidth, sprite->mHeight,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_POKEMON_NAME);
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_TEMOCHI_LEVEL);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_TEMOCHI_LEVEL);
     GSmsgPrint2(winSpriteGetLayerID(window, sprite), item->mX, item->mY + 2,
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL_LABEL);
     width = GSmsgGetMessageSize(MSG_ROW_LEVEL_LABEL);
@@ -877,8 +833,7 @@ void menuOrre::LeftPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, MSG_ROW_LEVEL);
 
     sex = GetTemochiPokemonSex(i);
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_TEMOCHI_GENDER);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_TEMOCHI_GENDER);
     switch (sex) {
     case POKEMON_SEX_MALE:
         gender = MSG_SEX_MALE;
@@ -897,16 +852,14 @@ void menuOrre::LeftPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     }
 
     if (GetTemochiPokemonMochimono(i) != 0) {
-        item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                    MENU_ITEM_TEMOCHI_ITEM);
+        item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_TEMOCHI_ITEM);
         windowDrawSprite2(item->mX, item->mY, item->mWidth, item->mHeight,
                                 MENU_ORRE_TEXT_WHITE_RGB | window->mRgba.mColorA, window,
                                 TEX_ID_ITEM, 0,
                                 winSpriteGetLayerID(window, sprite));
     }
 
-    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT,
-                                                MENU_ITEM_TEMOCHI_FACE);
+    item = menuItemBiosGetPtr(MENU_ID_ORRE_TEAM_SELECT, XD_ITEM_ORRE_TEMOCHI_FACE);
     pos.x = item->mX;
     pos.y = item->mY;
     size.x = item->mWidth;
