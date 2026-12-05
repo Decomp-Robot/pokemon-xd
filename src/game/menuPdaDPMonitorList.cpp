@@ -12,6 +12,8 @@
 #include <GSmsg.h>
 #include <msgctrl.h>
 #include <messageIds.h>
+#include <menuPokemonMessages.h>
+#include <menuReliveMeter.h>
 #include <GSsndPlayback.h>
 #include <PokemonData.h>
 #include <pokemonDataBios.h>
@@ -62,15 +64,6 @@ enum {
     DPM_LIST_PARTY_SIZE = 6,
     DPM_LIST_PCBOXES = 8,
     DPM_LIST_RELIVE_HALL_SETS = 9,
-};
-
-enum {
-    MSG_DPM_PLACE_SODATEYA = 15226,
-    MSG_DPM_PLACE_PARTY = 15372,
-    MSG_DPM_PLACE_RELIVE_HALL = 15373,
-    MSG_DPM_PLACE_PCBOX = 15374,
-    MSG_DPM_PLACE_NOT_OWNED = 15375,
-    MSG_DPM_LIST_POKEMON_NAME = 17015,
 };
 
 // Sprite item selectors dispatched by menuPdaDPMListCallBack.
@@ -160,6 +153,39 @@ extern "C" long menuPdaDPMListCallBack(tagWINDOW_WORK *window, tagSPRITE_WORK *s
 extern "C" void menuPdaDPMListButton(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMListCursor(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMListCtrl(tagWINDOW_WORK *window);
+
+long menuPdaDPMListDispRelive(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
+                            long x, long y, long index, u8 alpha, bool frame)
+{
+    DarkPokemon *pokemon = menuPdaDPMListGetDPointer(index);
+    darkPokemonStatus status = pokemon->getStatus();
+    pokemon->getDarkPoint();
+
+    switch (status) {
+    case DARK_POKEMON_STATUS_NONE:
+    case DARK_POKEMON_STATUS_FIGHT:
+    case DARK_POKEMON_STATUS_UNKNOWN:
+        break;
+    case DARK_POKEMON_STATUS_SNATCHED: {
+        tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(MENU_ID_PDA_DPMON_LIST, DPM_SPRITE_RELIVE_COLUMN);
+        menuDrawReliveMeterByDarkPokemon(pokemon, x, y, item->mWidth, item->mHeight, window->mRgba.mColorA,
+                                         window->mLayerID);
+        break;
+    }
+    case DARK_POKEMON_STATUS_RELIVED: {
+        u16 *text = GSmsgGetStringPtr(MSG_DPM_STATUS_RELIVED);
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
+        const u32 relivedTextRgb = (238u << 24) | (68u << 16) | (68u << 8);
+        if (frame) {
+            GSmsgPrint2(window->mLayerID, x, y, relivedTextRgb | alpha, MSG_PRINT_TEXT);
+        } else {
+            GSmsgPrint2(window->mLayerID, x, y, relivedTextRgb | alpha, MSG_PRINT_STRING);
+        }
+        break;
+    }
+    }
+    return 1;
+}
 
 u32 menuPdaDPMListGetDarkPokemonPlaceMsgID(long index, u8 *outIndex)
 {
@@ -462,7 +488,7 @@ void menuPdaDPMList::DispList(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             }
             msgID = menuPdaDPMListGetDarkPokemonPlaceMsgID(i, &placeIndex);
             msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)name);
-            GSmsgPrint2(window->mLayerID, 0, (s32)y, color | window->mRgba.mColorA, MSG_DPM_LIST_POKEMON_NAME);
+            GSmsgPrint2(window->mLayerID, 0, (s32)y, color | window->mRgba.mColorA, MSG_POKEMON_NAME);
             menuPdaDPMListDispRelive(window, sprite, reliveItem->mX - listItem->mX, (s32)y,
                                      i, window->mRgba.mColorA, true);
             if (msgID != 0) {

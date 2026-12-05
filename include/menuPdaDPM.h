@@ -7,6 +7,20 @@
 #include <menuModel.h>
 #include <darkPokemon.h>
 
+enum DpmMessageId {
+    MSG_DPM_INFO_SNATCHED = 15203,
+    MSG_DPM_INFO_NOT_SNATCHED = 15205,
+    MSG_DPM_PLACE_SODATEYA = 15226,
+    MSG_DPM_PLACE_PHENAC_CITY = 15272,
+    MSG_DPM_STATUS_RELIVED = 15371,
+    MSG_DPM_PLACE_PARTY,
+    MSG_DPM_PLACE_RELIVE_HALL,
+    MSG_DPM_PLACE_PCBOX,
+    MSG_DPM_PLACE_NOT_OWNED,
+    MSG_DPM_INFO_TOGEPI = 15407,
+    MSG_DPM_INFO_DOWNLOADED,
+};
+
 extern "C" {
 CURSOR *menuPdaDPMon(CURSOR *cursor);
 void menuPdaDPMonList(void);

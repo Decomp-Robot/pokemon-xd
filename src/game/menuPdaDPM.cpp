@@ -20,10 +20,6 @@ void menuDrawReliveUpdate(void);
 u16 mballBiosGetSpriteID(u8 ball);
 u32 floorGetPlaceName(u32 place);
 void menuPdaSetSubres(s32 res, s32 subres);
-long menuPdaDPMListDispRelive(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, long x, long y, long index,
-                              u8 alpha, bool frame);
-void menuDrawReliveMeterByDarkPokemon(DarkPokemon *pokemon, long x, long y, long width, long height, u8 alpha,
-                                      GSgfxLayerID layerID);
 u32 menuPdaDPMListGetDarkPokemonPlaceMsgID(long index, u8 *number);
 u16 menuPdaDPMListGetDarkPokemonID(long index);
 u16 menuPdaDPMListGetPokemonID(long index);
@@ -39,7 +35,6 @@ static CURSOR _cursor;
 
 // Menu data of the dark pokemon monitor window and of its row sprites.
 enum {
-    DPM_ITEM_RELIVE = 74,
     DPM_LIST_LINES = 10,
     DPM_PDA_SUBRES = 2,
     DPM_SEQ_OPEN = 306,
@@ -49,15 +44,7 @@ enum {
 
 enum { DPM_SE_CURSOR = 1104 };
 
-enum {
-    MSG_SEX_UNKNOWN = 2503,
-    MSG_DPM_INFO_SNATCHED = 15203,
-    MSG_DPM_INFO_NOT_SNATCHED = 15205,
-    MSG_DPM_PLACE_UNKNOWN = 15272,
-    MSG_DPM_INFO_TOGEPI = 15407,
-    MSG_DPM_INFO_FLOOR_181 = 15408,
-    MSG_DPM_STATUS_RELIVED = 15371,
-};
+enum { MSG_SEX_UNKNOWN = 2503 };
 
 enum {
     DPM_SPECIAL_FLOOR = 181, // floor whose dark pokemon report uses its own text.
@@ -319,13 +306,13 @@ void menuPdaDPM::DarkPokemonInfo(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
         msgID = MSG_DPM_INFO_NOT_SNATCHED;
     }
     if (floorID == DPM_SPECIAL_FLOOR) {
-        msgID = MSG_DPM_INFO_FLOOR_181;
+        msgID = MSG_DPM_INFO_DOWNLOADED;
     }
     if (msgID != 0) {
         darkPokemon->getOrgTrainer();
         u32 placeMsgID = floorGetPlaceName(floorID);
         if (placeMsgID == 0) {
-            placeMsgID = MSG_DPM_PLACE_UNKNOWN;
+            placeMsgID = MSG_DPM_PLACE_PHENAC_CITY;
         }
         u16 *place = GSmsgGetStringPtr(placeMsgID);
         msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, (unsigned long)place);
@@ -434,36 +421,4 @@ Pokemon *menuPdaDPM::GetPokemonPointer(long index)
         pokemonBiosSetDarkpokemonDataId(&mPokemon, 0);
     }
     return &mPokemon;
-}
-
-extern "C" long menuPdaDPMListDispRelive(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, long x, long y,
-                                         long index, u8 alpha, bool frame)
-{
-    DarkPokemon *pokemon = menuPdaDPMListGetDPointer(index);
-    darkPokemonStatus status = pokemon->getStatus();
-    pokemon->getDarkPoint();
-
-    switch (status) {
-    case DARK_POKEMON_STATUS_NONE:
-    case DARK_POKEMON_STATUS_FIGHT:
-    case DARK_POKEMON_STATUS_UNKNOWN:
-        break;
-    case DARK_POKEMON_STATUS_SNATCHED: {
-        tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(MENU_ID_PDA_DPMON_LIST, DPM_ITEM_RELIVE);
-        menuDrawReliveMeterByDarkPokemon(pokemon, x, y, item->mWidth, item->mHeight, window->mRgba.mColorA,
-                                         window->mLayerID);
-        break;
-    }
-    case DARK_POKEMON_STATUS_RELIVED: {
-        u16 *text = GSmsgGetStringPtr(MSG_DPM_STATUS_RELIVED);
-        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (unsigned long)text);
-        if (frame) {
-            GSmsgPrint2(window->mLayerID, x, y, 0xEE444400 | alpha, MSG_PRINT_TEXT);
-        } else {
-            GSmsgPrint2(window->mLayerID, x, y, 0xEE444400 | alpha, MSG_PRINT_STRING);
-        }
-        break;
-    }
-    }
-    return 1;
 }

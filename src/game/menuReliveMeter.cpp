@@ -1,4 +1,5 @@
 #include <types.h>
+#include <menuReliveMeter.h>
 #include <Pokemon.h>
 #include <darkPokemon.h>
 #include <GSgfx.h>
