@@ -4137,6 +4137,14 @@ name = "game/app/pokemon/pokemonEvolution.cpp"
 completed = true
 
 [[lib.object]]
+name = "game/app/pokemon/pokemonStatusFightoutPokemon.cpp"
+completed = true
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonStatusFightPokemon.cpp"
+completed = true
+
+[[lib.object]]
 name = "game/app/pokemon/pokemonStatusPokemon.cpp"
 completed = true
 

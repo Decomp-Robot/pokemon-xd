@@ -31,6 +31,7 @@ struct FightOutPokemonEnemy {
 struct FightOutPokemon {
 #ifdef __cplusplus
     void setComboFuncId(u8 comboFuncId);
+    u8 getComboFuncId();
     FightPokemon *getFightPokemonPtr();
 #endif
     FightPokemon *mOriginalPokemon;

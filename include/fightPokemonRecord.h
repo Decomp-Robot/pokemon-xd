@@ -9,6 +9,9 @@ typedef struct FightPokemon FightPokemon;
 static const int FIGHT_POKEMON_AI_DAMAGE_MAX = 64;
 
 struct FightPokemon {
+#ifdef __cplusplus
+    Pokemon *getPokemonBuffPtr();
+#endif
     Pokemon *mMotoPokemon;
     Pokemon mPokemonBuff;
     _JOUTAI mFightJoutai[1];

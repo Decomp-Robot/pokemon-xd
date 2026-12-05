@@ -2567,6 +2567,12 @@ game/app/pokemon/pokemonEvolution.cpp:
 	.data       start:0x80404460 end:0x804044A4
 	.sdata2     start:0x804EDB80 end:0x804EDB88
 
+game/app/pokemon/pokemonStatusFightoutPokemon.cpp:
+	.text       start:0x8014AA60 end:0x8014AAC0
+
+game/app/pokemon/pokemonStatusFightPokemon.cpp:
+	.text       start:0x8014AAC0 end:0x8014AAE0
+
 game/app/pokemon/pokemonStatusPokemon.cpp:
 	.text       start:0x8014AAE0 end:0x8014BAB4
 	.sdata2     start:0x804EDB88 end:0x804EDB90
