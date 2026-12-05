@@ -116,8 +116,8 @@ struct Pokemon {
     u8 : 5;
     u8 _1E[2];
     u32 mExp; // 0x20: total experience.
-    unsigned long mCatchTrainerRnd; // 0x24: catch trainer random identity value.
-    unsigned long mPersonality; // 0x28: personality value.
+    u32 mCatchTrainerRnd; // 0x24: catch trainer random identity value.
+    u32 mPersonality; // 0x28: personality value.
     u32 mConditionAmari; // 0x2C: spare status-condition bits kept for GBA link conversion.
     u32 mEventGetFlag; // 0x30: event acquisition flag.
     GamedataAttest mAttest; // 0x34: origin/version attestation.

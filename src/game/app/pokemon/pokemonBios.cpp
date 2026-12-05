@@ -1887,9 +1887,7 @@ void pokemonWazaBiosCopy(PokemonWaza *destination, PokemonWaza *source)
 {
     if (destination == 0) return;
     if (source == 0) return;
-    destination->dataId = source->dataId;
-    destination->pp = source->pp;
-    destination->ppCount = source->ppCount;
+    *destination = *source;
 }
 
 void pokemonBiosCopy(Pokemon *dst, const Pokemon *src)

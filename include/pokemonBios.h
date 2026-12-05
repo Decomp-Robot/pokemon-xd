@@ -41,9 +41,7 @@ u32 pokemonBiosGetPoolExp(Pokemon *pokemon);
 u16 pokemonBiosGetPoolFriend(Pokemon *pokemon);
 void pokemonBiosSetPoolFriend(Pokemon *pokemon, u16 level);
 void pokemonBiosSetPoolExp(Pokemon *pokemon, u32 value);
-void pokemonBiosCopy(Pokemon* dst, const Pokemon* src);
 
-u16 pokemonBiosGetInitDp(Pokemon *pokemon);
 u8 pokemonBiosGetFuseiFlag(Pokemon *pokemon);
 u16 pokemonBiosGetFightTrainerPokemonDataId(Pokemon *pokemon);
 u8 pokemonBiosGetPokerus(Pokemon *pokemon);
@@ -57,7 +55,6 @@ void pokemonBiosSetTokuseiFlag(Pokemon *pokemon, u8 flag);
 GamedataAttest *pokemonBiosGetAttest(Pokemon *pokemon);
 u32 pokemonBiosGetRnd(Pokemon *pokemon);
 u32 pokemonBiosGetCatchTrainerRnd(Pokemon *pokemon);
-u16 pokemonGetTokuseiDataId(Pokemon *pokemon);
 PokemonTokuseiData *pokemonTokuseiDataBiosGetPtr(u16 dataID);
 u32 pokemonTokuseiDataBiosGetName(PokemonTokuseiData *data);
 u16 pokemonBiosGetHp(Pokemon *pokemon);
@@ -77,21 +74,16 @@ void pokemonBiosSetPhyDef(Pokemon *pokemon, u16 value);
 void pokemonBiosSetSpeAtk(Pokemon *pokemon, u16 value);
 void pokemonBiosSetSpeDef(Pokemon *pokemon, u16 value);
 void pokemonBiosSetNimbleness(Pokemon *pokemon, u16 value);
-u16 pokemon_GetPokemonDataId(Pokemon *pokemon);
 u32 pokemonDB_GetName(u16 dataID);
 u8 pokemonBiosGetTamagoFlag(Pokemon *pokemon);
 void pokemonBiosSetNicknamePtr(Pokemon *pokemon, const u16 *name);
 void pokemonBiosSetNicknameOrgPtr(Pokemon *pokemon, const u16 *name);
 void pokemonBiosSetCatchTrainerNamePtr(Pokemon *pokemon, const u16 *name);
 
-u8 pokemonBiosGetLevel(Pokemon *pokemon);
-u16 pokemonGetSoubiItemDataId(Pokemon *pokemon);
-u16 pokemonDoItemSoubi(Pokemon *pokemon, u16 itemID, u8 equip);
 u16 pokemonBiosGetPokemonWazaDataId(Pokemon *pokemon, u16 slot);
 u8 pokemonBiosGetPokemonWazaPp(Pokemon *pokemon, u16 slot);
 u32 pokemonTokuseiDataBiosGetDoc(PokemonTokuseiData *data);
 u8 pokemonBiosGetCatchBallId(Pokemon *pokemon);
-unsigned long pokemonBiosGetCatchTrainerRnd(Pokemon *pokemon);
 #ifdef __cplusplus
 bool pokemonBiosGetDarkFlag(Pokemon *pokemon);
 #else
@@ -114,8 +106,6 @@ u16 pokemonBiosGetFriend(Pokemon *pokemon);
 u8 pokemonBiosGetFlagAmari(Pokemon *pokemon);
 u8 pokemonBiosGetPcboxMark(Pokemon *pokemon);
 u16 pokemonBiosGetAmari(Pokemon *pokemon);
-u16 pokemonBiosGetPokemonDataId(Pokemon *pokemon);
-u16 pokemonBiosGetItemDataId(Pokemon *pokemon);
 u32 pokemonBiosGetExp(Pokemon *pokemon);
 u16 pokemonBiosGetPara1Amari(Pokemon *pokemon);
 u8 pokemonBiosGetPokemonWazaPpCount(Pokemon *pokemon, u16 slot);
