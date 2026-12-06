@@ -75,7 +75,7 @@ void fightTrainerToMenuBallStatus(FIGHT_TRAINER *trainer, u8 *ballStatus)
         }
         fightPokemon = fightTrainerCheckTemotiPokemonFightEntry(trainer, pokemon);
         if (fightPokemon == 0 || fightPokemonCheckValid(fightPokemon) == 0 ||
-            fightPokemonBiosGetHokakuFlag(fightPokemon) == 1) {
+            fightPokemon_GetHokakuFlag(fightPokemon) == 1) {
             continue;
         }
 

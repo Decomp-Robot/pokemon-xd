@@ -18,6 +18,8 @@ enum PokemonDataLimits {
     POKEMON_DATA_KOWAZA_COUNT = 8
 };
 
+#define POKEMON_DATA_TEACH_WAZA_COUNT 12
+
 enum PokemonDataAbilityIndex {
     POKEMON_DATA_ABILITY_FIRST = 0,
     POKEMON_DATA_ABILITY_SECOND = 1
@@ -69,7 +71,7 @@ struct POKEMON_DATA_dd_ {
     u16 mWeight;
     u16 mVoice;
     u16 mNakigoeVoice;
-    u8 _10[2];
+    u16 mShout;
     u16 mNumPokemon; // 0x12
     u16 mNumZukan; // 0x14
     u8 _16[2];
@@ -84,7 +86,7 @@ struct POKEMON_DATA_dd_ {
     u8 mZokuseiDataId[POKEMON_DATA_TYPE_COUNT];
     u8 mTokuseiDataId[POKEMON_DATA_ABILITY_COUNT];
     u8 mWazaMachineCompatibility[POKEMON_DATA_MACHINE_COUNT];
-    u8 _6E[12];
+    u8 mTeachWaza[POKEMON_DATA_TEACH_WAZA_COUNT];
     u16 mItemDataId[POKEMON_DATA_ITEM_COUNT];
     u16 mKowaza[POKEMON_DATA_KOWAZA_COUNT]; // 0x7E
     PokemonBaseStats mBaseStatsAndEffortYield[POKEMON_DATA_STAT_SET_COUNT];

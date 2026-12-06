@@ -2559,7 +2559,7 @@ game/app/pokemon/pokemonBios.cpp:
 	.sbss2      start:0x804EFD20 end:0x804EFD28
 
 game/app/pokemon/pokemonDB.cpp:
-	.text       start:0x8014713C end:0x80148E3C
+	.text       start:0x8014713C end:0x80149C0C
 
 game/app/pokemon/pokemonEvolution.cpp:
 	.text       start:0x80149C0C end:0x8014AA60

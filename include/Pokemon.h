@@ -490,7 +490,7 @@ s32 pokemonGetStatus(void *record, u16 speciesId, u16 field, u16 elementIndex);
 void pokemonSetStatus(void *record, u16 speciesId, u16 fieldID, u16 index, unsigned long value);
 void pokemon_SetCatchTrainerRnd(Pokemon *pokemon, u32 rnd);
 void pokemon_SetRnd(Pokemon *pokemon, u32 rnd);
-u8 pokemonIsDarkPokemon(Pokemon *pokemon);
+bool pokemonIsDarkPokemon(Pokemon *pokemon);
 u8 pokemonIsJoutaiNormal(Pokemon *pokemon);
 u8 pokemonIsJoutaiKaragenki(Pokemon *pokemon);
 u16 pokemonGetJoutaiMenuSpriteId(Pokemon *pokemon);

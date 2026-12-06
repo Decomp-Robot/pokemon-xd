@@ -14,6 +14,7 @@
 #include <hero.h>
 #include <heroBios.h>
 #include <menuCBBios.h>
+#include <pokemonDB.h>
 #include <pokemonEvolution.h>
 #include <savedata.h>
 #include <wazaSequence.h>
@@ -107,7 +108,7 @@ extern "C" u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action)
                         }
                         fightPokemon = fightTrainerCheckTemotiPokemonFightEntry(heroTrainer, pokemon);
                         if (fightPokemon == 0 || !fightPokemonCheckFightOut(fightPokemon) ||
-                            !fightPokemonBiosGetLevelUpFlag(fightPokemon)) {
+                            !fightPokemon_GetLevelUpFlag(fightPokemon)) {
                             continue;
                         }
                         u16 additionalSpecies;

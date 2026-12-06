@@ -241,7 +241,7 @@ f32 pokemonGetDp(Pokemon *pokemon)
     return pokemonBiosGetDp(pokemon);
 }
 
-u8 pokemonIsDarkPokemon(Pokemon *pokemon)
+bool pokemonIsDarkPokemon(Pokemon *pokemon)
 {
     return pokemon_GetDarkFlag(pokemon);
 }

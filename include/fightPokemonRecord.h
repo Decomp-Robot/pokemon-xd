@@ -8,13 +8,15 @@ typedef struct FightPokemon FightPokemon;
 
 static const int FIGHT_POKEMON_AI_DAMAGE_MAX = 64;
 
+#define FIGHT_POKEMON_JOUTAI_SLOT_COUNT 1
+
 struct FightPokemon {
 #ifdef __cplusplus
     Pokemon *getPokemonBuffPtr();
 #endif
     Pokemon *mMotoPokemon;
     Pokemon mPokemonBuff;
-    _JOUTAI mFightJoutai[1];
+    _JOUTAI mFightJoutai[FIGHT_POKEMON_JOUTAI_SLOT_COUNT];
     s16 mEntryId;
     u8 mCatchEntryFlag;
     u8 mLevelUpFlag;
