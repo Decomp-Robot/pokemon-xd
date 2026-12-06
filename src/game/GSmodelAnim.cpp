@@ -504,7 +504,7 @@ extern "C" void GSmodelSetAnimIndex(_GSmodel *model, unsigned long index)
         modelSetAnimationType(model, model->mAnim.mType);
         modelSetAnimationRate(model, rate);
         if (!(model->mFlags & MODEL_FLAG_PART_ANIM_MIX)) {
-            for (s32 i = 0; i < 8; ++i) model->mPartAnim[i].mAnimation = NULL;
+            for (s32 i = 0; i < MODEL_PART_ANIM_COUNT; ++i) model->mPartAnim[i].mAnimation = NULL;
         }
         GSboundSetAnimIndex(&model->mBound, index);
     }
@@ -822,8 +822,6 @@ void modelUpdateAttachments(_GSmodel *model)
 
 
 
-#define VIDEO_PAL_VSYNC_RATE 50u
-
 static inline u8 modelRequires60fpsUpdate(_GSmodel *model)
 {
     if (model->mAnimFlags & MODEL_ANIM_FLAG_USE_FRACTIONAL) {
@@ -856,7 +854,7 @@ static inline f32 modelAnimationFrameStep(_GSmodel *model, GSmodelAnimState *ani
             }
             break;
         case MODEL_ANIM_PLAY_LOOP:
-            if (frame >= animation->mEndFrame - 0.001f) {
+            if (frame >= animation->mEndFrame - MODEL_ANIM_LOOP_END_TOLERANCE) {
                 frame = fmod(frame, animation->mEndFrame);
             }
             break;
