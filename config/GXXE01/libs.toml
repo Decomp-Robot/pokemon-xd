@@ -4723,10 +4723,6 @@ name = "game/app/mewwaza/mewwazadata.cpp"
 completed = true
 
 [[lib.object]]
-name = "game/app/bingo/bingoBios.cpp"
-completed = true
-
-[[lib.object]]
 name = "game/GSAPI/GSshape/shapeAnim.cpp"
 completed = true
 
@@ -5115,4 +5111,13 @@ completed = true
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiComboContinueFunc.cpp"
+completed = true
+[[lib]]
+name = "app_bingo"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+[[lib.object]]
+name = "game/app/bingo/bingoBios.cpp"
 completed = true
