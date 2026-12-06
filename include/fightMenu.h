@@ -28,6 +28,7 @@ void fightMenuFightTrainerRenewStatusMenu(FIGHT_TRAINER *trainer, u16 fightType)
 void fightMenuFightTrainerOpenStatusMenu(FIGHT_TRAINER *trainer, u16 fightType);
 void fightMenuFightTrainerCloseStatusMenu(FIGHT_TRAINER *trainer, u16 fightType, bool waitForClose);
 u32 fightMenuGetFightTrainerPtrToStatusMenuId(FIGHT_TRAINER *trainer, u16 fightType);
+s32 fightMenuGetFightTrainerPtrToKeyWaitMenuId(FIGHT_TRAINER *trainer, u16 fightType);
 
 void fightMenuFightOutPokemonOpenStatusMenu(FightOutPokemon *pokemon, u16 fightType, bool showDarkStatus);
 void fightMenuFightOutPokemonOpenStatusMenuStart(FightOutPokemon *pokemon, u16 fightType, bool showDarkStatus);

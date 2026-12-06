@@ -3778,7 +3778,7 @@ game/app/fight/fightGSfloor.cpp:
 	.text       start:0x80236240 end:0x80236A04
 
 game/app/fight/fightMenu.cpp:
-	.text       start:0x80238EF8 end:0x802394E4
+	.text       start:0x80238EF8 end:0x80239504
 	.sdata2     start:0x804EEC38 end:0x804EEC3C
 
 game/app/fight/fightTimer/fightTimer.cpp:

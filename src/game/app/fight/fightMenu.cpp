@@ -13,7 +13,7 @@
 void _fightMenuFightOutPokemonCloseStatusMenuSub(FightOutPokemon *pokemon,
     u16 fightType, bool unused, bool unusedLookupFlag);
 void _fightMenuFightOutPokemonOpenStatusMenuSub(FightOutPokemon *pokemon,
-    u16 fightType, bool showDark, bool unusedLookupFlag, bool hideLevelInfo);
+    u16 fightType, bool showDarkStatus, bool unusedLookupFlag, bool hideLevelInfo);
 
 namespace {
 // Parent ID for a top-level panel.
@@ -81,21 +81,21 @@ void fightMenuFightStatusStartAnimHP(u32 menuId, s16 hp)
 }
 
 void fightMenuFightOutPokemonOpenStatusMenuStart(FightOutPokemon *pokemon,
-    u16 fightType, bool showDark)
+    u16 fightType, bool showDarkStatus)
 {
-    _fightMenuFightOutPokemonOpenStatusMenuSub(pokemon, fightType, showDark,
+    _fightMenuFightOutPokemonOpenStatusMenuSub(pokemon, fightType, showDarkStatus,
                                               true, true);
 }
 
 void fightMenuFightOutPokemonOpenStatusMenu(FightOutPokemon *pokemon,
-    u16 fightType, bool showDark)
+    u16 fightType, bool showDarkStatus)
 {
-    _fightMenuFightOutPokemonOpenStatusMenuSub(pokemon, fightType, showDark,
+    _fightMenuFightOutPokemonOpenStatusMenuSub(pokemon, fightType, showDarkStatus,
                                               true, false);
 }
 
 void _fightMenuFightOutPokemonOpenStatusMenuSub(FightOutPokemon *pokemon,
-    u16 fightType, bool showDark, bool unusedLookupFlag, bool hideLevelInfo)
+    u16 fightType, bool showDarkStatus, bool unusedLookupFlag, bool hideLevelInfo)
 {
     s32 statusMenuId = fightMenuGetFightOutPokemonPtrToStatusMenuId(pokemon,
                                                                    fightType,
@@ -103,7 +103,7 @@ void _fightMenuFightOutPokemonOpenStatusMenuSub(FightOutPokemon *pokemon,
     MENU_POKEMON_STATUS status;
 
     fightOutPokemonToMenuPokemonStatus(pokemon, &status);
-    if (!showDark) {
+    if (!showDarkStatus) {
         status.mBallType = POKEMON_BALL_TYPE_NORMAL;
     }
     if (hideLevelInfo) {
@@ -129,7 +129,7 @@ void fightMenuFightOutPokemonSetStatusMenuActiveFlag(FightOutPokemon *pokemon,
 }
 
 u32 fightMenuGetFightOutPokemonPtrToStatusMenuId(FightOutPokemon *pokemon,
-    u16 fightType, bool /* unused */)
+    u16 fightType, bool unused)
 {
     FIGHT_SIDE *side = (FIGHT_SIDE *)fightTargetGetPtr(FIGHT_TARGET_ID_OWN_SIDE,
                                                        pokemon, fightType);
@@ -206,4 +206,9 @@ u32 fightMenuGetFightTrainerPtrToStatusMenuId(FIGHT_TRAINER *trainer, u16 fightT
     }
     return fightSideGetStatus(NULL, sideDataId,
         FIGHT_SIDE_STATUS_FIGHT_TRAINER_STATUS_MENU_DATA_ID, buffNo);
+}
+
+s32 fightMenuGetFightTrainerPtrToKeyWaitMenuId(FIGHT_TRAINER *trainer, u16 fightType)
+{
+    return menuFightGetKeyWaitMenuId(trainer, fightType);
 }
