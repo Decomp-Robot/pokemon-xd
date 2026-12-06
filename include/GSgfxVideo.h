@@ -28,6 +28,13 @@ enum GSgfxVideoFilter {
     GSGFX_VIDEO_FILTER_ANTIALIAS = 2,
 };
 
+enum GSgfxVideoLockFrameRate {
+    GSGFX_VIDEO_LOCK_FRAME_RATE_60,
+    GSGFX_VIDEO_LOCK_FRAME_RATE_30,
+    GSGFX_VIDEO_LOCK_FRAME_RATE_20,
+    GSGFX_VIDEO_LOCK_FRAME_RATE_15,
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

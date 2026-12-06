@@ -6,6 +6,7 @@ struct FloorModuleInterface;
 
 enum FloorId {
     FLOOR_ID_DARK_POKEMON_CAPTURE = 181,
+    FLOOR_ID_MOVIE_TEST = 406,
     FLOOR_ID_BINGO = 904,
     FLOOR_ID_PC_BOX = 913,
     FLOOR_ID_VS_LOBBY = 917,
