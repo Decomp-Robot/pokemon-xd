@@ -4,9 +4,16 @@
 #include <bool.h>
 #include <types.h>
 
+struct tagWINDOW_WORK;
+struct tagSPRITE_WORK;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+void menuFightDrawParam(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *sprite);
+void menuFightDrawCheckDark(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *sprite);
+s32 menuFightStatusCtrl(struct tagWINDOW_WORK *window);
 
 void menuFightStatusSetActive(u32 menuId, bool active);
 void menuFightStatusSetHP(u32 menuId, s16 hp);
@@ -17,10 +24,12 @@ void menuFightStatusStartAnimHP(u32 menuId, s16 hp);
 
 #ifdef __cplusplus
 }
-#endif
 
-#ifdef __cplusplus
-// Accumulates the elapsed fight time shown on the status screen.
+struct Pokemon;
+struct MENU_POKEMON_STATUS;
+
+s32 menuFightDrawDarkPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
+                         Pokemon *pokemon, MENU_POKEMON_STATUS *status);
 void menuUpdateStatusTime(void);
 #endif
 

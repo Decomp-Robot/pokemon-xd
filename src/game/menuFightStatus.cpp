@@ -2,6 +2,7 @@
 #include <math.h>
 #include <menu.h>
 #include <menuFight.h>
+#include <menuItemBios.h>
 #include <menuFace.h>
 #include <menuDataBios.h>
 #include <menuSeqBios.h>
@@ -27,70 +28,12 @@
 #include <menuPokemonMessages.h>
 #include <gamedata.h>
 
-enum StatusItem {
-    STATUS_ITEM_TARGET_MARK = 208,
-    STATUS_ITEM_TARGET_SUBBAR_MARK = 209,
-    STATUS_ITEM_FACE = 210,
-    STATUS_ITEM_NORMAL_PANEL = 211,
-    STATUS_ITEM_NORMAL_SUBBAR_PANEL = 212,
-    STATUS_ITEM_SHADOW_PANEL = 213,
-    STATUS_ITEM_SHADOW_SUBBAR_PANEL = 214,
-    STATUS_ITEM_HYPER_PANEL = 215,
-    STATUS_ITEM_HYPER_SUBBAR_PANEL = 216,
-    STATUS_ITEM_HP_GAUGE = 218,
-    STATUS_ITEM_EXP_GAUGE_BASE = 219,
-    STATUS_ITEM_EXP_GAUGE = 220,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_5 = 221,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_4 = 222,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_3 = 223,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_2 = 224,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_1 = 225,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_5 = 226,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_4 = 227,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_3 = 228,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_2 = 229,
-    STATUS_ITEM_SHADOW_GAUGE_SEGMENT_1 = 230,
-    STATUS_ITEM_NAME = 231,
-    STATUS_ITEM_HP_TEXT = 232,
-    STATUS_ITEM_LEVEL_TEXT = 233,
-    STATUS_ITEM_LEVEL_LABEL = 234,
-    STATUS_ITEM_JOUTAI = 235,
-    STATUS_ITEM_TARGET_MARK_MIRRORED = 236,
-    STATUS_ITEM_FACE_MIRRORED = 237,
-    STATUS_ITEM_NORMAL_PANEL_MIRRORED = 238,
-    STATUS_ITEM_SHADOW_PANEL_MIRRORED = 239,
-    STATUS_ITEM_HYPER_PANEL_MIRRORED = 240,
-    STATUS_ITEM_HP_GAUGE_MIRRORED = 242,
-    STATUS_ITEM_NAME_MIRRORED = 243,
-    STATUS_ITEM_HP_TEXT_MIRRORED = 244,
-    STATUS_ITEM_LEVEL_TEXT_MIRRORED = 245,
-    STATUS_ITEM_ZUKAN_MARK = 246,
-    STATUS_ITEM_LEVEL_LABEL_MIRRORED = 247,
-    STATUS_ITEM_JOUTAI_MIRRORED = 248,
-};
+static const u32 STATUS_HP_COLOR_RED = 128u << 24;
+static const u32 STATUS_HP_COLOR_YELLOW = (100u << 24) | (100u << 16);
+static const u32 STATUS_HP_COLOR_GREEN = 128u << 16;
 
-enum MenuFightTargetItem {
-    TARGET_ITEM_LEFT = 312,
-    TARGET_ITEM_DOWN = 313,
-    TARGET_ITEM_UP = 314,
-    TARGET_ITEM_RIGHT = 315
-};
-
-// Fill color of the HP gauge, packed as RGBA bytes. The bar is colored with
-// the red and green channels only; the window contributes the alpha byte.
-enum StatusHpColor {
-    STATUS_HP_COLOR_RED = 128 << 24,
-    STATUS_HP_COLOR_YELLOW = (100 << 24) | (100 << 16),
-    STATUS_HP_COLOR_GREEN = 128 << 16,
-};
-
-// White the status panel is written and marked in. Text takes its alpha byte
-// from the window, the target mark sets the whole word and then subtracts the
-// flash from its green and blue channels, tinting it red as it pulses.
-enum StatusColor {
-    STATUS_COLOR_TEXT_WHITE = (255 << 24) | (255 << 16) | (255 << 8),
-    STATUS_COLOR_MARK_WHITE = (255 << 24) | (255 << 16) | (255 << 8) | 255,
-};
+static const u32 STATUS_COLOR_TEXT_WHITE = (255u << 24) | (255u << 16) | (255u << 8);
+static const u32 STATUS_COLOR_MARK_WHITE = (255u << 24) | (255u << 16) | (255u << 8) | 255u;
 
 enum StatusSprite {
     STATUS_SPRITE_HP_GREEN = 144,
@@ -102,150 +45,24 @@ enum StatusSprite {
 
 f32 menuStatusTime;
 f32 menuStatusOldTime;
-static f32 statusPercentageOf(f32 full, f32 percent);
+
 static inline void statusVertexPosition(s16 x, s16 y)
 {
     GSgfxFifo.s16 = x;
     GSgfxFifo.s16 = y;
 }
 
-void menuUpdateStatusTime(void)
+static f32 statusPercentageOf(f32 full, f32 percent)
 {
-    f32 time = timeGetLastFrameSec();
-    if (time != menuStatusOldTime) {
-        menuStatusOldTime = time;
-        menuStatusTime += time;
-    }
-}
-
-extern "C" s32 menuFightStatusCtrl(tagWINDOW_WORK *window)
-{
-    MENU_FIGHT_STATUS_ANIM *anim = (MENU_FIGHT_STATUS_ANIM *)windowGetFreeWork(window);
-    u32 fightSeqPlaying = 0;
-
-    if (window->mState == WINDOW_STATE_INIT) {
-        MENU_POKEMON_STATUS *status =
-            (MENU_POKEMON_STATUS *)windowAllocMemory(window, sizeof(MENU_POKEMON_STATUS));
-        if (status != NULL) {
-            memcpy(status, (void *)window->mArgs[0], sizeof(MENU_POKEMON_STATUS));
-            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO)) status->mHideSubbar = 1;
-            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_VIRTUAL_TUTORIAL)) status->mHideSubbar = 1;
-            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK)) status->mHideSubbar = 1;
-            if (menuFightGetStatus() != 0) menuFightSetSeq();
-        }
-    } else if (window->mState == WINDOW_STATE_WAITING) {
-        if (menuFightGetStatus() != 0) {
-            if (window->mSeq.mData == menuSeqBiosGetPtr(MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN)) fightSeqPlaying = 1;
-            if (window->mSeq.mData == menuSeqBiosGetPtr(MENU_SEQ_FIGHT_STATUS_UP_RIGHT_IN)) fightSeqPlaying = 1;
-            if (fightSeqPlaying) menuFightSetStatus(0);
-        }
-    }
-
-    windowGetAllocPtr(window);
-    if (anim->hpFrames != 0) {
-        anim->hpElapsed += (s32)(60.0f * timeGetLastFrameSec());
-        if (anim->hpElapsed > anim->hpFrames) anim->hpFrames = 0;
-    }
-    if (anim->expFrames != 0) {
-        anim->expElapsed += (s32)(60.0f * timeGetLastFrameSec());
-        if (anim->expElapsed > anim->expFrames) {
-            anim->expFrames = 0;
-            GSsndStopNow(MENU_SE_EXP_GAUGE_ANIM);
-        }
-    }
-    menuUpdateStatusTime();
-    return 0;
-}
-
-extern "C" void menuFightDrawCheckDark(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
-{
-    MENU_POKEMON_STATUS *status = (MENU_POKEMON_STATUS *)windowGetAllocPtr(window);
-    s16 itemID = sprite->mItemID;
-    bool disp = true;
-    u8 hideSubbar = status->mHideSubbar;
-
-    switch (itemID) {
-    case STATUS_ITEM_NORMAL_PANEL:
-    case STATUS_ITEM_NORMAL_SUBBAR_PANEL:
-    case STATUS_ITEM_EXP_GAUGE_BASE:
-    case STATUS_ITEM_EXP_GAUGE:
-    case STATUS_ITEM_NORMAL_PANEL_MIRRORED:
-        if (status->mBallType != POKEMON_BALL_TYPE_NORMAL) {
-            disp = false;
-        } else {
-            disp = true;
-        }
-        break;
-    case STATUS_ITEM_SHADOW_PANEL:
-    case STATUS_ITEM_SHADOW_SUBBAR_PANEL:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_5:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_4:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_3:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_2:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_1:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_5:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_4:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_3:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_2:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_1:
-    case STATUS_ITEM_SHADOW_PANEL_MIRRORED:
-        if (status->mBallType != POKEMON_BALL_TYPE_NORMAL) {
-            disp = true;
-        } else {
-            disp = false;
-        }
-        break;
-    }
-    switch (itemID) {
-    case STATUS_ITEM_NORMAL_SUBBAR_PANEL:
-    case STATUS_ITEM_SHADOW_SUBBAR_PANEL:
-    case STATUS_ITEM_EXP_GAUGE_BASE:
-    case STATUS_ITEM_EXP_GAUGE:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_5:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_4:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_3:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_2:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_BASE_1:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_5:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_4:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_3:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_2:
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_1:
-        if (hideSubbar == 1) {
-            disp = false;
-        }
-        break;
-    }
-    winSpriteSetDisp(sprite, disp);
-}
-
-s32 menuFightDrawDarkPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
-                           Pokemon *pokemon, MENU_POKEMON_STATUS *status)
-{
-    s16 rightMsgWidth;
-    s16 x;
-
-    if (pokemon != NULL && pokemon->isDarkPokemon()) {
-        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(MSG_SHADOW_LEVEL_TEXT));
-        rightMsgWidth = GSmsgGetMessageSize(MSG_FIGHT_STATUS_TEXT) >> 16;
-        GSmsgPrint2(winSpriteGetLayerID(window, sprite),
-                    (s16)(sprite->mWidth - rightMsgWidth), 0,
-                    window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_TEXT);
-
-        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, deckGetDeckDarkPokemon(
-                                pokemon->getDarkPokemon()->getDarkPokemonID())
-                                ->getPlayerLevel());
-        x = sprite->mWidth - rightMsgWidth - (GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16);
-        GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 1,
-                    window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_NUMBER);
-        return 1;
-    }
-    return 0;
+    if (percent < 0.0f) return 0.0f;
+    if (percent > 100.0f) return full;
+    return percent * full / 100.0f;
 }
 
 extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     static f32 cFlash = 0.0f;
+
     MENU_POKEMON_STATUS *status = (MENU_POKEMON_STATUS *)windowGetAllocPtr(window);
     MENU_FIGHT_STATUS_ANIM *anim = (MENU_FIGHT_STATUS_ANIM *)windowGetFreeWork(window);
     u32 color;
@@ -256,24 +73,24 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
     if (!winSpriteGetDisp(sprite)) return;
     color = window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE;
     switch (sprite->mItemID) {
-    case STATUS_ITEM_SHADOW_PANEL:
-    case STATUS_ITEM_SHADOW_SUBBAR_PANEL:
-    case STATUS_ITEM_SHADOW_PANEL_MIRRORED:
+    case BT_ITEM_STATUS_SHADOW_PANEL:
+    case BT_ITEM_STATUS_SHADOW_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_SHADOW_PANEL_MIRRORED:
         if (status->mBallType == POKEMON_BALL_TYPE_HYPER) winSpriteSetDisp(sprite, false);
         break;
-    case STATUS_ITEM_HYPER_PANEL:
-    case STATUS_ITEM_HYPER_SUBBAR_PANEL:
-    case STATUS_ITEM_HYPER_PANEL_MIRRORED:
+    case BT_ITEM_STATUS_HYPER_PANEL:
+    case BT_ITEM_STATUS_HYPER_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_HYPER_PANEL_MIRRORED:
         if (status->mBallType == POKEMON_BALL_TYPE_HYPER) winSpriteSetDisp(sprite, true);
         else winSpriteSetDisp(sprite, false);
         break;
-    case STATUS_ITEM_FACE:
-    case STATUS_ITEM_FACE_MIRRORED:
+    case BT_ITEM_STATUS_FACE:
+    case BT_ITEM_STATUS_FACE_MIRRORED:
         menuFaceDispFromID(window, sprite, status->mFaceId);
         break;
-    case STATUS_ITEM_HP_TEXT_MIRRORED:
+    case BT_ITEM_STATUS_HP_TEXT_MIRRORED:
         checkSubbarFlag = 1;
-    case STATUS_ITEM_HP_TEXT: {
+    case BT_ITEM_STATUS_HP_TEXT: {
         s32 floorStatus = fightFloorGetStatus(NULL, 0, FIGHT_FLOOR_STATUS_POKEMON_STATUS_MENU_SUBBAR_FLAG, 0);
         if (floorStatus && checkSubbarFlag) break;
         s16 hp;
@@ -291,13 +108,13 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), (s16)(sprite->mWidth - x), 1, color, MSG_FIGHT_STATUS_NUMBER);
         break;
     }
-    case STATUS_ITEM_LEVEL_LABEL:
-    case STATUS_ITEM_LEVEL_LABEL_MIRRORED:
+    case BT_ITEM_STATUS_LEVEL_LABEL:
+    case BT_ITEM_STATUS_LEVEL_LABEL_MIRRORED:
         winSpriteSetDisp(sprite, true);
         if (status->mHideLevelInfo) winSpriteSetDisp(sprite, false);
         break;
-    case STATUS_ITEM_LEVEL_TEXT:
-    case STATUS_ITEM_LEVEL_TEXT_MIRRORED: {
+    case BT_ITEM_STATUS_LEVEL_TEXT:
+    case BT_ITEM_STATUS_LEVEL_TEXT_MIRRORED: {
         if (status->mHideLevelInfo) break;
         if (!menuCBBios_CurrentlyWorkingToolBattle() && status->mBallType) {
             FIGHT_TRAINER *trainer = fightSideGetValidFightTrainerPtr(fightFloorGetValidFightSidePtr((FIGHT_FLOOR *)fightFloorGetNowPtr(), 0), 0);
@@ -334,8 +151,8 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), (s16)(sprite->mWidth - width), 1, window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_NUMBER);
         break;
     }
-    case STATUS_ITEM_NAME:
-    case STATUS_ITEM_NAME_MIRRORED: {
+    case BT_ITEM_STATUS_NAME:
+    case BT_ITEM_STATUS_NAME_MIRRORED: {
         msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)status->mName);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 1, color, MSG_TEXT_IN_RECT);
         s16 x = (GSmsgGetMessageSize(MSG_TEXT_IN_RECT) >> 16) + 4;
@@ -351,12 +168,12 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         }
         break;
     }
-    case STATUS_ITEM_JOUTAI:
-    case STATUS_ITEM_JOUTAI_MIRRORED:
+    case BT_ITEM_STATUS_JOUTAI:
+    case BT_ITEM_STATUS_JOUTAI_MIRRORED:
         windowDrawSprite2(0, 0, sprite->mWidth, sprite->mHeight, color, window, status->mJoutaiId, 0, winSpriteGetLayerID(window, sprite));
         break;
-    case STATUS_ITEM_HP_GAUGE:
-    case STATUS_ITEM_HP_GAUGE_MIRRORED: {
+    case BT_ITEM_STATUS_HP_GAUGE:
+    case BT_ITEM_STATUS_HP_GAUGE_MIRRORED: {
         s16 width;
         layer = GSgfxLayerFindByID(winSpriteGetLayerID(window, sprite));
         if (layer == NULL) break;
@@ -395,7 +212,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         if (texture) windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, texture, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_EXP_GAUGE: {
+    case BT_ITEM_STATUS_EXP_GAUGE: {
         s32 exp;
         if (anim->expFrames) exp = (f32)anim->expElapsed / anim->expFrames * (status->mProgressValue.mExpIntoLevel - anim->expStart) + anim->expStart;
         else exp = status->mProgressValue.mExpIntoLevel;
@@ -441,7 +258,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         }
         break;
     }
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_1: {
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_1: {
         f32 progress = status->mProgressValue.mPurification / status->mProgressRange.mShadowGauge;
         s16 width;
         if (progress < 0.2f) width = sprite->mWidth * (progress / 0.2f);
@@ -450,7 +267,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, STATUS_SPRITE_SHADOW_GAUGE, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_2: {
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_2: {
         f32 progress = status->mProgressValue.mPurification / status->mProgressRange.mShadowGauge;
         s16 width;
         if (progress < 0.4f) width = sprite->mWidth * ((progress - 0.2f) / 0.2f);
@@ -459,7 +276,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, STATUS_SPRITE_SHADOW_GAUGE, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_3: {
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_3: {
         f32 progress = status->mProgressValue.mPurification / status->mProgressRange.mShadowGauge;
         s16 width;
         if (progress < 0.6f) width = sprite->mWidth * ((progress - 0.4f) / 0.2f);
@@ -468,7 +285,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, STATUS_SPRITE_SHADOW_GAUGE, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_4: {
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_4: {
         f32 progress = status->mProgressValue.mPurification / status->mProgressRange.mShadowGauge;
         s16 width;
         if (progress < 0.8f) width = sprite->mWidth * ((progress - 0.6f) / 0.2f);
@@ -477,7 +294,7 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, STATUS_SPRITE_SHADOW_GAUGE, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_SHADOW_GAUGE_SEGMENT_5: {
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_5: {
         f32 progress = status->mProgressValue.mPurification / status->mProgressRange.mShadowGauge;
         s16 width;
         if (progress < 1.0f) width = sprite->mWidth * ((progress - 0.8f) / 0.2f);
@@ -486,23 +303,23 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
         windowDrawSprite2(0, 0, width, sprite->mHeight, color, window, STATUS_SPRITE_SHADOW_GAUGE, 0, winSpriteGetLayerID(window, sprite));
         break;
     }
-    case STATUS_ITEM_ZUKAN_MARK:
+    case BT_ITEM_STATUS_ZUKAN_MARK:
         winSpriteSetDisp(sprite, false);
         if (gamedataBiosGetFlag(NULL, GAMEDATASAVE_FIELD_ZUKAN_FLAG, 0)) winSpriteSetDisp(sprite, true);
         break;
-    case STATUS_ITEM_TARGET_SUBBAR_MARK:
+    case BT_ITEM_STATUS_TARGET_SUBBAR_MARK:
         checkSubbarFlag = 1;
-    case STATUS_ITEM_TARGET_MARK:
-    case STATUS_ITEM_TARGET_MARK_MIRRORED: {
+    case BT_ITEM_STATUS_TARGET_MARK:
+    case BT_ITEM_STATUS_TARGET_MARK_MIRRORED: {
         s32 selected = 0;
         winSpriteSetDisp(sprite, false);
         if (!menuCloseSync(MENU_ID_FIGHT_TARGET_SELECT, false)) break;
-        MenuFightTargetItem item = (MenuFightTargetItem)menuGetCursorItemID(MENU_ID_FIGHT_TARGET_SELECT);
+        BTMenuItemID item = (BTMenuItemID)menuGetCursorItemID(MENU_ID_FIGHT_TARGET_SELECT);
         switch (window->mMenuID) {
-        case FIGHT_STATUS_MENU_LEFT: if (item == TARGET_ITEM_LEFT) selected = 1; break;
-        case FIGHT_STATUS_MENU_DOWN: if (item == TARGET_ITEM_DOWN) selected = 1; break;
-        case FIGHT_STATUS_MENU_UP: if (item == TARGET_ITEM_UP) selected = 1; break;
-        case FIGHT_STATUS_MENU_RIGHT: if (item == TARGET_ITEM_RIGHT) selected = 1; break;
+        case FIGHT_STATUS_MENU_LEFT: if (item == BT_ITEM_TARGET_CURSOR_LEFT) selected = 1; break;
+        case FIGHT_STATUS_MENU_DOWN: if (item == BT_ITEM_TARGET_CURSOR_DOWN) selected = 1; break;
+        case FIGHT_STATUS_MENU_UP: if (item == BT_ITEM_TARGET_CURSOR_UP) selected = 1; break;
+        case FIGHT_STATUS_MENU_RIGHT: if (item == BT_ITEM_TARGET_CURSOR_RIGHT) selected = 1; break;
         }
         u32 ticks = (u32)(100.0f * menuStatusTime) % 100;
         sprite->mColor = STATUS_COLOR_MARK_WHITE;
@@ -521,9 +338,135 @@ extern "C" void menuFightDrawParam(tagWINDOW_WORK *window, tagSPRITE_WORK *sprit
     }
 }
 
-static f32 statusPercentageOf(f32 full, f32 percent)
+s32 menuFightDrawDarkPanel(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
+                           Pokemon *pokemon, MENU_POKEMON_STATUS *status)
 {
-    if (percent < 0.0f) return 0.0f;
-    if (percent > 100.0f) return full;
-    return percent * full / 100.0f;
+    s16 rightMsgWidth;
+    s16 x;
+
+    if (pokemon != NULL && pokemon->isDarkPokemon()) {
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_MESSAGE, (u32)GSmsgGetStringPtr(MSG_SHADOW_LEVEL_TEXT));
+        rightMsgWidth = GSmsgGetMessageSize(MSG_FIGHT_STATUS_TEXT) >> 16;
+        GSmsgPrint2(winSpriteGetLayerID(window, sprite),
+                    (s16)(sprite->mWidth - rightMsgWidth), 0,
+                    window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_TEXT);
+
+        msgctrlSetValue(MSGCTRL_VALUE_MENU_DIGIT_H, deckGetDeckDarkPokemon(
+                                pokemon->getDarkPokemon()->getDarkPokemonID())
+                                ->getPlayerLevel());
+        x = sprite->mWidth - rightMsgWidth - (GSmsgGetMessageSize(MSG_FIGHT_STATUS_NUMBER) >> 16);
+        GSmsgPrint2(winSpriteGetLayerID(window, sprite), x, 1,
+                    window->mRgba.mColorA | STATUS_COLOR_TEXT_WHITE, MSG_FIGHT_STATUS_NUMBER);
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" void menuFightDrawCheckDark(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    MENU_POKEMON_STATUS *status = (MENU_POKEMON_STATUS *)windowGetAllocPtr(window);
+    s16 itemID = sprite->mItemID;
+    bool disp = true;
+    u8 hideSubbar = status->mHideSubbar;
+
+    switch (itemID) {
+    case BT_ITEM_STATUS_NORMAL_PANEL:
+    case BT_ITEM_STATUS_NORMAL_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_EXP_GAUGE_BASE:
+    case BT_ITEM_STATUS_EXP_GAUGE:
+    case BT_ITEM_STATUS_NORMAL_PANEL_MIRRORED:
+        if (status->mBallType != POKEMON_BALL_TYPE_NORMAL) {
+            disp = false;
+        } else {
+            disp = true;
+        }
+        break;
+    case BT_ITEM_STATUS_SHADOW_PANEL:
+    case BT_ITEM_STATUS_SHADOW_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_5:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_4:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_3:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_2:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_1:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_5:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_4:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_3:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_2:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_1:
+    case BT_ITEM_STATUS_SHADOW_PANEL_MIRRORED:
+        if (status->mBallType != POKEMON_BALL_TYPE_NORMAL) {
+            disp = true;
+        } else {
+            disp = false;
+        }
+        break;
+    }
+    switch (itemID) {
+    case BT_ITEM_STATUS_NORMAL_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_SHADOW_SUBBAR_PANEL:
+    case BT_ITEM_STATUS_EXP_GAUGE_BASE:
+    case BT_ITEM_STATUS_EXP_GAUGE:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_5:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_4:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_3:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_2:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_BASE_1:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_5:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_4:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_3:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_2:
+    case BT_ITEM_STATUS_SHADOW_GAUGE_SEGMENT_1:
+        if (hideSubbar == 1) {
+            disp = false;
+        }
+        break;
+    }
+    winSpriteSetDisp(sprite, disp);
+}
+
+extern "C" s32 menuFightStatusCtrl(tagWINDOW_WORK *window)
+{
+    MENU_FIGHT_STATUS_ANIM *anim = (MENU_FIGHT_STATUS_ANIM *)windowGetFreeWork(window);
+    u32 fightSeqPlaying = 0;
+
+    if (window->mState == WINDOW_STATE_INIT) {
+        MENU_POKEMON_STATUS *status = (MENU_POKEMON_STATUS *)windowAllocMemory(window, sizeof(MENU_POKEMON_STATUS));
+        if (status != NULL) {
+            memcpy(status, (void *)window->mArgs[0], sizeof(MENU_POKEMON_STATUS));
+            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO)) status->mHideSubbar = 1;
+            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_VIRTUAL_TUTORIAL)) status->mHideSubbar = 1;
+            if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK)) status->mHideSubbar = 1;
+            if (menuFightGetStatus() != 0) menuFightSetSeq();
+        }
+    } else if (window->mState == WINDOW_STATE_WAITING) {
+        if (menuFightGetStatus() != 0) {
+            if (window->mSeq.mData == menuSeqBiosGetPtr(MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN)) fightSeqPlaying = 1;
+            if (window->mSeq.mData == menuSeqBiosGetPtr(MENU_SEQ_FIGHT_STATUS_UP_RIGHT_IN)) fightSeqPlaying = 1;
+            if (fightSeqPlaying) menuFightSetStatus(0);
+        }
+    }
+
+    windowGetAllocPtr(window);
+    if (anim->hpFrames != 0) {
+        anim->hpElapsed += (s32)(60.0f * timeGetLastFrameSec());
+        if (anim->hpElapsed > anim->hpFrames) anim->hpFrames = 0;
+    }
+    if (anim->expFrames != 0) {
+        anim->expElapsed += (s32)(60.0f * timeGetLastFrameSec());
+        if (anim->expElapsed > anim->expFrames) {
+            anim->expFrames = 0;
+            GSsndStopNow(MENU_SE_EXP_GAUGE_ANIM);
+        }
+    }
+    menuUpdateStatusTime();
+    return 0;
+}
+
+void menuUpdateStatusTime(void)
+{
+    f32 time = timeGetLastFrameSec();
+    if (time != menuStatusOldTime) {
+        menuStatusOldTime = time;
+        menuStatusTime += time;
+    }
 }
