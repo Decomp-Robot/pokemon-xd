@@ -563,6 +563,58 @@ completed = false
 
 
 
+[[lib.object]]
+name = "decomp/TRKMemory.c"
+completed = true
+
+
+[[lib.object]]
+name = "decomp/TRKReset.c"
+completed = true
+
+
+[[lib.object]]
+name = "TRK/mainloop.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/nubevent.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/nubinit.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/msg.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/msgbuf.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto,deferred", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/serpoll.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
+[[lib.object]]
+name = "TRK/usr_put.c"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-use_lmw_stmw on", "-lang=c", "-sdatathreshold 3"]
+
+
 [[lib]]
 name = "base"
 mw_version = "GC/1.2.5n"
@@ -2520,28 +2572,12 @@ completed = true
 name = "ext/dolphin_sdk/gba/GBAXfer.c"
 completed = true
 
-
-
 [[lib]]
-name = "GSprim"
+name = "game"
 mw_version = "GC/2.6"
+cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-use_lmw_stmw on"]
-
-[[lib.object]]
-name = "game/GSAPI/GSprim/GSprim.cpp"
-completed = true
-extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
-
-[[lib.object]]
-name = "game/GSAPI/GSprim/2d.cpp"
-completed = true
-extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
-
-[[lib.object]]
-name = "game/GSAPI/GSprim/text.cpp"
-completed = true
-extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
+cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/menuReliveHall.cpp"
@@ -2550,32 +2586,6 @@ source = "menuReliveHall.cpp"
 completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i build/GXXE01/include", "-lang=c++"]
 
-
-[[lib]]
-name = "main_nopeephole_1"
-mw_version = "GC/2.6"
-cflags_preset = "game"
-progress_category = "game"
-cflags_extra = ["-opt nopeephole"]
-
-[[lib.object]]
-name = "game/menuFightStatusAnim/menuFightStatus.c"
-src_dir = "src/game"
-source = "menuFightStatus.c"
-completed = true
-extra_cflags = ["-i build/GXXE01/include", "-lang=c"]
-
-
-[[lib.object]]
-name = "game/menuFightStatus.cpp"
-completed = true
-
-
-[[lib]]
-name = "main"
-mw_version = "GC/2.6"
-cflags_preset = "game"
-progress_category = "game"
 
 [[lib.object]]
 name = "orig/GXXE01/sys/main.dol"
@@ -2603,225 +2613,33 @@ completed = true
 
 
 [[lib.object]]
-name = "decomp/TRKMemory.c"
-completed = true
-
-
-[[lib.object]]
-name = "decomp/TRKReset.c"
-completed = true
-
-
-[[lib.object]]
-name = "TRK/mainloop.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/nubevent.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/nubinit.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/msg.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/msgbuf.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto,deferred', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/serpoll.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
-name = "TRK/usr_put.c"
-completed = true
-cflags = [
-    "-W error", '-nodefaults', '-proc gekko', '-align powerpc', '-enum int', '-fp hardware', '-Cpp_exceptions off', '-O4,p', '-inline auto', '-pragma "cats off"', '-pragma "warn_notinlined off"', '-maxerrors 1', '-nosyspath', '-RTTI off', '-fp_contract on', '-str reuse', '-multibyte', '-i include', '-i build/$VERSION/include', '-DBUILD_VERSION=$VERSION_NUM', '-DVERSION_$VERSION', '-use_lmw_stmw on', '-lang=c', '-sdatathreshold 3']
-
-
-[[lib.object]]
 name = "game/menuPcBoxDougu.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/$VERSION/include",
-    "-DBUILD_VERSION=$VERSION_NUM",
-    "-DVERSION_$VERSION",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-opt nopeephole", "-use_lmw_stmw on", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/gbaCommandLink.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-i src/ext/dolphin_sdk/include",
-    "-i src/ext/dolphin_sdk/include/libc",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/gbaPokemonTransfer.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-i src/ext/dolphin_sdk/include",
-    "-i src/ext/dolphin_sdk/include/libc",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/gbaPokemonTransferJobs.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-i src/ext/dolphin_sdk/include",
-    "-i src/ext/dolphin_sdk/include/libc",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/gbaAgbLink.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-i src/ext/dolphin_sdk/include",
-    "-i src/ext/dolphin_sdk/include/libc",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
@@ -2837,198 +2655,41 @@ completed = true
 [[lib.object]]
 name = "game/menuCBBattleStart.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/menuColosseumBattle.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-    "-i src/ext/dolphin_sdk/include",
-    "-i src/ext/dolphin_sdk/include/libc",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc"]
 
 
 [[lib.object]]
 name = "game/menuCBBiosTrainer.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/LooseBallAnims.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/menuCBBiosRule.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/menuCBBiosRuleMsg.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-lang=c++",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-opt nopeephole", "-use_lmw_stmw on", "-lang=c++"]
 
 
 [[lib.object]]
 name = "game/floorBgmMask.cpp"
-completed = true
-
-
-[[lib.object]]
-name = "game/GSparticle.cpp"
 completed = true
 
 
@@ -3038,76 +2699,9 @@ completed = true
 
 
 [[lib.object]]
-name = "game/particleEngine.cpp"
-completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline auto",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/GXXE01/include",
-    "-DBUILD_VERSION=0",
-    "-DVERSION_GXXE01",
-    "-lang=c++",
-]
-
-
-[[lib.object]]
-name = "game/sound.c"
-completed = true
-extra_cflags = [
-    "-W error", "-inline noauto"]
-
-
-[[lib]]
-name = "menuCBBios"
-mw_version = "GC/2.6"
-cflags_preset = "game"
-progress_category = "game"
-cflags_extra = ["-opt nopeephole"]
-
-[[lib.object]]
 name = "game/menuBBS.cpp"
 completed = true
-cflags = [
-    "-W error",
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
-    "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline noauto",
-    "-opt nopeephole",
-    "-use_lmw_stmw on",
-    "-pragma \"cats off\"",
-    "-pragma \"warn_notinlined off\"",
-    "-maxerrors 1",
-    "-nosyspath",
-    "-RTTI off",
-    "-fp_contract on",
-    "-str reuse",
-    "-multibyte",
-    "-i include",
-    "-i build/$VERSION/include",
-    "-DBUILD_VERSION=$VERSION_NUM",
-    "-DVERSION_$VERSION",
-]
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline noauto", "-opt nopeephole", "-use_lmw_stmw on", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/$VERSION/include", "-DBUILD_VERSION=$VERSION_NUM", "-DVERSION_$VERSION"]
 
 
 [[lib.object]]
@@ -3115,240 +2709,283 @@ name = "game/menuCBBios.c"
 completed = true
 
 
-[[lib]]
-name = "game_debug"
-mw_version = "GC/2.6"
-cflags_preset = "game"
-progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
 [[lib.object]]
 name = "game/dbgMenuCamera.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/relglobal.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuPokemon.c"
 completed = true
 extra_cflags = ["-lang=c"]
 
+
 [[lib.object]]
 name = "game/dbgMenuPokemonEditSub.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuPokemonEffort.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuFlag.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuFlagEtc.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuHero.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuFloor.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuGSgfx.c"
 completed = true
 extra_cflags = ["-lang=c"]
 
+
 [[lib.object]]
 name = "game/dbgMenuGSvtr.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuMemcard.c"
 completed = false
 
+
 [[lib.object]]
 name = "game/dbgMenuMsg.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuPeople.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuSoundTest.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuWazaViewer.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuWaza.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuTool.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuColosseumBattleConnection.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuFightWaza.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuLog.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuFieldCamera.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuItemCreate.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuRelive.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPokeCoupon.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuToolBattle.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuKeyDisc.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/time.cpp"
 completed = false
 extra_cflags = ["-i src/game"]
 
+
 [[lib.object]]
 name = "game/main.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPocketBattleDisk.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/sysvars.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuFight.c"
 completed = false
 
+
 [[lib.object]]
 name = "game/dbgMenuFightTrainer.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/pause.cpp"
 completed = true
 
-[[lib]]
-name = "game_menu"
-mw_version = "GC/2.6"
-cflags_preset = "game"
-progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/menuCB_Battle.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuCB_externDB.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuField.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/pokecolo.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaMemoXD.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuPocketCologne.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuSub.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPdaMemoWaveXD.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuScript.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuReliveMeter.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuShop.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuShopMax.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaMemoWaveXDWaveData.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuInterrupt.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaMemoListXD.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPdaDPMonitorList.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaSub.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPdaDPMonitor.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaDPM.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/dbgMenuSub.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/dbgMenuSubHero.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPokemon.cpp"
@@ -3359,1351 +2996,1754 @@ completed = true
 name = "game/menuFight.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuCB_Rule.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPcBoxPokemon.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/dbgMenuMenu.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPocketTool.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPocket.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuItemTool.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuSaveLoad.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuPdaMailListSort.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaMailXD.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPdaSearcher.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPda.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuPdaMailListXD.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPdaMailListCursor.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/gbaCommand.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/agbCommunication.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/floorReadMain.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadMsg.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/floorRead.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadStage.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/floorPostCall.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadBgm.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/floorReadTexCol.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadGfl.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/floorReadNormal.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadObj.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/floorReadUnload.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorReadResource.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/flashmenuTest.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/gbaPokemonFromGC.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/gbaExchange.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuTitle.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuMewWaza.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuTitleOption.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuMoveDemo.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuUseItem.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuTop.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuNameEntry.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPokemonStatus.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuCB_Sub1.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuCB_BattleResult.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuBingo.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuBingoQuery.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuNintendoWarningButton.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuNintendoWarning.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuNintendoWarningSeq.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuLogoDemo.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuHologram.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuWorldMapMoveDemo.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuWorldMapModel.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuItem.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuBattleDisk.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuReliveHallTutorial.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuPokemonChange.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuOrreColosseum.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menu/menuWorldMapMX.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPcBoxNew.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuPcBoxDouguNew.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuCB_BattleStart.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menu/menuColosseumBattle.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/menuCB_Bios.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuDataBios.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuPanel.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/floorLayerConfig.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuToolBattle.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/menuGBAC.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "tool/pokeconv.c"
 completed = true
 extra_cflags = ["-lang=c++"]
 
+
 [[lib.object]]
 name = "tool/wazaconv.c"
 completed = true
 extra_cflags = ["-lang=c++"]
 
+
 [[lib.object]]
 name = "game/menuCB_Common.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuCB_Debug.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/menuCB_ItemList.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/menuCB_PokemonEntry.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/msgctrl/msgctrl.cpp"
-completed = false
 
 [[lib.object]]
-name = "game/app/fade/fade.cpp"
+name = "game/app/dbgMenu/dbgMenu.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/d2present/d2present.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/fade/fade_effect.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/fade/fade_fluid.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/appScript.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/objCamera.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/objMenu.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/objPeople.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/script.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/scriptModel.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/script/contSave.cpp"
-completed = false
 
 [[lib]]
-name = "game_menu_legacy"
-mw_version = "GC/1.3"
+name = "main_nopeephole_1"
+mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-inline deferred", "-str reuse,readonly"]
+cflags_extra = ["-opt nopeephole"]
+
 [[lib.object]]
-name = "game/dbgMenuSubPartner.cpp"
+name = "game/menuFightStatusAnim/menuFightStatus.c"
+src_dir = "src/game"
+source = "menuFightStatus.c"
+completed = true
+extra_cflags = ["-i build/GXXE01/include", "-lang=c"]
+
+
+[[lib.object]]
+name = "game/menuFightStatus.cpp"
 completed = true
 
+
 [[lib]]
-name = "gsapi_app"
+name = "GSmemman"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-str reuse,readonly"]
-[[lib.object]]
-name = "game/GSAPI/GScamera/GScameraData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSlight.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GScamera/GScamera.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSscratch/GSscratch.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GStexture/GStexture.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSthread/GSthread.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSmaterial/GSmaterial.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSmtx.cpp"
-completed = true
-mw_version = "GC/1.3"
-
-[[lib.object]]
-name = "game/GSmtx44.cpp"
-completed = true
-mw_version = "GC/1.3"
-
-[[lib.object]]
-name = "game/GSmathInit.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSbezier.cpp"
-completed = true
-mw_version = "GC/1.3"
-
-[[lib.object]]
-name = "game/GSlerp.cpp"
-completed = true
-mw_version = "GC/1.3"
-
-[[lib.object]]
-name = "game/GSutil.cpp"
-completed = true
-mw_version = "GC/1.3"
-
-[[lib.object]]
-name = "game/GSvec.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSquat.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2.c"
-completed = true
-extra_cflags = ["-lang=c++"]
-
-[[lib.object]]
-name = "game/GScolsys2Draw.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Walk.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Hit.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Util.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Human.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Thru.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Check.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GScolsys2Sun.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSmodel/effects.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSmodelBlend.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSmodelBound.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSmodelRender.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/zokusei/zokusei.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/zokusei/zokuseiBios.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/waza/waza.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/waza/wazaBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/waza/wazaFuncData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/waza/wazaDB.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peEmitter.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/pokemon/pokemonNakigoeData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/pokemon/pokemonWaveDispData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/peParticle.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/peNode.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/peBank.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/GSparticle.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/particleEngine.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peModel.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peContainer.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peDistortion.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peParticleStrip.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peSpline.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSparticle/peShape.cpp"
-completed = false
 
 [[lib.object]]
 name = "game/GSAPI/GSmemman/GSmemman.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/os", "-i src/ext/dolphin_sdk/dvd", "-D__GEKKO__", "-DSDK_REVISION=1"]
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmemman/memOverride.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmemman/OSAlloc.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/os", "-i src/ext/dolphin_sdk/dvd", "-D__GEKKO__", "-DSDK_REVISION=1"]
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmemman/sysdolmem.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/os", "-i src/ext/dolphin_sdk/dvd", "-D__GEKKO__", "-DSDK_REVISION=1"]
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmemman/poolAlloc.cpp"
 completed = false
 extra_cflags = ["-i src/ext/dolphin_sdk/os", "-i src/ext/dolphin_sdk/dvd", "-D__GEKKO__", "-DSDK_REVISION=1"]
 
-[[lib.object]]
-name = "game/app/joutai/joutai.cpp"
-completed = false
+
+[[lib]]
+name = "GScamera"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/joutai/joutaiBios.cpp"
+name = "game/GSAPI/GScamera/GScameraData.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/GSAPI/GSres/GSres.cpp"
-completed = false
 
 [[lib.object]]
-name = "game/GSAPI/GSinput/GSinput.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSgapp/GSgapp.cpp"
+name = "game/GSAPI/GScamera/GScamera.cpp"
 completed = true
 
+
+[[lib]]
+name = "GSlight"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
 [[lib.object]]
-name = "game/GSAPI/GSpart/GSpart.cpp"
-completed = false
+name = "game/GSlight.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSmaterial"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSmaterial/GSmaterial.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSmath"
+mw_version = "GC/1.3"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSmtx.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSmtx44.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSmathInit.cpp"
+completed = true
+mw_version = "GC/2.6"
+
+
+[[lib.object]]
+name = "game/GSbezier.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSlerp.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSutil.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSvec.cpp"
+completed = true
+mw_version = "GC/2.6"
+
+
+[[lib.object]]
+name = "game/GSquat.cpp"
+completed = true
+mw_version = "GC/2.6"
+
+
+[[lib]]
+name = "GSmodel"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSmodel/effects.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSmodelBlend.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSmodelBound.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSmodelRender.cpp"
+completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmodel/GSmodel.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmodel/part.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmodel/parse.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmodel/save_state.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmodel/shadow.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmodel/bank.cpp"
 completed = true
+
+
+[[lib.object]]
+name = "game/GSmodelAnim.cpp"
+completed = true
+extra_cflags = ["-inline noauto"]
+
+
+[[lib]]
+name = "GSpart"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSpart/GSpart.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSscratch"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSscratch/GSscratch.cpp"
+completed = true
+
+
+[[lib]]
+name = "GStexture"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GStexture/GStexture.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSthread"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSthread/GSthread.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSinput"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSinput/GSinput.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSres"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSres/GSres.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSmsg"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmsg/GSmsg.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmsg/sprite.cpp"
 completed = false
+
+
+[[lib]]
+name = "GSgapp"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSgapp/GSgapp.cpp"
+completed = true
+
+
+[[lib]]
+name = "kaisuu"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/kaisuu/kaisuu.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/kaisuu/kaisuuBios.cpp"
 completed = true
+
+
+[[lib]]
+name = "menu"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/kaisuu/kaisuuData.cpp"
 completed = true
 
+
+[[lib.object]]
+name = "game/window.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/menu/menu.cpp"
+completed = true
+extra_cflags = ["-opt nopeephole"]
+
+
+[[lib.object]]
+name = "game/app/menu/menuFace.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/menu/menuOffScreen.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/menu/menuModel.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/menu/cursorBios.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/menu/winMsg.cpp"
+completed = false
+
+
 [[lib]]
-name = "gsapi_app_noauto"
+name = "zokusei"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly", "-inline noauto"]
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/GSmodelAnim.cpp"
-completed = true
+name = "game/app/zokusei/zokusei.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/zokusei/zokuseiBios.cpp"
+completed = false
+
 
 [[lib]]
-name = "app_field"
+name = "GScolsys"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GScolsys2.c"
+completed = true
+extra_cflags = ["-lang=c++"]
+
+
+[[lib.object]]
+name = "game/GScolsys2Draw.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Walk.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Hit.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Util.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Human.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Thru.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Check.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GScolsys2Sun.cpp"
+completed = true
+
+
+[[lib]]
+name = "floor"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/window.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/menu.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/menu/menuFace.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/menuOffScreen.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/menuModel.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/cursorBios.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/menu/winMsg.cpp"
-completed = false
-
-[[lib.object]]
 name = "game/app/floor/floor.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/app/floor/floorEvent.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/app/floor/floorModule.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/app/floor/floorStack.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/app/floor/floorFieldCamera.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/app/floor/floorOffscreen.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/floor/floorManager.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/app/floor/floorLoad.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/floor/floorScript.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/floor/floorsound.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/app/floor/floorCharacterBios.cpp"
 completed = false
+
 
 [[lib.object]]
 name = "game/app/floor/floorDataBios.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/app/floor/floorFieldCameraEditor.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/gimmick/gimmickBox.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/flashmenu/flashmenu.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/flashmenu/flashcalc.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/flashmenu/vecGraph.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/flashmenu/flashsystem.cpp"
-completed = true
 
 [[lib]]
-name = "app_pokemon"
+name = "GSparticle"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSparticle.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/particleEngine.cpp"
+completed = true
+cflags = ["-W error", "-nodefaults", "-proc gekko", "-align powerpc", "-enum int", "-fp hardware", "-Cpp_exceptions off", "-O4,p", "-inline auto", "-pragma \"cats off\"", "-pragma \"warn_notinlined off\"", "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on", "-str reuse", "-multibyte", "-i include", "-i build/GXXE01/include", "-DBUILD_VERSION=0", "-DVERSION_GXXE01", "-lang=c++"]
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peEmitter.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/peParticle.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/peNode.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/peBank.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/GSparticle.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/particleEngine.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peModel.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peContainer.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peDistortion.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peParticleStrip.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peSpline.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peShape.cpp"
+completed = false
+
+
+[[lib]]
+name = "joutai"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/joutai/joutai.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/joutai/joutaiBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "waza"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/waza/waza.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/wazaBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/wazaFuncData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/wazaDB.cpp"
+completed = true
+
+
+[[lib]]
+name = "pokemon"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonNakigoeData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonWaveDispData.cpp"
+completed = true
+
+
 [[lib.object]]
 name = "game/app/pokemon/pokemon.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/pokemon/darkPokemon.cpp"
 completed = false
 
+
 [[lib.object]]
 name = "game/app/pokemon/pokemonBios.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/pokemon/darkPokemonBios.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/pokemon/darkPokemonList.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/pokemon/pokemonDB.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/pokemon/pokemonEvolution.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/pokemon/pokemonStatusFightoutPokemon.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/pokemon/pokemonStatusFightPokemon.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/pokemon/pokemonStatusPokemon.cpp"
 completed = true
 
+
 [[lib]]
-name = "app_hero"
+name = "hero"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-inline noauto", "-str reuse,readonly"]
-[[lib.object]]
-name = "game/app/gamedata/gamedataBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/gamedata/gamedata.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/gamedata/gamedatasaveBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/mail/mailMain.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/mail/mail.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/effects/filter.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/effects/envMap.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/effects/blur.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/effects/glow.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfilter/GSfilter.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSspline/GSspline.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSeffect/GSeffect.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/memcard/memcard.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/memcard/savedata.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/memcard/savedataBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/sound/sound.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSsnd/GSsnd.cpp"
-completed = true
-extra_cflags = ["-i src/game/GSAPI/GSsnd", "-i src/ext/musyx_sdk/include", "-DMUSY_VERSION_MAJOR=2", "-DMUSY_VERSION_MINOR=0", "-DMUSY_VERSION_PATCH=3"]
-
-[[lib.object]]
-name = "game/GSAPI/GSsnd/sndStream.c"
-completed = true
-
-[[lib.object]]
-name = "game/app/pcbox/pcbox.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/sex/sex.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/sex/sexdata.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/particle.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c"
-completed = true
-
-[[lib.object]]
-name = "game/app/camera/camera.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysStream.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysBlock.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysCache.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysRead.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysAlloc.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/GSfsys2.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysTOC.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysTOC2.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSflag/GSflag.c"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSflag/GSflagStorage.c"
-completed = true
-
-[[lib.object]]
-name = "game/app/battleGrid/battleGrid.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/battleGrid/wazaSequenceCamera.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/battleGrid/wazaSequenceCameraData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/battleGrid/battleCamera.cpp"
-completed = true
 
 [[lib.object]]
 name = "game/app/hero/hero.cpp"
 completed = true
 source = "game/app/hero/hero.cpp"
 
+
 [[lib.object]]
 name = "game/app/hero/heroBios.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/hero/heroMove.cpp"
 completed = true
 source = "game/app/hero/heroMove.cpp"
 
+
 [[lib.object]]
 name = "game/app/hero/heroPokemonGet.cpp"
 completed = true
 source = "game/app/hero/heroPokemonGet.cpp"
+
 
 [[lib.object]]
 name = "game/app/hero/heroMemberFunctions.cpp"
 completed = true
 source = "game/app/hero/heroMemberFunctions.cpp"
 
+
+[[lib]]
+name = "GSeffect"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
-name = "game/app/recovery/recovery.cpp"
+name = "game/GSAPI/GSeffect/GSeffect.cpp"
+completed = true
+
+
+[[lib]]
+name = "sex"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/sex/sex.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/sex/sexdata.cpp"
+completed = true
+
+
+[[lib]]
+name = "msgctrl"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/msgctrl/msgctrl.cpp"
 completed = false
 
+
+[[lib]]
+name = "pcbox"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
-name = "game/app/recovery/recoveryEvent.cpp"
+name = "game/app/pcbox/pcbox.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/wazaSequence/wazaSequence.cpp"
-completed = true
+
+[[lib]]
+name = "gamedata"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/wazaSequence/nullSequence.cpp"
+name = "game/app/gamedata/gamedataBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/gamedata/gamedata.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/wazaSequence/wazaSequenceEntry.cpp"
-completed = true
 
 [[lib.object]]
-name = "game/app/wazaSequence/wazaSequenceSys.cpp"
+name = "game/app/gamedata/gamedatasaveBios.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/wazaSequence/wazaSequenceSysMoves.cpp"
-completed = true
 
-[[lib.object]]
-name = "game/app/wazaSequence/pachiru.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/wazaSequence/leaffx.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/wazaSequence/billboard.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/wazaSequence/boneFill.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/item/item.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/item/itemDB.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/item/itemUse2Pokemon.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/item/itemFightItem.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/item/itemBios.cpp"
-completed = true
+[[lib]]
+name = "status"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/status/status.cpp"
 completed = true
 
+
+[[lib]]
+name = "kouka"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/kouka/kouka.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/kouka/koukaBios.cpp"
 completed = true
 
+
+[[lib]]
+name = "tenkou"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/tenkou/tenkouBios.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/tenkou/tenkouData.cpp"
 completed = true
 
+
+[[lib]]
+name = "tikei"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/tikei/tikeiBios.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/tikei/tikeiData.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/dbgMenu/dbgMenu.cpp"
-completed = false
+
+[[lib]]
+name = "effects"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/GSAPI/GSbound/GSbound.cpp"
+name = "game/app/effects/filter.cpp"
 completed = true
+
+
+[[lib.object]]
+name = "game/app/effects/envMap.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/effects/blur.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/effects/glow.cpp"
+completed = true
+
+
+[[lib]]
+name = "item"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/item/item.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemDB.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemUse2Pokemon.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemFightItem.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "sound"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto"]
+
+[[lib.object]]
+name = "game/sound.c"
+completed = true
+extra_cflags = ["-W error"]
+
+
+[[lib.object]]
+name = "game/app/sound/sound.c"
+completed = true
+
+
+[[lib]]
+name = "GSsnd"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSsnd/GSsnd.cpp"
+completed = true
+extra_cflags = ["-i src/game/GSAPI/GSsnd", "-i src/ext/musyx_sdk/include", "-DMUSY_VERSION_MAJOR=2", "-DMUSY_VERSION_MINOR=0", "-DMUSY_VERSION_PATCH=3"]
+
+
+[[lib.object]]
+name = "game/GSAPI/GSsnd/sndStream.c"
+completed = true
+
+
+[[lib]]
+name = "GSdvd"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSdvd/GSdvd.c"
 completed = true
 
+
 [[lib]]
-name = "app_fight"
+name = "GSfilter"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSfilter/GSfilter.cpp"
+completed = true
+
+
+[[lib]]
+name = "hsdparticle_gs"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
+completed = false
+
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/particle.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c"
+completed = true
+
+
+[[lib]]
+name = "GSspline"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSspline/GSspline.c"
+completed = true
+
+
+[[lib]]
+name = "camera"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/camera/camera.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSfsys"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysStream.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysBlock.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysCache.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysRead.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysAlloc.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/GSfsys2.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysTOC.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSfsys/fsysTOC2.c"
+completed = true
+
+
+[[lib]]
+name = "GSflag"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSflag/GSflag.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSflag/GSflagStorage.c"
+completed = true
+
+
+[[lib]]
+name = "GSbound"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSbound/GSbound.cpp"
+completed = true
+
+
+[[lib]]
+name = "battleGrid"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/battleGrid/battleGrid.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/battleGrid/wazaSequenceCamera.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/battleGrid/wazaSequenceCameraData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/battleGrid/battleCamera.cpp"
+completed = true
+
+
+[[lib]]
+name = "fade"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fade/fade.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fade/fade_effect.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/fade/fade_fluid.cpp"
+completed = false
+
+
+[[lib]]
+name = "script"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/script/appScript.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/objCamera.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/objMenu.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/objPeople.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/script.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/scriptModel.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/script/contSave.cpp"
+completed = false
+
+
+[[lib]]
+name = "memcard"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/memcard/memcard.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/memcard/savedata.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/memcard/savedataBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "recovery"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/recovery/recovery.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/recovery/recoveryEvent.cpp"
+completed = false
+
+
+[[lib]]
+name = "mail"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/mail/mailMain.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/mail/mail.cpp"
+completed = false
+
+
+[[lib]]
+name = "wazaSequence"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaSequence.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/nullSequence.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaSequenceEntry.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaSequenceSys.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaSequenceSysMoves.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/pachiru.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/leaffx.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/billboard.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/boneFill.cpp"
+completed = true
+
+
+[[lib]]
+name = "etctools"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
-[[lib.object]]
-name = "game/app/toolentry/toolentry.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightMain.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionData_waza.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionData_kaisi.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionData_turn.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionData_item.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionData_syuuryou.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionFlow.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionDisp.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightAction.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightKouka.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightKoukaBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightJouken.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightJoukenBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightAbicnt.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightKind.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTarget.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTargetData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightEncountBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightEncountWipeData.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightType.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/waza/fightWaza.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/waza/fightWazaBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightFloor.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightFloorBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightEncount.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightFloorDB.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSide.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSideBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSideDB.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTrainer.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTrainerEnemy.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTrainerBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTrainerDB.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/pokemon/fightPokemon.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/pokemon/fightPokemonBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightActionBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/pokemon/fightPokemonEnemy.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fight.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSlensFlare/GSlensFlare.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/GSAPI/GSvtr/GSvtr.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightWazaWzx.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqWSWaza.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqBasis.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqItemseq.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqStatus.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqWazaseq.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeqWazaseqMisc.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/fight/fightSeq/fightSeq.cpp"
-completed = true
 
 [[lib.object]]
 name = "game/app/etctools/etctools.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/sodateya/sodateya.cpp"
-completed = true
+
+[[lib]]
+name = "GSvtr"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/item/fightItemBios.cpp"
-completed = true
+name = "game/GSAPI/GSvtr/GSvtr.cpp"
+completed = false
 
-[[lib.object]]
-name = "game/app/item/fightItem.cpp"
-completed = true
 
-[[lib.object]]
-name = "game/app/fight/fightTrainerAi2.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightTrainerAiWazaHit.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightMenu.cpp"
-completed = true
+[[lib]]
+name = "GSmovie"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmovie/movieStream.cpp"
 completed = false
 extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmovie/GSmovie.cpp"
 completed = true
 extra_cflags = ["-i src/ext/musyx_sdk/include"]
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmovie/THPDraw.cpp"
 completed = true
 extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
+
 [[lib.object]]
 name = "game/GSAPI/GSmovie/THPDec.c"
 completed = false
-mw_version = "GC/1.2.5n"
 extra_cflags = ["-i src/ext/musyx_sdk/include", "-lang=c"]
+
 
 [[lib.object]]
 name = "game/GSAPI/GSmovie/THPAudio.c"
@@ -4711,419 +4751,1095 @@ completed = true
 mw_version = "GC/1.2.5n"
 extra_cflags = ["-i src/ext/musyx_sdk/include", "-lang=c"]
 
+
 [[lib]]
-name = "app_gsgfx"
+name = "sodateya"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/sodateya/sodateya.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSlensFlare"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSlensFlare/GSlensFlare.cpp"
+completed = false
+
+
+[[lib]]
+name = "fight"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fight/fightMain.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_waza.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_kaisi.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_syuuryou.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionFlow.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionDisp.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightAction.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightKouka.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightKoukaBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightJouken.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightJoukenBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightAbicnt.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightKind.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTarget.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightEncountBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightEncountWipeData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightType.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/fightWaza.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/fightWazaBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightFloor.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightFloorBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightEncount.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightFloorDB.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSide.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSideBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSideDB.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainer.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerEnemy.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerDB.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/fightPokemon.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/fightPokemonBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/fightPokemonEnemy.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fight.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/fightItemBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/fightItem.cpp"
+completed = true
+
+
+[[lib]]
+name = "fightSeq"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightWazaWzx.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqWSWaza.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqBasis.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqItemseq.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqStatus.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqWazaseq.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqWazaseqMisc.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/fight/fightSeq/fightSeq.cpp"
+completed = true
+
+
+[[lib]]
+name = "fightAi2"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerAi2.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerAiWazaHit.cpp"
+completed = true
+
+
+[[lib]]
+name = "toolentry"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/toolentry/toolentry.cpp"
+completed = true
+
+
+[[lib]]
+name = "tableRes"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-str reuse,readonly"]
-[[lib.object]]
-name = "game/app/esaba/esaba.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/underTaker/undertaker.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/underTaker/undertakerBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/people/peopleInfoBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/mewwaza/mewwazadata.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/bingo/bingoBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSshape/shapeAnim.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSshape/shapeObject.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSshape/shapeRender.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSshape/GSshape.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/reliveHall/reliveHall.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/deck/deck.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/deck/deckDataVirtualBios.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/ant/ant.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/app/fight/fightGSfloor.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/fight/fightTimer/fightTimer.cpp"
-completed = false
-
-[[lib.object]]
-name = "game/app/d2present/d2present.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/backfb.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/GSgfx.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/c_func.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/render.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/perfbar.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/project.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/halt.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/video.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/layerConfig.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/light.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/layerEffect.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/gpu.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/vf.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/dl.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/layerState.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/matrixStack.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/layer.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/layerFunc.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/renderModule.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/gamecube/gamecube.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/screenshot.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/capture.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/GSAPI/GSgfx/reset.cpp"
-completed = true
-
-[[lib.object]]
-name = "game/pokemonRelive.cpp"
-completed = true
 
 [[lib.object]]
 name = "game/app/tableRes/tableResBios.cpp"
 completed = true
 
+
+[[lib]]
+name = "pokemonRelive"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/pokemonRelive.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonWazaSequenceDisplay.cpp"
+completed = true
+
+
+[[lib]]
+name = "memo"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/memo/memo.c"
+completed = false
+
+
+[[lib]]
+name = "evolution"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/evolution/evolution.cpp"
+completed = false
+
+
+[[lib]]
+name = "charName"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/charName/charNameBios.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/people/peopleBios.cpp"
-completed = true
+
+[[lib]]
+name = "fightGSfloor"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/people/peoplePartAnimation.cpp"
+name = "game/app/fight/fightGSfloor.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/people/peopleSave.cpp"
-completed = true
+
+[[lib]]
+name = "fightMenu"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/people/peopleTalk.cpp"
+name = "game/app/fight/fightMenu.cpp"
+completed = true
+
+
+[[lib]]
+name = "fightTimer"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fight/fightTimer/fightTimer.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/people/peopleWalkList.cpp"
-completed = false
+
+[[lib]]
+name = "GSScript"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/app/people/peopleMemberFunc.cpp"
+name = "game/GSAPI/GSscript/tiga.cpp"
 completed = true
 
+
 [[lib.object]]
-name = "game/app/people/peopleColision.cpp"
+name = "game/GSAPI/GSscript/tvariant.cpp"
 completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSscript/chank.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSscript/defobj.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSnetwork"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSnetwork/GSnetwork.c"
+completed = true
+
+
+[[lib]]
+name = "effectEditor"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/effectEditor/effectEditor.cpp"
+completed = true
+
+
+[[lib]]
+name = "hsdbase_gs"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/bytecode.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/wobj.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/archive.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/id.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/jobj.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/list.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/memory.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/initialize.c"
 completed = true
 extra_cflags = ["-lang=c"]
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/objalloc.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/random.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/robj.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/spline.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/state.c"
 completed = false
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/tev.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/util.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/class.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/cobj.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/debug.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/fog.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/hash.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/mtx.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/fobj.c"
 completed = false
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/aobj.c"
 completed = true
+
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/object.c"
 completed = true
 
+
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/pobj.c"
 completed = true
 
-[[lib.object]]
-name = "game/GSAPI/GSscript/tiga.cpp"
-completed = true
+
+[[lib]]
+name = "flashmenu"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/GSAPI/GSscript/tvariant.cpp"
+name = "game/app/flashmenu/flashmenu.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/GSAPI/GSscript/chank.cpp"
-completed = true
 
 [[lib.object]]
-name = "game/GSAPI/GSscript/defobj.cpp"
+name = "game/app/flashmenu/flashcalc.cpp"
 completed = true
 
+
 [[lib.object]]
-name = "GSAPI/GSstream/GSstream.cpp"
+name = "game/app/flashmenu/vecGraph.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/flashmenu/flashsystem.cpp"
+completed = true
+
+
+[[lib]]
+name = "gimmickD"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/gimmick/gimmickBox.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/app/evolution/evolution.cpp"
-completed = false
+
+[[lib]]
+name = "GSprim"
+mw_version = "GC/2.6"
+progress_category = "game"
+cflags_extra = ["-use_lmw_stmw on"]
 
 [[lib.object]]
-name = "game/app/pokemon/pokemonWazaSequenceDisplay.cpp"
+name = "game/GSAPI/GSprim/GSprim.cpp"
+completed = true
+extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
+
+
+[[lib.object]]
+name = "game/GSAPI/GSprim/2d.cpp"
+completed = true
+extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
+
+
+[[lib.object]]
+name = "game/GSAPI/GSprim/text.cpp"
+completed = true
+extra_cflags = ["-i build/GXXE01/include", "-i src/ext/dolphin_sdk/include", "-i src/ext/dolphin_sdk/include/libc", "-D__GEKKO__", "-lang=c++"]
+
+
+[[lib]]
+name = "GSshape"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSshape/shapeAnim.cpp"
 completed = true
 
-[[lib.object]]
-name = "game/app/memo/memo.c"
-completed = false
 
 [[lib.object]]
-name = "game/GSAPI/GSlog/GSlog.cpp"
+name = "game/GSAPI/GSshape/shapeObject.cpp"
 completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSshape/shapeRender.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSshape/GSshape.cpp"
+completed = true
+
+
+[[lib]]
+name = "deck"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/deck/deck.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/deck/deckDataVirtualBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "reliveHall"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/reliveHall/reliveHall.cpp"
+completed = false
+
+
+[[lib]]
+name = "ant"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/ant/ant.cpp"
+completed = true
+
+
+[[lib]]
+name = "mball"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/mball/mballBios.cpp"
 completed = true
 
+
+[[lib]]
+name = "ribbon"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/ribbon/ribbon.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/exribbon/exribbon.cpp"
 completed = false
 
-[[lib.object]]
-name = "game/GSAPI/GSgfx/token.cpp"
-completed = true
 
-[[lib.object]]
-name = "game/GSAPI/GSnetwork/GSnetwork.c"
-completed = true
-
-[[lib.object]]
-name = "game/app/effectEditor/effectEditor.cpp"
-completed = true
+[[lib]]
+name = "light"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/light/lightEditor.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/light/light.cpp"
 completed = true
 
+
 [[lib]]
-name = "fight_trainer_ai"
+name = "esaba"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/esaba/esaba.cpp"
+completed = true
+
+
+[[lib]]
+name = "undertaker"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/underTaker/undertaker.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/underTaker/undertakerBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "bingo"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/bingo/bingoBios.cpp"
+completed = true
+
+
+[[lib]]
+name = "people"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/people/peopleInfoBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/people/peopleBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/people/peoplePartAnimation.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/people/peopleSave.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/people/peopleTalk.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/people/peopleWalkList.cpp"
+completed = false
+
+
+[[lib.object]]
+name = "game/app/people/peopleMemberFunc.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/people/peopleColision.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSstream"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "GSAPI/GSstream/GSstream.cpp"
+completed = false
+
+
+[[lib]]
+name = "GSlogM"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSlog/GSlog.cpp"
+completed = true
+
+
+[[lib]]
+name = "GSgfxM"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/backfb.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/GSgfx.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/c_func.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/render.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/perfbar.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/project.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/halt.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/video.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/layerConfig.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/light.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/layerEffect.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/gpu.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/vf.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/dl.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/layerState.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/matrixStack.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/layer.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/layerFunc.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/renderModule.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/gamecube/gamecube.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/screenshot.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/capture.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/reset.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSgfx/token.cpp"
+completed = true
+
+
+[[lib]]
+name = "fightAiM"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
 cflags_extra = ["-O4,s", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiCombo.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiComboFunc.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiItem.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiIrekae.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/fight/fightTrainerAi.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiWazaDamage.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiWazaDamageFightPokemon.cpp"
 completed = true
+
 
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiWazaValue.cpp"
 completed = true
 
+
 [[lib.object]]
 name = "game/app/fight/fightTrainerAiComboContinueFunc.cpp"
 completed = true
+
+
+[[lib]]
+name = "fightData"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_turn.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightActionData_item.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTargetData.cpp"
+completed = true
+
+
+[[lib]]
+name = "mewwaza"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/mewwaza/mewwazadata.cpp"
+completed = true
+
+
+[[lib]]
+name = "game_menu_legacy"
+mw_version = "GC/1.3"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline deferred", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/dbgMenuSubPartner.cpp"
+completed = true
+
+
