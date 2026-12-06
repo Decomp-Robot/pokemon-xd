@@ -3280,7 +3280,7 @@ completed = true
 
 [[lib.object]]
 name = "game/pokecolo.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/menuPdaMemoXD.cpp"

@@ -346,11 +346,9 @@ s32 gameRuntimeMain(s32 argc, char **argv)
     GSmsgFontOpen(msgFontDataMain);
     GSmsgFontOpen(msgFontDataSub);
     GSmsgOpen(msgDataMain);
-    {
-        const u16 FONT_CODE_END = 0xFFFF;
-        static u32 emptyFont[3] = { (u32)FONT_CODE_END << 16, 0, 0 };
-        GSmsgFontOpen(emptyFont);
-    }
+    const u16 FONT_CODE_END = 0xFFFF;
+    static u16 emptyFont[] = { FONT_CODE_END, 0, 0, 0 };
+    GSmsgFontOpen(emptyFont);
     GSmsgOpen(msgDataSub);
     GSmsgFontOpen(msgFontDataDebug);
     GSmsgOpen(msgDataDebug);
