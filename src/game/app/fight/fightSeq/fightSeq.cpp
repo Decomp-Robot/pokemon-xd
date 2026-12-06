@@ -92,7 +92,6 @@ enum {
 };
 
 enum {
-    SEQ_SYNCHRONIZE_PENDING = 0x4000,
     SEQ_SYNCHRONIZE_ACTIVE = 0x2000
 };
 
@@ -736,8 +735,8 @@ extern "C" void fightSeqFightOutPokemonTokuseiCheckSinkuroAtk(FightOutPokemon *a
     if (!fightOutPokemonCheckFightOut(attacker)) return;
     if (ability != TOKUSEI_DATA_ID_SYNCHRONIZE) return;
     u32 flags = ServerStatusFlag;
-    if (!(flags & SEQ_SYNCHRONIZE_PENDING)) return;
-    ServerStatusFlag = flags & ~SEQ_SYNCHRONIZE_PENDING;
+    if (!(flags & FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING)) return;
+    ServerStatusFlag = flags & ~FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING;
     fightSeqSynchronizeStatus &= SEQ_EFFECT_ID_MASK;
     if (fightSeqSynchronizeStatus == WAZA_FIGHT_EFFECT_BAD_POISON) fightSeqSynchronizeStatus = WAZA_FIGHT_EFFECT_POISON;
     fightSeqWazaWork[SEQ_WORK_ADDITIONAL_EFFECT] = fightSeqSynchronizeStatus;
@@ -754,8 +753,8 @@ extern "C" void fightSeqFightOutPokemonTokuseiCheckSinkuroDef(FightOutPokemon *,
     if (!fightOutPokemonCheckFightOut(defender)) return;
     if (ability != TOKUSEI_DATA_ID_SYNCHRONIZE) return;
     u32 flags = ServerStatusFlag;
-    if (!(flags & SEQ_SYNCHRONIZE_PENDING)) return;
-    ServerStatusFlag = flags & ~SEQ_SYNCHRONIZE_PENDING;
+    if (!(flags & FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING)) return;
+    ServerStatusFlag = flags & ~FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING;
     fightSeqSynchronizeStatus &= SEQ_EFFECT_ID_MASK;
     if (fightSeqSynchronizeStatus == WAZA_FIGHT_EFFECT_BAD_POISON) fightSeqSynchronizeStatus = WAZA_FIGHT_EFFECT_POISON;
     fightSeqWazaWork[SEQ_WORK_ADDITIONAL_EFFECT] = fightSeqSynchronizeStatus + SEQ_EFFECT_REVERSE_TARGET;

@@ -550,6 +550,7 @@ u8 pokemonDB_GetGet(u16 species);
 u8 pokemonDB_GetGrowDataId(u16 species);
 u16 pokemonDB_GetGiveExp(u16 species);
 
+void fightOutPokemon_SetSequencePtr(FightOutPokemon *pokemon, struct NullSequence *sequence);
 void fightOutPokemon_SetFixAiDef(FightOutPokemon *pokemon, u8 fixAiDef);
 void fightOutPokemon_SetFixAiWaza(FightOutPokemon *pokemon, u8 fixAiWaza);
 void fightOutPokemon_SetComboFuncId(FightOutPokemon *pokemon, u8 comboFuncId);
@@ -589,7 +590,6 @@ void fightOutPokemon_SetDamageAtkTargetId(FightOutPokemon *pokemon, u16 targetId
 void fightOutPokemon_SetDamageAtkValue(FightOutPokemon *pokemon, s16 damage);
 void fightOutPokemon_SetTokuseiDataId(FightOutPokemon *pokemon, u16 tokuseiDataId);
 
-void fightOutPokemon_SetSequencePtr(FightOutPokemon *pokemon, struct NullSequence *sequence);
 u16 fightOutPokemonGetUseWazaDataId(FightOutPokemon *pokemon);
 u16 fightOutPokemonGetMotoWazaDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetUseWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId);
