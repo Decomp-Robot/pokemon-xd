@@ -3615,7 +3615,7 @@ completed = true
 
 [[lib.object]]
 name = "game/floorLayerConfig.cpp"
-completed = false
+completed = true
 
 [[lib.object]]
 name = "game/menuToolBattle.cpp"
