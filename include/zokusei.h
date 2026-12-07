@@ -47,7 +47,7 @@ u16 zokuseiGetPokemonSpriteID(struct POKEMON_DATA_dd_ *data, u16 index);
 u8 zokuseiBiosGetWazaKind(u16 zokuseiDataId);
 u16 zokuseiBiosGetWazaJoutai(u32 zokuseiDataId, u32 defenseZokuseiDataId);
 u16 zokuseiGetWazaJoutai_PokemonId(u16 zokusei, u16 pokemonID);
-s32 zokuseiGetAisyouValue(u16 zokuseiDataId, u8 direction, u8 filter);
+s32 zokuseiGetAisyouValue(u16 zokuseiDataId, u8 direction, u8 mode);
 u16 zokuseiGetWazaJoutaiAsDefenseZokuseiAry(u16 zokusei, u16 *defense, u16 count);
 u16 zokuseiGetWazaJoutai(u16 zokuseiDataId, u16 defenseZokuseiDataId);
 u16 zokuseiBiosGetSpriteID(u16 zokuseiDataId);
