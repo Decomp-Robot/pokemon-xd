@@ -3627,11 +3627,11 @@ name = "GSinput"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-str reuse,readonly", "-O0,p", "-opt peephole", "-schedule on", "-inline noauto"]
 
 [[lib.object]]
 name = "game/GSAPI/GSinput/GSinput.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

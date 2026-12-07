@@ -18,30 +18,36 @@
 #define INPUT_MOTOR_POWER_MIN 100
 #define INPUT_MOTOR_SCALE 15
 
-#define INPUT_CONNECT_DONE 0
-#define INPUT_CONNECT_WAIT 3
+typedef enum GSinputConnectState {
+    INPUT_CONNECT_DONE,
+    INPUT_CONNECT_WAIT = 3
+} GSinputConnectState;
 
-#define INPUT_REPEAT_IDLE 0
-#define INPUT_REPEAT_PRESSED 1
-#define INPUT_REPEAT_HELD 2
+typedef enum GSinputRepeatState {
+    INPUT_REPEAT_IDLE,
+    INPUT_REPEAT_PRESSED,
+    INPUT_REPEAT_HELD
+} GSinputRepeatState;
+
+typedef enum GSinputMotorState {
+    INPUT_MOTOR_IDLE,
+    INPUT_MOTOR_RUMBLE,
+    INPUT_MOTOR_STOP,
+    INPUT_MOTOR_STOP_HARD
+} GSinputMotorState;
 
 #define INPUT_REPEAT_DELAY 0.6f
 #define INPUT_REPEAT_INTERVAL 0.1f
-
-#define INPUT_MOTOR_IDLE 0
-#define INPUT_MOTOR_RUMBLE 1
-#define INPUT_MOTOR_STOP 2
-#define INPUT_MOTOR_STOP_HARD 3
 
 typedef struct GSinputPad {
     /* 0x00 */ s32 port;
     /* 0x04 */ s32 subType;
     /* 0x08 */ s32 clamping;
-    /* 0x0C */ s32 connectState;
+    /* 0x0C */ GSinputConnectState connectState;
     /* 0x10 */ u8 smoothingRate;
     /* 0x11 */ u8 smoothingCount;
     /* 0x14 */ s32 smoothingFunc;
-    /* 0x18 */ s32 repeatState;
+    /* 0x18 */ GSinputRepeatState repeatState;
     /* 0x1C */ u32 repeatButtons;
     /* 0x20 */ u32 repeatResult;
     /* 0x24 */ f32 repeatTimer;
@@ -64,7 +70,7 @@ typedef struct GSinputPad {
     /* 0x69 */ s8 clampLeftY;
     /* 0x6A */ s8 clampRightX;
     /* 0x6B */ s8 clampRightY;
-    /* 0x6C */ s32 motorState;
+    /* 0x6C */ GSinputMotorState motorState;
     /* 0x70 */ volatile u32 motorPower;
     /* 0x74 */ u32 motorDuration;
     /* 0x78 */ u8 motorDecay;
