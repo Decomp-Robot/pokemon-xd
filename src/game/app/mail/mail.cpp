@@ -42,11 +42,9 @@ s32 mailGetReceiveNumber(int mailID)
 {
     s32 i;
     s32 found = 0;
-    i = 0;
 
-    while (i < mailGetNbMailInMailbox() && !found) {
+    for (i = 0; i < mailGetNbMailInMailbox() && !found; i++) {
         if (mailGetMailIDInMailbox(i) == mailID) found = 1;
-        i++;
     }
     if (!found) return -1;
     return i;

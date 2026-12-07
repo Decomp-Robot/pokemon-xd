@@ -4640,7 +4640,7 @@ name = "mail"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-inline noauto", "-str reuse,readonly", "-opt nopeephole"]
+cflags_extra = ["-opt nopeephole", "-inline auto,deferred", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/mail/mailMain.cpp"
@@ -4649,7 +4649,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/mail/mail.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

@@ -41,50 +41,30 @@ enum MailSendCondition {
     MAIL_SEND_COND_TYPE_DISABLED = 255
 };
 
-static inline void startReceivingMail(void)
+void mailMainInit(void)
 {
-    if (ReceiveWork.active == 0) {
-        ReceiveWork.active = 1;
-        ReceiveWork.timer = 0;
-        ReceiveWork.soundID = 0;
-        ReceiveWork.reserved = 0;
-    }
+    heroMoveAddStepCallback(cbStep, 0);
+    ReceiveWork.active = 0;
+    ReceiveWork.soundID = 0;
+    ReceiveWork.reserved = 0;
 }
 
-void mailMainSendByScrpt(u16 mailID)
+void cbStep(long, FootStepCounter, long)
 {
-    if (mailGetReceiveNumber(mailID) < 0) {
-        mailAddMailbox(mailID);
-        startReceivingMail();
-    }
-}
-
-void mailMainSendAllMail(void)
-{
+    float randomValue = HSD_Randf();
     s32 mailID;
     s32 count = mailGetNbMailData();
     s32 sent = 0;
 
-    for (mailID = 1; mailID < count; mailID++) {
-        if (chkMailSend(mailID, -1.0f)) {
+    for (mailID = 0; mailID < count; mailID++) {
+        if (chkMailSend(mailID, randomValue)) {
             mailAddMailbox(mailID);
             sent = 1;
         }
     }
     if (sent) {
-        startReceivingMail();
+        mailMainReceiveStart();
     }
-}
-
-void mailMainReceiveTerminate(void)
-{
-    ReceiveWork.timer = MAIL_RECEIVE_TIMEOUT;
-    if (ReceiveWork.soundID != 0) GSsndStop(ReceiveWork.soundID, 0, 0);
-}
-
-void mailMainReceiveStart(void)
-{
-    startReceivingMail();
 }
 
 s32 chkMailSend(int mailID, float randomValue)
@@ -149,28 +129,43 @@ s32 chkMailSend(int mailID, float randomValue)
     return send;
 }
 
-void cbStep(long, FootStepCounter, long)
+void mailMainReceiveStart(void)
 {
-    float randomValue = HSD_Randf();
+    if (ReceiveWork.active == 0) {
+        ReceiveWork.active = 1;
+        ReceiveWork.timer = 0;
+        ReceiveWork.soundID = 0;
+        ReceiveWork.reserved = 0;
+    }
+}
+
+void mailMainReceiveTerminate(void)
+{
+    ReceiveWork.timer = MAIL_RECEIVE_TIMEOUT;
+    if (ReceiveWork.soundID != 0) GSsndStop(ReceiveWork.soundID, 0, 0);
+}
+
+void mailMainSendAllMail(void)
+{
     s32 mailID;
     s32 count = mailGetNbMailData();
     s32 sent = 0;
 
-    for (mailID = 0; mailID < count; mailID++) {
-        if (chkMailSend(mailID, randomValue)) {
+    for (mailID = 1; mailID < count; mailID++) {
+        if (chkMailSend(mailID, -1.0f)) {
             mailAddMailbox(mailID);
             sent = 1;
         }
     }
     if (sent) {
-        startReceivingMail();
+        mailMainReceiveStart();
     }
 }
 
-void mailMainInit(void)
+void mailMainSendByScrpt(u16 mailID)
 {
-    heroMoveAddStepCallback(cbStep, 0);
-    ReceiveWork.active = 0;
-    ReceiveWork.soundID = 0;
-    ReceiveWork.reserved = 0;
+    if (mailGetReceiveNumber(mailID) < 0) {
+        mailAddMailbox(mailID);
+        mailMainReceiveStart();
+    }
 }
