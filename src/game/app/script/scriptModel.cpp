@@ -8,7 +8,7 @@
 #include <people.h>
 #include <peopleSave.h>
 
-static signed char scriptModelCounter;
+static s8 scriptModelCounter;
 static const unsigned long scriptModelIDBase = 0x7FFE0000;
 
 void scriptModelSetFractionalFramesFlag(unsigned long resourceID, bool enabled)
@@ -33,7 +33,7 @@ void scriptModelDeleteParticle(unsigned long particleID, bool killFamily)
     GSparticleDestroyAllGenerators(bank, killFamily);
 }
 
-void scriptModelSetParticle(unsigned long modelID, unsigned long particleID, u8)
+void scriptModelSetParticle(unsigned long modelID, unsigned long particleID, u8 mode)
 {
     _GSmodel* model = (_GSmodel*)GSresGetResource(floorGetCurrentGroupID(), modelID);
     _GSparticleBank* bank = (_GSparticleBank*)GSresGetResource(floorGetCurrentGroupID(), particleID);
@@ -84,8 +84,8 @@ int scriptModelWaitMotion(unsigned long resourceID, long wait)
         if (!model) return 0;
         while (true) {
             if (GSmodelHasAnimationEnded(model)) return 0;
-            if (wait) GSthreadSwitch();
-            else break;
+            if (!wait) break;
+            GSthreadSwitch();
         }
         return 1;
     }
@@ -105,24 +105,21 @@ void scriptModelStopMotion(unsigned long resourceID)
 int scriptModelSetEndedMotion(unsigned long resourceID, long motion, bool loop)
 {
     _GSmodel* model = (_GSmodel*)GSresGetResource(floorGetCurrentGroupID(), resourceID);
-    if (!model) {
-        return 0;
-    } else {
-        while (true) {
-            if (GSmodelHasAnimationEnded(model)) break;
-            GSthreadSwitch();
-        }
-        GSmodelSetAnimIndex(model, motion);
-        GSmodelSetAnimFrame(model, 0.0f);
-        GSmodelSetAnimRate(model, 0.5f);
-        GSmodelSetTexAnimIndex(model, motion);
-        GSmodelSetTexAnimFrame(model, 0.0f);
-        GSmodelSetTexAnimRate(model, 0.5f);
-        if (loop) GSmodelSetAnimType(model, GS_MODEL_ANIM_LOOP);
-        else GSmodelSetAnimType(model, GS_MODEL_ANIM_ONCE);
-        GSmodelStartAnimation(model);
-        return 1;
+    if (!model) return 0;
+    while (true) {
+        if (GSmodelHasAnimationEnded(model)) break;
+        GSthreadSwitch();
     }
+    GSmodelSetAnimIndex(model, motion);
+    GSmodelSetAnimFrame(model, 0.0f);
+    GSmodelSetAnimRate(model, 0.5f);
+    GSmodelSetTexAnimIndex(model, motion);
+    GSmodelSetTexAnimFrame(model, 0.0f);
+    GSmodelSetTexAnimRate(model, 0.5f);
+    if (loop) GSmodelSetAnimType(model, GS_MODEL_ANIM_LOOP);
+    else GSmodelSetAnimType(model, GS_MODEL_ANIM_ONCE);
+    GSmodelStartAnimation(model);
+    return 1;
 }
 
 void scriptModelSetMotionRate(unsigned long resourceID, long motion, long frame, float rate, long loop)

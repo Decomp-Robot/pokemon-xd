@@ -8,7 +8,7 @@ extern "C" {
 void scriptModelSetFractionalFramesFlag(unsigned long resourceID, bool enabled);
 void scriptModelPartPaticle(unsigned long modelID, unsigned long particleID, long partIndex);
 void scriptModelDeleteParticle(unsigned long particleID, bool killFamily);
-void scriptModelSetParticle(unsigned long modelID, unsigned long particleID, u8);
+void scriptModelSetParticle(unsigned long modelID, unsigned long particleID, u8 mode);
 int scriptModelDetach(unsigned long resourceID);
 int scriptModelAttach(unsigned long resourceID, unsigned long parentID, long partIndex);
 int scriptModelWaitMotion(unsigned long resourceID, long wait);

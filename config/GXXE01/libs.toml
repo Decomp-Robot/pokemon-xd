@@ -4580,13 +4580,20 @@ completed = false
 
 
 [[lib.object]]
-name = "game/app/script/scriptModel.cpp"
-completed = false
-
-
-[[lib.object]]
 name = "game/app/script/contSave.cpp"
 completed = false
+
+
+[[lib]]
+name = "script_space"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,s", "-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/script/scriptModel.cpp"
+completed = true
 
 
 [[lib]]
