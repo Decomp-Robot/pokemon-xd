@@ -1,24 +1,26 @@
+#include <time.h>
+#include <pause.h>
+#include <GSgfxVideo.h>
 #include <GSthread.h>
 
-#include "timeInline.h"
+static inline f32 getLastFrameSeconds(void)
+{
+    if (pauseIsPause()) {
+        return 0.0f;
+    }
+    return GSgfxVideoGetLastRenderTime() / GSgfxVideoGetVsyncRate();
+}
 
-extern "C" {
-
-// Blocks until the given number of seconds has elapsed, yielding to the
-// scheduler once per frame.
-void timeWait(f32 seconds)
+extern "C" void timeWait(f32 seconds)
 {
     f32 elapsed = 0.0f;
 
     while (elapsed < seconds) {
         GSthreadSwitch();
-        elapsed += timeGetLastFrameSec();
+        elapsed += getLastFrameSeconds();
     }
 }
 
-// Number of vsync periods the last rendered frame took, rounded to the nearest
-// whole frame. Reports 0 while the game is paused so that animations and timers
-// do not advance.
 u32 timeGetLastFrameTime(void)
 {
     if (pauseIsPause()) {
@@ -26,4 +28,8 @@ u32 timeGetLastFrameTime(void)
     }
     return (u32)(GSgfxVideoGetLastRenderTime() + 0.5f);
 }
+
+f32 timeGetLastFrameSec(void)
+{
+    return getLastFrameSeconds();
 }

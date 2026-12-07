@@ -2848,7 +2848,7 @@ completed = true
 
 [[lib.object]]
 name = "game/time.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/game"]
 
 
