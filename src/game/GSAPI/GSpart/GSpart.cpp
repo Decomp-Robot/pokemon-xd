@@ -39,7 +39,6 @@ void _partFindAnimCB(_HSD_AnimJoint *, void **, int);
 void _partFindJObjCB(_HSD_JObj *, void **, int);
 void _partFindIndexCB(_HSD_JObj *, void **, int);
 
-/* Particle and spline joints draw from a primitive list, not from a drawable chain. */
 static inline BOOL jobjHasDrawable(_HSD_JObj *jobj)
 {
     return (jobj->flags & (HSD_JOBJ_FLAG_PARTICLE | HSD_JOBJ_FLAG_SPLINE)) ? FALSE : TRUE;
@@ -50,7 +49,6 @@ static inline _HSD_DObj *jobjGetDrawable(_HSD_JObj *jobj)
     return jobjHasDrawable(jobj) ? jobj->u.mDrawable : NULL;
 }
 
-/* Returns the material of the index-th drawable of a chain. */
 static inline _HSD_MObj *dobjGetMaterial(_HSD_DObj *dobj, u32 index)
 {
     u32 i = 0;
@@ -64,7 +62,6 @@ static inline _HSD_MObj *dobjGetMaterial(_HSD_DObj *dobj, u32 index)
     return NULL;
 }
 
-/* Counts the drawables of a chain, reporting -1 instead of wrapping around. */
 static inline void dobjGetCount(_HSD_DObj *dobj, u32 *count)
 {
     u32 n = 0;
@@ -93,7 +90,6 @@ static inline u32 modelGetMaterialCount(_GSmodel *model)
     return (model != NULL) ? model->mMaterialCount : 0;
 }
 
-/* Looks an HSD material up in a model's material table. */
 static inline GSmaterial *materialFind(GSmaterial *materials, u32 count, _HSD_MObj *hsdMaterial)
 {
     u32 i;
@@ -109,7 +105,6 @@ static inline GSmaterial *materialFind(GSmaterial *materials, u32 count, _HSD_MO
     return NULL;
 }
 
-/* Resolves the material table entry of the index-th drawable of a part. */
 static inline GSmaterial *partGetMaterial(GSpart *part, u32 materialIndex)
 {
     _HSD_JObj *joint = part->mJoint;
@@ -128,7 +123,6 @@ static inline GSmaterial *partGetMaterial(GSpart *part, u32 materialIndex)
                         modelGetMaterialCount(part->mModel), hsdMaterial);
 }
 
-/* Returns a free mix slot for the part, or NULL when the part is already mixed. */
 static inline GSmodelPartMix *partRegisterMix(GSpart *part, GSpartMixType type)
 {
     _GSmodel *model = part->mModel;
@@ -151,7 +145,6 @@ static inline GSmodelPartMix *partRegisterMix(GSpart *part, GSpartMixType type)
     return NULL;
 }
 
-/* Returns the first free slot of the part pool. */
 static inline GSpart *partFindFree(void)
 {
     GSpart *part = _partStructList;
