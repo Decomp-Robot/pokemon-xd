@@ -5116,11 +5116,11 @@ name = "charName"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/charName/charNameBios.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
