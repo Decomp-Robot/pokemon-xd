@@ -4737,7 +4737,7 @@ cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmovie/movieStream.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
 
