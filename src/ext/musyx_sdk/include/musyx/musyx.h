@@ -386,6 +386,7 @@ u32 sndStreamAllocLength(u32 num, u32 flags);
 void sndStreamFree(SND_STREAMID stid);
 void sndStreamMixParameter(SND_STREAMID stid, u8 vol, u8 pan, u8 span, u8 fxvol);
 void sndStreamMixParameterEx(SND_STREAMID stid, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb);
+void sndStreamMixParameterVolume(SND_STREAMID stid, u8 vol, u8 auxa, u8 auxb);
 void sndStreamADPCMParameter(SND_STREAMID stid, SND_ADPCMSTREAM_INFO* adpcmInfo);
 void sndStreamFrq(SND_STREAMID stid, u32 frq);
 bool sndStreamActivate(SND_STREAMID stid);

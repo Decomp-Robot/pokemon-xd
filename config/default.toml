@@ -94,6 +94,10 @@ cflags_game = [
     "-i src/ext/msl/include",
     "-i src/ext/dolphin_sdk/include",
     "-i src/ext/dolphin_sdk/include/libc",
+    "-i src/ext/musyx_sdk/include",
+    "-DMUSY_VERSION_MAJOR=2",
+    "-DMUSY_VERSION_MINOR=0",
+    "-DMUSY_VERSION_PATCH=3",
 ]
 
 # REL module C flags (inherits cflags_base + cflags_rel)

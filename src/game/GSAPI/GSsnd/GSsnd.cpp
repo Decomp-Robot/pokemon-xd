@@ -44,31 +44,32 @@ void GSsndStreamPostFunc(u32 fileNo, u32 arg)
     if (stream->chain != 0) {
         stream->chain->state = GSSND_STREAM_START;
     }
-    GSfsysStreamSetLoopFlag(fileNo, arg, stream->loopFlag & 0xFF);
+    GSfsysStreamSetLoopFlag(fileNo, arg, stream->header.loopFlag);
 
-    for (i = 0; i < 2; i++) {
-        stream->buffer[i].aramState[0] = GSSND_ARAM_EMPTY;
-        stream->buffer[i].aramState[1] = GSSND_ARAM_EMPTY;
-        stream->buffer[i].halfWriteOffset[0] = 0;
-        stream->buffer[i].halfWriteOffset[1] = 0;
-        stream->buffer[i].stagingReadOffset = 0;
-        stream->buffer[i].state = GSSND_BUFFER_READY;
+    for (i = 0; i < GSSND_STREAM_CHANNEL_COUNT; i++) {
+        stream->header.buffer[i].aramState[0] = GSSND_ARAM_EMPTY;
+        stream->header.buffer[i].aramState[1] = GSSND_ARAM_EMPTY;
+        stream->header.buffer[i].halfWriteOffset[0] = 0;
+        stream->header.buffer[i].halfWriteOffset[1] = 0;
+        stream->header.buffer[i].stagingReadOffset = 0;
+        stream->header.buffer[i].state = GSSND_BUFFER_READY;
     }
-    stream->loopReached = 0;
-    stream->bufferFlag[0] = 0;
-    stream->bufferFlag[1] = 0;
-    stream->loopStartSampleAligned = ((stream->loopStartNibble - 2) >> SND_NIBBLE_BLOCK_SHIFT) * SND_SAMPLES_PER_BLOCK;
-    stream->loopEndSampleAligned = ((stream->loopEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) * SND_SAMPLES_PER_BLOCK;
-    stream->playbackEndSample = _sndStreamNibble_HeaderON2OFF(stream->playbackEndNibble);
+    stream->header.loopReached = 0;
+    stream->header.aramUpdated[GSSND_STREAM_LEFT] = 0;
+    stream->header.aramUpdated[GSSND_STREAM_RIGHT] = 0;
+    stream->header.loopStartSampleAligned = ((stream->header.loopStartNibble - SND_STREAM_ADPCM_HEADER_NIBBLES) >> SND_NIBBLE_BLOCK_SHIFT) * SND_SAMPLES_PER_BLOCK;
+    stream->header.loopEndSampleAligned = ((stream->header.loopEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) * SND_SAMPLES_PER_BLOCK;
+    stream->header.playbackEndSample = _sndStreamNibble_HeaderON2OFF(stream->header.playbackEndNibble);
 
-    if (stream->loopFlag == 1) {
-        pointStart = ((stream->loopStartNibble - 2) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
-        pointEnd = ((stream->loopEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
+    if (stream->header.loopFlag == 1) {
+        pointStart = ((stream->header.loopStartNibble - SND_STREAM_ADPCM_HEADER_NIBBLES) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
+        pointEnd = ((stream->header.loopEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
     } else {
         pointStart = 0;
-        pointEnd = ((stream->playbackEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
+        pointEnd = ((stream->header.playbackEndNibble + SND_NIBBLE_BLOCK_ROUND_UP) >> SND_NIBBLE_BLOCK_SHIFT) << SND_BYTE_BLOCK_SHIFT;
     }
-    GSfsysStreamSetLoopPoint(fileNo, arg, pointStart * 2, pointEnd * 2);
+    GSfsysStreamSetLoopPoint(fileNo, arg, pointStart * GSSND_STREAM_CHANNEL_COUNT,
+                            pointEnd * GSSND_STREAM_CHANNEL_COUNT);
 }
 
 void* GSsndStreamPreFunc(u32 fileNo)
@@ -82,7 +83,7 @@ void* GSsndStreamPreFunc(u32 fileNo)
     if (stream == 0) {
         return 0;
     }
-    return &stream->prefetch;
+    return &stream->header;
 }
 
 s32 _sndStreamGetSndID(u32 fileNo)
@@ -126,9 +127,9 @@ void _sndStreamVolume(u8 volume, u16 time, u32 fileNo, u8 mode)
         snd = stream;
         parent = stream->chain;
     }
-    if (snd->fadeEnable == 1 && !mode) {
-        _sndStreamCtrl(snd, 0);
-        _sndStreamCtrl(parent, 0);
+    if (snd->muted == 1 && mode == GSSND_STREAM_FADE_VOLUME) {
+        _sndStreamCtrl(snd, GSSND_STREAM_FADE_VOLUME);
+        _sndStreamCtrl(parent, GSSND_STREAM_FADE_VOLUME);
     }
     snd->volumeStart = snd->volume;
     snd->volumeTarget = volume;
@@ -210,7 +211,7 @@ void _sndDaemon(void)
             break;
         case GSSND_STREAM_DEACTIVATE:
             sndStreamDeactivate(stream->streamID);
-            if (first->loopFlag == 0) {
+            if (first->header.loopFlag == 0) {
                 stream->state = GSSND_STREAM_CLOSE;
             } else {
                 stream->state = GSSND_STREAM_RESTART;
@@ -814,7 +815,7 @@ u8 _sndStreamInit(u32 count)
         stream->bufferIndex = 0;
         stream->bufferSize = 65536;
         stream->samples = (stream->bufferSize / SND_STREAM_ADPCM_BLKBYTES) * SND_STREAM_ADPCM_BLKSIZE;
-        stream->sampleBuffer = _sndDoMalloc(98304);
+        stream->sampleBuffer = (u8*)_sndDoMalloc(98304);
         stream->halfIndex = 0;
         stream->readSamplePosition = 0;
         stream->playbackSamplePosition = 0;
@@ -824,7 +825,7 @@ u8 _sndStreamInit(u32 count)
         stream->time = 0;
         stream->mode = 0;
         stream->channelReadComplete = 0;
-        stream->fadeEnable = 0;
+        stream->muted = 0;
         stream->driveUnavailable = 0;
         stream->streamID = sndStreamAllocEx(255, stream->sampleBuffer, stream->samples, 32000,
                                             stream->volume, 64, 0, 0, 0, SND_STUDIO_DEFAULT,
@@ -1116,7 +1117,7 @@ u32 _sndPlaySTREAM(GSsndSEEntry* entry, u32 soundID, u32 time, u8 volume, u32 mo
     first->playbackSamplePosition = 0;
     first->fileReadOffset = 0;
     first->channelReadComplete = 0;
-    first->fadeEnable = 0;
+    first->muted = 0;
     first->driveUnavailable = 0;
     first->soundID = soundID;
     first->time = time;
@@ -1142,7 +1143,7 @@ u32 _sndPlaySTREAM(GSsndSEEntry* entry, u32 soundID, u32 time, u8 volume, u32 mo
     second->playbackSamplePosition = 0;
     second->fileReadOffset = 0;
     second->channelReadComplete = 0;
-    second->fadeEnable = 0;
+    second->muted = 0;
     second->driveUnavailable = 0;
     second->soundID = soundID;
     second->time = time;

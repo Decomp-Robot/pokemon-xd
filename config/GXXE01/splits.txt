@@ -3217,8 +3217,9 @@ game/GSAPI/GSsnd/GSsnd.cpp:
 	.sdata2     start:0x804EDF40 end:0x804EDF60
 
 game/GSAPI/GSsnd/sndStream.c:
-	.text       start:0x80186BC0 end:0x8018711C
-	.sdata2     start:0x804EDF60 end:0x804EDF80
+	.text       start:0x80186BC0 end:0x801879A4
+	.rodata     start:0x802F3E20 end:0x802F3E40
+	.sdata2     start:0x804EDF60 end:0x804EDF90
 
 game/GSAPI/GSdvd/GSdvd.c:
 	.text       start:0x801879A4 end:0x8018838C
