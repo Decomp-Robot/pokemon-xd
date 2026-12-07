@@ -21,6 +21,8 @@ GSmemPoolAllocator* _resEntryAllocator;
 _resEntry* resFindResource(unsigned long group, unsigned long resourceID);
 _resEntry* resFreeResource(_resEntry* entry, bool remove);
 
+static const u32 GSRES_ALL_GROUPS = 0xffffffff;
+
 extern "C" void GSresIsUniqueID(u32 group, u32 resourceID, u8 unique)
 {
     _resEntry* entry = resFindResource(group, resourceID);
@@ -43,14 +45,14 @@ extern "C" void GSresDumpGroup(u32 group)
     GSlogWrite("alloc registMem   grpID resID      freeFunc\n");
     GSlogWrite("-----------------------------------------------\n");
     while (entry) {
-        if (entry->group == group || group == 0xffffffffUL) {
+        if (entry->group == group || group == GSRES_ALL_GROUPS) {
             char mark = entry->owned ? 'o' : ' ';
             GSlogWrite("  %c   0x%08x  %04d  0x%08x 0x%08x\n", mark, entry->address, entry->group, entry->resourceID, entry->freeFunc);
         }
         entry = entry->next;
     }
 }
-extern "C" void GSresDumpAll(void) { GSresDumpGroup(0xffffffffUL); }
+extern "C" void GSresDumpAll(void) { GSresDumpGroup(GSRES_ALL_GROUPS); }
 extern "C" void GSresFreeGroup(u32 group)
 {
     _resEntry* entry = _resStructList;
