@@ -3693,6 +3693,18 @@ completed = true
 
 
 [[lib]]
+name = "menu_cursorBios"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-inline auto,deferred", "-opt nopeephole"]
+
+[[lib.object]]
+name = "game/app/menu/cursorBios.cpp"
+completed = true
+
+
+[[lib]]
 name = "menu"
 mw_version = "GC/2.6"
 cflags_preset = "game"
@@ -3727,11 +3739,6 @@ completed = false
 
 [[lib.object]]
 name = "game/app/menu/menuModel.cpp"
-completed = false
-
-
-[[lib.object]]
-name = "game/app/menu/cursorBios.cpp"
 completed = false
 
 

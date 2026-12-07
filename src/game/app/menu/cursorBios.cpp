@@ -4,7 +4,7 @@ static CURSOR _cursor[16];
 
 void cursorBiosInit(void)
 {
-    for (long i = 0; i < 16; i++) {
+    for (s32 i = 0; i < 16; i++) {
         _cursor[i].x = 0;
         _cursor[i].y = 0;
     }
