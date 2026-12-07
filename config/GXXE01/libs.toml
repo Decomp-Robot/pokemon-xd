@@ -2573,7 +2573,7 @@ name = "ext/dolphin_sdk/gba/GBAXfer.c"
 completed = true
 
 [[lib]]
-name = "game"
+name = "main"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
