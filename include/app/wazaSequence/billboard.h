@@ -6,14 +6,16 @@
 #include <GSparticle.h>
 
 class billboardEffect : public GSeffect {
-    unsigned long mModelResourceID;
-    unsigned long mParticleResourceID;
+    u32 mModelResourceID;
+    u32 mParticleResourceID;
     GSmodel* mModel;
     _GSparticleBank* mParticleBank;
     GSmodelAnimType mAnimationType;
     u16 mAnimationIndex;
     u16 mGeneratorIndex;
     _GSparticleGen* mGenerator;
+
+    void ShowModel();
 
 public:
     billboardEffect(u8** stream);

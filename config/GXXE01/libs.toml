@@ -4696,7 +4696,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/wazaSequence/billboard.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

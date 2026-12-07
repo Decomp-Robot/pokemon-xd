@@ -1,14 +1,15 @@
 #include <app/wazaSequence/billboard.h>
 #include <app/wazaSequence/wazaSequenceSys.h>
-#include <app/floor/floorLoad.h>
 #include <app/camera/camera.h>
+#include <app/floor/floorLoad.h>
 #include <GSres.h>
 #include <GSAPI/GSvec/GSvec.h>
+#include <dolphin/mtx.h>
+#include <dolphin/os.h>
 #include <libc/math.h>
 
 namespace {
-const unsigned long kEffectResourceGroup = 20000;
-const unsigned long kSequenceDataAlignment = 32;
+const u32 billboardResourceGroup = 20000;
 
 struct BillboardParameters {
     u32 archiveSize;
@@ -21,74 +22,43 @@ struct BillboardParameters {
 };
 }
 
-billboardEffect::billboardEffect(u8** stream)
+inline void billboardEffect::ShowModel()
 {
-    void* archive;
-    BillboardParameters* parameters = (BillboardParameters*)*stream;
-    mAnimationIndex = parameters->animationIndex;
-    switch (parameters->animationMode) {
-    case GS_MODEL_ANIM_ONCE:
-        mAnimationType = GS_MODEL_ANIM_ONCE;
-        break;
-    case GS_MODEL_ANIM_LOOP:
-        mAnimationType = GS_MODEL_ANIM_LOOP;
-        break;
-    }
-    mGeneratorIndex = parameters->generatorIndex;
-    *stream += sizeof(BillboardParameters);
-    *stream = (u8*)(((unsigned long)*stream + kSequenceDataAlignment - 1) & ~(kSequenceDataAlignment - 1));
-    mModel = 0;
-    mParticleBank = 0;
-    mGenerator = 0;
-    mModelResourceID = 0;
-    archive = parameters->modelArchive;
-    if (archive) {
-        mModelResourceID = wazaSequenceSysGetResID();
-        loadModel(archive, kEffectResourceGroup, 0, mModelResourceID);
-        GSresIsUniqueID(kEffectResourceGroup, mModelResourceID, false);
-        mModel = (GSmodel*)GSresGetResource(kEffectResourceGroup, mModelResourceID);
-        if (mModel) {
-            GSmodelSetVisibility(mModel, false);
-        }
-    }
-    *stream += (parameters->archiveSize + kSequenceDataAlignment - 1) & ~(kSequenceDataAlignment - 1);
-    mParticleResourceID = 0;
+    GSgfxLayerID layers[] = { GSGFX_LAYER_FILTER };
+    GSmodelSetVisibility(mModel, true);
+    GSmodelSetBoundCheck(mModel, false);
+    GSmodelSetRenderLayer(mModel, 1, layers);
 }
 
-bool billboardEffect::_start()
+billboardEffect::~billboardEffect()
 {
-    if (!mModel && !mParticleBank) {
-        return false;
-    }
+    Stop();
     if (mParticleBank) {
-        mGenerator = GSparticleCreateGenerator(mParticleBank, mGeneratorIndex, true);
+        GSparticleFree(mParticleBank);
+    }
+    if (mModelResourceID) {
+        GSresFreeResource(billboardResourceGroup, mModelResourceID);
+    }
+    if (mParticleResourceID) {
+        GSresFreeResource(billboardResourceGroup, mParticleResourceID);
+    }
+}
+
+void billboardEffect::_stop()
+{
+    if (mParticleBank) {
+        GSparticleDestroyAllGenerators(mParticleBank, true);
     }
     if (mModel) {
-        GSgfxLayerID layers[] = { GSGFX_LAYER_FILTER };
-        GSmodelSetVisibility(mModel, true);
-        GSmodelSetBoundCheck(mModel, false);
-        GSmodelSetRenderLayer(mModel, 1, layers);
-        if (GSmodelCanAnimate(mModel)) {
-            GSmodelSetAnimIndex(mModel, mAnimationIndex);
-            GSmodelSetAnimType(mModel, mAnimationType);
-            GSmodelSetAnimRate(mModel, 0.5f);
-            GSmodelSetAnimFrame(mModel, 0.0f);
-            GSmodelStartAnimation(mModel);
-        }
-        if (GSmodelCanTexAnimate(mModel)) {
-            GSmodelSetTexAnimIndex(mModel, mAnimationIndex);
-            GSmodelSetTexAnimType(mModel, mAnimationType);
-            GSmodelSetTexAnimRate(mModel, 0.5f);
-            GSmodelSetTexAnimFrame(mModel, 0.0f);
-            GSmodelStartTexAnimation(mModel);
-        }
+        GSmodelStopAnimation(mModel);
+        GSmodelStopTexAnimation(mModel);
+        GSmodelSetVisibility(mModel, false);
     }
-    return true;
 }
 
 bool billboardEffect::_update(f32 delta)
 {
-    GScamera* camera = cameraGetActive();
+    _GScamera* camera = cameraGetActive();
     GSvec position(0.0f, 0.0f, 0.0f);
     GSvec scale(1.0f, 1.0f, 1.0f);
     bool alive = false;
@@ -102,7 +72,7 @@ bool billboardEffect::_update(f32 delta)
         f32 fov, nearPlane, aspect, farPlane;
         GScameraGetPerspective(camera, &fov, &aspect, &nearPlane, &farPlane);
         nearPlane += 1.0f;
-        fov = (3.1415927f / 180.0f) * fov;
+        fov = MTXDegToRad(fov);
         fov *= 0.5f;
         scale.y = 2.0f * nearPlane * (f32)tan(fov);
         scale.x = scale.y * aspect;
@@ -128,28 +98,64 @@ bool billboardEffect::_update(f32 delta)
     return alive;
 }
 
-void billboardEffect::_stop()
+bool billboardEffect::_start()
 {
+    if (!mModel && !mParticleBank) {
+        return false;
+    }
     if (mParticleBank) {
-        GSparticleDestroyAllGenerators(mParticleBank, true);
+        mGenerator = GSparticleCreateGenerator(mParticleBank, mGeneratorIndex, true);
     }
     if (mModel) {
-        GSmodelStopAnimation(mModel);
-        GSmodelStopTexAnimation(mModel);
-        GSmodelSetVisibility(mModel, false);
+        ShowModel();
+        if (GSmodelCanAnimate(mModel)) {
+            GSmodelSetAnimIndex(mModel, mAnimationIndex);
+            GSmodelSetAnimType(mModel, mAnimationType);
+            GSmodelSetAnimRate(mModel, 0.5f);
+            GSmodelSetAnimFrame(mModel, 0.0f);
+            GSmodelStartAnimation(mModel);
+        }
+        if (GSmodelCanTexAnimate(mModel)) {
+            GSmodelSetTexAnimIndex(mModel, mAnimationIndex);
+            GSmodelSetTexAnimType(mModel, mAnimationType);
+            GSmodelSetTexAnimRate(mModel, 0.5f);
+            GSmodelSetTexAnimFrame(mModel, 0.0f);
+            GSmodelStartTexAnimation(mModel);
+        }
     }
+    return true;
 }
 
-billboardEffect::~billboardEffect()
+billboardEffect::billboardEffect(u8** stream)
 {
-    Stop();
-    if (mParticleBank) {
-        GSparticleFree(mParticleBank);
+    void* modelArchive;
+    BillboardParameters* parameters = (BillboardParameters*)*stream;
+    mAnimationIndex = parameters->animationIndex;
+    switch (parameters->animationMode) {
+    case GS_MODEL_ANIM_ONCE:
+        mAnimationType = GS_MODEL_ANIM_ONCE;
+        break;
+    case GS_MODEL_ANIM_LOOP:
+        mAnimationType = GS_MODEL_ANIM_LOOP;
+        break;
     }
-    if (mModelResourceID) {
-        GSresFreeResource(kEffectResourceGroup, mModelResourceID);
+    mGeneratorIndex = parameters->generatorIndex;
+    *stream += sizeof(BillboardParameters);
+    *stream = (u8*)OSRoundUp32B(*stream);
+    mModel = 0;
+    mParticleBank = 0;
+    mGenerator = 0;
+    mModelResourceID = 0;
+    modelArchive = parameters->modelArchive;
+    if (modelArchive) {
+        mModelResourceID = wazaSequenceSysGetResID();
+        loadModel(modelArchive, billboardResourceGroup, 0, mModelResourceID);
+        GSresIsUniqueID(billboardResourceGroup, mModelResourceID, false);
+        mModel = (GSmodel*)GSresGetResource(billboardResourceGroup, mModelResourceID);
+        if (mModel) {
+            GSmodelSetVisibility(mModel, false);
+        }
     }
-    if (mParticleResourceID) {
-        GSresFreeResource(kEffectResourceGroup, mParticleResourceID);
-    }
+    *stream += OSRoundUp32B(parameters->archiveSize);
+    mParticleResourceID = 0;
 }
