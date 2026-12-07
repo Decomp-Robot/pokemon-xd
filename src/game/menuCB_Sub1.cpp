@@ -9,7 +9,9 @@
 #include <itemData.h>
 #include <menuCB_Sub1.h>
 #include <menuCB.h>
+#include <menuCBPokemonEntry.h>
 #include <menuPokemonStatus.h>
+#include <messageIds.h>
 #include <menuBBS.h>
 #include <menuPocketTool.h>
 #include <winMsg.h>
@@ -634,55 +636,55 @@ u8 menuCBGCEntry_ErrorDisp(unsigned long bank, unsigned long index)
         _CB.mEntry.dispState = menuCBDisplayEntryError;
 
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].legendPokemon) {
-            _CB.pokeMsgID = menuCBMsgProhibitedSpecies;
+            _CB.pokeMsgID = MSG_CB_ENTRY_POKEMON_INELIGIBLE;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].duplicateSpecies) {
-            _CB.pokeMsgID = menuCBMsgDuplicateSpecies;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_DUPLICATE_SPECIES;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].levelBelowMinimum || _CB.entryFlags[_CB.mEntry.entryNo][sel].levelAboveMaximum) {
-            _CB.pokeMsgID = menuCBMsgLevelOutsideAllowedRange;
+            _CB.pokeMsgID = MSG_CB_ENTRY_LEVEL_INELIGIBLE;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].shadowPokemon) {
-            _CB.pokeMsgID = menuCBMsgShadowPokemonNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].eggOrInvalidPokemon) {
-            _CB.pokeMsgID = menuCBMsgEggNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_EGGS;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].invalidMove) {
-            _CB.pokeMsgID = menuCBMsgUnknownMove;
+            _CB.pokeMsgID = MSG_CB_ENTRY_POKEMON_DISQUALIFIED;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].illegalPokemon || _CB.entryFlags[_CB.mEntry.entryNo][sel].invalidPokemon) {
-            _CB.pokeMsgID = menuCBMsgInvalidPokemonData;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_ILLEGAL_POKEMON;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].heldItemForbidden) {
-            _CB.pokeMsgID = menuCBMsgHeldItemNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_HELD_ITEMS;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].heldItemRestricted) {
-            _CB.pokeMsgID = menuCBMsgProhibitedHeldItem;
+            _CB.pokeMsgID = MSG_CB_ENTRY_PROHIBITED_ITEM;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].duplicateHeldItem) {
-            _CB.pokeMsgID = menuCBMsgDuplicateHeldItem;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_DUPLICATE_ITEMS;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].invalidHeldItem) {
-            _CB.pokeMsgID = menuCBMsgIllegalHeldItem;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_ILLEGAL_ITEMS;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].partyLevelSumExceeded) {
-            _CB.pokeMsgID = menuCBMsgCombinedLevelTooHigh;
+            _CB.pokeMsgID = MSG_CB_ENTRY_OVER_TOTAL_LEVEL_LIMIT;
             return 0;
         }
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].insufficientPokemon) {
-            _CB.pokeMsgID = menuCBMsgIncorrectEntryCount;
+            _CB.pokeMsgID = MSG_CB_ENTRY_INCORRECT_PARTY_COUNT;
             return 0;
         }
         return 0;
@@ -1286,7 +1288,6 @@ u16 *pokemon_GetNickname(Pokemon *pokemon);
 FightRuleData *menuCBBios_CurrentRule(void);
 u8 menuCBPokemonGetDataId(s32 port, s32 slot);
 u8 menuCBPokemonGetDataId_NULL(s32 port, s32 slot);
-u8 menuCBPokemonGetItemDataId(s32 port, s32 slot);
 s32 menuCBBattleStartGetStatus(void);
 u32 menuCBBios_ParticipationPokemonMax(void);
 u16 toolentryTaisenGetPokemonNum(s32 port);
@@ -1372,7 +1373,7 @@ void menuCB_MenuDispCheckONorOFF_RULE(tagWINDOW_WORK *window, s32 index)
 
 void menuCB_MenuDispCheckONorOFF_TUNAIDESUB(tagWINDOW_WORK *window, s32 index)
 {
-    if (_CB.mEntry.mEntryCursorPrev != -1) {
+    if (_CB.mEntry.mEntryCursorPrev != TUNAIDE01_NO_PAGE) {
         menuSetDisp(window->mMenuID, 0);
 
         if (_CB.mEntry.mEntryCursorPrev == index) {
@@ -1455,7 +1456,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
     msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)name);
 
     if ((s32)menuCBBios_CurrentRule()->mHeldItemMode == MENU_CB_HELD_ITEMS_FORBIDDEN) {
-        _menuCB_errorMsgDisp(menuCBMsgHeldItemNotAllowed);
+        _menuCB_errorMsgDisp(MSG_CB_ENTRY_NO_HELD_ITEMS);
         return;
     }
 
@@ -1478,17 +1479,17 @@ void menuCB_GCEntry_ItemGiveJob(void)
     pokemonDoItemSoubi(pokemon, oldItem, 1);
 
     if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_PROHIBITED_ITEM) != 0) {
-        _menuCB_errorMsgDisp(menuCBMsgProhibitedHeldItem);
+        _menuCB_errorMsgDisp(MSG_CB_ENTRY_PROHIBITED_ITEM);
         return;
     }
 
     if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_DUPLICATE_HELD_ITEM) != 0) {
-        _menuCB_errorMsgDisp(menuCBMsgDuplicateHeldItem);
+        _menuCB_errorMsgDisp(MSG_CB_ENTRY_NO_DUPLICATE_ITEMS);
         return;
     }
 
     if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_ILLEGAL_HELD_ITEM) != 0) {
-        _menuCB_errorMsgDisp(menuCBMsgIllegalHeldItem);
+        _menuCB_errorMsgDisp(MSG_CB_ENTRY_NO_ILLEGAL_ITEMS);
         return;
     }
 
@@ -1763,11 +1764,11 @@ void menuCB_TUNAIDE01_Rule_SELECT(void)
     switch (_CB.mVersus.selectResult) {
     case 0:
     case 0x10:
-        _CB.mEntry.mRuleSelect = 0;
+        _CB.mEntry.mRuleSelect = TUNAIDE_RULE_SELECT_ADOPT;
         break;
     case 2:
     case 0x13:
-        _CB.mEntry.mRuleSelect = 1;
+        _CB.mEntry.mRuleSelect = TUNAIDE_RULE_SELECT_EDITING;
         break;
     }
 }
@@ -1786,7 +1787,7 @@ void menuCB_GCEntry_OkPushErrorCheck(void)
 
     for (slot = 0; slot < 6; slot++) {
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_HELD_ITEM_NOT_ALLOWED) != 0) {
-            _CB.pokeMsgID = menuCBMsgHeldItemNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_HELD_ITEMS;
             _CB.mEntry.dispState = menuCBDisplayEntryError;
             return;
         }
@@ -1799,13 +1800,13 @@ void menuCB_GCEntry_OkPushErrorCheck(void)
         }
 
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_DUPLICATE_HELD_ITEM) != 0) {
-            _CB.pokeMsgID = menuCBMsgDuplicateHeldItem;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_DUPLICATE_ITEMS;
             _CB.mEntry.dispState = menuCBDisplayEntryError;
             return;
         }
 
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_ILLEGAL_HELD_ITEM) != 0) {
-            _CB.pokeMsgID = menuCBMsgIllegalHeldItem;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_ILLEGAL_ITEMS;
             _CB.mEntry.dispState = menuCBDisplayEntryError;
             return;
         }
@@ -1820,7 +1821,7 @@ void menuCB_GCEntry_OkPushErrorCheck(void)
         _CB.mEntry.dispState = menuCBDisplayEntryError;
 
         if (_CB.entryFlags[_CB.mEntry.entryNo][0].insufficientPokemon)
-            _CB.pokeMsgID = menuCBMsgIncorrectEntryCount;
+            _CB.pokeMsgID = MSG_CB_ENTRY_INCORRECT_PARTY_COUNT;
     }
 }
 
@@ -2123,7 +2124,7 @@ void menuCBGCEntryPokemon(void)
             backup_type[_CB.mEntry.selectCount] = 0;
             backup_index[_CB.mEntry.selectCount] = 0;
             _CB.mEntry.dispState = menuCBDisplayEntryError;
-            _CB.pokeMsgID = menuCBMsgShadowPokemonNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
             return;
         } else {
             CReliveStage *stage = CReliveHall::getPointer()->getStage(index >> 16);
@@ -2138,7 +2139,7 @@ void menuCBGCEntryPokemon(void)
             backup_type[_CB.mEntry.selectCount] = 0;
             backup_index[_CB.mEntry.selectCount] = 0;
             _CB.mEntry.dispState = menuCBDisplayEntryError;
-            _CB.pokeMsgID = menuCBMsgShadowPokemonNotAllowed;
+            _CB.pokeMsgID = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
             return;
         }
 
@@ -2921,74 +2922,74 @@ void menuCBPokemon_ErrorListDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
     _CB.mEntry.error01LastItem = 0;
 
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].legendPokemon) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelProhibitedSpecies;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgProhibitedSpecies;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_PROHIBITED_SPECIES;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_POKEMON_INELIGIBLE;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].duplicateSpecies) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelDuplicateSpecies;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgDuplicateSpecies;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_DUPLICATE_SPECIES;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_DUPLICATE_SPECIES;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].levelBelowMinimum ||
         _CB.entryFlags[_CB.mEntry.entryNo][slot].levelAboveMaximum) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelLevelOutOfRange;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgLevelOutsideAllowedRange;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_LEVEL_OUT_OF_RANGE;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_LEVEL_INELIGIBLE;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].shadowPokemon) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelShadowPokemon;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgShadowPokemonNotAllowed;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_SHADOW_POKEMON;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].eggOrInvalidPokemon) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelEgg;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgEggNotAllowed;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_EGG;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_EGGS;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].invalidMove) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelUnknownMove;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgUnknownMove;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_UNKNOWN_MOVE;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_POKEMON_DISQUALIFIED;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].illegalPokemon ||
         _CB.entryFlags[_CB.mEntry.entryNo][slot].invalidPokemon) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelInvalidPokemon;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgInvalidPokemonData;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_INVALID_POKEMON;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_ILLEGAL_POKEMON;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].heldItemForbidden) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelHeldItemNotAllowed;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgHeldItemNotAllowed;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_HELD_ITEM_NOT_ALLOWED;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_HELD_ITEMS;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].heldItemRestricted) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelProhibitedHeldItem;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgProhibitedHeldItem;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_PROHIBITED_HELD_ITEM;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_PROHIBITED_ITEM;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].duplicateHeldItem) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelDuplicateHeldItem;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgDuplicateHeldItem;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_DUPLICATE_HELD_ITEM;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_DUPLICATE_ITEMS;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].invalidHeldItem) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelIllegalHeldItem;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgIllegalHeldItem;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_ILLEGAL_HELD_ITEM;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_NO_ILLEGAL_ITEMS;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].partyLevelSumExceeded) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelLevelSumTooHigh;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgCombinedLevelTooHigh;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_LEVEL_SUM_TOO_HIGH;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_OVER_TOTAL_LEVEL_LIMIT;
         _CB.mEntry.error01LastItem++;
     }
     if (_CB.entryFlags[_CB.mEntry.entryNo][slot].insufficientPokemon) {
-        err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryLabelIncorrectEntryCount;
-        err_msgID2[_CB.mEntry.error01LastItem] = menuCBMsgIncorrectEntryCount;
+        err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_PARTY_CHECK_INCORRECT_ENTRY_COUNT;
+        err_msgID2[_CB.mEntry.error01LastItem] = MSG_CB_ENTRY_INCORRECT_PARTY_COUNT;
         _CB.mEntry.error01LastItem++;
     }
 
-    err_msgID[_CB.mEntry.error01LastItem] = menuCBMsgEntryErrorListExit;
+    err_msgID[_CB.mEntry.error01LastItem] = MSG_CB_CANCEL;
     err_msgID2[_CB.mEntry.error01LastItem] = 0;
 
     switch (column) {
@@ -3295,7 +3296,7 @@ u8 menuCBPokemonGetDataId(s32 port, s32 slot)
     return 0;
 }
 
-u8 menuCBPokemonGetItemDataId(s32 port, s32 slot)
+bool menuCBPokemonGetItemDataId(s32 port, s32 slot)
 {
     Pokemon *pokemon = toolentryTaisenGetPokemonPtr(port, slot);
 

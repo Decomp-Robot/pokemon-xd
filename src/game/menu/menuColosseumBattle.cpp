@@ -120,14 +120,6 @@ enum CbFloorId {
     CB_FLOOR_VS_STAGE = 919
 };
 
-/* Window messages the session opens. */
-enum CbMessageId {
-    CB_MSG_RULE_STANDARD_CONFIRM = 17425,
-    CB_MSG_RULE_SAVED_CONFIRM = 17426,
-    CB_MSG_ENTRY_CONFIRM = 17433,
-    CB_MSG_CONNECT_CONTROLLER_1 = 17462
-};
-
 /* One row of the one-player/two-player selection dialogue. */
 struct MenuCBTunaideSelect {
     /* 0x00 */ s32 battleMode;
@@ -262,7 +254,7 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
     menuOpen(CB_MENU_RULE_PANEL_5, 0);
     do {
         if (_CB.mMenuResult.standardRuleRequest == 0) {
-            winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_RULE_STANDARD_CONFIRM, 1, 1);
+            winMsgOpen(WINMSG_WINDOW_MENU, MSG_CB_RULE_STANDARD_CONFIRM, 1, 1);
             if (_menuCBYesNoJob(0) == 0) {
                 menuCBRule_CopyRuleData(_CB.mEntryRule,
                                         &_menuCB_Temp->mConstantRule);
@@ -277,7 +269,7 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
             _CB.mVersus.standardRuleButton = 1;
         }
         if (_CB.mMenuResult.savedRuleRequest == 0) {
-            winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_RULE_SAVED_CONFIRM, 1, 1);
+            winMsgOpen(WINMSG_WINDOW_MENU, MSG_CB_RULE_SAVED_CONFIRM, 1, 1);
             if (_menuCBYesNoJob(0) == 0) {
                 menuCBRule_CopyRuleData(_CB.mEntryRule,
                                         &_menuCB_Temp->mWorkRule);
@@ -561,10 +553,10 @@ void _imasuguBattleMenuMain(void)
         _CB.mVsHeroNameIndex = -1;
         menuOpenCustom(CB_MENU_VS_RANK, windowGetActiveID(), &_CB.mVersus.mVsRank, 0, 1, 0);
 
-        if (_CB.mVersus.mVsRank == 4 || _CB.mMenuResult.mVsSelectCancel == 1) {
+        if (_CB.mVersus.mVsRank == VS_RANK_CANCEL || _CB.mMenuResult.mVsSelectCancel == 1) {
             menuCloseCustom(CB_MENU_VS_RANK, 0, 1);
             _CB.mMenuResult.mVsSelectCancel = 0;
-            _CB.mVersus.mVsRank = 0;
+            _CB.mVersus.mVsRank = VS_RANK_ULTIMATE;
             _CB.mEntry.mVsSelectMenuReopen = 0;
             continue;
         }
@@ -575,10 +567,10 @@ void _imasuguBattleMenuMain(void)
         _CB.mVsStage = (u16)HSD_Rand() % 3;
 
         switch (_CB.mVersus.mVsBattleKind) {
-        case 0:
+        case VS_BATTLE_CPU:
             _CB.mStartMenuType = 3;
             break;
-        case 1:
+        case VS_BATTLE_TWO_PLAYER:
             _CB.mStartMenuType = 4;
             break;
         }
@@ -843,10 +835,10 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
     menuCB2DPokemonALLClear();
     cursorBiosInit();
 
-    _CB.mEntry.mRuleSelect = 0;
-    _CB.mMenuResult.mEntryDecision = 0;
-    _CB.mVersus.mEntryCursor = 0;
-    _CB.mEntry.mEntryCursorPrev = -1;
+    _CB.mEntry.mRuleSelect = TUNAIDE_RULE_SELECT_ADOPT;
+    _CB.mMenuResult.mEntryDecision = TUNAIDE_ENTRY_PENDING;
+    _CB.mVersus.mEntryCursor = TUNAIDE01_OPPONENTS_PAGE;
+    _CB.mEntry.mEntryCursorPrev = TUNAIDE01_NO_PAGE;
     menuGBACSetRomVer(GBA_ROM_VERSION_UNKNOWN, GBA_ROM_ENTRY_ALL);
     menuCB_SE_Play(CB_SOUND_MENU_TRANSITION);
     menuOpen(CB_MENU_ROOT, 0);
@@ -858,7 +850,7 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
     menuOpen(CB_MENU_DUEL_PANEL, 0);
 
     while (true) {
-        if (_CB.mEntry.mRuleSelect == 2) {
+        if (_CB.mEntry.mRuleSelect == TUNAIDE_RULE_SELECT_CONFIRMED) {
             _CB.mVersus.selectResult = 0;
             while (true) {
                 if (_CB.mVersus.selectResult >= 16) {
@@ -909,34 +901,34 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
             }
         }
 
-        if (_CB.mMenuResult.mEntryDecision == 2) {
+        if (_CB.mMenuResult.mEntryDecision == TUNAIDE_ENTRY_CANCELLED) {
             result = -1;
             menuGBACSetRomVer(GBA_ROM_VERSION_UNKNOWN, GBA_ROM_ENTRY_ALL);
             _CB.ruleId = 0;
             heroMoveClearPoolCounter();
             break;
         }
-        if (_CB.mMenuResult.mEntryDecision == 1) {
+        if (_CB.mMenuResult.mEntryDecision == TUNAIDE_ENTRY_CONFIRMED) {
             if (_CB.mVersus.mTunaideOpponents == TUNAIDE_OPPONENTS_GCN_VS_GBA ||
                 _CB.mVersus.mTunaideOpponents == TUNAIDE_OPPONENTS_GCN_GBA_VS_GBA_GBA) {
                 if (!memcardIsMemCardValid()) {
                     winMsgOpen(WINMSG_WINDOW_MENU, MSG_MEMCARD_NO_STORY_DATA_LOADED, 1, 0);
                     winMsgClose(1);
-                    _CB.mMenuResult.mEntryDecision = 0;
+                    _CB.mMenuResult.mEntryDecision = TUNAIDE_ENTRY_PENDING;
                     continue;
                 }
                 if (gamedatasaveGetStatus(NULL, GAMEDATASAVE_FIELD_SAVE_COUNT) == 0) {
                     winMsgOpen(WINMSG_WINDOW_MENU, MSG_MEMCARD_SLOT_A_NO_STORY_SAVE, 1, 0);
                     winMsgClose(1);
-                    _CB.mMenuResult.mEntryDecision = 0;
+                    _CB.mMenuResult.mEntryDecision = TUNAIDE_ENTRY_PENDING;
                     continue;
                 }
             }
 
-            winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_ENTRY_CONFIRM, 1, 1);
+            winMsgOpen(WINMSG_WINDOW_MENU, MSG_CB_ENTRY_CONFIRM, 1, 1);
             if (_menuCBYesNoJob(0) != 0) {
                 winMsgClose(0);
-                _CB.mMenuResult.mEntryDecision = 0;
+                _CB.mMenuResult.mEntryDecision = TUNAIDE_ENTRY_PENDING;
                 continue;
             }
             winMsgClose(0);
@@ -978,7 +970,7 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
     menuCloseCustom(CB_MENU_DUEL_HELP, 0, 0);
     menuCloseCustom(CB_MENU_DUEL_AUX_3, 0, 0);
     menuCloseCustom(CB_MENU_ROOT, 0, 1);
-    if (_CB.mMenuResult.mEntryDecision == 2) {
+    if (_CB.mMenuResult.mEntryDecision == TUNAIDE_ENTRY_CANCELLED) {
         CAnt::systemFree();
     }
     _CB.ruleId = _CB.mVersus.mRuleNo;
@@ -1027,7 +1019,7 @@ extern "C" void menuColosseumBattleMain(void)
             }
 
             if (!GSinputIsConnected(1) && !gbaCommandIsConnected(1)) {
-                winMsgOpen(WINMSG_WINDOW_MENU, CB_MSG_CONNECT_CONTROLLER_1, 0, 0);
+                winMsgOpen(WINMSG_WINDOW_MENU, MSG_CB_CONNECT_CONTROLLER_1, 0, 0);
                 GSthreadSwitch();
                 do {
                     GSthreadSwitch();

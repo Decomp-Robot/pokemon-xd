@@ -55,6 +55,7 @@ extern "C" {
 
 s32 menuCB_PokemonEntry(struct _MENUCBWORK *work);
 u8 menuCBPokemonEntryDispPokemonFace(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 player, s32 slot);
+bool menuCBPokemonGetItemDataId(s32 port, s32 slot);
 void menuCBPokemonEntryButtonTask_20041006(void);
 u16 menuCBPokemonEntryPokemonNumMin(long port);
 void menuCBPokemonEntryPokemonFaceFree(void);

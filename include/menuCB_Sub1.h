@@ -6,36 +6,6 @@
 #include <winSprite.h>
 #include <window.h>
 
-enum MenuCBEntryErrorMessage {
-    menuCBMsgDuplicateSpecies = 17314,
-    menuCBMsgShadowPokemonNotAllowed = 17317,
-    menuCBMsgEggNotAllowed = 17318,
-    menuCBMsgUnknownMove = 17319,
-    menuCBMsgInvalidPokemonData = 17320,
-    menuCBMsgHeldItemNotAllowed = 17321,
-    menuCBMsgProhibitedHeldItem = 17322,
-    menuCBMsgDuplicateHeldItem = 17323,
-    menuCBMsgIllegalHeldItem = 17324,
-    menuCBMsgCombinedLevelTooHigh = 17325,
-    menuCBMsgIncorrectEntryCount = 17326,
-    menuCBMsgProhibitedSpecies = 17327,
-    menuCBMsgLevelOutsideAllowedRange = 17328,
-    menuCBMsgEntryErrorListExit = 17246,
-    menuCBMsgEntryLabelProhibitedSpecies = 17405,
-    menuCBMsgEntryLabelDuplicateSpecies,
-    menuCBMsgEntryLabelLevelOutOfRange,
-    menuCBMsgEntryLabelShadowPokemon,
-    menuCBMsgEntryLabelEgg,
-    menuCBMsgEntryLabelUnknownMove,
-    menuCBMsgEntryLabelInvalidPokemon,
-    menuCBMsgEntryLabelHeldItemNotAllowed,
-    menuCBMsgEntryLabelProhibitedHeldItem,
-    menuCBMsgEntryLabelDuplicateHeldItem,
-    menuCBMsgEntryLabelIllegalHeldItem,
-    menuCBMsgEntryLabelLevelSumTooHigh,
-    menuCBMsgEntryLabelIncorrectEntryCount,
-};
-
 enum {
     MENU_CB_HELD_ITEMS_FORBIDDEN = 1,
 };

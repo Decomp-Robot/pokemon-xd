@@ -158,7 +158,8 @@ s32 menuCB_InitBattle(_MENUCBWORK *work)
         rankRange = VS_TRAINER_RANK_SELECT[work->mVersus.mVsRank][work->mVersus.mVsBattleKind][VS_RANK_RANGE];
         playerRankBase = VS_TRAINER_RANK_SELECT[work->mVersus.mVsRank][work->mVersus.mVsBattleKind][VS_PLAYER_RANK_BASE];
         opponentRankBase = VS_TRAINER_RANK_SELECT[work->mVersus.mVsRank][work->mVersus.mVsBattleKind][VS_OPPONENT_RANK_BASE];
-        if (work->mVersus.mVsBattleKind == 0) {
+        const VsBattleKind battleKind = work->mVersus.mVsBattleKind;
+        if (battleKind == VS_BATTLE_CPU) {
             work->mTrainer[0].mVsTrainerIndex = playerRankBase + (u16)HSD_Rand() % rankRange;
             work->mTrainer[1].mVsTrainerIndex = opponentRankBase + (u16)HSD_Rand() % rankRange;
         } else {
@@ -195,7 +196,7 @@ s32 menuCB_InitBattle(_MENUCBWORK *work)
     if (_CB.connectMode == VS_BATTLE) {
         work->mVsBgmIndex %= 3;
         bgmSndId = VS_TRAINER_BGM[work->mVsBgmIndex];
-        if (work->mVersus.mVsRank == 0) {
+        if (work->mVersus.mVsRank == VS_RANK_ULTIMATE) {
             bgmSndId = VS_FIRST_RANK_BGM;
         }
     } else {
@@ -214,7 +215,7 @@ s32 menuCB_InitBattle(_MENUCBWORK *work)
         break;
     case VS_BATTLE:
     default:
-        if (work->mVersus.mVsBattleKind == 0) {
+        if (work->mVersus.mVsBattleKind == VS_BATTLE_CPU) {
             fightEncountDataBiosSetFightKind(encountData, VS_FIGHT_KIND);
         } else {
             fightEncountDataBiosSetFightKind(encountData, VS_DISTINCT_TRAINERS_FIGHT_KIND);
@@ -269,14 +270,14 @@ s32 menuCB_InitBattle(_MENUCBWORK *work)
         }
         fightTrainerCreateFightTrainerDataIdToHero(playerTrainerDataId,
             menuCBBios_PortIDtoControlerID(0), &hero, encountId);
-        if (_CB.mEntry.nameEntryMode == 0) {
+        if (_CB.mEntry.nameEntryMode == CB_NAME_ENTRY_CPU) {
             heroBiosSetNamePtr(&hero, _CB.mVsHeroName);
         }
         _menuCBBattle_DeleteAllItem(&hero);
         trainerIndex = work->mTrainer[0].mVsTrainerIndex;
         menuCBBios_InitTrainerFromHero(&work->mTrainer[0], &hero, VS_PLAYER_TRAINER_DATA_ID);
         work->mTrainer[0].mVsTrainerIndex = trainerIndex;
-        if (_CB.mEntry.nameEntryMode != 0) {
+        if (_CB.mEntry.nameEntryMode != CB_NAME_ENTRY_CPU) {
             work->mTrainer[0].mDataId = playerTrainerDataId;
         }
         menuCBTrainerBios_SetControlerID(&work->mTrainer[0],

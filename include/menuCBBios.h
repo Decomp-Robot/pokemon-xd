@@ -59,14 +59,74 @@ enum TunaideOpponents {
     TUNAIDE_OPPONENTS_GCN_VS_GBA,
     TUNAIDE_OPPONENTS_GBA_VS_GBA,
     TUNAIDE_OPPONENTS_GCN_GBA_VS_GBA_GBA,
-    TUNAIDE_OPPONENTS_GBA_GBA_VS_GBA_GBA
+    TUNAIDE_OPPONENTS_GBA_GBA_VS_GBA_GBA,
+    TUNAIDE_OPPONENTS_COUNT
 };
 
 enum Tunaide01Page {
+    TUNAIDE01_NO_PAGE = -1,
     TUNAIDE01_OPPONENTS_PAGE,
     TUNAIDE01_BATTLE_STYLE_PAGE,
     TUNAIDE01_FIELD_PAGE,
-    TUNAIDE01_RULE_PAGE
+    TUNAIDE01_RULE_PAGE,
+    TUNAIDE01_BACK_PAGE,
+    TUNAIDE01_ENTER_PAGE,
+    TUNAIDE01_PAGE_COUNT
+};
+
+enum TunaideArena {
+    TUNAIDE_ARENA_PYRITE,
+    TUNAIDE_ARENA_REALGAM,
+    TUNAIDE_ARENA_MT_BATTLE,
+    TUNAIDE_ARENA_ROCK,
+    TUNAIDE_ARENA_OASIS,
+    TUNAIDE_ARENA_CAVE,
+    TUNAIDE_ARENA_RANDOM,
+    TUNAIDE_ARENA_COUNT
+};
+
+enum TunaideRule {
+    TUNAIDE_RULE_ANYTHING_GOES,
+    TUNAIDE_RULE_LEVEL_50,
+    TUNAIDE_RULE_LEVEL_100,
+    TUNAIDE_RULE_EDIT_1,
+    TUNAIDE_RULE_EDIT_2,
+    TUNAIDE_RULE_EDIT_3,
+    TUNAIDE_RULE_COUNT
+};
+
+enum TunaideRuleSelection {
+    TUNAIDE_RULE_SELECT_ADOPT,
+    TUNAIDE_RULE_SELECT_EDITING,
+    TUNAIDE_RULE_SELECT_CONFIRMED
+};
+
+enum TunaideEntryDecision {
+    TUNAIDE_ENTRY_PENDING,
+    TUNAIDE_ENTRY_CONFIRMED,
+    TUNAIDE_ENTRY_CANCELLED
+};
+
+enum VsBattleKind {
+    VS_BATTLE_CPU,
+    VS_BATTLE_TWO_PLAYER,
+    VS_BATTLE_BACK,
+    VS_BATTLE_KIND_COUNT
+};
+
+enum VsRank {
+    VS_RANK_ULTIMATE,
+    VS_RANK_HARD,
+    VS_RANK_NORMAL,
+    VS_RANK_EASY,
+    VS_RANK_CANCEL,
+    VS_RANK_COUNT
+};
+
+enum CBNameEntryMode {
+    CB_NAME_ENTRY_CPU,
+    CB_NAME_ENTRY_SHARED_CONTROLLER,
+    CB_NAME_ENTRY_SECOND_CONTROLLER
 };
 
 // Trainer records entered through the link-battle menus.
@@ -133,22 +193,22 @@ typedef union MenuCBEntrySlotFlags {
 #pragma pop
 
 struct _MENUCBVersusState {
-    /* 0xAFD4 */ s32 mVsBattleKind;
-    /* 0xAFD8 */ s32 mVsRank;
+    VsBattleKind mVsBattleKind;
+    VsRank mVsRank;
     /* 0xAFDC */ s32 mBattleStartResult;
     /* 0xAFE0 */ s32 selectResult; // result of the battle-result selection dialogue.
-    /* 0xAFE4 */ s32 mEntryCursor; // entry row the entry screens' cursor is on.
+    /* 0xAFE4 */ Tunaide01Page mEntryCursor;
     s32 mReserved0[1];
     /* 0xAFEC */ s32 mTeamSelect;
     /* 0xAFF0 */ s32 mSubmenuConfirm; // set while the entry submenu asks a yes/no question.
     /* 0xAFF4 */ TunaideOpponents mTunaideOpponents;
     /* 0xAFF8 */ TunaideBattleStyle mTunaideBattleStyle;
     union {
-        /* 0xAFFC */ s32 battleStageMode;
-        /* 0xAFFC */ s32 tunaideSelect;
+        s32 battleStageMode;
+        TunaideArena tunaideSelect;
     } mStageMode;
-    /* 0xB000 */ s32 tunaideSelectPrev;
-    /* 0xB004 */ s32 mRuleNo; // rule record (mRulesetData) the entry screens work on.
+    TunaideArena tunaideSelectPrev;
+    TunaideRule mRuleNo;
     /* 0xB008 */ s32 error00Cursor;
     /* 0xB00C */ s32 error01SelectedItem;
     /* 0xB010 */ s32 ruleExitRequest; // 1 = back out, 2 = leave from the rule row.
@@ -163,11 +223,15 @@ struct _MENUCBMenuResult {
     /* 0xB058 */ s32 mVsSelectCancel;
     /* 0xB05C */ s32 mBattleStartCancel;
     /* 0xB060 */ s32 confirmationComplete; // confirmation callback has finished.
-    /* 0xB064 */ s32 mEntryDecision;
+    /* 0xB064 */ TunaideEntryDecision mEntryDecision;
     /* 0xB068 */ s32 mTunaide02Cancel;
     /* 0xB06C */ s32 mTeamSelectCancel;
     /* 0xB070 */ s32 mGCEntryCancel;
-    s32 mReserved0[5];
+    TunaideOpponents mSavedTunaideOpponents;
+    TunaideBattleStyle mSavedTunaideBattleStyle;
+    TunaideArena mSavedTunaideArena;
+    s32 mReserved0;
+    TunaideRule mSavedTunaideRule;
     /* 0xB088 */ s32 error00Confirmed;
     /* 0xB08C */ s32 error01Confirmed;
     /* 0xB090 */ s32 ruleResult; // 0 while editing, 1 saved, 2 drop the edits.
@@ -181,7 +245,7 @@ struct _MENUCBEntryState {
     /* 0xB0D4 */ s32 mTunaide02TempBuff;
     /* 0xB0D8 */ s32 entryNo; // entry the entry screens work on.
     /* 0xB0DC */ s32 error00LastCursor;
-    /* 0xB0E0 */ s32 nameEntryMode; // input path the name entry windows pick.
+    /* 0xB0E0 */ CBNameEntryMode nameEntryMode;
     /* 0xB0E4 */ s32 error01LastItem;
     /* 0xB0E8 */ int page2D; // 2D Pokemon page of battle mode 1.
     /* 0xB0EC */ s32 page2DSub; // 2D Pokemon page of battle mode 2.
@@ -192,8 +256,7 @@ struct _MENUCBEntryState {
     /* 0xB100 */ s32 selectCount; // number of flagged entry slots.
     /* 0xB104 */ s32 mAbortRequest; // abort request of the entry screen.
     /* 0xB108 */ s32 mEntryState; // state of the entry screen.
-    /* 0xB10C */ s32 mRuleSelect; // regulation chosen in the rule submenu: 0 for its
-                                  // first item, 1 for its last one.
+    /* 0xB10C */ TunaideRuleSelection mRuleSelect;
     /* 0xB110 */ s32 confirmationInputDelay;
     /* 0xB114 */ s32 tunaideSlide;
     /* 0xB118 */ s32 mRuleCursor; // row the rule and port windows' cursor is on.
@@ -208,8 +271,7 @@ struct _MENUCBEntryState {
     /* 0xB138 */ u32 savedColor; // window colour menuCB_AlphaGet stored.
     /* 0xB13C */ s32 mFlashSpriteFrames;
     /* 0xB140 */ s32 flashStart;
-    /* 0xB144 */ s32 mEntryCursorPrev; // entry row that cursor just left; -1 while no
-                                  // row transition is pending.
+    /* 0xB144 */ Tunaide01Page mEntryCursorPrev;
     /* 0xB148 */ u32 mEntryCursorPrevColor; // colour that row is drawn in.
     /* 0xB14C */ u32 mEntryCursorColor; // colour the cursor row is drawn in.
     /* 0xB150 */ s32 pageScrollVelocity; // pixels per update; zero when not scrolling.
