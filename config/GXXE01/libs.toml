@@ -5491,7 +5491,7 @@ name = "ribbon"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/ribbon/ribbon.cpp"
@@ -5500,7 +5500,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/exribbon/exribbon.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
