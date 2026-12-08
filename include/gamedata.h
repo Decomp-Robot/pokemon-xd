@@ -120,7 +120,6 @@ void gamedatasaveBiosSetPtr(GamedataSave *save, GamedataSaveMetadata *metadata);
 GamedataSaveMetadata *gamedatasaveBiosGetPtr(GamedataSave *save);
 void gamedatasaveInit(GamedataSave *save);
 u16 gamedataBiosGetFlag(GamedataSave *save, u16 field, u16 index);
-void gamedataBiosSetFlag(GamedataSave *save, u16 field, u16 index, u8 value);
 void gamedataCreate(GamedataSave *gamedata, u8 versionId, u8 generationId, u8 areaId, u8 langareaId);
 void gamedataInit(GamedataSave *gamedata);
 void gamedataAttestInit(GamedataAttest *attest);

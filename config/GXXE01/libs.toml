@@ -4181,7 +4181,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/gamedata/gamedata.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
