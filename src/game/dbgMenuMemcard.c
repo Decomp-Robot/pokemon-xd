@@ -41,9 +41,6 @@ enum {
 #define ASSERTMSGLINE(line, cond, msg) \
     ((cond) || (__assert(__FILE__, line, #cond " &&\"" msg "\""), 0))
 
-/* Not called directly by other code; marked so the linker keeps them. */
-
-
 u8 _memcard_debug_type_check(s32 type) {
 	switch (type) {
 	case 0:
