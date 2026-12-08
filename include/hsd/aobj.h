@@ -51,6 +51,11 @@ enum _HSD_TypeMask {
 };
 typedef int HSD_TypeMask;
 
+enum HSD_AnimFlags {
+    HSD_MOBJ_ANIM = 1 << 2,
+    HSD_TOBJ_ANIM = 1 << 4
+};
+
 typedef enum _AObjArgType {
     AOBJ_ARG_A,
     AOBJ_ARG_AF,

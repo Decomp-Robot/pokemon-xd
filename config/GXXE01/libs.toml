@@ -5267,6 +5267,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/baselib/mobj.c"
+completed = true
+
+
+[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/initialize.c"
 completed = true
 extra_cflags = ["-lang=c"]

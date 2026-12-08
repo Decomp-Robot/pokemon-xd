@@ -29,7 +29,7 @@ _HSD_ClassInfo *hsdSearchClassInfo(const char *class_name)
     return info_hash ? HSD_HashSearch(info_hash, class_name, NULL) : NULL;
 }
 
-int hsdIsDescendantOf(_HSD_ClassInfo *class_info, _HSD_ClassInfo *parent_info)
+int hsdIsDescendantOf(void *class_info, void *parent_info)
 {
     _HSD_ClassInfo *ancestor;
 

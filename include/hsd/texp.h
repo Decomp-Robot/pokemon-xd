@@ -49,10 +49,16 @@ struct _HSD_TExp {
     _HSD_TExp *mNext;
 };
 
+typedef struct _HSD_TExpTevDesc _HSD_TExpTevDesc;
+
+#define HSD_TEXP_TEX ((_HSD_TExp *)-1)
+#define HSD_TEXP_RAS ((_HSD_TExp *)-2)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 HSD_TExpType HSD_TExpGetType(_HSD_TExp *texp);
+void HSD_TExpOrder(_HSD_TExp *texp, _HSD_TObj *tobj, GXChannelID channel);
 void HSD_TExpColorSwap(_HSD_TExp *texp, GXTevColorChan red,
                        GXTevColorChan green, GXTevColorChan blue,
                        GXTevColorChan alpha);
@@ -71,6 +77,10 @@ void HSD_TExpAlphaIn(_HSD_TExp *texp, HSD_TEInput selA, _HSD_TExp *expA,
                      HSD_TEInput selB, _HSD_TExp *expB,
                      HSD_TEInput selC, _HSD_TExp *expC,
                      HSD_TEInput selD, _HSD_TExp *expD);
+_HSD_TExp *HSD_TExpFreeList(_HSD_TExp *list, HSD_TExpType type, s32 all);
+void HSD_TExpFreeTevDesc(_HSD_TExpTevDesc *tevdesc);
+int HSD_TExpCompile(_HSD_TExp *texp, _HSD_TExpTevDesc **tevdesc, _HSD_TExp **list);
+void HSD_TExpSetupTev(_HSD_TExpTevDesc *tevdesc, _HSD_TExp *texp);
 #ifdef __cplusplus
 }
 #endif
