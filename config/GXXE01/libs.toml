@@ -4665,11 +4665,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/app/wazaSequence/nullSequence.cpp"
-completed = false
-
-
-[[lib.object]]
 name = "game/app/wazaSequence/wazaSequenceEntry.cpp"
 completed = true
 
@@ -4701,6 +4696,18 @@ completed = true
 
 [[lib.object]]
 name = "game/app/wazaSequence/boneFill.cpp"
+completed = true
+
+
+[[lib]]
+name = "wazaSequenceNullSequence"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline auto", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/app/wazaSequence/nullSequence.cpp"
 completed = true
 
 
