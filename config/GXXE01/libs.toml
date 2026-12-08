@@ -3884,9 +3884,16 @@ name = "game/app/floor/floorDataBios.cpp"
 completed = false
 
 
+[[lib]]
+name = "floor_camera_editor"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole,nodeadstore", "-inline off", "-str reuse,readonly"]
+
 [[lib.object]]
 name = "game/app/floor/floorFieldCameraEditor.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

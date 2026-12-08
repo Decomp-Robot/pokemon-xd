@@ -242,6 +242,5 @@ void GSgfxLayer::primitiveType(GSgfxPrimType type)
 
 void GXParam1u8(u8 value)
 {
-    u8 *const fifo = (u8 *)GSGFX_FIFO_ADDRESS;
-    *fifo = value;
+    *(u8 *)GSGFX_FIFO_ADDRESS = value;
 }
