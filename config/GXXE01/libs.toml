@@ -4623,16 +4623,16 @@ name = "recovery"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-inline noauto", "-str reuse,readonly"]
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/recovery/recovery.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
 name = "game/app/recovery/recoveryEvent.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

@@ -16,13 +16,12 @@
 #include <people.h>
 #include <Pokemon.h>
 #include <pokemonBios.h>
+#include <recovery.h>
 #include <savedata.h>
 #include <script.h>
 #include <scriptModel.h>
 
-extern "C" void recoveryPokemon(void);
 extern "C" u8 revoceryCatchPokemonBall(u16 slot);
-extern "C" u8 peopleMoveCheck(unsigned long group, unsigned long id, u8 wait);
 
 s32 _recoveryPauseBGM(unsigned long time);
 void _recoveryEventSetME(unsigned long soundID, unsigned long time, unsigned char volume);
@@ -34,20 +33,14 @@ unsigned long _recoveryTestBallTable[] = {
     0x02E90400, 0
 };
 
-enum {
-    RECOVERY_MUSIC = 968,
-    RECOVERY_BALL_SE = 25,
-    RECOVERY_FINISH_MOTION = 6,
-    RECOVERY_PERSON_HERO = 100,
-    RECOVERY_PARTY_SIZE = 6
-};
+static const long RECOVERY_FINISH_MOTION = 6;
 
 extern "C" void recoveryEventCommon(long steps)
 {
     recoveryPokemon();
     fadeSet(FADE_OUT_BLACK, 1.0f);
     fadeCheck(1);
-    soundOpenPlayME(RECOVERY_MUSIC, 0, 127);
+    soundOpenPlayME(SOUND_ME_RECOVERY, 0, GSSND_MAX_VOLUME);
     fadeSet(FADE_IN_BLACK, 1.0f);
     fadeCheck(1);
     heroMovePoolCounter(FOOT_STEP_COUNTER_RECOVERY, steps);
@@ -58,7 +51,7 @@ extern "C" void recoveryEventPC(unsigned long personGroup, unsigned long personI
 {
     GSvec ballPosition(0.0f, 10.0f, 0.0f);
     GSvec personRotation;
-    _GSmodel *balls[RECOVERY_PARTY_SIZE];
+    _GSmodel *balls[HERO_PARTY_POKEMON_COUNT];
     GSpart *ballPart;
     s32 bgmID;
     _GSmodel *machine;
@@ -96,13 +89,13 @@ extern "C" void recoveryEventPC(unsigned long personGroup, unsigned long personI
         GSpartFree(ballPart);
         GSmodelSetPosition(balls[slot], &ballPosition);
         GSmodelSetVisibility(balls[slot], true);
-        _recoveryEventSetSE(RECOVERY_BALL_SE);
+        _recoveryEventSetSE(SOUND_SE_PARTY_BALL_SET);
         scriptWaitTime(0.5f);
     }
     for (slot = 0; slot < partyCount; slot++) {
         scriptModelSetMotion(machineID, motions[slot], 0, 0);
     }
-    _recoveryEventSetME(RECOVERY_MUSIC, 0, 255);
+    _recoveryEventSetME(SOUND_ME_RECOVERY, 0, SOUND_VOLUME_MAX);
     while (GSmodelIsAnimating(machine)) {
         GSthreadSwitch();
     }
@@ -115,26 +108,22 @@ extern "C" void recoveryEventPC(unsigned long personGroup, unsigned long personI
     }
     scriptWaitTime(0.7f);
     soundContinueBGMEX(bgmID, 1000, 0);
-    if (turnPerson && personGroup != 0 && personID != RECOVERY_PERSON_HERO) {
+    if (turnPerson && personGroup != PEOPLE_GROUP_GLOBAL && personID != HERO_RESOURCE_HERO) {
         peopleRotateToAngle(personGroup, personID, personRotation.y, 1.0f);
         peopleMoveCheck(personGroup, personID, 1);
     }
 }
 
-// Pauses the BGM the recovery event interrupts and returns the BGM id that
-// recoveryEventPC resumes when the event is over.
 s32 _recoveryPauseBGM(unsigned long time)
 {
     return soundPauseBGMEX((s32)time, 0);
 }
 
-// Plays the sound effect of the recovery event.
 void _recoveryEventSetSE(unsigned long soundID)
 {
     GSsndPlay((long)soundID, 0, 0);
 }
 
-// Opens the music stream the recovery event plays in its scene.
 void _recoveryEventSetME(unsigned long soundID, unsigned long time, unsigned char volume)
 {
     soundOpenPlayME((s32)soundID, (s32)time, volume);

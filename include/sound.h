@@ -4,11 +4,7 @@
 #include <types.h>
 
 #include <GSsnd.h>
-
-/* Silent BGM, played in place of a BGM that has to be silenced. */
-enum {
-    SOUND_SILENT_BGM = 8
-};
+#include <soundIds.h>
 
 enum {
     SOUND_VOLUME_MAX = 255
