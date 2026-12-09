@@ -37,6 +37,16 @@ float fabsf(float x);
 }
 
 namespace std {
+inline float fabsf(float x)
+{
+    return (float)::fabs(x);
+}
+
+inline float fmodf(float x, float y)
+{
+    return (float)::fmod(x, y);
+}
+
 float sinf(float angle);
 float cosf(float angle);
 float powf(float base, float exponent);

@@ -32,7 +32,6 @@ struct PeopleBiosSavedWork {
 
 extern "C" {
 void peopleOpenSub(tagPeopleWork* people, unsigned long group, unsigned long id, unsigned long resourceId);
-void peopleSetMotionType(tagPeopleWork* people, unsigned long motionType);
 void peopleDoAttach(_GSmodel* model, unsigned long group, unsigned long id, s32 partIndex, bool reset);
 void _peopleDoNeckUpdate(tagPeopleWork* people);
 void _peopleRegisterAnimMix(tagPeopleWork* people);

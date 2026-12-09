@@ -14,7 +14,7 @@ enum {
 struct PeopleSaveFlags {
     u8 moveScriptEnabled : 1;
     u8 visible : 1;
-    u8 moveScriptBlocked : 1;
+    u8 rotateToAngleActive : 1;
     u8 walkRunMotion : 1;
     u8 collisionEnabled : 1;
     u8 rotating : 1;
@@ -102,7 +102,7 @@ void _peopleRestoreAnywaySaveData(GSBinReadStream* stream) {
         _GSmodel* model = bios->model;
         work->moveScriptEnabled = flags.moveScriptEnabled;
         work->visible = flags.visible;
-        work->moveScriptBlocked = flags.moveScriptBlocked;
+        work->rotateToAngleActive = flags.rotateToAngleActive;
         work->walkRunMotion = flags.walkRunMotion;
         work->collisionEnabled = flags.collisionEnabled;
         work->rotating = flags.rotating;
@@ -145,7 +145,7 @@ void _peopleRestoreAnywaySaveData(GSBinReadStream* stream) {
             stream->read(GSmodelGetPositionPtr(model), sizeof(GSvec));
             stream->read(&work->previousPosition, sizeof(GSvec));
             work->yaw = stream->readFloat();
-            work->targetYaw = stream->readFloat();
+            work->rotateSpeed = stream->readFloat();
             GSmodelGetRotationPtr(model)->y = work->yaw;
             GSmodelGetPositionPtr(model);
             GSmodelSetPosition(model, GSmodelGetPositionPtr(model));
@@ -196,7 +196,7 @@ void _makeAnywaySaveData(GSBinWriteStream* stream) {
         PeopleSaveFlags flags;
         flags.moveScriptEnabled = work->moveScriptEnabled;
         flags.visible = work->visible;
-        flags.moveScriptBlocked = work->moveScriptBlocked;
+        flags.rotateToAngleActive = work->rotateToAngleActive;
         flags.walkRunMotion = work->walkRunMotion;
         flags.collisionEnabled = work->collisionEnabled;
         flags.rotating = work->rotating;
@@ -234,7 +234,7 @@ void _makeAnywaySaveData(GSBinWriteStream* stream) {
             stream->write(GSmodelGetPositionPtr(model), sizeof(GSvec));
             stream->write(&work->previousPosition, sizeof(GSvec));
             stream->writeFloat(GSmodelGetRotationPtr(model)->y);
-            stream->writeFloat(work->targetYaw);
+            stream->writeFloat(work->rotateSpeed);
         } else {
             for (int remaining = 20; remaining > 0; remaining--) {
                 stream->writeU8(0);

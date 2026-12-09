@@ -3983,7 +3983,13 @@ game/app/flashmenu/flashsystem.cpp:
 	.bss        start:0x804DFC28 end:0x804DFC78
 
 game/app/gimmick/gimmickBox.cpp:
-	.text       start:0x80277BB4 end:0x80277C44
+	.text       start:0x80277BB4 end:0x8027C208
+	.ctors      start:0x802E9FEC end:0x802E9FF0
+	.data       start:0x8041A248 end:0x8041A278
+	.bss        start:0x804DFC78 end:0x804DFDD8
+	.sdata      start:0x804E8650 end:0x804E8660
+	.sbss       start:0x804EBB28 end:0x804EBB40
+	.sdata2     start:0x804EF448 end:0x804EF520
 
 game/GSAPI/GSprim/GSprim.cpp:
 	.text       start:0x8027C208 end:0x8027C920

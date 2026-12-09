@@ -12,7 +12,6 @@ extern "C" {
 #include <gimmickBox.h>
 
 extern "C" {
-bool gimmickBoxFixDistanceForPushBox(f32* reach, void* work, f32 dx, f32 dz);
 GSvec* peopleBiosGetPosPtr(tagPeopleWork* work);
 }
 
@@ -144,7 +143,7 @@ bool checkCollisionHeadToHead(GSCOLSYS2_HUMAN* a, GSCOLSYS2_HUMAN* b,
     dz = outA->z - positionA->z;
     distance = sqrtf(dx * dx + dz * dz);
     combinedRadius = a->mRadius + b->mRadius;
-    pushBoxDistanceFixed = !gimmickBoxFixDistanceForPushBox(&combinedRadius, characterA, dx, dz);
+    pushBoxDistanceFixed = !gimmickBoxFixDistanceForPushBox(dx, dz, &combinedRadius, characterA);
     isPushBoxA = gimmickBoxIsBox(characterA);
     if (isPushBoxA) {
         GSvec step;

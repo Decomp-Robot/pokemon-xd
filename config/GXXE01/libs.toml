@@ -5410,11 +5410,11 @@ name = "gimmickD"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-str reuse,readonly"]
+cflags_extra = ["-O0,p", "-inline off", "-fp_contract off", "-opt nopeephole", "-use_lmw_stmw off"]
 
 [[lib.object]]
 name = "game/app/gimmick/gimmickBox.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

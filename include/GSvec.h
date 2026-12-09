@@ -4,10 +4,15 @@
 #include <types.h>
 #include <GSmtx.h>
 
+#ifndef GSVEC_IVEC2_DEFINED
+#define GSVEC_IVEC2_DEFINED
+
 struct GSivec2 {
     s16 x;
     s16 y;
 };
+
+#endif
 
 #ifdef __cplusplus
 struct GSvec;
@@ -15,7 +20,8 @@ struct GSvec;
 typedef struct GSvec GSvec;
 #endif
 
-/* A three-component position or direction. */
+#ifndef GSVEC_STRUCT_DEFINED
+#define GSVEC_STRUCT_DEFINED
 struct GSvec {
     f32 x;
     f32 y;
@@ -41,6 +47,7 @@ struct GSvec {
 #endif
 
 };
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,9 +55,7 @@ extern "C" {
 
 void GSvecCopy(GSvec *out, const GSvec *value);
 
-/* Euler angles of a rotation quaternion (x, y, z, w), in radians. */
 void GSvecMakeFromQuat(GSvec *euler, const f32 *quat);
-/* Rotate `value` by the quaternion (x, y, z, w). */
 void GSvecTransformQuat(GSvec *out, const f32 *quat, const GSvec *value);
 
 #ifdef __cplusplus

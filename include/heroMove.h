@@ -101,6 +101,8 @@ void heroMovePoolCounter(FootStepCounter counter, long amount);
 void heroMoveClearPoolCounter(void);
 void heroMoveGetHeroPos(GSvec *pos);
 void heroMoveGetHeroRot(GSvec *rot);
+unsigned long heroMoveGetKenObjID(void);
+HEROMOVE_MEMBER heroMoveGetLeader(void);
 unsigned long heroGetFollower(void);
 u8 heroMoveIsSmoothFloorLink(void);
 u8 heroMoveDismissMember(s32 member);
