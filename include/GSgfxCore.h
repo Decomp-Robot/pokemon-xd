@@ -325,7 +325,7 @@ enum GSgfxTunitAArg {
 enum GSgfxKColorSelection { GSGFX_KCOLOR_K0 = 12, GSGFX_KCOLOR_K1 = 13, GSGFX_KCOLOR_K2 = 14, GSGFX_KCOLOR_K3 = 15 };
 enum GSgfxKAlphaSelection { GSGFX_KALPHA_K0 = 28, GSGFX_KALPHA_K1 = 29, GSGFX_KALPHA_K2 = 30, GSGFX_KALPHA_K3 = 31 };
 enum GSgfxTunitSentinel { GSGFX_TUNIT_NO_TEXTURE = 255 };
-enum GSgfxTunitChannel { GSGFX_TUNIT_CHANNEL_COLOR1A = 1 };
+enum GSgfxTunitChannel { GSGFX_TUNIT_CHANNEL_COLOR0A, GSGFX_TUNIT_CHANNEL_COLOR1A };
 struct GSgfxTunitColor {
     u32 signedFormat;
     union { GScolor color; GXColorS10 signedColor; } value;
@@ -344,7 +344,12 @@ enum GSgfxACmpFunc { GSGFX_A_COMPARE_ALWAYS = 7 , GS_GFX_A_COMPARE_ALWAYS = 7 };
 enum GSgfxAlphaOp { GSGFX_ALPHA_AND = 0 , GS_GFX_ALPHA_AND = 0 };
 enum GSgfxTunitOp { GSGFX_TUNIT_OP_ADD = 0, GSGFX_TUNIT_OP_SUBTRACT = 1 };
 enum GSgfxTunitBias { GSGFX_TUNIT_BIAS_ZERO = 0 };
-enum GSgfxTunitScale { GSGFX_TUNIT_SCALE_ONE = 0, GSGFX_TUNIT_SCALE_TWO = 1 };
+enum GSgfxTunitScale {
+    GSGFX_TUNIT_SCALE_ONE = 0,
+    GSGFX_TUNIT_SCALE_TWO = 1,
+    GSGFX_TUNIT_SCALE_FOUR = 2,
+    GSGFX_TUNIT_SCALE_DIVIDE_2 = 3
+};
 enum GSgfxTunitReg { GSGFX_TUNIT_REG_PREV, GSGFX_TUNIT_REG0, GSGFX_TUNIT_REG1, GSGFX_TUNIT_REG2 };
 
 
@@ -917,7 +922,7 @@ public:
         mTunitOrder[stage].texCoord = coord;
         mTunitOrder[stage].texMap = map;
         if (channel != GSGFX_TUNIT_NO_TEXTURE)
-            mTunitOrder[stage].channel = channel + 4;
+            mTunitOrder[stage].channel = GX_COLOR0A0 + channel;
         else
             mTunitOrder[stage].channel = GSGFX_TUNIT_NO_TEXTURE;
         mPassState[0].mTunitOrderFlags |= 1 << stage;

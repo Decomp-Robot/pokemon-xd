@@ -285,7 +285,6 @@ block_relocations:
   - source: ".data:0x8032BE98"
   - source: ".data:0x8032BEB4"
   - source: ".data:0x8032BED0"
-  - source: ".text:0x8015A70C"
   - source: ".text:0x80127204"
   - source: ".text:0x80127300"
 add_relocations:
