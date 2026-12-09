@@ -46,7 +46,6 @@
 
 _MENUCBWORK _CB;
 
-/* Scratch records the Colosseum entry screens prepare before a battle. */
 struct _MENUCBTEMPWORK {
     u8 mReserved0[0x1320];
     Hero mHero[4];
@@ -62,7 +61,6 @@ _MENUCBWORK *pGCB;
 void *toolBattleTempSaveData;
 bool menuCBFlashFlag[8] = {true};
 
-/* Stages of the Relive Hall and dancers placed on each stage. */
 static const s32 RELIVE_STAGE_COUNT = 9;
 static const s32 RELIVE_DANCER_COUNT = 4;
 
@@ -72,13 +70,10 @@ enum CbRuleCursorAlpha {
 };
 
 
-/* Music played on the versus menus. */
 enum CbBgm { CB_BGM_VS_MENU = 1384 };
 
-/* Floor fade script the versus-stage transition installs. */
 enum CbFadeScript { CB_FADE_SCRIPT = 0x5960008 };
 
-/* Menu IDs the session opens and closes. */
 enum CbMenuId {
     CB_MENU_VS_MODE = 164,
     CB_MENU_VS_START = 165,
@@ -113,19 +108,17 @@ enum CbMenuId {
     CB_MENU_FLASH_END = 281
 };
 
-/* Floors the session enters and leaves. */
 enum CbFloorId {
     CB_FLOOR_TOP = 900,
     CB_FLOOR_VS_LOBBY = 917,
     CB_FLOOR_VS_STAGE = 919
 };
 
-/* One row of the one-player/two-player selection dialogue. */
 struct MenuCBTunaideSelect {
-    /* 0x00 */ s32 battleMode;
-    /* 0x04 */ s32 battleKind;
-    /* 0x08 */ HeroHomePlace homePlace;
-    /* 0x0C */ s8 controlerId[4];
+    s32 battleMode;
+    s32 battleKind;
+    HeroHomePlace homePlace;
+    s8 controlerId[4];
 };
 
 extern const MenuCBTunaideSelect tunaide_select[4] = {
@@ -1144,7 +1137,6 @@ extern "C" void menuColosseumBattle(s32 connectMode)
 
     menuCBBios_UnlockContext();
     _CB.connectMode = connectMode;
-    /* Reset the transient menu state words before opening the session. */
     for (i = 0; i < CB_MENU_RESULT_WORDS; i++) {
         _CB.mMenuResultWords[i] = 0;
         _CB.mVersusWords[i] = 0;
