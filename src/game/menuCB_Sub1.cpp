@@ -3197,20 +3197,14 @@ void toolbattle_drawHeroID(tagWINDOW_WORK *window, s32 trainer)
 {
     char buffer[128];
     u16 text[128];
-    u16 trainerID = heroBiosGetRnd(&_CB.mTrainerImmediately[trainer].mBattleHero);
+    u32 trainerID = (u16)heroBiosGetRnd(&_CB.mTrainerImmediately[trainer].mBattleHero);
     u8 digits[5];
-    u8 digit;
+    s32 i;
 
-    digit = (u32)trainerID % 10;
-    digits[0] = digit;
-    digit = (u32)trainerID / 10 % 10;
-    digits[1] = digit;
-    digit = (u32)trainerID / 100 % 10;
-    digits[2] = digit;
-    digit = (u32)trainerID / 1000 % 10;
-    digits[3] = digit;
-    digit = (u32)trainerID / 10000 % 10;
-    digits[4] = digit;
+    for (i = 0; i < 5; i++) {
+        digits[i] = trainerID % 10;
+        trainerID /= 10;
+    }
 
     sprintf(buffer, "%1d%1d%1d%1d%1d", digits[4], digits[3], digits[2], digits[1], digits[0]);
     GScharMakeFromSJIS(text, buffer);
@@ -3298,9 +3292,7 @@ u8 menuCBPokemonGetDataId(s32 port, s32 slot)
 
 bool menuCBPokemonGetItemDataId(s32 port, s32 slot)
 {
-    Pokemon *pokemon = toolentryTaisenGetPokemonPtr(port, slot);
-
-    return pokemonGetSoubiItemDataId(pokemon) != 0;
+    return pokemonGetSoubiItemDataId(toolentryTaisenGetPokemonPtr(port, slot)) != 0;
 }
 
 }
