@@ -4566,7 +4566,7 @@ name = "script"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+cflags_extra = ["-O4,s", "-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/script/appScript.cpp"
@@ -4590,7 +4590,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/script/script.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
