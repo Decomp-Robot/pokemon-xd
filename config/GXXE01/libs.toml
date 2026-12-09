@@ -3952,11 +3952,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/GSAPI/GSparticle/peContainer.cpp"
-completed = false
-
-
-[[lib.object]]
 name = "game/GSAPI/GSparticle/peDistortion.cpp"
 completed = true
 
@@ -3974,6 +3969,18 @@ completed = true
 [[lib.object]]
 name = "game/GSAPI/GSparticle/peShape.cpp"
 completed = false
+
+
+[[lib]]
+name = "gsapi_particle_deferred"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-inline auto,deferred"]
+
+[[lib.object]]
+name = "game/GSAPI/GSparticle/peContainer.cpp"
+completed = true
 
 
 [[lib]]
