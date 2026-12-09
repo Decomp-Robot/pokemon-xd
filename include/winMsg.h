@@ -4,13 +4,18 @@ struct tagWINDOW_WORK;
 struct tagSPRITE_WORK;
 #include <types.h>
 
-/* The message windows the message routines address. The field and battle
-   windows also have their own wrappers, winMsgOpenField() and
-   winMsgOpenFight(), which open their window with the matching kind. */
 enum WinMsgWindow {
-    WINMSG_WINDOW_MENU = 2,
-    WINMSG_WINDOW_FIELD = 3,
-    WINMSG_WINDOW_FIGHT = 4
+    WINMSG_WINDOW_NONE = -1,
+    WINMSG_WINDOW_UNK_0,
+    WINMSG_WINDOW_FIELD_MENU,
+    WINMSG_WINDOW_MENU,
+    WINMSG_WINDOW_FIELD,
+    WINMSG_WINDOW_FIGHT,
+    WINMSG_WINDOW_LEVEL_UP_STATUS,
+    WINMSG_WINDOW_ERROR_DIALOG,
+    WINMSG_WINDOW_FIELD_STATUS,
+    WINMSG_WINDOW_UNK_8,
+    WINMSG_WINDOW_LEVEL_UP_FIELD_STATUS
 };
 
 #ifdef __cplusplus

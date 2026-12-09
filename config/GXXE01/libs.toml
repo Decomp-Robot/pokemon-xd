@@ -3742,9 +3742,16 @@ name = "game/app/menu/menuModel.cpp"
 completed = false
 
 
+[[lib]]
+name = "menu_winMsg"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-opt nopeephole", "-inline noauto"]
+
 [[lib.object]]
 name = "game/app/menu/winMsg.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
