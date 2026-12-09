@@ -47,7 +47,7 @@ public:
     u8 getGridGrid(BINGO_DATA_dd_* sheet, u32 index);
     static u32 getPanelHoseiVal(BINGO_DATA_dd_* sheet, u32 index);
     static u32 getPanelHoseiKind(BINGO_DATA_dd_* sheet, u32 index);
-    u32 getPanelWaza(BINGO_DATA_dd_* sheet, u32 index);
+    u16 getPanelWaza(BINGO_DATA_dd_* sheet, u32 index);
     u32 getPanelNo(BINGO_DATA_dd_* sheet, u32 index);
     u8 getPanelTokusei(BINGO_DATA_dd_* sheet, u32 index);
     u8 getPanelType(BINGO_DATA_dd_* sheet, u32 index);

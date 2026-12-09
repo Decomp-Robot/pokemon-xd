@@ -46,7 +46,7 @@ u32 bingo_bios::getPanelHoseiKind(BINGO_DATA_dd_* sheet, u32 index)
     return (sheet->panels[index].correction >> BINGO_HOSEI_KIND_SHIFT) & BINGO_HOSEI_KIND_MASK;
 }
 
-u32 bingo_bios::getPanelWaza(BINGO_DATA_dd_* sheet, u32 index)
+u16 bingo_bios::getPanelWaza(BINGO_DATA_dd_* sheet, u32 index)
 {
     if (index >= BINGO_PANEL_COUNT) {
         return 0;

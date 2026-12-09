@@ -3203,11 +3203,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/menuBingoQuery.cpp"
-completed = true
-
-
-[[lib.object]]
 name = "game/menuNintendoWarningButton.cpp"
 completed = false
 
