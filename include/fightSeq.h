@@ -275,6 +275,10 @@ s32 fightSeqWazaDamageCalc(FightOutPokemon *attacker, FightOutPokemon *defender,
 void fightSeqPressurePpdecCheckHorobinouta(FightOutPokemon *attacker);
 u16 fightSeqGetOngaesiIryoku(u16 friendship);
 u16 fightSeqGetYatuatariIryoku(u16 friendship);
+u16 fightSeqGetKetaguriIryoku(u16 weight);
+u16 fightSeqGetJitabataIryoku(u16 nowHp, u16 maxHp);
+s32 fightSeqGetHukuroDatakiDamage(u16 wazaDataId, u16 attackerDataId, u16 level,
+                                 u16 defenderDataId, u16 defenderLevel);
 void fightWazaWzxTypeFuncAllAlly(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncAllEnemy(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
 void fightWazaWzxTypeFuncAtt(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);

@@ -1917,6 +1917,7 @@ u16 fightTrainerAiGetFightPokemonWazaDataId(FIGHT_TRAINER *trainer, FightPokemon
 u16 fightTrainerAiGetFightPokemonSoubiItemSoubiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u16 fightTrainerAiGetFightPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u16 fightTrainerAiGetFightPokemonFriend(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonFriend(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsWazaTypeId(FIGHT_TRAINER *trainer, u16 wazaDataId, u8 typeId);
 u16 fightTrainerAiGetFightPokemonZokuseiDataIdWazaJoutaiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 zokuseiDataId, s16 iryoku);
 u8 fightTrainerAiIrekae_SelComboPartner(FIGHT_TRAINER *trainer, FightPokemon *pokemon, FightOutPokemon *partner);
