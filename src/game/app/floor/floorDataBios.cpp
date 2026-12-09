@@ -5,19 +5,15 @@
 #include <pokecolo.h>
 #include <relglobal.h>
 
-/* Treasure entries are addressed by this prefix plus the index of the entry a
-   room owns. */
-static const u32 TREASURE_ID_PREFIX = 0x7FFF0000;
-
-extern "C" static u32 roomDataGetLanguageIndex(void);
+static const u32 TREASURE_ID_PREFIX = 0x7fff0000;
 
 u32 floorTresureGetResID(u16 tableIndex) {
     u32 id = 0;
-    RoomData *room = floorDataBiosGetCurrentPtr();
+    RoomData *floor = floorDataBiosGetCurrentPtr();
     FloorTreasure *treasure = floor_tresure_list;
 
     for (u32 index = 0; index < tableIndex; index++) {
-        if (treasure->floorID == room->floorID) {
+        if (treasure->floorID == floor->floorID) {
             id++;
         }
         treasure++;
@@ -26,41 +22,40 @@ u32 floorTresureGetResID(u16 tableIndex) {
 }
 
 u32 floorDataBiosModelIDGetFogState(u32 modelID) {
+    RoomData *floor = floorDataBiosGetCurrentPtr();
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
+    u32 index;
 
-    RoomData *room = floorDataBiosGetCurrentPtr();
     if (modelID == 0) {
         return 1;
     }
-    if (room == 0) {
+    if (floor == 0) {
         return 1;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 1;
     }
     resources = resourceTable->resources;
-    {
-        u32 index;
-        for (index = 0; index < 3; index++) {
-            if (resources->modelID[index] == modelID) {
-                return 0;
-            }
+    for (index = 0; index < 3; index++) {
+        if (resources->modelID[index] == modelID) {
+            return 0;
         }
     }
     return 1;
 }
 
-u32 floorDataBiosGetSecondaryRenderNum(RoomData *room) {
+u32 floorDataBiosGetSecondaryRenderNum(RoomData *floor) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
     u32 count = 0;
+    u32 index;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -68,26 +63,22 @@ u32 floorDataBiosGetSecondaryRenderNum(RoomData *room) {
     if (resources == 0) {
         return 0;
     }
-    if (resources->secondaryRenderID[0] != 0) {
-        count++;
-    }
-    if (resources->secondaryRenderID[1] != 0) {
-        count++;
-    }
-    if (resources->secondaryRenderID[2] != 0) {
-        count++;
+    for (index = 0; index < 3; index++) {
+        if (resources->secondaryRenderID[index] != 0) {
+            count++;
+        }
     }
     return count;
 }
 
-u32 floorDataBiosGetSecondaryRenderID(RoomData *room, u32 index) {
+u32 floorDataBiosGetSecondaryRenderID(RoomData *floor, u32 index) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -101,16 +92,16 @@ u32 floorDataBiosGetSecondaryRenderID(RoomData *room, u32 index) {
     return resources->secondaryRenderID[index];
 }
 
-u32 floorDataBiosGetShadowReciveNum(RoomData *room) {
+u32 floorDataBiosGetShadowReciveNum(RoomData *floor) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
     u32 count = 0;
     u32 index;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -126,14 +117,14 @@ u32 floorDataBiosGetShadowReciveNum(RoomData *room) {
     return count;
 }
 
-u32 floorDataBiosGetShadowReciveID(RoomData *room, u32 index) {
+u32 floorDataBiosGetShadowReciveID(RoomData *floor, u32 index) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -147,14 +138,14 @@ u32 floorDataBiosGetShadowReciveID(RoomData *room, u32 index) {
     return resources->shadowReciveID[index];
 }
 
-u32 floorDataBiosGetShadowLightID(RoomData *room) {
+u32 floorDataBiosGetShadowLightID(RoomData *floor) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -165,14 +156,14 @@ u32 floorDataBiosGetShadowLightID(RoomData *room) {
     return resources->shadowLightID;
 }
 
-u32 floorDataBiosGetLensFlareResID(RoomData *room) {
+u32 floorDataBiosGetLensFlareResID(RoomData *floor) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -180,23 +171,17 @@ u32 floorDataBiosGetLensFlareResID(RoomData *room) {
     if (resources == 0) {
         return 0;
     }
-    {
-        u32 lensFlareResID = 0;
-        if (lensFlareResID != 0) {
-            return lensFlareResID;
-        }
-    }
     return 0;
 }
 
-u32 floorDataBiosGetSunResID(RoomData *room) {
+u32 floorDataBiosGetSunResID(RoomData *floor) {
     FloorMapResourceTable *resourceTable;
     FloorMapResourceData *resources;
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    resourceTable = room->resourceTable;
+    resourceTable = floor->resourceTable;
     if (resourceTable == 0) {
         return 0;
     }
@@ -320,22 +305,22 @@ u16 floorDataBiosGetFloorID(RoomData *floor) {
     return floor->floorID;
 }
 
-u32 roomDataGetFsysGidForLanguage(GSfloor_dd_ *room) {
+u32 roomDataGetFsysGidForLanguage(GSfloor_dd_ *floor) {
     u32 languageIndex = roomDataGetLanguageIndex();
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    return room->fsysGid[languageIndex];
+    return floor->fsysGid[languageIndex];
 }
 
-u32 mapGetGroupID(GSfloor_dd_ *room) {
+u32 mapGetGroupID(GSfloor_dd_ *floor) {
     u32 languageIndex = roomDataGetLanguageIndex();
 
-    if (room == 0) {
+    if (floor == 0) {
         return 0;
     }
-    return room->fsysGid[languageIndex];
+    return floor->fsysGid[languageIndex];
 }
 
 u8 floorDataBiosGetFloorKind(GSfloor_dd_ *floor) {
@@ -344,7 +329,6 @@ u8 floorDataBiosGetFloorKind(GSfloor_dd_ *floor) {
     }
     if (floor->kind == FLOOR_KIND_FIGHT) {
         if (fightGetFightEncountDataId() == 0) {
-            /* Encounter-less fight rooms use the alternate fight kind here. */
             if (pokecoloGetRomVersion() == POKECOLO_ROM_VERSION_ENCOUNTERLESS_FIGHT) {
                 return FLOOR_KIND_FIGHT_ALT;
             }
@@ -382,22 +366,6 @@ RoomData *floorDataBiosGetPtr(u32 floorID) {
         }
         floor++;
         count--;
-    }
-    return 0;
-}
-
-extern "C" static u32 roomDataGetLanguageIndex(void) {
-    switch (pokecoloGetLanguage()) {
-    case POKECOLO_LANGUAGE_ENGLISH:
-        return 0;
-    case POKECOLO_LANGUAGE_GERMAN:
-        return 1;
-    case POKECOLO_LANGUAGE_FRENCH:
-        return 2;
-    case POKECOLO_LANGUAGE_ITALIAN:
-        return 3;
-    case POKECOLO_LANGUAGE_SPANISH:
-        return 4;
     }
     return 0;
 }

@@ -2397,7 +2397,7 @@ game/app/floor/floorCharacterBios.cpp:
 	.sdata2     start:0x804ED8C0 end:0x804ED8D0
 
 game/app/floor/floorDataBios.cpp:
-	.text       start:0x80122A44 end:0x8012324C
+	.text       start:0x80122A44 end:0x801231D4
 	.sdata2     start:0x804ED8D0 end:0x804ED8E0
 
 game/app/floor/floorFieldCamera.cpp:

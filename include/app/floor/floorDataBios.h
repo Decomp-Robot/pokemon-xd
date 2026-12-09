@@ -18,6 +18,7 @@ u8 floorDataBiosGetFloorKind(RoomData *floor);
 u16 floorDataBiosGetFloorID(RoomData *floor);
 u32 floorDataBiosGetMapResID(RoomData *floor);
 void floorDataBiosSetMapResID(RoomData *floor, u32 resID);
+u32 roomDataGetLanguageIndex(void);
 u32 floorDataBiosGetPlaceName(RoomData *floor);
 FloorRoomCallback floorDataBiosGetPreFunc(RoomData *floor);
 FloorUpdateCallback floorDataBiosGetMainFunc(RoomData *floor);
@@ -28,13 +29,13 @@ u8 floorDataBiosGetPosListData(u32 index, GSvec *position, f32 *angle);
 FloorCharacter *floorDataBiosGetCharInfo(RoomData *floor, u32 index);
 u32 floorDataBiosGetCharNum(RoomData *floor);
 u32 floorDataBiosModelIDGetFogState(u32 modelID);
-u32 floorDataBiosGetSecondaryRenderNum(RoomData *room);
-u32 floorDataBiosGetSecondaryRenderID(RoomData *room, u32 index);
-u32 floorDataBiosGetShadowReciveNum(RoomData *room);
-u32 floorDataBiosGetShadowReciveID(RoomData *room, u32 index);
-u32 floorDataBiosGetShadowLightID(RoomData *room);
-u32 floorDataBiosGetLensFlareResID(RoomData *room);
-u32 floorDataBiosGetSunResID(RoomData *room);
+u32 floorDataBiosGetSecondaryRenderNum(RoomData *floor);
+u32 floorDataBiosGetSecondaryRenderID(RoomData *floor, u32 index);
+u32 floorDataBiosGetShadowReciveNum(RoomData *floor);
+u32 floorDataBiosGetShadowReciveID(RoomData *floor, u32 index);
+u32 floorDataBiosGetShadowLightID(RoomData *floor);
+u32 floorDataBiosGetLensFlareResID(RoomData *floor);
+u32 floorDataBiosGetSunResID(RoomData *floor);
 
 #ifdef __cplusplus
 }
