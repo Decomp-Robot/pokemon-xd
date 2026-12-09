@@ -209,8 +209,8 @@ void spriteSetEnv(s32 layer);
 void winSeqSetMenu(long menuID, s32 seq);
 
 u8 winSeqCheckMove(s32 menuID);
-void windowDrawSpriteCursor(s16 x, s16 y, u32 color, tagWINDOW_WORK *window, u16 itemID, u32 flags,
-                            s32 layer, f32 *values, u32 animation);
+void windowDrawSpriteCursor(s16 x, s16 y, u32 color, tagWINDOW_WORK *window, u16 spriteID, u32 flags,
+                            s32 layer, f32 *offset, u32 followingColor);
 
 // Key state of the window the debug menus read directly.
 struct tagWINDOW_KEY *windowGetKeyInfo();

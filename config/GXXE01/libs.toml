@@ -3700,6 +3700,18 @@ completed = true
 
 
 [[lib]]
+name = "menu_window"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-inline noauto,deferred", "-opt nopeephole"]
+
+[[lib.object]]
+name = "game/window.cpp"
+completed = true
+
+
+[[lib]]
 name = "menu"
 mw_version = "GC/2.6"
 cflags_preset = "game"
@@ -3709,11 +3721,6 @@ cflags_extra = ["-str reuse,readonly"]
 [[lib.object]]
 name = "game/app/kaisuu/kaisuuData.cpp"
 completed = true
-
-
-[[lib.object]]
-name = "game/window.cpp"
-completed = false
 
 
 [[lib.object]]

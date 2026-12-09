@@ -17,8 +17,8 @@ const u32 WINDOW_COLOR_WHITE = (0xFFu << 24) | (0xFFu << 16) | (0xFFu << 8) | 0x
 const s32 WINDOW_RESULT_CANCELLED = -1;
 
 enum WindowOpenFlags {
-    WINDOW_OPEN_TOP_PRIORITY = 0x2,
-    WINDOW_OPEN_NO_ACTIVATE = 0x4
+    WINDOW_OPEN_TOP_PRIORITY = 2,
+    WINDOW_OPEN_NO_ACTIVATE = 4
 };
 
 const s32 WINDOW_OPEN_PRIORITY_MAX = 100;
@@ -42,12 +42,25 @@ s32 _windowCreateItemSprite(tagWINDOW_WORK *window);
 WINDOW_SYS_WORK winSysWork;
 WINDOW_SYS_WORK winSysWork2;
 
-tagWINDOW_KEY* windowGetKeyInfo(void)
+static inline void _windowFreeAllocMemory(tagWINDOW_WORK *window)
+{
+    if (window->mAllocMemory) {
+        GSmemFree(window->mAllocMemory);
+        window->mAllocMemory = NULL;
+    }
+}
+
+static inline void *_windowGetAllocMemory(tagWINDOW_WORK *window)
+{
+    return !window->mAllocMemory ? NULL : window->mAllocMemory;
+}
+
+tagWINDOW_KEY *windowGetKeyInfo(void)
 {
     return &winSysWork.mKey;
 }
 
-tagWINDOW_KEY* windowGetKeyInfo2(void)
+tagWINDOW_KEY *windowGetKeyInfo2(void)
 {
     return &winSysWork2.mKey;
 }
@@ -79,8 +92,8 @@ u16 windowGetKeyTrg(void)
 tagWINDOW_KEY* windowGetPortKeyInfo(u8 portMask)
 {
     static tagWINDOW_KEY key;
-    u8 portBits[4] = { 0x1, 0x2, 0x4, 0x8 };
-    int port;
+    u8 portBits[4] = { 1, 2, 4, 8 };
+    s32 port;
     tagWINDOW_KEY* portKey;
 
     memset(&key, 0, sizeof(key));
@@ -100,8 +113,8 @@ tagWINDOW_KEY* windowGetPortKeyInfo(u8 portMask)
 tagWINDOW_KEY* windowGetPortKeyInfo2(u8 portMask)
 {
     static tagWINDOW_KEY key;
-    u8 portBits[4] = { 0x1, 0x2, 0x4, 0x8 };
-    int port;
+    u8 portBits[4] = { 1, 2, 4, 8 };
+    s32 port;
     tagWINDOW_KEY* portKey;
 
     memset(&key, 0, sizeof(key));
@@ -223,19 +236,6 @@ s32 _winInsertWork(tagWINDOW_WORK *window, s8 priority)
         }
     }
     return 0;
-}
-
-static inline void _windowFreeAllocMemory(tagWINDOW_WORK *window)
-{
-    if (window->mAllocMemory) {
-        GSmemFree(window->mAllocMemory);
-        window->mAllocMemory = NULL;
-    }
-}
-
-static inline void *_windowGetAllocMemory(tagWINDOW_WORK *window)
-{
-    return !window->mAllocMemory ? NULL : window->mAllocMemory;
 }
 
 s32 _windowDeleteWork(tagWINDOW_WORK *window)
@@ -654,8 +654,8 @@ tagMENU_ITEM_DATA *windowGetCursorToItem(tagWINDOW_WORK *window)
 }
 
 void windowDrawSprite3(s16 x, s16 y, s16 width, s16 height, u32 color,
-                       tagWINDOW_WORK *window, u16 spriteID, s16 textureOffsetX,
-                       s16 textureOffsetY, s16 textureWidth, s16 textureHeight,
+                       tagWINDOW_WORK *window, u16 spriteID, s16 offsetX,
+                       s16 offsetY, s16 clipWidth, s16 clipHeight,
                        u32 flags, GSgfxLayerID layer)
 {
     tagSPRITE_WORK spriteWork;
@@ -664,7 +664,7 @@ void windowDrawSprite3(s16 x, s16 y, s16 width, s16 height, u32 color,
     MenuSpriteValue *value;
     tagSPRITE_WORK *sprite = &spriteWork;
     data = menuSpriteBiosGetPtr(spriteID);
-    while (true) {
+    do {
         value = menuSpriteBiosGetValPtr(data);
         memset(sprite, 0, sizeof(*sprite));
         sprite->mFlags = SPRITE_FLAGS_INITIAL;
@@ -688,10 +688,10 @@ void windowDrawSprite3(s16 x, s16 y, s16 width, s16 height, u32 color,
         sprite->mY = y + data->mOffsetY;
         sprite->mWidth = width;
         sprite->mHeight = height;
-        sprite->mSpriteX = value->mX + textureOffsetX;
-        sprite->mSpriteY = value->mY + textureOffsetY;
-        sprite->mTextureWidth = textureWidth;
-        sprite->mTextureHeight = textureHeight;
+        sprite->mSpriteX = value->mX + offsetX;
+        sprite->mSpriteY = value->mY + offsetY;
+        sprite->mTextureWidth = clipWidth;
+        sprite->mTextureHeight = clipHeight;
         sprite->mRgba.mAlpha = data->mAlpha * sprite->mRgba.mAlpha / MENU_ITEM_ALPHA_OPAQUE;
         if (flags & WINDOW_DRAW_FLIP_X) {
             sprite->mWidth = -sprite->mWidth;
@@ -707,15 +707,11 @@ void windowDrawSprite3(s16 x, s16 y, s16 width, s16 height, u32 color,
             window->mColor = WINDOW_COLOR_WHITE;
         }
         winSpriteDraw(window, sprite);
-        if (data->mChainEndFlag) {
-            break;
-        }
-        data = menuSpriteBiosGetPtr(data->mNextID);
-    }
+    } while (!data->mChainEndFlag && (data = menuSpriteBiosGetPtr(data->mNextID), true));
 }
 
 void windowDrawSprite2(s16 x, s16 y, s16 width, s16 height, u32 color,
-                       tagWINDOW_WORK *window, u16 spriteID, s32 flags,
+                       tagWINDOW_WORK *window, u16 spriteID, s32 drawMode,
                        GSgfxLayerID layer)
 {
     tagSPRITE_WORK spriteWork;
@@ -724,7 +720,7 @@ void windowDrawSprite2(s16 x, s16 y, s16 width, s16 height, u32 color,
     MenuSpriteValue *value;
     tagSPRITE_WORK *sprite = &spriteWork;
     data = menuSpriteBiosGetPtr(spriteID);
-    while (true) {
+    do {
         value = menuSpriteBiosGetValPtr(data);
         memset(sprite, 0, sizeof(*sprite));
         sprite->mFlags = SPRITE_FLAGS_INITIAL;
@@ -753,10 +749,10 @@ void windowDrawSprite2(s16 x, s16 y, s16 width, s16 height, u32 color,
         sprite->mTextureWidth = value->mWidth;
         sprite->mTextureHeight = value->mHeight;
         sprite->mRgba.mAlpha = data->mAlpha * sprite->mRgba.mAlpha / MENU_ITEM_ALPHA_OPAQUE;
-        if ((u32)flags & WINDOW_DRAW_FLIP_X) {
+        if ((u32)drawMode & WINDOW_DRAW_FLIP_X) {
             sprite->mWidth = -sprite->mWidth;
         }
-        if ((u32)flags & WINDOW_DRAW_FLIP_Y) {
+        if ((u32)drawMode & WINDOW_DRAW_FLIP_Y) {
             sprite->mHeight = -sprite->mHeight;
         }
         if (!window) {
@@ -767,11 +763,7 @@ void windowDrawSprite2(s16 x, s16 y, s16 width, s16 height, u32 color,
             window->mColor = WINDOW_COLOR_WHITE;
         }
         winSpriteDraw(window, sprite);
-        if (data->mChainEndFlag) {
-            break;
-        }
-        data = menuSpriteBiosGetPtr(data->mNextID);
-    }
+    } while (!data->mChainEndFlag && (data = menuSpriteBiosGetPtr(data->mNextID), true));
 }
 
 void windowDrawSpriteCursor(const s16 x, const s16 y, const u32 color, tagWINDOW_WORK *window,
@@ -846,12 +838,12 @@ void windowDrawSpriteCursor(const s16 x, const s16 y, const u32 color, tagWINDOW
 }
 
 void windowDrawSprite(s16 x, s16 y, tagWINDOW_WORK *window, u16 spriteID,
-                      s32 flags, GSgfxLayerID layer)
+                      s32 drawMode, GSgfxLayerID layer)
 {
     if (spriteID) {
         MenuSpriteValue *value = menuSpriteBiosGetValPtr(menuSpriteBiosGetPtr(spriteID));
         windowDrawSprite2(x, y, value->mWidth, value->mHeight, WINDOW_COLOR_WHITE, window,
-                          spriteID, flags, layer);
+                          spriteID, drawMode, layer);
     }
 }
 
