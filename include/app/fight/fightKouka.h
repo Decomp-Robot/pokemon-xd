@@ -1,16 +1,18 @@
 #ifndef APP_FIGHT_FIGHTKOUKA_H
 #define APP_FIGHT_FIGHTKOUKA_H
 
+#include <types.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-unsigned short fightKoukaDataGetKoukaDataId(unsigned short fightKoukaId);
-unsigned short fightKoukaDataGetFightTargetDataId(unsigned short fightKoukaId);
-unsigned short fightKoukaDataGetFightJoukenDataId(unsigned short fightKoukaId);
-void fightKoukaDoFightKoukaJoukenAndKouka(void *target, unsigned short fightKoukaId);
-int fightKoukaDoJoukenAndKouka(void *target, unsigned short joukenDataId,
-                              unsigned short fightTargetDataId, unsigned short koukaDataId);
+u16 fightKoukaDataGetKoukaDataId(u16 fightKoukaId);
+u16 fightKoukaDataGetFightTargetDataId(u16 fightKoukaId);
+u16 fightKoukaDataGetFightJoukenDataId(u16 fightKoukaId);
+void fightKoukaDoFightKoukaJoukenAndKouka(void *target, u16 fightKoukaId);
+int fightKoukaDoJoukenAndKouka(void *target, u16 joukenDataId,
+                              u16 fightTargetDataId, u16 koukaDataId);
 
 #ifdef __cplusplus
 }

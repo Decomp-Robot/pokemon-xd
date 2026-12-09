@@ -1,3 +1,4 @@
+#include "app/kouka/kouka.h"
 #include "app/kouka/koukaBios.h"
 #include <fightFloor.h>
 #include <fightTarget.h>

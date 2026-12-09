@@ -2,34 +2,31 @@
 
 #include "app/fight/fightJouken.h"
 #include "app/fight/fightKoukaBios.h"
+#include "app/kouka/kouka.h"
 #include <fightFloor.h>
 #include <fightTarget.h>
 
-extern "C" {
-void koukaExec(unsigned long koukaDataId, void *target, void *param, long *result);
-}
-
-unsigned short fightKoukaDataGetKoukaDataId(unsigned short fightKoukaId) {
+u16 fightKoukaDataGetKoukaDataId(u16 fightKoukaId) {
     return fightKoukaDataBiosGetKoukaDataId(fightKoukaDataBiosGetPtr(fightKoukaId));
 }
 
-unsigned short fightKoukaDataGetFightTargetDataId(unsigned short fightKoukaId) {
+u16 fightKoukaDataGetFightTargetDataId(u16 fightKoukaId) {
     return fightKoukaDataBiosGetFightTargetDataId(fightKoukaDataBiosGetPtr(fightKoukaId));
 }
 
-unsigned short fightKoukaDataGetFightJoukenDataId(unsigned short fightKoukaId) {
+u16 fightKoukaDataGetFightJoukenDataId(u16 fightKoukaId) {
     return fightKoukaDataBiosGetFightJoukenDataId(fightKoukaDataBiosGetPtr(fightKoukaId));
 }
 
-void fightKoukaDoFightKoukaJoukenAndKouka(void *target, unsigned short fightKoukaId) {
-    unsigned short joukenDataId = fightKoukaDataGetFightJoukenDataId(fightKoukaId);
-    unsigned short fightTargetDataId = fightKoukaDataGetFightTargetDataId(fightKoukaId);
-    unsigned short koukaDataId = fightKoukaDataGetKoukaDataId(fightKoukaId);
+void fightKoukaDoFightKoukaJoukenAndKouka(void *target, u16 fightKoukaId) {
+    u16 joukenDataId = fightKoukaDataGetFightJoukenDataId(fightKoukaId);
+    u16 fightTargetDataId = fightKoukaDataGetFightTargetDataId(fightKoukaId);
+    u16 koukaDataId = fightKoukaDataGetKoukaDataId(fightKoukaId);
     fightKoukaDoJoukenAndKouka(target, joukenDataId, fightTargetDataId, koukaDataId);
 }
 
-int fightKoukaDoJoukenAndKouka(void *target, unsigned short joukenDataId,
-                              unsigned short fightTargetDataId, unsigned short koukaDataId) {
+int fightKoukaDoJoukenAndKouka(void *target, u16 joukenDataId,
+                              u16 fightTargetDataId, u16 koukaDataId) {
     int result = 0;
     void *koukaTarget = fightTargetGetPtr(fightTargetDataId, target, fightFloor_GetFightType(0));
     if (fightJoukenExec(joukenDataId, target) == 1) {
