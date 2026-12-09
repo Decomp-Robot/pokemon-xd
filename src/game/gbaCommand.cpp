@@ -25,7 +25,6 @@
 #include <types.h>
 #include <waza.h>
 
-static const long GBA_LANGUAGE_JAPANESE = 1;
 static const long GBA_BATTLE_MODE_MULTI = 2;
 static const long TRAINER_HOME_PLACE_DEFAULT = 0;
 
@@ -511,7 +510,7 @@ extern "C" long gbaCommandRequestAction(u32 chan, void *target, u32 slot, long f
                 packet.summary[i].nidoranMale = species == POKEMON_DATA_ID_NIDORAN_M;
                 packet.summary[i].nidoranFemale = species == POKEMON_DATA_ID_NIDORAN_F;
                 packet.summary[i].controller = controllers[i];
-                if (gamedataAttestBiosGetLangareaId(attest) == GBA_LANGUAGE_JAPANESE) {
+                if (gamedataAttestBiosGetLangareaId(attest) == GAMEDATA_ATTEST_LANGAREA_JAPANESE) {
                     packet.summary[i].japaneseLanguage = 1;
                 } else {
                     packet.summary[i].japaneseLanguage = 0;

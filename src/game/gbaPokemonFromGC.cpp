@@ -1,6 +1,7 @@
 #include "Pokemon.h"
 #include "pokemonBios.h"
 #include "gamedata.h"
+#include "gbaPokemon.h"
 #include "GSmsg.h"
 #include <libc/memory.h>
 
@@ -16,14 +17,6 @@ static const s32 GBA_NAME_SIZE = 10;
 static const s32 GBA_TRAINER_NAME_SIZE = 7;
 // Marks the end of a GBA name, the remaining slots are zero filled.
 static const u8 GBA_NAME_END = 0xFF;
-// Language ids the GBA uses for its own text tables.
-static const u8 GBA_LANGUAGE_NONE = 0;
-static const u8 GBA_LANGUAGE_JAPANESE = 1;
-static const u8 GBA_LANGUAGE_ENGLISH = 2;
-static const u8 GBA_LANGUAGE_FRENCH = 3;
-static const u8 GBA_LANGUAGE_ITALIAN = 4;
-static const u8 GBA_LANGUAGE_GERMAN = 5;
-static const u8 GBA_LANGUAGE_SPANISH = 7;
 // Versions the game records in a Pokemon's origin attestation.
 static const u8 GAMEDATA_VERSION_NONE = 0;
 static const u8 GAMEDATA_VERSION_FIRERED = 1;
@@ -37,16 +30,6 @@ static const u8 GBA_AREA_NONE = 0;
 static const u8 GBA_AREA_JAPAN = 1;
 static const u8 GBA_AREA_AMERICA = 2;
 static const u8 GBA_AREA_EUROPE = 3;
-static const u8 GBA_LANGAREA_NONE = 0;
-static const u8 GBA_LANGAREA_JAPAN = 1;
-static const u8 GBA_LANGAREA_AMERICA = 2;
-static const u8 GBA_LANGAREA_GERMANY = 3;
-static const u8 GBA_LANGAREA_FRANCE = 4;
-static const u8 GBA_LANGAREA_ITALY = 5;
-static const u8 GBA_LANGAREA_SPAIN = 6;
-// Two further language areas, which also give English text.
-static const u8 GBA_LANGAREA_ENGLISH_8 = 8;
-static const u8 GBA_LANGAREA_ENGLISH_9 = 9;
 static const u8 GBA_GAME_NONE = 0;
 static const u8 GBA_GAME_SAPPHIRE = 1;
 static const u8 GBA_GAME_RUBY = 2;
@@ -209,32 +192,32 @@ extern "C" void gbaPokemonFromGC(Pokemon *pokemon, void *data)
     }
 
     switch (gamedataAttestBiosGetLangareaId(attest)) {
-    case GBA_LANGAREA_JAPAN:
-        record->language = GBA_LANGUAGE_JAPANESE;
+    case GAMEDATA_ATTEST_LANGAREA_JAPANESE:
+        record->language = GBA_POKEMON_LANGUAGE_JAPANESE;
         break;
-    case GBA_LANGAREA_AMERICA:
-        record->language = GBA_LANGUAGE_ENGLISH;
+    case GAMEDATA_ATTEST_LANGAREA_ENGLISH:
+        record->language = GBA_POKEMON_LANGUAGE_ENGLISH;
         break;
-    case GBA_LANGAREA_GERMANY:
-        record->language = GBA_LANGUAGE_GERMAN;
+    case GAMEDATA_ATTEST_LANGAREA_GERMAN:
+        record->language = GBA_POKEMON_LANGUAGE_GERMAN;
         break;
-    case GBA_LANGAREA_FRANCE:
-        record->language = GBA_LANGUAGE_FRENCH;
+    case GAMEDATA_ATTEST_LANGAREA_FRENCH:
+        record->language = GBA_POKEMON_LANGUAGE_FRENCH;
         break;
-    case GBA_LANGAREA_ITALY:
-        record->language = GBA_LANGUAGE_ITALIAN;
+    case GAMEDATA_ATTEST_LANGAREA_ITALIAN:
+        record->language = GBA_POKEMON_LANGUAGE_ITALIAN;
         break;
-    case GBA_LANGAREA_SPAIN:
-        record->language = GBA_LANGUAGE_SPANISH;
+    case GAMEDATA_ATTEST_LANGAREA_SPANISH:
+        record->language = GBA_POKEMON_LANGUAGE_SPANISH;
         break;
-    case GBA_LANGAREA_ENGLISH_8:
-        record->language = GBA_LANGUAGE_ENGLISH;
+    case GAMEDATA_ATTEST_LANGAREA_EUROPE:
+        record->language = GBA_POKEMON_LANGUAGE_ENGLISH;
         break;
-    case GBA_LANGAREA_ENGLISH_9:
-        record->language = GBA_LANGUAGE_ENGLISH;
+    case GAMEDATA_ATTEST_LANGAREA_UNK_9:
+        record->language = GBA_POKEMON_LANGUAGE_ENGLISH;
         break;
     default:
-        record->language = GBA_LANGUAGE_NONE;
+        record->language = GBA_POKEMON_LANGUAGE_NONE;
         break;
     }
 
@@ -417,33 +400,33 @@ extern "C" void gbaPokemonToGC(Pokemon *pokemon, GbaPokemon *data)
     }
 
     switch (data->language) {
-    case GBA_LANGUAGE_JAPANESE:
+    case GBA_POKEMON_LANGUAGE_JAPANESE:
         areaId = GBA_AREA_JAPAN;
-        langareaId = GBA_LANGAREA_JAPAN;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_JAPANESE;
         break;
-    case GBA_LANGUAGE_ENGLISH:
+    case GBA_POKEMON_LANGUAGE_ENGLISH:
         areaId = GBA_AREA_AMERICA;
-        langareaId = GBA_LANGAREA_AMERICA;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_ENGLISH;
         break;
-    case GBA_LANGUAGE_FRENCH:
+    case GBA_POKEMON_LANGUAGE_FRENCH:
         areaId = GBA_AREA_EUROPE;
-        langareaId = GBA_LANGAREA_FRANCE;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_FRENCH;
         break;
-    case GBA_LANGUAGE_ITALIAN:
+    case GBA_POKEMON_LANGUAGE_ITALIAN:
         areaId = GBA_AREA_EUROPE;
-        langareaId = GBA_LANGAREA_ITALY;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_ITALIAN;
         break;
-    case GBA_LANGUAGE_GERMAN:
+    case GBA_POKEMON_LANGUAGE_GERMAN:
         areaId = GBA_AREA_EUROPE;
-        langareaId = GBA_LANGAREA_GERMANY;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_GERMAN;
         break;
-    case GBA_LANGUAGE_SPANISH:
+    case GBA_POKEMON_LANGUAGE_SPANISH:
         areaId = GBA_AREA_EUROPE;
-        langareaId = GBA_LANGAREA_SPAIN;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_SPANISH;
         break;
     default:
         areaId = GBA_AREA_NONE;
-        langareaId = GBA_LANGAREA_NONE;
+        langareaId = GAMEDATA_ATTEST_LANGAREA_NONE;
         break;
     }
 
@@ -452,7 +435,7 @@ extern "C" void gbaPokemonToGC(Pokemon *pokemon, GbaPokemon *data)
 
     GScharConvToGCCode(name, data->nickname, GBA_NAME_SIZE, langareaId);
     pokemonBiosSetNicknamePtr(pokemon, name);
-    if (langareaId == GBA_LANGAREA_JAPAN) {
+    if (langareaId == GAMEDATA_ATTEST_LANGAREA_JAPANESE) {
         pokemon->mNickname[GBA_NAME_SIZE_JAPANESE] = 0;
     }
 

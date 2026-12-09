@@ -3,6 +3,7 @@
 #include <menuGBA.h>
 #include <gbaAgb.h>
 #include <gbaCommand.h>
+#include <gbaPokemon.h>
 #include <menu.h>
 #include <menuCBBios.h>
 #include <menuCBCommon.h>
@@ -17,106 +18,51 @@
 #include <messageIds.h>
 #include <GSinput.h>
 #include <GSsndPlayback.h>
+#include <soundIds.h>
 #include <GSthread.h>
 #include <GSgfx.h>
 #include <hero.h>
+#include <heroBios.h>
 
-extern "C" {
-void heroInit(Hero *hero);
-void heroBiosCopy(Hero *dst, Hero *src);
-}
-
-// What _waitAction waits for.
 enum _GBA_WAIT_FLAG {
-    GBA_WAIT_MESSAGE = 1,        // the message to be read.
-    GBA_WAIT_CANCEL = 2,         // the cancel key.
+    GBA_WAIT_MESSAGE = 1,
+    GBA_WAIT_CANCEL = 2,
     GBA_WAIT_MESSAGE_CANCEL = 3,
-    GBA_WAIT_INSERT = 4,         // a GBA to be plugged into the port.
+    GBA_WAIT_INSERT = 4,
     GBA_WAIT_CANCEL_INSERT = 6,
     GBA_WAIT_ALL = 7
 };
 
-// How the last wait of the work ended.
-enum {
-    GBA_CONNECT_RESULT_NONE = 0,
-    GBA_CONNECT_RESULT_DECIDE = 1,
-    GBA_CONNECT_RESULT_CANCEL = 2,
-    GBA_CONNECT_RESULT_INSERTED = 4
+enum _GBA_HEADER_FLAG {
+    GBA_HEADER_PARTY_VALID = 1 << 0,
+    GBA_HEADER_RECEIVED = 1 << 1,
+    GBA_HEADER_READY_FRLG = 1 << 3,
+    GBA_HEADER_READY_RS = 1 << 14
 };
 
-// Header word AGB_GetPokemon fills in for the party it reads.
-#define GBA_HEADER_PARTY_VALID 0x1
-#define GBA_HEADER_RECEIVED 0x2
 #define GBA_HEADER_LANGUAGE(h) (((h) >> 4) & 0xF)
 #define GBA_HEADER_ERROR(h) (((h) >> 8) & 0x3)
 #define GBA_HEADER_ROM_VER(h) (((h) >> 10) & 0xF)
-#define GBA_HEADER_READY_FRLG 0x8
-#define GBA_HEADER_READY_RS 0x4000
 
-enum {
-    COUNTRY_JAPAN = 0,
-    COUNTRY_USA = 1,
-    COUNTRY_EUROPE = 2
+enum _GBA_MULTIBOOT_LANGUAGE {
+    GBA_MULTIBOOT_JAPANESE,
+    GBA_MULTIBOOT_ENGLISH,
+    GBA_MULTIBOOT_FRENCH,
+    GBA_MULTIBOOT_GERMAN,
+    GBA_MULTIBOOT_ITALIAN,
+    GBA_MULTIBOOT_SPANISH,
+    GBA_MULTIBOOT_LANGUAGE_COUNT
 };
 
-// Language of the GBA game and language area of the GameCube save.
-enum {
-    GBA_LANGUAGE_JAPANESE = 1,
-    GBA_LANGUAGE_ENGLISH = 2,
-    GBA_LANGUAGE_FRENCH = 3,
-    GBA_LANGUAGE_ITALIAN = 4,
-    GBA_LANGUAGE_GERMAN = 5,
-    GBA_LANGUAGE_SPANISH = 7
+enum _GBA_MULTIBOOT_PROGRAM {
+    GBA_MULTIBOOT_BATTLE,
+    GBA_MULTIBOOT_TRADE,
+    GBA_MULTIBOOT_PROGRAM_COUNT
 };
 
-enum {
-    LANGAREA_JAPANESE = 1,
-    LANGAREA_ENGLISH = 2,
-    LANGAREA_GERMAN = 3,
-    LANGAREA_FRENCH = 4,
-    LANGAREA_ITALIAN = 5,
-    LANGAREA_SPANISH = 6,
-    LANGAREA_ENGLISH_EU = 8,
-    LANGAREA_UNKNOWN = 0xFF
-};
-
-enum {
-    MENU_ID_PAD_ERROR = 42,
-    };
-
-enum {
-    SE_GBAC_OPEN = 20,
-    SE_GBAC_CLOSE = 21,
-    SND_GBAC_DISCONNECT = 19,
-    SND_GBAC_RECEIVED = 27
-};
-
-enum {
-    MSG_GBAC_CONNECT = 17438,
-    MSG_GBAC_UPLOAD = 17439,
-    MSG_GBAC_RECEIVED = 17440,
-    MSG_GBAC_UPLOAD_ERROR = 17441,
-    MSG_GBAC_TRANSFER_ERROR = 17442,
-    MSG_GBAC_LANGUAGE_ERROR = 17443,
-    MSG_GBAC_PARTY_ERROR = 17444,
-    MSG_GBAC_RULE_ERROR = 17445,
-    MSG_GBAC_DISCONNECTED = 17451,
-    MSG_GBAC_POWER_OFF = 17452,
-    MSG_GBAC_CONNECT_PAD = 17453,
-    MSG_GBAC_CONNECTED = 17461,
-    MSG_GBAC_LOAD_SAVE = 17463,
-    MSG_GBAC_DISCONNECTED_PAD = 17464,
-    MSG_GBAC_VERSION_ERROR_RS = 17477,
-    MSG_GBAC_VERSION_ERROR_FRLG = 17478,
-    MSG_GBAC_VERSION_ERROR_EMERALD = 17479
-};
-
-// Seconds a message stays up before the next step.
-#define GBAC_MESSAGE_WAIT 1.0f
-// Frames the link may take to answer after the upload.
-#define GBAC_CONNECT_WAIT 300
-// Frames _showDisconnected waits for the unplugged GBA to show up.
-#define GBAC_DISCONNECT_WAIT 15
+static const f32 GBAC_MESSAGE_WAIT = 1.0f;
+static const long GBAC_CONNECT_WAIT = 300;
+static const long GBAC_DISCONNECT_WAIT = 15;
 
 u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes);
 u8 _check_langarea(u8 language);
@@ -132,7 +78,6 @@ void _message_type2(unsigned long msg, long port);
 void _message(unsigned long msg, long port);
 u8 _get_langarea(void);
 
-// Phase each port starts in, by menu type.
 const _GBA_PHASE _initial_phase[4][4] = {
     { GBA_PHASE_SAVE_LOAD, GBA_PHASE_WAIT, GBA_PHASE_NONE, GBA_PHASE_NONE },
     { GBA_PHASE_SAVE_LOAD, GBA_PHASE_WAIT, GBA_PHASE_WAIT, GBA_PHASE_NONE },
@@ -140,8 +85,7 @@ const _GBA_PHASE _initial_phase[4][4] = {
     { GBA_PHASE_WAIT, GBA_PHASE_WAIT, GBA_PHASE_WAIT, GBA_PHASE_WAIT },
 };
 
-// GBA programs for a battle and for a trade, by language.
-const char *_jb_files_lang[6][2] = {
+const char *_jb_files_lang[GBA_MULTIBOOT_LANGUAGE_COUNT][GBA_MULTIBOOT_PROGRAM_COUNT] = {
     { "maxbtl.bin", "maxcng.bin" },
     { "maxbtl_english.bin", "maxcng_english.bin" },
     { "maxbtl_france.bin", "maxcng_france.bin" },
@@ -153,11 +97,9 @@ const char *_jb_files_lang[6][2] = {
 _GBA_Connect_WORK gbaConectGBA_Connect_WORK;
 
 u8 _menu_ports[4] = { 1, 2, 4, 8 };
-// Order the ports are linked in.
 s8 chans[4] = { 1, 2, 3, 0 };
-// Party entry each port's GBA fills, in link order.
 u16 _entries[4] = { 1, 2, 3, 0 };
-const char *_jb_files[2] = { "maxbtl.bin", "maxcng.bin" };
+const char *_jb_files[GBA_MULTIBOOT_PROGRAM_COUNT] = { "maxbtl.bin", "maxcng.bin" };
 u16 _rom_ver[4] = { 0, 0, 0, 0 };
 
 s8 _disconnect_shown;
@@ -205,7 +147,7 @@ extern "C" long openMenuGBA(long menu, long mode, Hero **heroes)
 
     if (menuIsCheck(MENU_ID_GBA_CONNECT)) {
         menuCB_MessageDispOff();
-        menuCB_SE_Play(SE_GBAC_CLOSE);
+        menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
         menuCloseCustom(MENU_ID_GBA_CONNECT, 0, true);
     }
 
@@ -223,7 +165,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
     Hero hero;
     unsigned long header;
     long i;
-    long file;
+    _GBA_MULTIBOOT_PROGRAM program;
     u8 uploaded;
     _GBA_Connect_WORK *work;
     Hero *save;
@@ -234,25 +176,25 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
     long status;
     u8 ok;
 
-    file = 0;
+    program = GBA_MULTIBOOT_BATTLE;
     uploaded = FALSE;
     AGB_Terminate_init();
 
     if ((flags & MENU_GBAC_FLAG_CHANGE) == MENU_GBAC_FLAG_CHANGE) {
-        file = 1;
+        program = GBA_MULTIBOOT_TRADE;
     }
     if ((flags & MENU_GBAC_FLAG_BATTLE) == MENU_GBAC_FLAG_BATTLE) {
-        file = 0;
+        program = GBA_MULTIBOOT_BATTLE;
     }
 
     switch (pokecoloGetCountryCode()) {
-    case COUNTRY_JAPAN:
-        while (!AGB_Prepare(_jb_files[file])) {
+    case POKECOLO_COUNTRY_CODE_JAPAN:
+        while (!AGB_Prepare(_jb_files[program])) {
             GSthreadSwitch();
         }
         break;
-    case COUNTRY_USA:
-        while (!AGB_Prepare(_jb_files_lang[1][file])) {
+    case POKECOLO_COUNTRY_CODE_USA:
+        while (!AGB_Prepare(_jb_files_lang[GBA_MULTIBOOT_ENGLISH][program])) {
             GSthreadSwitch();
         }
         break;
@@ -266,12 +208,12 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
         work->mPhase[0] = GBA_PHASE_SAVE_LOAD;
 
         if (flags & MENU_GBAC_FLAG_BATTLE) {
-            _message(MSG_GBAC_LOAD_SAVE, 0);
+            _message(MSG_CB_GBA_LOAD_SAVE, 0);
             _menuWait(GBAC_MESSAGE_WAIT);
             if (!menuCBRule_CheckHero(save)) {
                 menuCBEntrySlotConditionsBuildAll(save, 0);
                 menuCB_MessageDispOff();
-                menuCB_SE_Play(SE_GBAC_CLOSE);
+                menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
                 menuCloseCustom(MENU_ID_GBA_CONNECT, 0, true);
                 menuCB_ShowPartyErrors(save, 0);
                 return FALSE;
@@ -309,13 +251,13 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
 
             if (work->mResult != GBA_CONNECT_RESULT_INSERTED) {
                 work->mPhase[port] = GBA_PHASE_CONNECT;
-                _message(MSG_GBAC_CONNECT, port);
+                _message(MSG_CB_GBA_CONNECT, port);
                 if (!_waitAction(work, GBA_WAIT_CANCEL_INSERT)) {
                     return _poweroff(work, GBA_PHASE_ERROR);
                 }
             }
 
-            _message(MSG_GBAC_UPLOAD, port);
+            _message(MSG_CB_GBA_UPLOAD, port);
             work->mPhase[port] = GBA_PHASE_UPLOAD;
             _CB.mEntry.gbaConnectPort = port;
             _CB.mEntry.gbaConnectMode = 2;
@@ -335,7 +277,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                 return _poweroff(work, GBA_PHASE_ERROR);
             case AGB_STATUS_NO_ANSWER:
             default:
-                if (_error(work, MSG_GBAC_UPLOAD_ERROR, GBA_PHASE_ERROR)) {
+                if (_error(work, MSG_CB_GBA_UPLOAD_ERROR, GBA_PHASE_ERROR)) {
                     continue;
                 }
                 return FALSE;
@@ -351,7 +293,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
             }
 
             if (!(flags & MENU_GBAC_FLAG_NO_CONNECT_MSG)) {
-                _message(MSG_GBAC_CONNECTED, port);
+                _message(MSG_CB_GBA_CONNECTED, port);
                 _menuWait(GBAC_MESSAGE_WAIT);
             }
 
@@ -367,13 +309,13 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
             menuGBACSetRomVer(GBA_HEADER_ROM_VER(header), _entries[i]);
 
             if (GBA_HEADER_ERROR(header)) {
-                if (_error(work, MSG_GBAC_TRANSFER_ERROR, GBA_PHASE_ERROR)) {
+                if (_error(work, MSG_CB_GBA_TRANSFER_ERROR, GBA_PHASE_ERROR)) {
                     continue;
                 }
                 return FALSE;
             }
             if (!_check_langarea(GBA_HEADER_LANGUAGE(header))) {
-                if (_error(work, MSG_GBAC_LANGUAGE_ERROR, GBA_PHASE_ERROR)) {
+                if (_error(work, MSG_CB_GBA_LANGUAGE_ERROR, GBA_PHASE_ERROR)) {
                     continue;
                 }
                 return FALSE;
@@ -384,7 +326,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                     break;
                 }
             default:
-                if (_error(work, MSG_GBAC_TRANSFER_ERROR, GBA_PHASE_ERROR)) {
+                if (_error(work, MSG_CB_GBA_TRANSFER_ERROR, GBA_PHASE_ERROR)) {
                     continue;
                 }
                 return FALSE;
@@ -399,7 +341,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                         ok = FALSE;
                     }
                     if (!ok) {
-                        if (_error(work, MSG_GBAC_VERSION_ERROR_RS, GBA_PHASE_ERROR)) {
+                        if (_error(work, MSG_CB_GBA_VERSION_ERROR_RS, GBA_PHASE_ERROR)) {
                             continue;
                         }
                         return FALSE;
@@ -411,7 +353,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                         ok = FALSE;
                     }
                     if (!ok) {
-                        if (_error(work, MSG_GBAC_VERSION_ERROR_FRLG, GBA_PHASE_ERROR)) {
+                        if (_error(work, MSG_CB_GBA_VERSION_ERROR_FRLG, GBA_PHASE_ERROR)) {
                             continue;
                         }
                         return FALSE;
@@ -422,14 +364,14 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                         ok = FALSE;
                     }
                     if (!ok) {
-                        if (_error(work, MSG_GBAC_VERSION_ERROR_EMERALD, GBA_PHASE_ERROR)) {
+                        if (_error(work, MSG_CB_GBA_VERSION_ERROR_EMERALD, GBA_PHASE_ERROR)) {
                             continue;
                         }
                         return FALSE;
                     }
                     break;
                 default:
-                    if (_error(work, MSG_GBAC_UPLOAD_ERROR, GBA_PHASE_ERROR)) {
+                    if (_error(work, MSG_CB_GBA_UPLOAD_ERROR, GBA_PHASE_ERROR)) {
                         continue;
                     }
                     return FALSE;
@@ -438,7 +380,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
 
             if (flags & MENU_GBAC_FLAG_BATTLE) {
                 if (!(header & GBA_HEADER_PARTY_VALID)) {
-                    if (_error(work, MSG_GBAC_PARTY_ERROR, GBA_PHASE_ERROR)) {
+                    if (_error(work, MSG_CB_GBA_PARTY_ERROR, GBA_PHASE_ERROR)) {
                         continue;
                     }
                     return FALSE;
@@ -447,7 +389,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                 if (!menuCBRule_CheckHero(party)) {
                     menuCBEntrySlotConditionsBuildAll(party, _entries[i]);
                     menuCB_MessageDispOff();
-                    menuCB_SE_Play(SE_GBAC_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
                     menuCloseCustom(MENU_ID_GBA_CONNECT, 0, true);
                     menuCB_ShowPartyErrors(party, _entries[i]);
                     if (!(flags & MENU_GBAC_FLAG_RETRY)) {
@@ -477,7 +419,7 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
                             return _poweroff(work, GBA_PHASE_ERROR);
                         }
                     }
-                    _message_type2(MSG_GBAC_RULE_ERROR, port);
+                    _message_type2(MSG_CB_GBA_RULE_ERROR, port);
                     continue;
                 }
             }
@@ -485,10 +427,10 @@ u8 _mainFlow(_MENU_GBAC_TYPE type, unsigned long flags, Hero **heroes)
         }
 
         AGB_Terminate(port);
-        GSsndPlayNow(SND_GBAC_RECEIVED);
+        GSsndPlayNow(SOUND_SE_GBA_TRANSFER_RECEIVED);
         work->mPhase[port] = GBA_PHASE_COMPLETE;
         menuSetEnablePort(menuGetEnablePort() | _menu_ports[port]);
-        _message(MSG_GBAC_RECEIVED, port);
+        _message(MSG_CB_GBA_RECEIVED, port);
 
         switch (type) {
         case MENU_GBAC_TYPE_1GBA:
@@ -541,25 +483,25 @@ u8 _check_langarea(u8 language)
     GamedataAttest *attest;
 
     switch (pokecoloGetCountryCode()) {
-    case COUNTRY_JAPAN:
+    case POKECOLO_COUNTRY_CODE_JAPAN:
         switch (language) {
-        case GBA_LANGUAGE_JAPANESE:
-            langarea = LANGAREA_JAPANESE;
+        case GBA_POKEMON_LANGUAGE_JAPANESE:
+            langarea = GAMEDATA_ATTEST_LANGAREA_JAPANESE;
             break;
-        case GBA_LANGUAGE_ENGLISH:
-            langarea = LANGAREA_ENGLISH;
+        case GBA_POKEMON_LANGUAGE_ENGLISH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_ENGLISH;
             break;
-        case GBA_LANGUAGE_FRENCH:
-            langarea = LANGAREA_FRENCH;
+        case GBA_POKEMON_LANGUAGE_FRENCH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_FRENCH;
             break;
-        case GBA_LANGUAGE_ITALIAN:
-            langarea = LANGAREA_ITALIAN;
+        case GBA_POKEMON_LANGUAGE_ITALIAN:
+            langarea = GAMEDATA_ATTEST_LANGAREA_ITALIAN;
             break;
-        case GBA_LANGUAGE_GERMAN:
-            langarea = LANGAREA_GERMAN;
+        case GBA_POKEMON_LANGUAGE_GERMAN:
+            langarea = GAMEDATA_ATTEST_LANGAREA_GERMAN;
             break;
-        case GBA_LANGUAGE_SPANISH:
-            langarea = LANGAREA_SPANISH;
+        case GBA_POKEMON_LANGUAGE_SPANISH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_SPANISH;
             break;
         default:
             return FALSE;
@@ -578,26 +520,26 @@ u8 _check_langarea(u8 language)
             }
         }
         break;
-    case COUNTRY_USA:
-    case COUNTRY_EUROPE:
+    case POKECOLO_COUNTRY_CODE_USA:
+    case POKECOLO_COUNTRY_CODE_EUROPE:
         switch (language) {
-        case GBA_LANGUAGE_JAPANESE:
-            langarea = LANGAREA_JAPANESE;
+        case GBA_POKEMON_LANGUAGE_JAPANESE:
+            langarea = GAMEDATA_ATTEST_LANGAREA_JAPANESE;
             break;
-        case GBA_LANGUAGE_ENGLISH:
-            langarea = LANGAREA_ENGLISH;
+        case GBA_POKEMON_LANGUAGE_ENGLISH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_ENGLISH;
             break;
-        case GBA_LANGUAGE_FRENCH:
-            langarea = LANGAREA_FRENCH;
+        case GBA_POKEMON_LANGUAGE_FRENCH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_FRENCH;
             break;
-        case GBA_LANGUAGE_ITALIAN:
-            langarea = LANGAREA_ITALIAN;
+        case GBA_POKEMON_LANGUAGE_ITALIAN:
+            langarea = GAMEDATA_ATTEST_LANGAREA_ITALIAN;
             break;
-        case GBA_LANGUAGE_GERMAN:
-            langarea = LANGAREA_GERMAN;
+        case GBA_POKEMON_LANGUAGE_GERMAN:
+            langarea = GAMEDATA_ATTEST_LANGAREA_GERMAN;
             break;
-        case GBA_LANGUAGE_SPANISH:
-            langarea = LANGAREA_SPANISH;
+        case GBA_POKEMON_LANGUAGE_SPANISH:
+            langarea = GAMEDATA_ATTEST_LANGAREA_SPANISH;
             break;
         default:
             return FALSE;
@@ -658,7 +600,7 @@ _GBA_Connect_WORK *_open_menu(_MENU_GBAC_TYPE type, unsigned long flags, long st
         work->mIconPosReset[i] = 1;
     }
 
-    menuCB_SE_Play(SE_GBAC_OPEN);
+    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
     menuOpen(MENU_ID_GBA_CONNECT, 0);
     menuCB_MessageDispOn(MSG_BLANK, false);
     _CB.mEntry.gbaConnectPort = -1;
@@ -682,16 +624,16 @@ u8 _poweroff(_GBA_Connect_WORK *work, _GBA_PHASE phase)
 
     if (work->mType == MENU_GBAC_TYPE_4GBA) {
         if (GSinputIsConnected(1)) {
-            msg = MSG_GBAC_POWER_OFF;
+            msg = MSG_CB_GBA_POWER_OFF;
         } else {
-            msg = MSG_GBAC_CONNECT_PAD;
+            msg = MSG_CB_GBA_CONNECT_PAD;
         }
     } else {
-        msg = MSG_GBAC_POWER_OFF;
+        msg = MSG_CB_GBA_POWER_OFF;
     }
     menuCB_MessageDispOn(msg, true);
 
-    if (msg == MSG_GBAC_CONNECT_PAD) {
+    if (msg == MSG_CB_GBA_CONNECT_PAD) {
         do {
             GSthreadSwitch();
         } while (!GSinputIsConnected(1));
@@ -732,7 +674,7 @@ u8 _showDisconnected(_GBA_Connect_WORK *work)
         }
         GSthreadSwitch();
     }
-    GSsndPlayNow(SND_GBAC_DISCONNECT);
+    GSsndPlayNow(SOUND_SE_MENU_ERROR);
 
     for (i = 0; i < 4; i++) {
         if (work->mPhase[i] == GBA_PHASE_DISCONNECTED) {
@@ -745,22 +687,22 @@ u8 _showDisconnected(_GBA_Connect_WORK *work)
 
     menuSetEnablePort(menuGetEnablePort() | 1);
     if (i == 0) {
-        msg = MSG_GBAC_DISCONNECTED_PAD;
+        msg = MSG_CB_GBA_DISCONNECTED_PAD;
     } else if (work->mType == MENU_GBAC_TYPE_4GBA) {
         if (GSinputIsConnected(1)) {
-            msg = MSG_GBAC_DISCONNECTED;
+            msg = MSG_CB_GBA_DISCONNECTED;
         } else {
-            msg = MSG_GBAC_CONNECT_PAD;
+            msg = MSG_CB_GBA_CONNECT_PAD;
         }
     } else {
-        msg = MSG_GBAC_DISCONNECTED;
+        msg = MSG_CB_GBA_DISCONNECTED;
     }
 
     _disconnect_shown = TRUE;
     msgctrlSetValue(MSGCTRL_VALUE_DIGIT, i + 1);
     menuCB_MessageDispOn(msg, true);
 
-    if (msg == MSG_GBAC_DISCONNECTED_PAD || msg == MSG_GBAC_CONNECT_PAD) {
+    if (msg == MSG_CB_GBA_DISCONNECTED_PAD || msg == MSG_CB_GBA_CONNECT_PAD) {
         do {
             GSthreadSwitch();
         } while (!GSinputIsConnected(1));
@@ -794,7 +736,7 @@ long _waitComplete(_GBA_Connect_WORK *work)
 {
     work->mResult = GBA_CONNECT_RESULT_NONE;
     while (!AGB_IsComplete(work->mPort)) {
-        if (menuIsCheck(MENU_ID_PAD_ERROR)) {
+        if (menuIsCheck(MENU_ID_ERROR_DIALOG)) {
             GSthreadSwitch();
             continue;
         }
@@ -826,7 +768,7 @@ u8 _waitAction(_GBA_Connect_WORK *work, _GBA_WAIT_FLAG flag)
     }
 
     while (true) {
-        if (menuIsCheck(MENU_ID_PAD_ERROR)) {
+        if (menuIsCheck(MENU_ID_ERROR_DIALOG)) {
             GSthreadSwitch();
             continue;
         }
@@ -911,7 +853,7 @@ u8 _get_langarea(void)
     GamedataSave *gamedata;
     GamedataAttest *attest;
 
-    langarea = LANGAREA_UNKNOWN;
+    langarea = GAMEDATA_ATTEST_LANGAREA_UNKNOWN;
     saveData = savedataBiosGetNowSavedataPtr();
     if (saveData != NULL) {
         gamedata = (GamedataSave *)savedataBiosGetGamedataPtr(saveData);
@@ -919,8 +861,8 @@ u8 _get_langarea(void)
             attest = gamedataBiosGetGamedataAtttestPtr(gamedata);
             if (attest != NULL) {
                 langarea = gamedataAttestBiosGetLangareaId(attest);
-                if (langarea == LANGAREA_ENGLISH_EU) {
-                    langarea = LANGAREA_ENGLISH;
+                if (langarea == GAMEDATA_ATTEST_LANGAREA_EUROPE) {
+                    langarea = GAMEDATA_ATTEST_LANGAREA_ENGLISH;
                 }
             }
         }

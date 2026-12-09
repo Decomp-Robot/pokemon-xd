@@ -3314,7 +3314,7 @@ completed = false
 
 [[lib.object]]
 name = "game/menuGBAC.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

@@ -52,7 +52,13 @@ enum _GBA_PHASE {
     GBA_PHASE_SAVE_ERROR = 11
 };
 
-enum { GBA_CONNECT_RESULT_DISCONNECTED = 8 };
+enum GBA_CONNECT_RESULT {
+    GBA_CONNECT_RESULT_NONE = 0,
+    GBA_CONNECT_RESULT_DECIDE = 1,
+    GBA_CONNECT_RESULT_CANCEL = 2,
+    GBA_CONNECT_RESULT_INSERTED = 4,
+    GBA_CONNECT_RESULT_DISCONNECTED = 8
+};
 
 // What the connect menu shows in each controller-port slot.
 enum {
