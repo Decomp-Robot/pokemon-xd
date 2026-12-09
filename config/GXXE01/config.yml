@@ -581,6 +581,9 @@ force_active:
   - tunaide_select
   - tunaide_select_field
   - winMsgOpenLevelUpFiledStatus
+  - evolutionExit
+  - evolutionInit
+  - evolutionMain
   # Callbacks imported by debugMenuData.
   - dbgMenuMenuTestPdaAddFunc
   - dbgMenuMenuTestMailRead

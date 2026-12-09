@@ -5118,11 +5118,11 @@ name = "evolution"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/evolution/evolution.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

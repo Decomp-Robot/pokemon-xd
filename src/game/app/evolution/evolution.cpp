@@ -158,9 +158,6 @@ void stopSound(WORK *work) {
     work->envVolume = envVolume;
 }
 
-
-// Category of the move sequences that the evolution demo plays.
-static const int EVOLUTION_WAZA_CATEGORY = 4;
 // Species lookup failure returned by getPkxID.
 static const u16 INVALID_PKX_ID = 0xFFFF;
 
@@ -330,7 +327,7 @@ ModelSequence *loadSequence(Pokemon *pokemon, int after) {
 
     for (i = 0; i < STEP_COUNT; ++i) {
         if (after == StepSeqTbl[i].after) {
-            if (Sequence_LoadWaza(sequence, StepSeqTbl[i].sequence, EVOLUTION_WAZA_CATEGORY, 0) == 0) break;
+            if (Sequence_LoadWaza(sequence, StepSeqTbl[i].sequence, WAZA_SEQUENCE_CATEGORY_GENERIC, 0) == 0) break;
         }
     }
     if (i < STEP_COUNT) return 0;
@@ -383,19 +380,15 @@ enum EVOLUTION_LEARN_MESSAGE_ID {
 static const int SE_FORGET_WAZA = 33;
 static const int ME_LEARN_WAZA = 967;
 
-// Number of move records a Pokemon carries, bound of the learn/forget scan.
-static const int EVOLUTION_WAZA_CAPACITY = 4;
-
-
 extern "C" s32 evolutionWazaLearn(Pokemon *pokemon, u16 wazaID, u8 *outIndex,
                                   EVOLUTION_WINDOW_TYPE windowType,
                                   s32 (*forgetWazaSelect)(Pokemon *, u16, s32), s32 context)
 {
     s32 slot;
-    for (slot = 0; slot < EVOLUTION_WAZA_CAPACITY; ++slot) {
+    for (slot = 0; slot < POKEMON_WAZA_COUNT; ++slot) {
         if (pokemonBiosGetPokemonWazaDataId(pokemon, slot) == 0) break;
     }
-    if (slot >= EVOLUTION_WAZA_CAPACITY) {
+    if (slot >= POKEMON_WAZA_COUNT) {
         u16 *nickname = pokemon_GetNickname(pokemon);
         msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)nickname);
         msgctrlSetValue(MSGCTRL_VALUE_WAZA_ID, wazaID);
@@ -430,7 +423,7 @@ s32 cbWazaForget(Pokemon *pokemon, u16 wazaID, s32 context) {
     CAM_STORE store;
     storeCamera(&store);
     s32 result = menuPokemonStatusOpenWazaLearn(pokemon, wazaID);
-    if (result >= EVOLUTION_WAZA_CAPACITY) result = -1;
+    if (result >= POKEMON_WAZA_COUNT) result = -1;
     WORK *work = (WORK *)context;
     loadSequenceAfter(work, pokemon);
     GSmodelSetAnimType(Sequence_GetGSmodel((u32)work->sequenceAfter), GS_MODEL_ANIM_LOOP);
@@ -450,7 +443,7 @@ s32 doWazaSequence(WORK *work, STEP step, int enableCancel, FADE_CTRL fadeCtrl) 
     CAM_STORE store;
     if (step < 0 || step >= STEP_COUNT) return 0;
     ModelSequence *sequence = StepSeqTbl[step].after != EVOLUTION_MODEL_BEFORE ? work->sequenceAfter : work->sequenceBefore;
-    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, EVOLUTION_WAZA_CATEGORY);
+    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, WAZA_SEQUENCE_CATEGORY_GENERIC);
     WazaSequence_Start(waza, true);
     while (!cancelled) {
         if (fadeCtrl & (FADE_CTRL_IN_BLACK | FADE_CTRL_IN_WHITE)) {
@@ -485,14 +478,14 @@ s32 doWazaSequence(WORK *work, STEP step, int enableCancel, FADE_CTRL fadeCtrl) 
 void wazaSeqEnd(WORK *work) {
     STEP step = work->step;
     ModelSequence *sequence = getStepSeq(work, step);
-    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, EVOLUTION_WAZA_CATEGORY);
+    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, WAZA_SEQUENCE_CATEGORY_GENERIC);
     WazaSequence_Free(waza);
 }
 
 int wazaSeqUpdate(WORK *work) {
     STEP step = work->step;
     ModelSequence *sequence = getStepSeq(work, step);
-    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, EVOLUTION_WAZA_CATEGORY);
+    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, WAZA_SEQUENCE_CATEGORY_GENERIC);
     return WazaSequence_IsActive(waza) ? 1 : 0;
 }
 
@@ -504,7 +497,7 @@ ModelSequence *getStepSeq(WORK *work, STEP step) {
 int wazaSeqStart(WORK *work, STEP step) {
     if (step < 0 || step >= STEP_COUNT) return 0;
     ModelSequence *sequence = getStepSeq(work, step);
-    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, EVOLUTION_WAZA_CATEGORY);
+    WazaSequence *waza = Sequence_GetWaza(sequence, StepSeqTbl[step].sequence, WAZA_SEQUENCE_CATEGORY_GENERIC);
     WazaSequence_Start(waza, true);
     work->step = step;
     return 1;
