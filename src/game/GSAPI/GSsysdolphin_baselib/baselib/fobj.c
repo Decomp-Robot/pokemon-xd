@@ -7,9 +7,13 @@
 #include <hsd/spline.h>
 
 typedef enum _FObjOp {
-    FOBJ_OP_NONE = 0, FOBJ_OP_STEP = 1, FOBJ_OP_LINEAR = 2,
-    FOBJ_OP_HERMITE = 3, FOBJ_OP_HERMITE2 = 4, FOBJ_OP_TANGENT = 5,
-    FOBJ_OP_DISCRETE = 6
+    FOBJ_OP_NONE,
+    FOBJ_OP_STEP,
+    FOBJ_OP_LINEAR,
+    FOBJ_OP_HERMITE,
+    FOBJ_OP_HERMITE2,
+    FOBJ_OP_TANGENT,
+    FOBJ_OP_DISCRETE
 } FObjOp;
 typedef enum _FObjFormat {
     FOBJ_FORMAT_FLOAT = 0, FOBJ_FORMAT_S16 = 0x20, FOBJ_FORMAT_U16 = 0x40,
@@ -21,7 +25,10 @@ typedef enum _FObjFlags {
     FOBJ_FLAG_DISCRETE_UPDATE = 0x80
 } FObjFlags;
 
-/* Allocator state shared by every HSD_FObj of the process. */
+static inline void dumpObjAlloc(HSD_ObjAllocData* data, const char* message)
+{
+}
+
 static HSD_ObjAllocData alloc_data;
 
 static inline u32 FObjReadPackNb(HSD_FObj* fobj, u8 c)
@@ -42,7 +49,6 @@ static inline u32 FObjReadPackNb(HSD_FObj* fobj, u8 c)
     return nb_pack;
 }
 
-/* Reads a pack length stored as a base 128 number in the data stream. */
 static inline u32 FObjReadPackLen(HSD_FObj* fobj)
 {
     u32 nb_pack = 0;
@@ -56,10 +62,6 @@ static inline u32 FObjReadPackLen(HSD_FObj* fobj)
     } while (c & 0x80);
     return nb_pack;
 }
-
-/* Reads one scalar of the current pack from the animation data stream.
- * The high three bits of mode select the storage format and, for the fixed
- * point formats, the low five bits hold the number of fractional bits. */
 
 static inline f32 FObjReadValue(HSD_FObj* fobj, u8 mode)
 {
@@ -101,9 +103,6 @@ static inline f32 FObjReadValue(HSD_FObj* fobj, u8 mode)
     }
     return fval / scale;
 }
-
-/* Evaluates the current pack at the position of fobj and hands the result to
- * the update callback of the animated object. */
 
 static inline void FObjUpdateValue(HSD_FObj* fobj, void* object, HSD_AnimUpdate update,
                                    HSD_ObjData* value)
@@ -159,65 +158,143 @@ static inline void FObjSetStat(HSD_FObj* fobj, FObjLoadState stat)
     }
 }
 
-HSD_ObjAllocData* HSD_FObjGetAllocData(void)
+void HSD_FObjFree(HSD_FObj* fobj)
 {
-    return &alloc_data;
-}
+    GSmemPoolAllocator* pool;
 
-void HSD_FObjInitAllocData(void)
-{
-    HSD_ObjAllocInit(&alloc_data, sizeof(HSD_FObj), 4);
-}
-
-void HSD_FObjRemove(HSD_FObj* fobj)
-{
-    if (fobj != NULL) {
-        HSD_FObjFree(fobj);
+    pool = GSmemGetSysdolAllocator(sizeof(HSD_FObj));
+    if (pool && GSmemIsRegistrationPool(pool, fobj)) {
+        GSmemFreePool(pool, fobj);
+    } else {
+        HSD_ObjFree(&alloc_data, fobj);
+        dumpObjAlloc(&alloc_data, "fobj: free");
     }
 }
 
-void HSD_FObjRemoveAll(HSD_FObj* fobj)
+HSD_FObj* HSD_FObjAlloc(void)
 {
-    if (fobj != NULL) {
-        HSD_FObjRemoveAll(fobj->next);
-        HSD_FObjRemove(fobj);
+    HSD_FObj* new;
+    GSmemPoolAllocator* pool;
+
+    pool = GSmemGetSysdolAllocator(sizeof(HSD_FObj));
+    if (pool && GSmemGetFreePool(pool)) {
+        new = GSmemAllocPool(pool);
+        HSD_ASSERTLINE(767, new);
+        return new;
+    }
+    new = HSD_ObjAlloc(&alloc_data);
+    dumpObjAlloc(&alloc_data, "fobj: alloc");
+    HSD_ASSERTLINE(774, new);
+    memset(new, 0, sizeof(HSD_FObj));
+    return new;
+}
+
+HSD_FObj* HSD_FObjLoadDesc(HSD_FObjDesc* desc)
+{
+    HSD_FObj* fobj;
+
+    if (desc) {
+        fobj = HSD_FObjAlloc();
+        fobj->next = HSD_FObjLoadDesc(desc->next);
+        fobj->start = desc->start;
+        fobj->chan = desc->chan;
+        fobj->mode = desc->mode;
+        fobj->slope_mode = desc->slope_mode;
+        fobj->bd = desc->data;
+        fobj->size = desc->size;
+        fobj->flags = 0;
+        return fobj;
+    }
+    return NULL;
+}
+
+void HSD_FObjInterpretAnimAll(HSD_FObj* fobj, void* object,
+                              HSD_AnimUpdate update, f32 rate)
+{
+    HSD_FObj* current = fobj;
+
+    while (current != NULL) {
+        HSD_FObjInterpretAnim(current, object, update, rate);
+        current = current->next;
     }
 }
 
-void HSD_FObjReqAnimAll(HSD_FObj* fobj, f32 frame)
+void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* object,
+                           HSD_AnimUpdate update, f32 rate)
 {
-    if (fobj != NULL) {
-        for (; fobj != NULL; fobj = fobj->next) {
-            if (fobj == NULL) {
-                continue;
+    f32 duration;
+    u32 st;
+
+    duration = 0.0f;
+    st = (fobj != NULL) ? (u32)FObjGetStat(fobj) : FOBJ_LOAD_NONE;
+    if (st == FOBJ_LOAD_NONE) {
+        return;
+    }
+
+    fobj->frame += rate;
+    if (fobj->frame < 0.0) {
+        return;
+    }
+
+    while (1) {
+        switch (st) {
+        case FOBJ_LOAD_END: {
+            HSD_ObjData value;
+
+            fobj->frame += duration;
+            if (fobj->flags & FOBJ_FLAG_DISCRETE_PENDING) {
+                fobj->op_intrp = fobj->op;
+                fobj->flags &= ~FOBJ_FLAG_DISCRETE_PENDING;
+                fobj->flags |= FOBJ_FLAG_DISCRETE_UPDATE;
+                fobj->a = fobj->b;
             }
-            fobj->ad = fobj->bd;
-            fobj->frame = fobj->start + frame;
-            fobj->op = FOBJ_OP_NONE;
-            fobj->op_intrp = FOBJ_OP_NONE;
-            fobj->flags &= ~FOBJ_FLAG_DISCRETE_PENDING;
-            fobj->nb_pack = 0;
-            fobj->pack = 0;
-            fobj->a = 0.0f;
-            fobj->b = 0.0f;
-            fobj->s = 0.0f;
-            fobj->t = 0.0f;
-            FObjSetStat(fobj, FOBJ_LOAD_DATA0);
+            if (update != NULL) {
+                FObjUpdateValue(fobj, object, update, &value);
+            }
+            return;
         }
-    }
-}
+        case FOBJ_LOAD_DATA0:
+        case FOBJ_LOAD_DATA:
+            st = FObjLoadData(fobj);
+            break;
+        case FOBJ_LOAD_WAIT:
+            if ((fobj->flags & FOBJ_FLAG_DISCRETE_UPDATE) && update != NULL) {
+                HSD_ObjData value;
 
-void HSD_FObjStopAnimAll(HSD_FObj* fobj, void* object, HSD_AnimUpdate update,
-                         f32 rate)
-{
-    for (; fobj != NULL; fobj = fobj->next) {
-        if (fobj == NULL) {
-            continue;
+                FObjUpdateValue(fobj, object, update, &value);
+            }
+            st = FObjGetStat(fobj);
+            HSD_ASSERTLINE(369, st == FOBJ_LOAD_WAIT);
+            if (fobj->ad - fobj->bd >= fobj->size) {
+                st = FOBJ_LOAD_END;
+                break;
+            }
+            fobj->pack = FObjReadPackLen(fobj);
+            fobj->flags |= FOBJ_FLAG_SLOPE_DIRTY;
+            FObjSetStat(fobj, FOBJ_LOAD_DATA);
+            st = FOBJ_LOAD_DATA;
+            break;
+        case FOBJ_LOAD_FRAME: {
+            HSD_ObjData value;
+
+            if (fobj->pack <= fobj->frame) {
+                duration = fobj->pack;
+                fobj->frame -= fobj->pack;
+                FObjSetStat(fobj, st = FOBJ_LOAD_WAIT);
+                break;
+            }
+            if (update != NULL) {
+                FObjUpdateValue(fobj, object, update, &value);
+            }
+            FObjSetStat(fobj, FOBJ_LOAD_NEXT);
+            return;
         }
-        if (fobj->op_intrp == FOBJ_OP_DISCRETE) {
-            HSD_FObjInterpretAnim(fobj, object, update, rate);
+        case FOBJ_LOAD_NEXT:
+            FObjSetStat(fobj, st = FOBJ_LOAD_FRAME);
+            break;
+        case FOBJ_LOAD_NONE:
+            return;
         }
-        FObjSetStat(fobj, FOBJ_LOAD_NONE);
     }
 }
 
@@ -308,146 +385,64 @@ FObjLoadState FObjLoadData(HSD_FObj* fobj)
     }
 }
 
-void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* object, HSD_AnimUpdate update,
-                            f32 rate)
+void HSD_FObjStopAnimAll(HSD_FObj* fobj, void* object, HSD_AnimUpdate update,
+                         f32 rate)
 {
-    f32 duration;
-    u32 st;
-
-    duration = 0.0f;
-    st = (fobj != NULL) ? (u32)FObjGetStat(fobj) : FOBJ_LOAD_NONE;
-    if (st == FOBJ_LOAD_NONE) {
-        return;
-    }
-
-    fobj->frame += rate;
-    if (fobj->frame < 0.0) {
-        return;
-    }
-
-    while (1) {
-        switch (st) {
-        case FOBJ_LOAD_END: {
-            HSD_ObjData value;
-
-            fobj->frame += duration;
-            if (fobj->flags & FOBJ_FLAG_DISCRETE_PENDING) {
-                fobj->op_intrp = fobj->op;
-                fobj->flags &= ~FOBJ_FLAG_DISCRETE_PENDING;
-                fobj->flags |= FOBJ_FLAG_DISCRETE_UPDATE;
-                fobj->a = fobj->b;
-            }
-            if (update != NULL) {
-                FObjUpdateValue(fobj, object, update, &value);
-            }
-            return;
+    for (; fobj != NULL; fobj = fobj->next) {
+        if (fobj == NULL) {
+            continue;
         }
-        case FOBJ_LOAD_DATA0:
-        case FOBJ_LOAD_DATA:
-            st = FObjLoadData(fobj);
-            break;
-        case FOBJ_LOAD_WAIT:
-            if ((fobj->flags & FOBJ_FLAG_DISCRETE_UPDATE) && update != NULL) {
-                HSD_ObjData value;
-
-                FObjUpdateValue(fobj, object, update, &value);
-            }
-            st = FObjGetStat(fobj);
-            HSD_ASSERTLINE(369, st == FOBJ_LOAD_WAIT);
-            if ((u32)(fobj->ad - fobj->bd) >= fobj->size) {
-                st = FOBJ_LOAD_END;
-                break;
-            }
-            fobj->pack = FObjReadPackLen(fobj);
-            fobj->flags |= FOBJ_FLAG_SLOPE_DIRTY;
-            FObjSetStat(fobj, FOBJ_LOAD_DATA);
-            st = FOBJ_LOAD_DATA;
-            break;
-        case FOBJ_LOAD_FRAME: {
-            HSD_ObjData value;
-
-            if (fobj->pack <= fobj->frame) {
-                duration = fobj->pack;
-                fobj->frame -= fobj->pack;
-                FObjSetStat(fobj, st = FOBJ_LOAD_WAIT);
-                break;
-            }
-            if (update != NULL) {
-                FObjUpdateValue(fobj, object, update, &value);
-            }
-            FObjSetStat(fobj, FOBJ_LOAD_NEXT);
-            return;
+        if (fobj->op_intrp == FOBJ_OP_DISCRETE) {
+            HSD_FObjInterpretAnim(fobj, object, update, rate);
         }
-        case FOBJ_LOAD_NEXT:
-            FObjSetStat(fobj, st = FOBJ_LOAD_FRAME);
-            break;
-        case FOBJ_LOAD_NONE:
-            return;
+        FObjSetStat(fobj, FOBJ_LOAD_NONE);
+    }
+}
+
+void HSD_FObjReqAnimAll(HSD_FObj* fobj, f32 frame)
+{
+    if (fobj != NULL) {
+        for (; fobj != NULL; fobj = fobj->next) {
+            if (fobj == NULL) {
+                continue;
+            }
+            fobj->ad = fobj->bd;
+            fobj->frame = fobj->start + frame;
+            fobj->op = FOBJ_OP_NONE;
+            fobj->op_intrp = FOBJ_OP_NONE;
+            fobj->flags &= ~FOBJ_FLAG_DISCRETE_PENDING;
+            fobj->nb_pack = 0;
+            fobj->pack = 0;
+            fobj->a = 0.0f;
+            fobj->b = 0.0f;
+            fobj->s = 0.0f;
+            fobj->t = 0.0f;
+            FObjSetStat(fobj, FOBJ_LOAD_DATA0);
         }
     }
 }
 
-void HSD_FObjInterpretAnimAll(HSD_FObj* fobj, void* object,
-                               HSD_AnimUpdate update, f32 rate)
+inline void HSD_FObjRemove(HSD_FObj* fobj)
 {
-    HSD_FObj* next;
-
-    for (next = fobj; next != NULL; next = next->next) {
-        HSD_FObjInterpretAnim(next, object, update, rate);
+    if (fobj != NULL) {
+        HSD_FObjFree(fobj);
     }
 }
 
-/* Debug helper of the object allocator, empty in the release library. */
-void dumpObjAlloc(HSD_ObjAllocData* data, const char* message)
+void HSD_FObjRemoveAll(HSD_FObj* fobj)
 {
+    if (fobj != NULL) {
+        HSD_FObjRemoveAll(fobj->next);
+        HSD_FObjRemove(fobj);
+    }
 }
 
-HSD_FObj* HSD_FObjLoadDesc(HSD_FObjDesc* desc)
+void HSD_FObjInitAllocData(void)
 {
-    HSD_FObj* fobj;
-
-    if (desc) {
-        fobj = HSD_FObjAlloc();
-        fobj->next = HSD_FObjLoadDesc(desc->next);
-        fobj->start = (s16)desc->start;
-        fobj->chan = desc->chan;
-        fobj->mode = desc->mode;
-        fobj->slope_mode = desc->slope_mode;
-        fobj->bd = desc->data;
-        fobj->size = desc->size;
-        fobj->flags = 0;
-        return fobj;
-    }
-    return NULL;
+    HSD_ObjAllocInit(&alloc_data, sizeof(HSD_FObj), 4);
 }
 
-HSD_FObj* HSD_FObjAlloc(void)
+HSD_ObjAllocData* HSD_FObjGetAllocData(void)
 {
-    HSD_FObj* new;
-    GSmemPoolAllocator* pool;
-
-    pool = GSmemGetSysdolAllocator(sizeof(HSD_FObj));
-    if (pool && GSmemGetFreePool(pool)) {
-        new = GSmemAllocPool(pool);
-        HSD_ASSERTLINE(767, new);
-        return new;
-    }
-    new = HSD_ObjAlloc(&alloc_data);
-    dumpObjAlloc(&alloc_data, "fobj: alloc");
-    HSD_ASSERTLINE(774, new);
-    memset(new, 0, sizeof(HSD_FObj));
-    return new;
-}
-
-void HSD_FObjFree(HSD_FObj* fobj)
-{
-    GSmemPoolAllocator* pool;
-
-    pool = GSmemGetSysdolAllocator(sizeof(HSD_FObj));
-    if (pool && GSmemIsRegistrationPool(pool, fobj)) {
-        GSmemFreePool(pool, fobj);
-    } else {
-        HSD_ObjFree(&alloc_data, fobj);
-        dumpObjAlloc(&alloc_data, "fobj: free");
-    }
+    return &alloc_data;
 }

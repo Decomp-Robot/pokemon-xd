@@ -5344,7 +5344,7 @@ completed = true
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/fobj.c"
-completed = false
+completed = true
 
 
 [[lib.object]]
