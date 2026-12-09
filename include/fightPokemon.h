@@ -157,6 +157,7 @@ u8 fightOutPokemonIsHinsi(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetFixAiWaza(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetFixAiDef(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckValid(FightOutPokemon *pokemon);
+void fightOutPokemonInitFightActionBuff(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsAlly(FightOutPokemon *a, FightOutPokemon *b);
 u16 fightOutPokemonIsJoutaiKie(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckNoAttackFlag(FightOutPokemon *pokemon);

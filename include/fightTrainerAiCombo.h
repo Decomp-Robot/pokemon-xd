@@ -97,7 +97,7 @@ u8 fightAiCombo_Amaikaori_Hubuki_Continue(FIGHT_TRAINER *trainer, FightOutPokemo
 u8 fightAiCombo_null_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, FightOutPokemon **enemies,
     u16 enemyCount);
 
-s16 fightTrainerAiSelectIrekaeDasuFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, s32 selectType, FightOutPokemon *pokemon);
+s16 fightTrainerAiSelectIrekaeDasuFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, u8 allowCancel, FightOutPokemon *pokemon);
 
 u8 fightAi_CanMoveAppointWaza(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 wazaDataId);
 u8 fightAi_CreateFightActionAttckWaza(FightOutPokemon *pokemon, FightOutPokemon *target,

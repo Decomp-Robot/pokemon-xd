@@ -25,7 +25,7 @@ static const u16 MAX_TRAINER_POKEMON_DATA_ID = 65535;
 static const s16 WEAKNESS_PROBE_POWER = 1;
 static const u16 UNSCALED_HP_DIVISOR = 1;
 
-static const s32 IREKAE_SELECT_VOLUNTARY = 1;
+static const u8 IREKAE_SELECT_VOLUNTARY = 1;
 static const s32 IREKAE_TURN_ACTION_VARIANT = 0;
 static const bool CHECK_WEATHER_ABILITIES = true;
 static const bool CHECK_WAZA_USABILITY = true;
@@ -98,7 +98,7 @@ s32 fightTrainerAiSelectFightActionIrekae(FIGHT_TRAINER *trainer, FightOutPokemo
     return 1;
 }
 
-s16 fightTrainerAiSelectIrekaeDasuFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, s32 selectType, FightOutPokemon *pokemon)
+s16 fightTrainerAiSelectIrekaeDasuFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, u8 allowCancel, FightOutPokemon *pokemon)
 {
     u16 aiDataId;
     u16 wazaDataId;

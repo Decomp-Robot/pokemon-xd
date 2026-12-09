@@ -6,17 +6,22 @@
 #include <charNameBios.h>
 #include <fightEncountBios.h>
 #include <fightKindDataBios.h>
+#include <FightResult.h>
+#include <dbgMenuFight.h>
+#include <fightEncount.h>
 #include <fightMenu.h>
 #include <fightSeq.h>
 #include <fightTarget.h>
 #include <fightPokemonBios.h>
 #include <fightTrainer.h>
+#include <fightTrainerAiCombo.h>
 #include <fightTrainerDB.h>
 #include <heroItem.h>
 #include <item.h>
 #include <itemData.h>
 #include <msgctrl.h>
 #include <pokemonDB.h>
+#include <wazaSequence.h>
 
 static const u16 FIGHT_TRAINER_FIGHT_POKEMON_NUM = 6;
 static const u16 FIGHT_TRAINER_FIGHTOUT_POKEMON_NUM = 2;
@@ -560,4 +565,259 @@ FightPokemon *fightTrainerGetEntryIdToFightPokemonPtr(FIGHT_TRAINER *trainer, s1
         }
     }
     return 0;
+}
+
+struct ModelSequence *fightTrainerCreateSequence(u16 trainerDataId)
+{
+    u32 pkxDataId = fightTrainerDB_GetPkxDataId(trainerDataId);
+    ModelSequence *sequence = Sequence_LoadTrainer(pkxDataId);
+
+    if (sequence == 0) {
+        return 0;
+    }
+    Sequence_SetVisibility(sequence, false);
+    return sequence;
+}
+
+u8 fightTrainerCheckCanGetExp(FIGHT_TRAINER *trainer)
+{
+    return fightTrainerIsGcHero(trainer) == 1;
+}
+
+bool fightTrainerIsMineFightPokemon(FIGHT_TRAINER *trainer, FightPokemon *pokemon)
+{
+    Pokemon *mine = fightPokemonGetPokemonPtr(pokemon);
+
+    if (mine == 0) {
+        return 0;
+    }
+    return fightTrainerIsMinePokemon(trainer, mine);
+}
+
+bool fightTrainerIsMinePokemon(FIGHT_TRAINER *trainer, Pokemon *pokemon)
+{
+    Hero *hero = fightTrainer_GetHeroPtr(trainer);
+
+    if (hero == 0) {
+        return 0;
+    }
+    return heroIsMinePokemon(hero, pokemon);
+}
+
+void fightTrainerTimeOutSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType)
+{
+    u16 wazaDataId;
+    s8 banme;
+    FightOutPokemon *defender;
+    u16 targetId;
+
+    if (fightOutPokemonCheckFightActionWazaSelect(pokemon, 1) != 0) {
+        return;
+    }
+    for (banme = 0; banme < POKEMON_WAZA_COUNT; banme++) {
+        wazaDataId = pokemon_GetPokemonWazaDataId(fightOutPokemonGetPokemonPtr(pokemon), 0);
+        if (fightOutPokemonCheckCanOutOkWazaBanme(pokemon, banme, 1, 0) == 0) {
+            wazaDataId = pokemon_GetPokemonWazaDataId(fightOutPokemonGetPokemonPtr(pokemon), banme);
+            break;
+        }
+    }
+    defender = fightSeqSelectDefensePokemonPtr(pokemon, wazaDataId, fightType, 0, 1, 0, -1);
+    targetId = fightTargetGetTragetPtrToRelativeHostSideFightTargetId(defender, fightType);
+    fightOutPokemonCreateFightActionAttackWaza(pokemon, 0, FIGHT_ACTION_KIND_FIGHT_OUT_POKEMON_WAZA,
+        0, fight_action_data_waza, wazaDataId, targetId, banme, 0);
+}
+
+u8 fightTrainerSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon)
+{
+    u16 trainerDataId;
+    u16 aiDataId;
+    s32 controllerId;
+
+    fightTrainerAllInitFightActionBuff(trainer);
+    if (fightGetFightResultId() == kFightResultCommunicationError) {
+        return 0;
+    }
+    trainerDataId = fightTrainer_GetFightTrainerDataId(trainer);
+    aiDataId = fightTrainerDB_GetAiDataId(trainerDataId);
+    controllerId = fightTrainer_GetControllerId(trainer);
+    if (aiDataId != 0 && controllerId == 0) {
+        fightTrainerAiSelectFightAction(trainer, pokemon);
+    } else if (_fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_GC) {
+        fightMenuFightTrainerGcHeroOpenMenu(trainer, pokemon, 0);
+    } else if (_fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_AGB) {
+        if (fightMenuFightTrainerAgbHeroOpenMenu(trainer, pokemon) == 0) {
+            return 0;
+        }
+    } else {
+        fightMenuFightTrainerGcHeroOpenMenu(trainer, pokemon, 0);
+    }
+    return 1;
+}
+
+s16 fightTrainerTimeOutSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType)
+{
+    u16 index = 0;
+    FightPokemon *irekaePokemon = fightTrainerSearchIrekaeFightPokemon(trainer, &index);
+
+    if (irekaePokemon != 0) {
+        return fightPokemon_GetEntryId(irekaePokemon);
+    }
+    return -1;
+}
+
+s16 fightTrainerSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, u8 allowCancel, FightOutPokemon *pokemon)
+{
+    u16 trainerDataId;
+    u16 aiDataId;
+    s32 controllerId;
+    s16 result = -1;
+
+    trainerDataId = fightTrainer_GetFightTrainerDataId(trainer);
+    aiDataId = fightTrainerDB_GetAiDataId(trainerDataId);
+
+    if (dbgMenuFightGetAllFightTrainerOperateFlag() == 1) {
+        result = fightMenuFightTrainerGcHeroSelectIrekaeFightPokemon(trainer, 0, fightType, allowCancel, 0);
+    } else {
+        controllerId = fightTrainer_GetControllerId(trainer);
+        if (aiDataId != 0 && controllerId == 0) {
+            result = fightTrainerAiSelectIrekaeDasuFightPokemon(trainer, fightType, allowCancel, pokemon);
+        } else if (_fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_GC) {
+            result = fightMenuFightTrainerGcHeroSelectIrekaeFightPokemon(trainer, 0, fightType, allowCancel, 0);
+        } else if (_fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_AGB) {
+            result = fightMenuFightTrainerAgbHeroSelectIrekaeFightPokemon(trainer, fightType, allowCancel, pokemon);
+        }
+    }
+    return result;
+}
+
+void fightTrainerAllInitFightActionBuff(FIGHT_TRAINER *trainer)
+{
+    u16 slot;
+
+    fightTrainerInitFightActionBuff(trainer);
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHTOUT_POKEMON_NUM; slot++) {
+        fightOutPokemonInitFightActionBuff(fightTrainer_GetFightoutPokemonPtr(trainer, slot));
+    }
+    fightOutPokemonInitFightActionBuff(fightTrainer_GetFightoutPokemonBuffPtr(trainer));
+}
+
+FightOutPokemon *fightTrainerGetValidFightOutPokemonPtr(FIGHT_TRAINER *trainer, u16 index)
+{
+    FightOutPokemon *pokemon = fightTrainer_GetFightoutPokemonPtr(trainer, index);
+
+    if (fightOutPokemonCheckValid(pokemon) == 0) {
+        return 0;
+    }
+    return pokemon;
+}
+
+FightPokemon *fightTrainerGetValidFightPokemonPtr(FIGHT_TRAINER *trainer, u16 index)
+{
+    FightPokemon *pokemon = fightTrainer_GetFightPokemonPtr(trainer, index);
+
+    if (fightPokemonCheckValid(pokemon) == 0) {
+        return 0;
+    }
+    return pokemon;
+}
+
+s32 fightTrainerGetDoFightOutFightOutPokemonCount(FIGHT_TRAINER *trainer)
+{
+    u8 slot;
+    s32 count = 0;
+
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHTOUT_POKEMON_NUM; slot++) {
+        if (fightOutPokemonCheckFightOut(fightTrainer_GetFightoutPokemonPtr(trainer, slot)) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+s32 fightTrainerGetDoFightOutFightPokemonCount(FIGHT_TRAINER *trainer)
+{
+    u8 slot;
+    s32 count = 0;
+
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHT_POKEMON_NUM; slot++) {
+        if (fightPokemonCheckFightOut(fightTrainer_GetFightPokemonPtr(trainer, slot)) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+FightPokemon *fightTrainerCheckTemotiPokemonFightEntry(FIGHT_TRAINER *trainer, Pokemon *pokemon)
+{
+    u16 slot;
+
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHT_POKEMON_NUM; slot++) {
+        FightPokemon *fightPokemon = fightTrainer_GetFightPokemonPtr(trainer, slot);
+        Pokemon *motoPokemon;
+
+        if (fightPokemonCheckValid(fightPokemon) == 0) {
+            continue;
+        }
+        motoPokemon = fightPokemon_GetMotoPokemonPtr(fightPokemon);
+        if (motoPokemon != 0 && pokemon == motoPokemon) {
+            return fightPokemon;
+        }
+    }
+    return 0;
+}
+
+void fightTrainerSortFightTrainerDataIdToHeroTemotiPokemon(FIGHT_TRAINER *trainer, u16 count, u8 flag)
+{
+    u16 swapDeckNO = fightEncountGetStrObj()->getSwapDeckNO();
+    u16 trainerDataId;
+    u16 aiDataId;
+    Hero *hero;
+    Pokemon *pokemonPtrAry[FIGHT_TRAINER_FIGHT_POKEMON_NUM];
+    Pokemon pokemonAry[FIGHT_TRAINER_FIGHT_POKEMON_NUM];
+    u8 slot;
+    u8 outNum;
+    Pokemon *dest;
+
+    if (trainer == 0) {
+        return;
+    }
+    if (fightTrainerCheckValid(trainer) == 0) {
+        return;
+    }
+    trainerDataId = fightTrainer_GetFightTrainerDataId(trainer);
+    aiDataId = fightTrainerDB_GetAiDataId(trainerDataId);
+    hero = fightTrainer_GetHeroPtr(trainer);
+    if (aiDataId == 0) {
+        return;
+    }
+    if (_fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_GC ||
+        _fightTrainerGetHeroKind(trainerDataId) == FIGHT_TRAINER_HERO_KIND_AGB) {
+        return;
+    }
+    if (swapDeckNO != 0 && fightTrainerAiDB_GetPokemonDataOrderOutFlag(aiDataId) == 1) {
+        return;
+    }
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHT_POKEMON_NUM; slot++) {
+        pokemonPtrAry[slot] = 0;
+        pokemonInit(&pokemonAry[slot]);
+    }
+    if (count > FIGHT_TRAINER_FIGHT_POKEMON_NUM) {
+        count = FIGHT_TRAINER_FIGHT_POKEMON_NUM;
+    }
+    fightTrainerAiSortFirstSelectPokemonAry(trainer, hero, pokemonPtrAry, count, flag);
+    outNum = 0;
+    for (slot = 0; slot < count; slot++) {
+        Pokemon *pokemon = pokemonPtrAry[slot];
+
+        if (pokemon != 0 && pokemonCheckValid(pokemon) != 0) {
+            memcpy(&pokemonAry[outNum], pokemon, sizeof(Pokemon));
+            outNum++;
+        }
+    }
+    for (slot = 0; slot < FIGHT_TRAINER_FIGHT_POKEMON_NUM; slot++) {
+        dest = (Pokemon *)heroGetStatus(hero, HERO_STATUS_POKEMON, slot);
+        if (dest != 0) {
+            memcpy(dest, &pokemonAry[slot], sizeof(Pokemon));
+        }
+    }
 }
