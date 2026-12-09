@@ -128,7 +128,12 @@ extern const MenuCBTunaideSelect tunaide_select[4] = {
     { 2, 2, HERO_HOME_PLACE_SAPPHIRE_RUBY, { 1, 2, 3, 4 } },
 };
 
-extern const s32 tunaide_select_field[6] = { 0, 1, 2, 3, 4, 5 };
+extern const s32 tunaide_select_field[TUNAIDE_ARENA_PLAYABLE_COUNT] = {
+    TUNAIDE_ARENA_PYRITE, TUNAIDE_ARENA_REALGAM, TUNAIDE_ARENA_MT_BATTLE,
+    TUNAIDE_ARENA_ROCK, TUNAIDE_ARENA_OASIS, TUNAIDE_ARENA_CAVE
+};
+
+static const int VS_COLOSSEUM_COUNT = TUNAIDE_ARENA_MT_BATTLE + 1;
 
 extern "C" {
 void menuCB_RuleRowSelectAll(s32 select);
@@ -557,7 +562,7 @@ void _imasuguBattleMenuMain(void)
         _CB.mEntry.mVsSelectMenuReopen = 1;
         _CB.battleMode = 1;
         _CB.ruleId = 0;
-        _CB.mVsStage = (u16)HSD_Rand() % 3;
+        _CB.mVsStage = (u16)HSD_Rand() % VS_COLOSSEUM_COUNT;
 
         switch (_CB.mVersus.mVsBattleKind) {
         case VS_BATTLE_CPU:
@@ -927,8 +932,8 @@ s32 _colosseumbattlemenu_duel(s32 menuID)
             winMsgClose(0);
 
             _CB.battleMode = tunaide_select[_CB.mVersus.mTunaideOpponents].battleMode;
-            if (_CB.mVersus.mStageMode.battleStageMode == 6) {
-                _CB.mVsStage = 0;
+            if (_CB.mVersus.mStageMode.battleStageMode == TUNAIDE_ARENA_RANDOM) {
+                _CB.mVsStage = TUNAIDE_ARENA_PYRITE;
             } else {
                 _CB.mVsStage = tunaide_select_field[_CB.mVersus.mStageMode.battleStageMode];
             }

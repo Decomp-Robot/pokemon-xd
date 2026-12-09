@@ -38,7 +38,6 @@ enum {
     VS_FIGHT_TYPE = 16
 };
 
-enum { RANDOM_BATTLE_FLOOR = 6 };
 enum { VS_PLAYER_TRAINER_DATA_ID = 5000 };
 enum { VS_FIRST_RANK_BGM = 1485 };
 
@@ -76,8 +75,8 @@ static const u16 VS_TRAINER_ENCOUNT_ID[] = {
 };
 static const u32 VS_TRAINER_BGM[3] = { 1266, 1266, 1266 };
 static const u32 LINK_BATTLE_BGM[3] = { 1267, 1267, 1267 };
-static const u16 LINK_BATTLE_FLOOR[6] = { 36, 38, 37, 60, 61, 62 };
-static const u16 VS_TRAINER_FLOOR[6] = { 36, 38, 37, 60, 61, 62 };
+static const u16 LINK_BATTLE_FLOOR[TUNAIDE_ARENA_PLAYABLE_COUNT] = { 36, 38, 37, 60, 61, 62 };
+static const u16 VS_TRAINER_FLOOR[TUNAIDE_ARENA_PLAYABLE_COUNT] = { 36, 38, 37, 60, 61, 62 };
 
 static const u16 _menuCBVsHeroNameMsgId[3] = { 15136, 15137, 15138 };
 
@@ -93,12 +92,12 @@ static inline u16 menuCBBattleSelectFloorDataId(_MENUCBWORK *work)
     u16 floorDataId;
 
     if (_CB.connectMode != VS_BATTLE) {
-        if (_CB.mVersus.mStageMode.battleStageMode == RANDOM_BATTLE_FLOOR) {
-            work->mVsStage = (u16)HSD_Rand() % 6;
+        if (_CB.mVersus.mStageMode.battleStageMode == TUNAIDE_ARENA_RANDOM) {
+            work->mVsStage = (u16)HSD_Rand() % TUNAIDE_ARENA_PLAYABLE_COUNT;
         }
         floorDataId = LINK_BATTLE_FLOOR[work->mVsStage];
     } else {
-        work->mVsStage = (u16)HSD_Rand() % 6;
+        work->mVsStage = (u16)HSD_Rand() % TUNAIDE_ARENA_PLAYABLE_COUNT;
         floorDataId = VS_TRAINER_FLOOR[work->mVsStage];
     }
 

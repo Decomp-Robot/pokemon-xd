@@ -85,6 +85,8 @@ enum TunaideArena {
     TUNAIDE_ARENA_COUNT
 };
 
+static const int TUNAIDE_ARENA_PLAYABLE_COUNT = TUNAIDE_ARENA_RANDOM;
+
 enum TunaideRule {
     TUNAIDE_RULE_ANYTHING_GOES,
     TUNAIDE_RULE_LEVEL_50,

@@ -22,7 +22,6 @@
 enum {
     CB_CONNECT_SKIP_ENTRY = 1,
     CB_BATTLE_FOUR_PLAYERS = 2,
-    CB_BATTLE_RANDOM_STAGE = 6,
     CB_MENU_ROOT = 169,
     CB_MENU_RESULT = 172,
     CB_MENU_BATTLE = 177,
@@ -276,7 +275,7 @@ extern "C" void menuToolBattleMain(void)
         }
         if (nextMenu == CB_MENU_BATTLE || nextMenu == CB_MENU_RESULT) {
             if (_CB.connectMode != CB_CONNECT_SKIP_ENTRY) {
-                if (_CB.mVersus.mStageMode.battleStageMode == CB_BATTLE_RANDOM_STAGE) {
+                if (_CB.mVersus.mStageMode.battleStageMode == TUNAIDE_ARENA_RANDOM) {
                     menuCB_InitBattle(&_CB);
                 }
             } else {

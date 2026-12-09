@@ -472,6 +472,510 @@ static s16 gbaIconShake[4] = {-1, 0, 1, 0};
 s32 tunaide02_last_kakunin_flag;
 s32 _ruleCursol2;
 
+extern "C" void menuCB_BattleBeforeAfter6_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 itemID = sprite->mItemID;
+
+    switch (itemID) {
+    case TOOL_ITEM_BA06_PYRITE_NAME:
+    case TOOL_ITEM_BA06_PYRITE_COLOSSEUM_SUFFIX:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_PYRITE);
+        break;
+
+    case TOOL_ITEM_BA06_REALGAM_TOWER_NAME:
+    case TOOL_ITEM_BA06_REALGAM_TOWER_COLOSSEUM_SUFFIX:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_REALGAM);
+        break;
+
+    case TOOL_ITEM_BA06_MT_BATTLE_COLOSSEUM_SUFFIX:
+    case TOOL_ITEM_BA06_MT_BATTLE_NAME:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_MT_BATTLE);
+        break;
+
+    case TOOL_ITEM_BA06_CAVE_NAME:
+    case TOOL_ITEM_BA06_CAVE_ARENA_SUFFIX:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_CAVE);
+        break;
+
+    case TOOL_ITEM_BA06_ROCK_NAME:
+    case TOOL_ITEM_BA06_ROCK_ARENA_SUFFIX:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_ROCK);
+        break;
+
+    case TOOL_ITEM_BA06_OASIS_ARENA_SUFFIX:
+    case TOOL_ITEM_BA06_OASIS_NAME:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVsStage == TUNAIDE_ARENA_OASIS);
+        break;
+
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_BattleBA06_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_BattleBA06_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+}
+
+extern "C" void menuCB_BattleBeforeAfter5_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 itemID = sprite->mItemID;
+
+    switch (itemID) {
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_0_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_0_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_0_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_1_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_1_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA05_AFTER_FACE_TRAINER_1_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_0_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_0_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_0_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_1_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_1_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA05_BEFORE_FACE_TRAINER_1_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA05_PLAYER_NAME_0:
+        menuCBBattleHeroNameDraw(window, sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA05_PLAYER_NAME_1:
+        menuCBBattleHeroNameDraw(window, sprite, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_1_SLOT_0:
+        menuCBBattleBABatuMark(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_1_SLOT_1:
+        menuCBBattleBABatuMark(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_1_SLOT_2:
+        menuCBBattleBABatuMark(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_0_SLOT_0:
+        menuCBBattleBABatuMark(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_0_SLOT_1:
+        menuCBBattleBABatuMark(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FAINT_MARK_TRAINER_0_SLOT_2:
+        menuCBBattleBABatuMark(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA05_TRAINER_FACE_0:
+        menuCBBattleStartDispTrainerFaceSub(window, sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA05_TRAINER_FACE_1:
+        menuCBBattleStartDispTrainerFaceSub(window, sprite, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_0_SLOT_0:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_0_SLOT_1:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_0_SLOT_2:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_1_SLOT_0:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_1_SLOT_1:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA05_FACE_PANEL_TRAINER_1_SLOT_2:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_0_SLOT_0:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_0_SLOT_1:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_0_SLOT_2:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_1_SLOT_0:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_1_SLOT_1:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA05_HP_BAR_TRAINER_1_SLOT_2:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA05_XP_TRAINER_0:
+        menuCB_PrintXP(sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA05_XP_TRAINER_1:
+        if (_CB.connectMode == MENU_CB_CONNECTION_VS_BATTLE &&
+            _CB.mVersus.mVsBattleKind == VS_BATTLE_CPU) {
+            menuCBSpriteSetData(sprite, menuSpriteBiosGetPtr(tunaideSlotMarkSpriteIDs[4]));
+        } else {
+            menuCB_PrintXP(sprite, 1);
+        }
+        break;
+
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_BattleBA05_Button(tagWINDOW_WORK *window)
+{
+    if (pauseIsPause() == 0 && menuCBBattleBANextMenu(window) != 0 &&
+        (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) != 0) {
+        window->mAccept = 1;
+    }
+}
+
+extern "C" void menuTool_BattleBA05_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    if (_CB.connectMode == MENU_CB_CONNECTION_LINK_BATTLE &&
+        menuCBBattleStartGetStatus() == MENU_CB_BATTLE_START_PARTY &&
+        menuCB_GetDisconnectedGBA() != 0) {
+        _CB.mGba.battleDisconnected = 1;
+        window->mAccept = 1;
+        window->mCancel = 1;
+    }
+}
+
+extern "C" void menuCB_BattleBeforeAfter4_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 itemID = sprite->mItemID;
+
+    switch (itemID) {
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_3:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 3);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_4:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 4);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_0_SLOT_5:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 0, 5);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_3:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 3);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_4:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 4);
+        break;
+
+    case TOOL_ITEM_BA04_AFTER_FACE_TRAINER_1_SLOT_5:
+        menuCBPokemonEntryDispPokemonFace_AFTER(window, sprite, 1, 5);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_3:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 3);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_4:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 4);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_0_SLOT_5:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 0, 5);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_0:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_1:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_2:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_3:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 3);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_4:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 4);
+        break;
+
+    case TOOL_ITEM_BA04_BEFORE_FACE_TRAINER_1_SLOT_5:
+        menuCBPokemonEntryDispPokemonFace_BEFORE(window, sprite, 1, 5);
+        break;
+
+    case TOOL_ITEM_BA04_PLAYER_NAME_0:
+        menuCBBattleHeroNameDraw(window, sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA04_PLAYER_NAME_1:
+        menuCBBattleHeroNameDraw(window, sprite, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_3:
+        menuCBBattleBABatuMark(sprite, 1, 3);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_4:
+        menuCBBattleBABatuMark(sprite, 1, 4);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_5:
+        menuCBBattleBABatuMark(sprite, 1, 5);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_0:
+        menuCBBattleBABatuMark(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_1:
+        menuCBBattleBABatuMark(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_1_SLOT_2:
+        menuCBBattleBABatuMark(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_3:
+        menuCBBattleBABatuMark(sprite, 0, 3);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_4:
+        menuCBBattleBABatuMark(sprite, 0, 4);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_5:
+        menuCBBattleBABatuMark(sprite, 0, 5);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_0:
+        menuCBBattleBABatuMark(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_1:
+        menuCBBattleBABatuMark(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FAINT_MARK_TRAINER_0_SLOT_2:
+        menuCBBattleBABatuMark(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA04_TRAINER_FACE_0:
+        menuCBBattleStartDispTrainerFaceSub(window, sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA04_TRAINER_FACE_1:
+        menuCBBattleStartDispTrainerFaceSub(window, sprite, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_0:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_1:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_2:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_3:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 3);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_4:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 4);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_0_SLOT_5:
+        menuCB_BattleBA_FacePanelSet(sprite, 0, 5);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_0:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_1:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_2:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_3:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 3);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_4:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 4);
+        break;
+
+    case TOOL_ITEM_BA04_FACE_PANEL_TRAINER_1_SLOT_5:
+        menuCB_BattleBA_FacePanelSet(sprite, 1, 5);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_0:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 0);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_1:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 1);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_2:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 2);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_3:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 3);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_4:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 4);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_0_SLOT_5:
+        menuCB_BattleBA_HPBarDispSet(sprite, 0, 5);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_0:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 0);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_1:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 1);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_2:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 2);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_3:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 3);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_4:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 4);
+        break;
+
+    case TOOL_ITEM_BA04_HP_BAR_TRAINER_1_SLOT_5:
+        menuCB_BattleBA_HPBarDispSet(sprite, 1, 5);
+        break;
+
+    case TOOL_ITEM_BA04_XP_TRAINER_0:
+        menuCB_PrintXP(sprite, 0);
+        break;
+
+    case TOOL_ITEM_BA04_XP_TRAINER_1:
+        menuCB_PrintXP(sprite, 1);
+        break;
+
+    default:
+        break;
+    }
+}
+
 extern "C" void menuTool_BattleBA04_Button(tagWINDOW_WORK *window)
 {
     if (pauseIsPause() == 0 && menuCBBattleBANextMenu(window) != 0 &&
