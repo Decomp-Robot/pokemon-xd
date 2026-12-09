@@ -12,48 +12,42 @@
 #include <string.h>
 #include <wazaSequence.h>
 
-// Trainer data the battle floor event plays its own sequence with.
 enum { FIGHT_GSEVENT_DATA_ID = 64 };
 
-// One snapshot of a battle floor sequence: the record that plays it, the data
-// it was loaded from and the pose it was showing, followed by the grid slot it
-// has to be put back into.
 struct FightGSFloorTrainerRecord {
-    FIGHT_TRAINER *mTrainer; // trainer that plays the sequence.
+    FIGHT_TRAINER *mTrainer;
     u16 mDataId;
     u8 mFlags;
     bool mFlipped;
-    ModelSequence **mSlot; // grid slot that held the sequence.
+    ModelSequence **mSlot;
     GSmodelState mState;
 };
 
 struct FightGSFloorPokemonRecord {
-    FightOutPokemon *mPokemon; // deployed Pokemon that plays the sequence.
+    FightOutPokemon *mPokemon;
     u16 mDataId;
     u8 mFlags;
     bool mRare;
     bool mFlipped;
-    u8 _09[3];
+    u8 pad[3];
     u32 mRnd;
-    ModelSequence **mSlot; // grid slot that held the sequence.
+    ModelSequence **mSlot;
     GSmodelState mState;
 };
 
-// Header of the block fightGSfloorPushData writes in front of the grid snapshot.
 struct FightGSFloorHeader {
     u16 mTrainerNum;
     u16 mPokemonNum;
     u16 mHasEvent;
-    u8 _06[2];
+    u8 pad[2];
 };
 
-// State carried through one traversal of the battle floor sequences.
 struct FightGSFloorPass {
-    bool mSnapshot; // write a record for every sequence.
-    bool mFree; // release every sequence that is walked.
-    u16 mCount; // sequences walked so far.
-    battleGrid *mGrid; // grid the sequences standing on it are saved from.
-    u8 *mRecord; // record the next snapshot is written to.
+    bool mSnapshot;
+    bool mFree;
+    u16 mCount;
+    battleGrid *mGrid;
+    u8 *mRecord;
 };
 
 u8 _fightGSfloorTrainerEvt(void *unused, u16 index, void *argument);
@@ -61,9 +55,6 @@ u8 _fightGSfloorPokemonCB(void *pokemon, u16 index, void *argument);
 u8 _fightGSfloorTrainerCB(void *trainer, u16 index, void *argument);
 ModelSequence **_fightGSfloorFindBGSeqPtr(battleGrid *grid, u32 sequence, bool trainerOnly);
 
-// Releases every battle floor sequence: the trainers that fought, the event
-// scene when the floor was an encounter that snatches Pokemon, and the Pokemon
-// that were deployed. The grid and the camera go back to their idle state.
 void fightGSfloorFree(void)
 {
     FightGSFloorPass pass;
@@ -81,7 +72,6 @@ void fightGSfloorFree(void)
     fightMainAllCamera(1, 0);
 }
 
-// Size of the block that holds the grid snapshot and one record per sequence.
 unsigned long fightGSfloorGetPushDataSize(void)
 {
     FightGSFloorPass pass;
@@ -108,8 +98,6 @@ unsigned long fightGSfloorGetPushDataSize(void)
         + pokemonNum * sizeof(FightGSFloorPokemonRecord);
 }
 
-// Snapshots the grid and the sequences standing on it into the block that
-// fightGSfloorGetPushDataSize sized.
 void fightGSfloorPushData(void *data, unsigned long size)
 {
     u16 trainerNum;
@@ -145,8 +133,6 @@ void fightGSfloorPushData(void *data, unsigned long size)
     }
 }
 
-// Rebuilds every battle floor sequence from the snapshot block, restores the
-// pose it was showing and puts it back into the grid slot it came from.
 void fightGSfloorPopData(void *data, unsigned long size)
 {
     FightGSFloorHeader *header = (FightGSFloorHeader *)data;
@@ -224,7 +210,6 @@ void fightGSfloorPopData(void *data, unsigned long size)
     fightFloorSetShadow();
 }
 
-// Snapshots the event scene sequence when the floor has one.
 u8 _fightGSfloorTrainerEvt(void *unused, u16 index, void *argument)
 {
     FightGSFloorPass *pass = (FightGSFloorPass *)argument;
@@ -254,7 +239,6 @@ u8 _fightGSfloorTrainerEvt(void *unused, u16 index, void *argument)
     return 1;
 }
 
-// Collects the sequence of a deployed Pokemon.
 u8 _fightGSfloorPokemonCB(void *pokemon, u16 index, void *argument)
 {
     FightGSFloorPass *pass = (FightGSFloorPass *)argument;
@@ -293,7 +277,6 @@ u8 _fightGSfloorPokemonCB(void *pokemon, u16 index, void *argument)
     return 1;
 }
 
-// Collects the sequence of a trainer that is still fighting.
 u8 _fightGSfloorTrainerCB(void *trainer, u16 index, void *argument)
 {
     FightGSFloorPass *pass = (FightGSFloorPass *)argument;
@@ -330,8 +313,6 @@ u8 _fightGSfloorTrainerCB(void *trainer, u16 index, void *argument)
     return 1;
 }
 
-// Finds the grid slot that holds the sequence of the given data ID, either the
-// trainer slot of a position or one of its two Pokemon slots.
 ModelSequence **_fightGSfloorFindBGSeqPtr(battleGrid *grid, u32 sequence, bool trainerOnly)
 {
     battleGridPosition *position;
