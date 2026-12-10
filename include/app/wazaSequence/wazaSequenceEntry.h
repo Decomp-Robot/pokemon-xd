@@ -5,6 +5,7 @@
 #include <GScamera.h>
 #include <GSmodel.h>
 #include <GSsnd.h>
+#include <GSeffect.h>
 #include <wazaSequence.h>
 
 enum enumSequenceEntryDataType {
@@ -138,6 +139,23 @@ public:
 
     static void Unload(u8 **data);
     static bool Load(u8 **data);
+
+    GSeffect *effect;
+    u8 *timeTable;
+    f32 recordTime;
+    u8 recordCount;
+    u8 recordIndex;
+    u16 reserved;
+    u8 hasTimeTable;
+    u8 kind;
+
+private:
+    static const u32 TIME_TABLE_RECORD_SIZE = 16;
+
+    void boneFillEffectLoad(u8 **stream);
+    void blurEffectLoad(u8 **stream);
+    void envMapEffectLoad(u8 **stream);
+    void filterEffectLoad(u8 **stream);
 };
 
 class SoundEntry : public SequenceEntry {

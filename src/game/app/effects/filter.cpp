@@ -14,7 +14,7 @@ filterEffect::~filterEffect()
 
 bool filterEffect::_update(f32)
 {
-    if (mMode != SCREEN_FILTER) {
+    if (mMode != FILTER_MODE_SCREEN_FILTER) {
         UpdateModulation();
     } else if (mFilter != NULL) {
         GSfilterSetColor(mFilter, (GScolor *)&mColor);
@@ -56,7 +56,7 @@ inline void filterEffect::StopModulation()
 
 void filterEffect::_stop()
 {
-    if (mMode != SCREEN_FILTER) {
+    if (mMode != FILTER_MODE_SCREEN_FILTER) {
         StopModulation();
     } else if (mFilter != NULL) {
         GSfilterFree(mFilter);
@@ -65,7 +65,7 @@ void filterEffect::_stop()
 
 bool filterEffect::_start()
 {
-    if (mMode != SCREEN_FILTER) {
+    if (mMode != FILTER_MODE_SCREEN_FILTER) {
         InitModulation();
     } else {
         mFilter = GSfilterCreate((GScolor *)&mColor);

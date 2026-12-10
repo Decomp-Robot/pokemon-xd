@@ -4718,6 +4718,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/wazaSequence/effects.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/wazaSequence/boneFill.cpp"
 completed = true
 

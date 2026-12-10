@@ -7,9 +7,34 @@
 struct GSfilter;
 struct _GSmodel;
 
+enum FilterMode {
+    FILTER_MODE_SCREEN_FILTER,
+    FILTER_MODE_FLOOR_FILTER,
+    FILTER_MODE_MODEL_FILTER
+};
+
 class filterEffect : public GSeffect {
 public:
-    enum { SCREEN_FILTER = 0 };
+    filterEffect()
+    {
+        mFilter = NULL;
+        mMode = FILTER_MODE_SCREEN_FILTER;
+        mColor.r = mColor.g = mColor.b = mColor.a = 0;
+    }
+
+    filterEffect(bool floorFilter, bool overridePE)
+    {
+        const u8 defaultModulationChannel = 127;
+        const u8 opaqueAlpha = 255;
+
+        mModel = NULL;
+        mOverridePE = overridePE;
+        mCombineModulation = false;
+        mRestoreModulation = false;
+        mMode = floorFilter ? FILTER_MODE_FLOOR_FILTER : FILTER_MODE_MODEL_FILTER;
+        mColor.r = mColor.g = mColor.b = defaultModulationChannel;
+        mColor.a = overridePE ? 0 : opaqueAlpha;
+    }
 
     virtual bool _start();
     virtual void _stop();
