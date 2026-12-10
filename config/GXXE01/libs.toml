@@ -5278,6 +5278,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/baselib/lobj.c"
+completed = true
+
+
+[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/memory.c"
 completed = true
 
