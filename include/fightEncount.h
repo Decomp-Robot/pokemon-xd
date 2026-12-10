@@ -3,6 +3,19 @@
 
 #include <types.h>
 
+enum FightMode {
+    FIGHT_MODE_DEFAULT,
+    FIGHT_MODE_UNK_1,
+    FIGHT_MODE_UNK_2,
+    FIGHT_MODE_WILD_POKEMON
+};
+
+enum FightDestroyFlag {
+    FIGHT_DESTROY_FLAG_DEFAULT,
+    FIGHT_DESTROY_FLAG_ZENMETU_ON,
+    FIGHT_DESTROY_FLAG_ZENMETU_OFF
+};
+
 #ifdef __cplusplus
 class FIGHT_ENCOUNT {
 private:

@@ -34,6 +34,11 @@ enum FIGHT_WIPE_ID {
     FIGHT_WIPE_ID_TRAINER_SECOND = 25
 };
 
+enum FightEncountSoloTrainerSlot {
+    FIGHT_ENCOUNT_SOLO_TRAINER_SLOT_HOST,
+    FIGHT_ENCOUNT_SOLO_TRAINER_SLOT_OPPONENT
+};
+
 /* One trainer entry of an encounter record. The first word packs the deck
  * group the side fights with (upper half) and the trainer data it plays
  * (lower half); the second word holds the controller its player uses. */
@@ -140,6 +145,7 @@ u32 fightEncountDataBiosGetFightName(FightEncountRecord *data);
 
 extern u32 *fight_encount_data_number;
 
+void fightEncountDataBiosSetZenmetuFlag(FightEncountRecord *data, u8 value);
 void fightEncountDataBiosSetSyoukaiWzxDataId(FightEncountRecord *data, u32 value);
 void fightEncountDataBiosSetBgmSndId(FightEncountRecord *data, u32 value);
 void fightEncountDataBiosSetFightType(FightEncountRecord *data, u8 value);

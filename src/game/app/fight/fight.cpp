@@ -3,8 +3,13 @@
 #include <app/floor/floorModule.h>
 #include <dbgMenu.h>
 #include <deck.h>
+#include <deckDataVirtualBios.h>
 #include <fight.h>
+#include <fightEncount.h>
 #include <fightEncountBios.h>
+#include <fightEncountData.h>
+#include <fightTrainerDB.h>
+#include <hsdRandom.h>
 #include <fightResource.h>
 #include <GSAPI/GSfsys/GSfsys.h>
 #include <GSres.h>
@@ -37,6 +42,11 @@ enum {
     FIGHT_SOUND_VOLUME_MAX = 255
 };
 
+static const u32 FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT = 16;
+static const u32 FIGHT_TRAINER_DATA_ID_INDEX_MASK = 0xFFFF;
+static const u32 FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE =
+    FIGHT_DECK_GRP_ID_COLOSSEUM << FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT;
+
 struct FIGHT_ACTION_WORK : FIGHT_ACTION {
     FIGHT_ACTION_WORK() {}
 };
@@ -48,6 +58,8 @@ FloorModuleInterface _floorModuleFight;
 Hero _menuCtrlHero;
 
 GSthread *_gsthread_ptr_fight_main;
+
+s8 fightColosseumTrainerIndex = -1;
 
 static u8 _fightFlag;
 
@@ -70,6 +82,120 @@ static const FightStatusMenuTable statusMenuTable = {
 };
 
 void _fsysLoadCallbak(long fileMode, void *context, long argument);
+
+void fightDataRewrite(void)
+{
+    FIGHT_ENCOUNT *encount;
+    FightEncountRecord *encountData;
+    u16 encountDataId;
+    u32 packedColosseumTrainerId;
+    u16 field;
+    FightMode fightMode;
+    u8 destroyFlag;
+    u32 roundNo;
+    u8 trainerKind;
+    u16 messages[4];
+    DeckDataVirtual *virtualDeck;
+    u32 fightKind;
+    u8 i;
+
+    encount = fightEncountGetStrObj();
+    encountDataId = fightGetFightEncountDataId();
+    encountData = fightEncountDataBiosGetPtr(encountDataId);
+    fightKind = fightEncountDataBiosGetFightKind(fightEncountDataBiosGetPtr(encountDataId));
+    virtualDeck = deckDataVirtual_GetPtr(fightEncountDataBiosGetDiskId(encountData));
+    field = encount->getField();
+    fightMode = (FightMode)encount->getFightMode();
+    destroyFlag = encount->getDestroyFlag();
+    roundNo = encount->getRoundNo();
+    trainerKind = encount->getTrainerKind();
+    for (i = 0; i < 4; i++) {
+        messages[i] = encount->getMsg(i);
+    }
+    if (((u8)fightKind == FIGHT_BATTLE_KIND_BATTLE_DISK || (u8)fightKind == FIGHT_BATTLE_KIND_VIRTUAL_TUTORIAL) &&
+        virtualDeck != NULL && virtualDeck->fightFloorDataId != FIGHT_FLOOR_DATA_ID_NONE) {
+        fightEncountDataBiosSetFightFloorDataId(encountData, virtualDeck->fightFloorDataId);
+    }
+    if (encountDataId == FIGHT_ENCOUNT_ID_UNDERTAKER_COLOSSEUM) {
+        if (fightColosseumTrainerIndex == -1) {
+            fightColosseumTrainerIndex = (u16)HSD_Rand() % 4;
+        }
+        if (fightEncountDataBiosGetFightFloorDataId(encountData) == FIGHT_FLOOR_DATA_ID_PYRITE_COLOSSEUM) {
+            switch (fightColosseumTrainerIndex) {
+            case 0:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_1;
+                break;
+            case 1:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_2;
+                break;
+            case 2:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_3;
+                break;
+            case 3:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_4;
+                break;
+            }
+        } else if (fightEncountDataBiosGetFightFloorDataId(encountData) == FIGHT_FLOOR_DATA_ID_REALGAM_TOWER_COLOSSEUM) {
+            switch (fightColosseumTrainerIndex) {
+            case 0:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_1;
+                break;
+            case 1:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_2;
+                break;
+            case 2:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_3;
+                break;
+            case 3:
+                packedColosseumTrainerId =
+                    FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_4;
+                break;
+            }
+        }
+        fightEncountDataBiosSetFightTrainerDataId(encountData, FIGHT_ENCOUNT_SOLO_TRAINER_SLOT_OPPONENT,
+                                                packedColosseumTrainerId & FIGHT_TRAINER_DATA_ID_INDEX_MASK);
+    }
+    if (field != FIGHT_FLOOR_DATA_ID_NONE) {
+        fightEncountDataBiosSetFightFloorDataId(encountData, field);
+    }
+    switch (fightMode) {
+    case FIGHT_MODE_UNK_2:
+        fightEncountDataBiosSetFightKind(encountData, FIGHT_BATTLE_KIND_UNK_16);
+        break;
+    case FIGHT_MODE_WILD_POKEMON:
+        fightEncountDataBiosSetFightKind(encountData, FIGHT_BATTLE_KIND_WILD_POKEMON);
+        break;
+    }
+    switch (destroyFlag) {
+    case FIGHT_DESTROY_FLAG_ZENMETU_ON:
+        fightEncountDataBiosSetZenmetuFlag(encountData, 1);
+        break;
+    case FIGHT_DESTROY_FLAG_ZENMETU_OFF:
+        fightEncountDataBiosSetZenmetuFlag(encountData, 0);
+        break;
+    }
+    if (roundNo != 0) {
+        fightEncountDataBiosSetSyoukaiWzxDataId(encountData, roundNo);
+    }
+    for (i = 0; i < 4; i++) {
+        if (messages[i] != 0) {
+            fightTrainerDB_SetSerihuMsgId(
+                fightEncountDataBiosGetFightTrainerDataId(encountData, FIGHT_ENCOUNT_SOLO_TRAINER_SLOT_OPPONENT),
+                i, messages[i]);
+        }
+    }
+    if (trainerKind != 0) {
+        fightTrainerDB_SetKindDataId(
+            fightEncountDataBiosGetFightTrainerDataId(encountData, FIGHT_ENCOUNT_SOLO_TRAINER_SLOT_OPPONENT), trainerKind);
+    }
+}
 
 void fightFreeResourceDeclArchive(void)
 {
