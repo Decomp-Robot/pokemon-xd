@@ -468,7 +468,6 @@ void __THPRestartDefinition(void)
 
 void __THPPrepBitStream(void)
 {
-    const u32 quickSearchEnd = 99;
     u32 i, j, k;
     s32 code;
     u32 offset;
@@ -498,7 +497,7 @@ void __THPPrepBitStream(void)
                         offset = code + __THPInfo->huffmanTabs[i].valPtr[k + 1];
                         __THPInfo->huffmanTabs[i].quick[j] = __THPInfo->huffmanTabs[i].Vij[offset];
                         __THPInfo->huffmanTabs[i].increment[j] = k + 1;
-                        k = quickSearchEnd;
+                        k = 99;
                     }
                 }
             }

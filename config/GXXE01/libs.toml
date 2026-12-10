@@ -4789,15 +4789,23 @@ extra_cflags = ["-i src/ext/musyx_sdk/include"]
 
 
 [[lib.object]]
-name = "game/GSAPI/GSmovie/THPDec.c"
-completed = false
-extra_cflags = ["-i src/ext/musyx_sdk/include", "-lang=c"]
-
-
-[[lib.object]]
 name = "game/GSAPI/GSmovie/THPAudio.c"
 completed = true
 mw_version = "GC/1.2.5n"
+extra_cflags = ["-i src/ext/musyx_sdk/include", "-lang=c"]
+
+
+[[lib]]
+name = "GSmovie_THP"
+mw_version = "GC/1.2.5n"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-O4,p", "-inline noauto", "-str reuse"]
+
+
+[[lib.object]]
+name = "game/GSAPI/GSmovie/THPDec.c"
+completed = true
 extra_cflags = ["-i src/ext/musyx_sdk/include", "-lang=c"]
 
 
