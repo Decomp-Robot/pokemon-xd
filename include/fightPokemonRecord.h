@@ -6,6 +6,7 @@
 
 typedef struct FightPokemon FightPokemon;
 
+static const s16 FIGHT_POKEMON_ENTRY_NONE = -1;
 static const int FIGHT_POKEMON_AI_DAMAGE_MAX = 64;
 
 #define FIGHT_POKEMON_JOUTAI_SLOT_COUNT 1

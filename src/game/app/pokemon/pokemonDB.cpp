@@ -2047,7 +2047,7 @@ u8 fightPokemon_GetCatchEntryFlag(FightPokemon *pokemon)
 s16 fightPokemon_GetEntryId(FightPokemon *pokemon)
 {
     if (pokemon == 0) {
-        return -1;
+        return FIGHT_POKEMON_ENTRY_NONE;
     }
     return pokemon->mEntryId;
 }
