@@ -135,6 +135,346 @@ void Sequence_SetPosition(NullSequence *sequence, GSvec *position)
     }
 }
 
+u32 Sequence_GetPokemonRndVal(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return 0;
+    }
+    if (!isStageOnList(sequence)) {
+        return 0;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return 0;
+    }
+    return model->randomSeed;
+}
+
+bool Sequence_IsFlipped(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return false;
+    }
+    if (!isStageOnList(sequence)) {
+        return false;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return false;
+    }
+    return model->flipWazaCameraYaw;
+}
+
+void Sequence_SetFlipped(NullSequence *sequence, bool flipped)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->flipWazaCameraYaw = flipped;
+}
+
+bool Sequence_IsRare(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return false;
+    }
+    if (!isStageOnList(sequence)) {
+        return false;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return false;
+    }
+    return model->shiny;
+}
+
+u8 Sequence_GetFlags(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return 0;
+    }
+    if (!isStageOnList(sequence)) {
+        return 0;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return 0;
+    }
+    return model->wazaCameraFlags;
+}
+
+u16 Sequence_GetID(NullSequence *sequence)
+{
+    if (sequence == NULL) {
+        return 0;
+    }
+    if (!isStageOnList(sequence)) {
+        return 0;
+    }
+    return sequence->modelID;
+}
+
+_GSmodel *Sequence_GetGSmodel(u32 modelID)
+{
+    NullSequence *sequence;
+    ModelSequence *model;
+
+    sequence = (NullSequence *)modelID;
+    if (sequence == NULL) {
+        return NULL;
+    }
+    if (!isStageOnList(sequence)) {
+        return NULL;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return NULL;
+    }
+    return model->model;
+}
+
+s32 Sequence_GetModelSize(u32 modelID)
+{
+    NullSequence *sequence;
+    ModelSequence *model;
+
+    sequence = (NullSequence *)modelID;
+    if (sequence == NULL) {
+        return 0;
+    }
+    if (!isStageOnList(sequence)) {
+        return 0;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return 0;
+    }
+    return model->modelSize;
+}
+
+void Sequence_SetDownFlag(NullSequence *sequence, bool downFlag)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->wazaCameraFlags &= ~MODEL_WAZA_CAMERA_UP;
+    if (downFlag) {
+        model->wazaCameraFlags |= MODEL_WAZA_CAMERA_DOWN;
+    } else {
+        model->wazaCameraFlags &= MODEL_WAZA_CAMERA_DOWN;
+    }
+}
+
+WazaSequence *Sequence_GetWaza(NullSequence *stage, u16 sequence, u16 category)
+{
+    if (stage == NULL) {
+        return NULL;
+    }
+    if (!isStageOnList(stage)) {
+        return NULL;
+    }
+    return stage->GetWaza(sequence, category);
+}
+
+void Sequence_FreeAllWaza(NullSequence *sequence)
+{
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    sequence->FreeAllWaza();
+}
+
+void Sequence_Free(NullSequence *sequence)
+{
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    delete sequence;
+}
+
+void Sequence_DoAnimation(NullSequence *sequence, int animation)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->DoModelAnimation(animation);
+}
+
+void Sequence_Talk(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->Talk();
+}
+
+void Sequence_CopyState(NullSequence *destination, NullSequence *source)
+{
+    ModelSequence *model;
+    ModelSequence *sourceModel;
+
+    if (destination == NULL) {
+        return;
+    }
+    if (!isStageOnList(destination)) {
+        return;
+    }
+    model = (destination->isModel == 1) ? (ModelSequence *)destination : NULL;
+    if (model == NULL) {
+        return;
+    }
+    if (!isStageOnList(source)) {
+        sourceModel = NULL;
+    } else {
+        sourceModel = (source->isModel == 1) ? (ModelSequence *)source : NULL;
+    }
+    model->CopyState(sourceModel);
+}
+
+void Sequence_SetFlags(NullSequence *sequence, u8 flags)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->SetFlags(flags);
+}
+
+void Sequence_SetDefaultFlags(NullSequence *sequence)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->SetDefaultFlags();
+}
+
+void Sequence_ResetStatus(NullSequence *sequence, u8 status)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->ResetStatus(status);
+}
+
+void Sequence_SetStatus(NullSequence *sequence, u8 status)
+{
+    ModelSequence *model;
+
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    if (model == NULL) {
+        return;
+    }
+    model->SetStatus(status);
+}
+
+void Sequence_SetVisibility(NullSequence *sequence, bool visible)
+{
+    if (sequence == NULL) {
+        return;
+    }
+    if (!isStageOnList(sequence)) {
+        return;
+    }
+    sequence->SetVisibility(visible);
+}
+
+ModelSequence *Sequence_LoadPokemon(u16 species, u32 rnd, bool shiny)
+{
+    return New_ModelSequence(species, rnd, shiny);
+}
+
+ModelSequence *Sequence_LoadTrainer(u16 trainerDataId)
+{
+    return New_ModelSequence(trainerDataId);
+}
+
+NullSequence *Sequence_CreateNull(void)
+{
+    return New_NullSequence();
+}
+
 extern "C" {
 const f32 wazaSequenceUnitScale = 1.0f;
 const f32 wazaSequenceZeroTransform = 0.0f;

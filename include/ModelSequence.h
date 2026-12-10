@@ -9,7 +9,11 @@ enum TemplateExpFlags {
     TEMPLATE_EXP_CAMERA_PART_OVERRIDE = 0x20
 };
 
-static const u8 MODEL_WAZA_CAMERA_ROOT_OFFSET_Y = 0x1;
+enum ModelWazaCameraFlag {
+    MODEL_WAZA_CAMERA_ROOT_OFFSET_Y = 0x01,
+    MODEL_WAZA_CAMERA_UP = 0x08,
+    MODEL_WAZA_CAMERA_DOWN = 0x10
+};
 
 /*
  * Motion a model plays, the index of the timing template its move sequence is
@@ -52,6 +56,14 @@ public:
     virtual void SetScale(GSvec *scale);
     virtual void SetVisibility(bool visible);
 
+    void DoModelAnimation(int animation);
+    void Talk();
+    void CopyState(ModelSequence *other);
+    void SetFlags(u8 flags);
+    void SetDefaultFlags();
+    void ResetStatus(u8 status);
+    void SetStatus(u8 status);
+
     f32 GetModelScale(bool useRootScale) const;
 
     // Hand the data of the model the sequence was read from back to the systems
@@ -68,7 +80,7 @@ public:
     u8 motionType;
     u8 _53;
     u8 wazaCameraFlags;
-    u8 flipWazaCameraYaw;
+    bool flipWazaCameraYaw;
     u8 useExtendedWazaCameraShots;
     bool shiny;                 // 0x57: shiny state supplied when creating the model.
     u8 _58[0x06];               // 0x58: other model-sequence state.
@@ -84,6 +96,9 @@ public:
     TemplateExpFileHeader *templates;
     u8 _A0[28];
 };
+
+ModelSequence *New_ModelSequence(u16 species, u32 rnd, bool shiny);
+ModelSequence *New_ModelSequence(u16 species);
 
 extern "C" bool ModelSequence_Load(u8 *data, u32 group, u32 res);
 
