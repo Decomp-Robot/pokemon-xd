@@ -63,7 +63,7 @@ struct _HSD_MObj {
 
 typedef int (*HSD_MObjLoadCallback)(_HSD_MObj *mobj, _HSD_MObjDesc *desc);
 typedef _HSD_TExp *(*HSD_MObjMakeTExpCallback)(_HSD_MObj *mobj, _HSD_TObj *tobj, _HSD_TExp **list);
-typedef void (*HSD_MObjSetupCallback)(_HSD_MObj *mobj, u32 render_mode, u32 flags);
+typedef void (*HSD_MObjSetupCallback)(_HSD_MObj *mobj, u32 render_mode);
 
 struct _HSD_MObjInfo {
     _HSD_ClassInfo parent;
@@ -72,10 +72,12 @@ struct _HSD_MObjInfo {
     HSD_MObjMakeTExpCallback makeTExp;
     void (*setupTev)(_HSD_MObj *mobj, _HSD_TObj *tobj, u32 render_mode);
     HSD_AnimUpdate update;
-    void (*unset)(_HSD_MObj *mobj);
+    void (*unset)(_HSD_MObj *mobj, u32 render_mode);
 };
 
 #define HSD_MOBJ_METHOD(mobj) ((_HSD_MObjInfo *)(mobj)->parent.class_info)
+
+#define HSD_MOBJ_BLEND_SHIFT 16
 
 #ifdef __cplusplus
 extern "C" {
@@ -96,16 +98,16 @@ void HSD_MObjAddTObj(_HSD_MObj *mobj, _HSD_TObj *tobj);
 void HSD_MObjRemove(_HSD_MObj *mobj);
 void HSD_MObjDeleteShadowTexture(_HSD_TObj *tobj);
 void HSD_MObjAddShadowTexture(_HSD_TObj *tobj);
-void HSD_MObjSetup(_HSD_MObj *mobj, u32 render_mode, u32 flags);
+void HSD_MObjSetup(_HSD_MObj *mobj, u32 render_mode);
 void MObjSetupTev(_HSD_MObj *mobj, _HSD_TObj *tobj, u32 render_mode);
 _HSD_TExp *MObjMakeTExp(_HSD_MObj *mobj, _HSD_TObj *tobj, _HSD_TExp **list);
 int MObjLoad(_HSD_MObj *mobj, _HSD_MObjDesc *desc);
 void HSD_MObjAnim(_HSD_MObj *mobj);
 void MObjUpdateFunc(void *object, u32 type, HSD_ObjData *value);
-void HSD_MObjReqAnimByFlags(_HSD_MObj *mobj, f32 frame, u32 flags);
+void HSD_MObjReqAnimByFlags(_HSD_MObj *mobj, f32 frame, enum HSD_AnimFlags flags);
 void HSD_MObjAddAnim(_HSD_MObj *mobj, struct _HSD_MatAnim *anim);
-void HSD_MObjRemoveAnimByFlags(_HSD_MObj *mobj, u32 flags);
-void HSD_MObjUnset(_HSD_MObj *mobj);
+void HSD_MObjRemoveAnimByFlags(_HSD_MObj *mobj, enum HSD_AnimFlags flags);
+void HSD_MObjUnset(_HSD_MObj *mobj, u32 render_mode);
 void HSD_MObjSetCurrent(_HSD_MObj *mobj);
 
 #ifdef __cplusplus

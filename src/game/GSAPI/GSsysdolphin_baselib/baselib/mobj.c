@@ -143,12 +143,12 @@ void HSD_MObjSetAlpha(_HSD_MObj *mobj, f32 alpha)
     mobj->mMat->alpha = alpha;
 }
 
-void HSD_MObjUnset(_HSD_MObj *mobj)
+void HSD_MObjUnset(_HSD_MObj *mobj, u32 render_mode)
 {
     HSD_TObjSetup(NULL);
 }
 
-void HSD_MObjSetup(_HSD_MObj *mobj, u32 render_mode, u32 flags)
+void HSD_MObjSetup(_HSD_MObj *mobj, u32 render_mode)
 {
     _HSD_TObj *tobj;
     _HSD_TObj **last_shadow;
@@ -524,7 +524,7 @@ void MObjUpdateFunc(void *object, u32 type, HSD_ObjData *value)
     }
 }
 
-void HSD_MObjReqAnimByFlags(_HSD_MObj *mobj, f32 frame, u32 flags)
+void HSD_MObjReqAnimByFlags(_HSD_MObj *mobj, f32 frame, enum HSD_AnimFlags flags)
 {
     if (mobj == NULL) return;
     if (flags & HSD_MOBJ_ANIM) HSD_AObjReqAnim(mobj->mAObj, frame);
@@ -540,7 +540,7 @@ void HSD_MObjAddAnim(_HSD_MObj *mobj, _HSD_MatAnim *anim)
     HSD_TObjAddAnimAll(mobj->mTObj, anim->mTexAnim);
 }
 
-void HSD_MObjRemoveAnimByFlags(_HSD_MObj *mobj, u32 flags)
+void HSD_MObjRemoveAnimByFlags(_HSD_MObj *mobj, enum HSD_AnimFlags flags)
 {
     if (mobj == NULL) return;
     if (flags & HSD_MOBJ_ANIM) {

@@ -52,7 +52,9 @@ enum _HSD_TypeMask {
 typedef int HSD_TypeMask;
 
 enum HSD_AnimFlags {
+    HSD_DOBJ_ANIM = 1 << 1,
     HSD_MOBJ_ANIM = 1 << 2,
+    HSD_POBJ_ANIM = 1 << 3,
     HSD_TOBJ_ANIM = 1 << 4
 };
 

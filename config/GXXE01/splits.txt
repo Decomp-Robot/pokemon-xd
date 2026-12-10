@@ -3856,6 +3856,13 @@ game/GSAPI/GSsysdolphin_baselib/baselib/debug.c:
 	.sbss       start:0x804EB9F8 end:0x804EBA00
 	.sdata2     start:0x804EEE60 end:0x804EEE68
 
+game/GSAPI/GSsysdolphin_baselib/baselib/dobj.c:
+	.text       start:0x802494F0 end:0x80249CDC
+	.rodata     start:0x802F99F0 end:0x802F9A40
+	.data       start:0x80418C30 end:0x80418C78
+	.sbss       start:0x804EBA08 end:0x804EBA10
+	.sdata2     start:0x804EEEA0 end:0x804EEEB8
+
 game/GSAPI/GSsysdolphin_baselib/baselib/fobj.c:
 	.text       start:0x80249CDC end:0x8024BDC4
 	.rodata     start:0x802F9A40 end:0x802F9AA0

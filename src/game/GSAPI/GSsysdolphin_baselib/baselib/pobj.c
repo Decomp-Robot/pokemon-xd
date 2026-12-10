@@ -39,14 +39,14 @@ void PObjUpdateFunc(void *object, u32 type, HSD_ObjData *value)
     }
 }
 
-static inline void PObjReqAnimByFlags(HSD_PObj *pobj, u32 flags, f32 frame)
+static inline void PObjReqAnimByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags, f32 frame)
 {
-    if (pobj && (flags & HSD_POBJ_ANIM_MASK)) {
+    if (pobj && ((u32)flags & HSD_POBJ_ANIM)) {
         HSD_AObjReqAnim(pobj->mAObj, frame);
     }
 }
 
-void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, u32 flags, f32 frame)
+void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags, f32 frame)
 {
     HSD_PObj *cur;
 
@@ -85,15 +85,15 @@ void HSD_PObjAddAnimAll(HSD_PObj *pobj, HSD_ShapeAnim *shape_anim)
     }
 }
 
-static inline void PObjRemoveAnimByFlags(HSD_PObj *pobj, u32 flags)
+static inline void PObjRemoveAnimByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags)
 {
-    if (pobj && (flags & HSD_POBJ_ANIM_MASK)) {
+    if (pobj && ((u32)flags & HSD_POBJ_ANIM)) {
         HSD_AObjRemove(pobj->mAObj);
         pobj->mAObj = NULL;
     }
 }
 
-void HSD_PObjRemoveAnimAllByFlags(HSD_PObj *pobj, u32 flags)
+void HSD_PObjRemoveAnimAllByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags)
 {
     HSD_PObj *cur;
 

@@ -11,7 +11,6 @@
 
 #define HSD_POBJ_TYPE_MASK 0x3000
 #define HSD_POBJ_HIDDEN 0x0800
-#define HSD_POBJ_ANIM_MASK 0x8
 
 enum HSD_PObjType {
     HSD_POBJ_SKIN = 0x0000,
@@ -124,10 +123,14 @@ typedef enum {
 extern "C" {
 #endif
 void HSD_ClearVtxDesc(void);
+void HSD_PObjCountVertices(HSD_PObj *pobj, u32 *vertices, u32 *polygons);
+void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObj *pobj2);
+void HSD_PObjRemoveAll(HSD_PObj *pobj);
+HSD_PObj *HSD_PObjLoadDesc(HSD_PObjDesc *desc);
 void HSD_PObjAnimAll(HSD_PObj *pobj);
-void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, u32 flags, f32 frame);
+void HSD_PObjReqAnimAllByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags, f32 frame);
 void HSD_PObjAddAnimAll(HSD_PObj *pobj, HSD_ShapeAnim *shape_anim);
-void HSD_PObjRemoveAnimAllByFlags(HSD_PObj *pobj, u32 flags);
+void HSD_PObjRemoveAnimAllByFlags(HSD_PObj *pobj, enum HSD_AnimFlags flags);
 void HSD_PObjGetMtxMark(HSD_PObjMtxMark index, void **obj, HSD_PObjMtxMarkState *mark);
 void HSD_PObjSetMtxMark(HSD_PObjMtxMark index, void *obj, HSD_PObjMtxMarkState mark);
 void HSD_PObjClearMtxMark(void *obj, HSD_PObjMtxMarkState mark);
