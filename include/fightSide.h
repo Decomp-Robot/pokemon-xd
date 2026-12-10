@@ -65,9 +65,9 @@ u8 fightSideIsJoutaiDataId(FIGHT_SIDE *side, u16 dataId);
 void fightSideInitJoutaiDataId(FIGHT_SIDE *side, u16 dataId);
 u32 fightSideGetHikaeFightPokemonNum(
     FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum, u16 fightoutPokemonNum);
-u32 fightSideGetNokoriFightPokemonNum(
+u16 fightSideGetNokoriFightPokemonNum(
     FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum);
-u32 fightSideGetFightPokemonNum(
+u16 fightSideGetFightPokemonNum(
     FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum, u8 fightOutOnly);
 u32 fightSideGetFightPokemonMaxHp(FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum);
 u32 fightSideGetFightPokemonNokoriHp(FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum);

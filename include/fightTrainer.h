@@ -8,6 +8,8 @@
 #include <fightPokemon.h>
 #include <app/fight/fightTrainerBios.h>
 
+#define FIGHT_TRAINER_FIGHTOUT_POKEMON_COUNT 2u
+
 typedef struct FIGHT_TRAINER FIGHT_TRAINER;
 
 enum FightTrainerHeroKind {
@@ -35,7 +37,7 @@ struct FIGHT_TRAINER {
     u16 mReserved;
     Hero mHero;                                   // hero record the fight is fought with.
     FightPokemon mFightPokemon[6];                // party slots, one pokemon per slot.
-    FightOutPokemon mFightoutPokemon[2];          // the pokemon out on the field.
+    FightOutPokemon mFightoutPokemon[FIGHT_TRAINER_FIGHTOUT_POKEMON_COUNT];          // the pokemon out on the field.
     FightOutPokemon mFightoutPokemonBuff;         // working copy of the one that is out.
     u8 mOkaneBai;                                 // prize money multiplier of the trainer.
     u8 mNigeruCount;                              // times the trainer has run away.
@@ -54,7 +56,7 @@ struct FIGHT_TRAINER {
     u16 mReserved;
     Hero mHero;                                   // hero record the fight is fought with.
     FightPokemon mFightPokemon[6];                // party slots, one pokemon per slot.
-    FightOutPokemon mFightoutPokemon[2];          // the pokemon out on the field.
+    FightOutPokemon mFightoutPokemon[FIGHT_TRAINER_FIGHTOUT_POKEMON_COUNT];          // the pokemon out on the field.
     FightOutPokemon mFightoutPokemonBuff;         // working copy of the one that is out.
     u8 mOkaneBai;                                 // prize money multiplier of the trainer.
     u8 mNigeruCount;                              // times the trainer has run away.

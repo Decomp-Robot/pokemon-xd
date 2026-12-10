@@ -26,8 +26,6 @@ enum FightFloorValidOnly {
     FIGHT_FLOOR_VALID_ONLY_DEPLOYED = 1
 };
 
-/* Which combatants _fightFloorCreateFightOutPokemonPtrAry collects, relative
- * to the reference Pokemon. */
 enum FightFloorSideFilter {
     FIGHT_FLOOR_SIDE_FILTER_ALL = 0,
     FIGHT_FLOOR_SIDE_FILTER_OWN_SIDE = 1,
@@ -40,13 +38,30 @@ enum FightFloorTrainerSide {
     FIGHT_FLOOR_TRAINER_SIDE_OWN
 };
 
-/* Status selectors for battle floor records. Selectors below the data limit
- * address the floor data table record passed as floorDataId; the rest address
- * the running floor, which is resolved through the current fight when the
- * caller passes none. */
+typedef enum FightFloorPokemonRelation {
+    FIGHT_FLOOR_RELATION_ANY_EXCEPT_REFERENCE = 0,
+    FIGHT_FLOOR_RELATION_REFERENCE_OWN_SIDE = 1,
+    FIGHT_FLOOR_RELATION_REFERENCE_OPPOSING_SIDE = 2
+} FightFloorPokemonRelation;
+
+enum FightFloorLoopValidFightTrainerMode {
+    FIGHT_FLOOR_TRAINER_VISIT_SYNCHRONOUS = 0,
+    FIGHT_FLOOR_TRAINER_VISIT_THREADED = 1
+};
+
+enum FightFloorLoopValidFightOutPokemonMode {
+    FIGHT_FLOOR_COMBATANT_VISIT_TRAINER_ORDER = 0,
+    FIGHT_FLOOR_COMBATANT_VISIT_DEPLOYED_ARRAY = 1
+};
+
+typedef enum FightFloorIrekaeFightOutPokemonResult {
+    FIGHT_FLOOR_IREKAE_RESULT_NONE = 0,
+    FIGHT_FLOOR_IREKAE_RESULT_NORMAL_TRAINER = 1,
+    FIGHT_FLOOR_IREKAE_RESULT_GC_HERO_TRAINER = 2
+} FightFloorIrekaeFightOutPokemonResult;
+
 enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_FIGHT_FLOOR_PTR = 0,
-    /* Floor data table record fields. */
     FIGHT_FLOOR_STATUS_NAME = 1,
     FIGHT_FLOOR_STATUS_FLOOR_DATA_ID = 2,
     FIGHT_FLOOR_STATUS_FIGHT_SIDE_DATA_ID = 3,
@@ -55,7 +70,6 @@ enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_BGM_SND_ID = 6,
     FIGHT_FLOOR_STATUS_ENV_SND_ID = 7,
     FIGHT_FLOOR_STATUS_FIGHT_FLOOR_DATA_LIMIT = 8,
-    /* Running floor state. */
     FIGHT_FLOOR_STATUS_JOUTAI_PTR = 9,
     FIGHT_FLOOR_STATUS_JOUTAI_DATA_ID = 10,
     FIGHT_FLOOR_STATUS_CHECK_WRITE_JOUTAI_DATA_ID = 11,
@@ -66,14 +80,14 @@ enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_NOW_SYOUKAI_WZX_DATA_ID = 16,
     FIGHT_FLOOR_STATUS_NOW_BGM_SND_DATA_ID = 17,
     FIGHT_FLOOR_STATUS_NOW_ENV_SND_DATA_ID = 18,
-    FIGHT_FLOOR_STATUS_NOW_TENKOU_DATA_ID = 19, /* weather of the running encounter. */
-    FIGHT_FLOOR_STATUS_FIGHT_TYPE = 20, /* fight type of the running encounter. */
+    FIGHT_FLOOR_STATUS_NOW_TENKOU_DATA_ID = 19,
+    FIGHT_FLOOR_STATUS_FIGHT_TYPE = 20,
     FIGHT_FLOOR_STATUS_FIGHT_TYPE_NAME = 21,
     FIGHT_FLOOR_STATUS_FIGHT_TYPE_TRAINER_NUM = 22,
     FIGHT_FLOOR_STATUS_FIGHT_TYPE_ENTRY_POKEMON_NUM = 23,
     FIGHT_FLOOR_STATUS_FIGHT_TYPE_FIGHTOUT_POKEMON_NUM = 24,
     FIGHT_FLOOR_STATUS_FIGHT_SIDE_FIGHTOUT_POKEMON_MAX = 25,
-    FIGHT_FLOOR_STATUS_FIGHT_KIND = 26, /* fight kind of the running encounter. */
+    FIGHT_FLOOR_STATUS_FIGHT_KIND = 26,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_NAME = 27,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_BACK_SAVE_DATA_FLAG = 28,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_DO_BADGE_CHECK_FLAG = 29,
@@ -97,11 +111,9 @@ enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_FIGHT_KIND_DOROBOU_FLAG = 47,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_MONOHIROI_FLAG = 48,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_DARKPOKEMON_HYPERMODE_FLAG = 49,
-    FIGHT_FLOOR_STATUS_POKEMON_STATUS_MENU_SUBBAR_FLAG = 50, /* whether the
-        running battle shows the party status subbar. */
+    FIGHT_FLOOR_STATUS_POKEMON_STATUS_MENU_SUBBAR_FLAG = 50,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_HOST_ENEMY_MSG_FLAG = 51,
     FIGHT_FLOOR_STATUS_FIGHT_KIND_REGULATION_FLAG = 52,
-    /* Combatants, appointed targets and battle messages. */
     FIGHT_FLOOR_STATUS_FIGHT_SIDE_PTR = 53,
     FIGHT_FLOOR_STATUS_ATTACK_POKEMON_PTR = 54,
     FIGHT_FLOOR_STATUS_USE_WAZA_DATA_ID = 55,
@@ -116,15 +128,14 @@ enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_WAZA_TARGET_ID = 64,
     FIGHT_FLOOR_STATUS_WAZA_HIT_DAMAGE = 65,
     FIGHT_FLOOR_STATUS_DEFENSE_POKEMON_PTR = 66,
-    FIGHT_FLOOR_STATUS_DEFENSE_POKEMON_PTR_AND_WAZA_TARGET = 67, /* like the
-        plain pointer, but also recomputes the attack waza target. */
+    FIGHT_FLOOR_STATUS_DEFENSE_POKEMON_PTR_AND_WAZA_TARGET = 67,
     FIGHT_FLOOR_STATUS_ESCAPE_POKEMON_PTR = 68,
     FIGHT_FLOOR_STATUS_IREKAE_POKEMON_PTR = 69,
     FIGHT_FLOOR_STATUS_KIZETU_POKEMON_PTR = 70,
     FIGHT_FLOOR_STATUS_TUIKAKOUKA_POKEMON_PTR = 71,
     FIGHT_FLOOR_STATUS_TOKUSEI_POKEMON_PTR = 72,
     FIGHT_FLOOR_STATUS_ITEM_POKEMON_PTR = 73,
-    FIGHT_FLOOR_STATUS_ENCOUNT_FLOOR_ID = 74, /* floor ID of the running encounter. */
+    FIGHT_FLOOR_STATUS_ENCOUNT_FLOOR_ID = 74,
     FIGHT_FLOOR_STATUS_APPOINT_POKEMON_PTR = 75,
     FIGHT_FLOOR_STATUS_APPOINT_TRAINER_PTR = 76,
     FIGHT_FLOOR_STATUS_APPOINT_WAZA_PTR = 77,
@@ -144,19 +155,15 @@ enum FightFloorStatus {
     FIGHT_FLOOR_STATUS_FIRST_ATTACK_RND = 91,
     FIGHT_FLOOR_STATUS_FIGHT_RESULT_ID = 92,
     FIGHT_FLOOR_STATUS_FIGHT_OUT_BANME_POKEMON_PTR = 93,
-    FIGHT_FLOOR_STATUS_ITEM_QUANTITY_MSG_VALUE = 94, /* fills the item
-        quantity message value without touching floor state. */
-    FIGHT_FLOOR_STATUS_RESERVED = 95, /* needs the caller's floor; not resolved
-        through the current fight. */
+    FIGHT_FLOOR_STATUS_ITEM_QUANTITY_MSG_VALUE = 94,
+    FIGHT_FLOOR_STATUS_RESERVED = 95,
     FIGHT_FLOOR_STATUS_SELECTOR_LIMIT = 96
 };
 
-/* Sentinel returned when no status panel is selected; zero is not a panel. */
 enum {
     FIGHT_STATUS_MENU_NONE = 0
 };
 
-/* Menu IDs accepted by the fight status-menu count accessors. */
 enum FightStatusMenuId {
     FIGHT_STATUS_MENU_LEFT = 55,
     FIGHT_STATUS_MENU_UP = 56,
@@ -164,7 +171,6 @@ enum FightStatusMenuId {
     FIGHT_STATUS_MENU_RIGHT = 65
 };
 
-/* Values stored in the fight status-menu counters. */
 enum FightStatusMenuCount {
     FIGHT_STATUS_MENU_INACTIVE = -1,
     FIGHT_STATUS_MENU_CLOSE_DELAY = 15
@@ -331,7 +337,7 @@ u16 fightFloorDB_GetFloorDataId(u16 floorDataId);
 FIGHT_TRAINER *fightFloorGetGcHeroFightTrainerPtr(FIGHT_FLOOR *floor);
 FIGHT_TRAINER *fightFloorGetFightPokemonPtrToFightTrainerPtr(FIGHT_FLOOR *floor, FightPokemon *pokemon);
 void *fightFloorGetNowPtr(void);
-void fightFloorSetTimeOutAllFightResult(void *floor);
+void fightFloorSetTimeOutAllFightResult(FIGHT_FLOOR *floor);
 void fightFloor_SetStockPokemonBallID(FIGHT_FLOOR *floor, u8 slot, u8 ballId);
 u8 fightFloor_GetStockPokemonBallID(FIGHT_FLOOR *floor, u8 slot);
 void fightFloor_SetStockPokemonPtr(FIGHT_FLOOR *floor, u8 slot, Pokemon *pokemon);
@@ -380,7 +386,7 @@ s16 fightFloor_GetFightPokemonEntryCnt(FIGHT_FLOOR *floor);
 u32 fightFloor_GetAppointMsgId(FIGHT_FLOOR *floor);
 u8 fightFloorIsLastActionFightOutPokemon(FIGHT_FLOOR *floor);
 u8 fightFloorIsUseFightTimerCommand(FIGHT_FLOOR *floor);
-u8 fightFloorCheckFightActionFightOutPokemonIrekaeSelect(void *battleData, FightOutPokemon *fightOutPokemon, FightOutPokemon **out);
+u8 fightFloorCheckFightActionFightOutPokemonIrekaeSelect(FIGHT_FLOOR *floor, FightOutPokemon *fightOutPokemon, FightOutPokemon **out);
 u8 fightFloor_GetFightType(FIGHT_FLOOR *floor);
 u8 fightFloorIsNowEncountTuusinTaisen(FIGHT_FLOOR *floor);
 void fightFloorInitFightOutPokemonPtrAryFightWazaJoutai(FIGHT_FLOOR *floor);
@@ -402,9 +408,9 @@ void fightFloor_SetAttackPokemonFightWazaTargetId(FIGHT_FLOOR *floor, u16 target
 void fightFloorInitFightTarget(FIGHT_FLOOR *floor);
 u8 fightFloorCheckWriteJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
 void fightFloorWriteJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId, u16 value);
-void fightFloorSetFightResultId(FIGHT_FLOOR *floor, u16 resultId);
+u8 fightFloorSetFightResultId(FIGHT_FLOOR *floor, u16 resultId);
 FightOutPokemon *fightFloorGetFightOutBanmeToValidFightOutPokemon(FIGHT_FLOOR *floor, u16 banme);
-FightOutPokemon *fightFloorGetFightOutPokemonPtrRandom(FIGHT_FLOOR *floor, u8 validOnly,
+FightOutPokemon *fightFloorGetFightOutPokemonPtrRandom(FIGHT_FLOOR *floor, bool validOnly,
     u8 sideFilter, FightOutPokemon *referencePokemon);
 FIGHT_TRAINER *fightFloorGetFightOutPokemonPtrToFightTrainerPtr(FIGHT_FLOOR *floor, FightOutPokemon *pokemon);
 u8 fightFloorLoopValidFightOutPokemon(FIGHT_FLOOR *floor, u8 (*callback)(void *, u16, void *), void *argument, u32 mode);
@@ -427,12 +433,12 @@ FIGHT_TRAINER *fightFloor_GetAppointTrainerPtr(FIGHT_FLOOR *floor);
 FIGHT_WAZA *fightFloor_GetAppointWazaPtr(FIGHT_FLOOR *floor);
 FIGHT_SIDE *fightFloor_GetAppointSidePtr(FIGHT_FLOOR *floor);
 void *fightFloor_GetAppointItemPtr(FIGHT_FLOOR *floor);
-u8 fightFloorGetNowTenkouDataId(FIGHT_FLOOR *floor, s32 checkWeatherSuppressingAbilities);
+u8 fightFloorGetNowTenkouDataId(FIGHT_FLOOR *floor, u8 checkWeatherSuppressingAbilities);
 s32 fightFloorGetFightOutPokemonPtrAry(FIGHT_FLOOR *floor, bool deployedOnly, u8 sideFilter, FightOutPokemon *referencePokemon, FightOutPokemon **pokemonArray);
 void fightFloorSortFightOutPokemonPtrArySub(FIGHT_FLOOR *floor, FightOutPokemon **pokemonArray, u16 count, u8 checkJoutai);
-u16 fightFloorGetFightTrainerFightOutPokemonPtrAry(FIGHT_FLOOR *floor, void *trainer, FightOutPokemon **pokemonArray, u8 allies, u8 deployedOnly);
-u8 fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(FIGHT_FLOOR *floor, void *trainer, u8 allies, u8 deployedOnly, u16 wazaDataId, FightOutPokemon *target);
-u16 fightFloorGetFightTrainerFightPokemonPtrAry(FIGHT_FLOOR *floor, void *trainer, FightPokemon **pokemonArray, u8 allies, u8 deployedOnly);
+u16 fightFloorGetFightTrainerFightOutPokemonPtrAry(FIGHT_FLOOR *floor, FIGHT_TRAINER *trainer, FightOutPokemon **pokemonArray, u8 allies, u8 deployedOnly);
+u8 fightFloorGetFightTrainerFightOutPokemonIsFightActionAttackWazaOut(FIGHT_FLOOR *floor, FIGHT_TRAINER *trainer, u8 allies, u8 deployedOnly, u16 wazaDataId, FightOutPokemon *target);
+u16 fightFloorGetFightTrainerFightPokemonPtrAry(FIGHT_FLOOR *floor, FIGHT_TRAINER *trainer, FightPokemon **pokemonArray, u8 allies, u8 deployedOnly);
 u16 fightFloor_GetTurnCount(FIGHT_FLOOR *floor);
 u8 fightFloorIsNowEncountVirtualBattle(FIGHT_FLOOR *floor);
 u8 fightFloorCmpfightOutPokemonNimbleness(FIGHT_FLOOR *floor, FightOutPokemon *a, FightOutPokemon *b, u8 checkJoutai);
@@ -457,8 +463,35 @@ u8 fightFloorIsNowEncountHostPokemonKime(FIGHT_FLOOR *floor);
 u8 fightFloorIsNowEncountHostEnemyPokemonKime(FIGHT_FLOOR *floor);
 s8 fightFloor_GetStatusMenuCnt(s32 menuID);
 void fightFloor_SetStatusMenuCnt(s32 menuID, s8 count);
-u8 fightFloorLoopValidFightTrainer(FIGHT_FLOOR *floor, u8 (*callback)(void *, u16, void *), void *argument, u32 mode);
+void fightFloorLoopValidFightTrainer(FIGHT_FLOOR *floor, u8 (*callback)(void *, u16, void *), void *argument, u32 mode);
 void fightFloorSetShadow(void);
+void fightFloorSetTuusinErrorFightResult(FIGHT_FLOOR *floor);
+u8 fightFloorIsUseFightTimerAll(FIGHT_FLOOR *floor);
+void fightFloorInitFightStart(FIGHT_FLOOR *floor);
+u8 fightFloorIsNowEncountOpeningVirtualBattle(FIGHT_FLOOR *floor);
+void fightFloorSetMenuFightAction(FIGHT_FLOOR *floor, FightOutPokemon *pokemon, struct FightMenuTopParam *param);
+u8 fightFloorIsGcHeroHostSide(FIGHT_FLOOR *floor);
+u8 fightFloorCheckHuuinWazaFightOutPokemon(FIGHT_FLOOR *floor, FightOutPokemon *pokemon, u16 wazaDataId);
+s32 fightFloorGetEnemyFightSideManyDamageHpRate(FIGHT_FLOOR *floor, FightOutPokemon *pokemon);
+s32 fightFloorGetEnemyFightSideLittleNokoriHpRate(FIGHT_FLOOR *floor, FightOutPokemon *pokemon);
+void fightFloorSetNowKaisuuJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId, s8 nowKaisuu);
+s8 fightFloorGetNowKaisuuJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
+s8 fightFloorGetKaisuuJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
+void fightFloorInitJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
+void fightFloorCreateFightPokemonEnemyAryEnemySideAll(FIGHT_FLOOR *floor);
+void fightFloorRegistFightTrainerEnemyPokemonFightSideAll(FIGHT_FLOOR *floor);
+void fightFloorSetMeetEnemyFightPokemonEnemySideAll(FIGHT_FLOOR *floor);
+FightFloorIrekaeFightOutPokemonResult fightFloorIsIrekaeFightOutPokemon(FIGHT_FLOOR *floor);
+u16 fightFloorCheckFightOutPokemonPtrAryJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
+u16 fightFloorCheckFightOutPokemonPtrAryPokemonTokuseiDataId(FIGHT_FLOOR *floor, u16 tokuseiDataId, u8 relation, FightOutPokemon *referencePokemon);
+u8 fightFloorSortFightOutPokemonDefault(FightOutPokemon *pokemonA, FightOutPokemon *pokemonB);
+void fightFloorSortFightOutPokemonPtrAry(FIGHT_FLOOR *floor, u8 checkJoutai);
+Hero *fightFloorGetFightOutPokemonPtrToHeroPtr(FIGHT_FLOOR *floor, FightOutPokemon *pokemon);
+void fightFloorInitFightOutPokemonPtrAry(FIGHT_FLOOR *floor);
+s32 fightFloorCreateFightOutPokemonPtrAry(FIGHT_FLOOR *floor);
+s16 fightFloorGetFightPokemonEntryCntInc(FIGHT_FLOOR *floor);
+void fightFloorCreate(FIGHT_FLOOR *floor, u16 encountDataId);
+void fightFloorInit(FIGHT_FLOOR *floor);
 
 #ifdef __cplusplus
 }

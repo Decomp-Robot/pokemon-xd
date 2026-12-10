@@ -88,6 +88,8 @@ s32 fightOutPokemonGetNowHpPercentage(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsJoutaiKaragenki(FightOutPokemon *pokemon);
 u32 fightOutPokemonGetNowNimbleness(FightOutPokemon *pokemon, u8 doBadgeCheckFlag, u8 tenkouDataId,
                                    u16 firstAttackRnd, Hero *hero);
+s8 fightOutPokemonGetFightActionPri(FightOutPokemon *pokemon);
+u16 fightOutPokemonGetCmpNimblenessWazaDataId(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsJoutaiDataId(FightOutPokemon *pokemon, u16 status);
 void fightOutPokemonInitOneTurn(FightOutPokemon *pokemon);
 void fightOutPokemonInitOneSelfTurn(FightOutPokemon *pokemon);
@@ -130,6 +132,7 @@ void fightOutPokemonWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u8 slot, bo
 void fightOutPokemonFreeWazaEffect(FightOutPokemon *pokemon, u32 effect, u32 slot);
 u8 fightOutPokemonGetFightOutPokemonEnemyOumuWazaDataIdAry(FightOutPokemon *pokemon, u16 *moves);
 void fightOutPokemonCreateFightPokemonEnemyAryEnemySideAll(FightOutPokemon *pokemon, struct FIGHT_SIDE *side);
+void fightOutPokemonSetMeetEnemyFightPokemonEnemySideAll(FightOutPokemon *pokemon, struct FIGHT_SIDE *side);
 void fightOutPokemonInitFightPokemonEnemyAry(FightOutPokemon *pokemon, FightOutPokemon *target);
 struct FightOutPokemonEnemy *fightOutPokemonCreateFightPokemonEnemyAry(FightOutPokemon *pokemon,
                                                                        FightOutPokemon *target);

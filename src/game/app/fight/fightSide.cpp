@@ -122,19 +122,19 @@ u32 fightSideGetHikaeFightPokemonNum(
     return total;
 }
 
-u32 fightSideGetNokoriFightPokemonNum(
+u16 fightSideGetNokoriFightPokemonNum(
     FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum)
 {
     return fightSideGetFightPokemonNum(side, trainerNum, pokemonNum, 1);
 }
 
-u32 fightSideGetFightPokemonNum(
+u16 fightSideGetFightPokemonNum(
     FIGHT_SIDE *side, u16 trainerNum, u16 pokemonNum, u8 fightOutOnly)
 {
     FIGHT_TRAINER *trainer;
     u16 trainerIndex;
     u16 pokemonIndex;
-    u32 total = 0;
+    u16 total = 0;
 
     for (trainerIndex = 0; trainerIndex < trainerNum; trainerIndex++) {
         trainer = fightSide_GetFightTrainerPtr(side, trainerIndex);
