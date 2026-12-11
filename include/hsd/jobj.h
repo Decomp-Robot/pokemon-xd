@@ -5,6 +5,8 @@
 
 #include <dolphin/mtx.h>
 #include <hsd/assert.h>
+#include <hsd/class.h>
+#include <hsd/fobj.h>
 #include <hsd/forward.h>
 #include <hsd/object.h>
 #include <hsd/spline.h>
@@ -29,9 +31,33 @@ typedef enum {
     HSD_TRSP_TEXEDGE = 4
 } HSD_TrspMask;
 
-typedef void (*HSD_JObjParticleCallback)(int type, int flags, int group,
-                                         _HSD_JObj *jobj);
+typedef struct _HSD_SPtcl {
+    struct _HSD_SPtcl *next;
+    u32 flags;
+} _HSD_SPtcl;
+
+#define HSD_SPTCL_CALLBACK_FLAGS_MASK 0x3FU
+#define HSD_SPTCL_GENERATOR_INDEX_SHIFT 6
+#define HSD_SPTCL_GENERATOR_INDEX_MASK 0xFFFFFFU
+#define HSD_SPTCL_FLAG_PENDING 0x80000000U
+
+typedef void (*HSD_JObjParticleCallback)(int type, int flags, int generatorIndex,
+                                        _HSD_JObj *jobj);
 typedef void (*HSD_JObjParticleTargetCallback)(_HSD_JObj *jobj, int id);
+
+typedef int (*HSD_JObjLoadFunc)(_HSD_JObj *jobj, _HSD_Joint *desc,
+                               _HSD_JObj *parent);
+
+typedef struct _HSD_JObjInfo {
+    _HSD_ClassInfo parent;
+    HSD_JObjLoadFunc load;
+    void (*makeMatrix)(_HSD_JObj *jobj);
+    void (*makePositionMtx)(_HSD_JObj *jobj, MtxPtr mtx, MtxPtr positionMtx);
+    void (*dispSub)(_HSD_JObj *jobj, MtxPtr mtx, MtxPtr positionMtx,
+                    HSD_TrspMask trspmask, u32 renderMode);
+    void (*releaseChild)(_HSD_JObj *jobj);
+    HSD_AnimUpdate update;
+} _HSD_JObjInfo;
 
 struct _HSD_JObj {
     HSD_Obj object;
@@ -42,7 +68,8 @@ struct _HSD_JObj {
     union {
         _HSD_DObj *mDrawable;
         HSD_Spline *spline;
-    } u;           // 0x18: drawable object or spline data.
+        _HSD_SPtcl *particles;
+    } u;
     f32 mRotate[4]; // 0x1C: Euler angles, later a quaternion.
     f32 mScale[3];  // 0x2C: joint scale.
     f32 mTrans[3];  // 0x38: joint translation.
@@ -53,6 +80,19 @@ struct _HSD_JObj {
     _HSD_RObj *mRObj;
 };
 
+typedef enum _HSD_JObjBillboardType {
+    HSD_JOBJ_BILLBOARD_NONE = 0,
+    HSD_JOBJ_BILLBOARD_NORMAL = 0x00000200,
+    HSD_JOBJ_BILLBOARD_V = 0x00000400,
+    HSD_JOBJ_BILLBOARD_H = 0x00000600,
+    HSD_JOBJ_BILLBOARD_R = 0x00000800
+} HSD_JObjBillboardType;
+
+#define HSD_JOBJ_FLAG_ENVELOPE_PARENT 0x00000001U
+#define HSD_JOBJ_FLAG_ENVELOPE 0x00000002U
+#define HSD_JOBJ_BILLBOARD_TYPE_MASK 0x00000E00U
+#define HSD_JOBJ_FLAG_BILLBOARD_FROM_POSITION 0x00002000U
+#define HSD_JOBJ_FLAG_SPECULAR_INIT 0x00010000U
 #define HSD_JOBJ_TYPE_MASK 0x00600000
 #define HSD_JOBJ_FLAG_USER_DEFINED_MTX 0x00800000
 #define HSD_JOBJ_FLAG_MTX_DIRTY 0x00000040
