@@ -4756,11 +4756,11 @@ name = "GSvtr"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
+cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly", "-use_lmw_stmw off"]
 
 [[lib.object]]
 name = "game/GSAPI/GSvtr/GSvtr.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

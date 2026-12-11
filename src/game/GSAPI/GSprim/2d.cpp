@@ -98,23 +98,23 @@ void GSprimDraw2DTexQuad4V(GSvec2 *vertices, GSvec2 *texCoords, GStexture *textu
     primData.layer->endSurface();
 }
 
-extern "C" void GSprimDraw2DTexQuad(GStexture *texture, const GSgfxColAu8 *color, f32 x1, f32 y1, f32 x2, f32 y2)
+void GSprimDraw2DTexQuad(f32 x1, f32 y1, f32 x2, f32 y2, GStexture *texture, GSgfxColAu8 color)
 {
     primData.layer->setRenderStateAndSelect(GSgfxVFGetPredef(GSGFX_VF_PREDEFINED_XY_F32_COLOR_TEXCOORD));
     primData.layer->texSelect(0, texture);
     primData.layer->mPrimitiveType = primData.primitiveType;
     primData.layer->beginSurface(4);
 
-    primEmitVertex(x1, y1, *color);
+    primEmitVertex(x1, y1, color);
     GSgfxFifo.f32 = 0.0f;
     GSgfxFifo.f32 = 0.0f;
-    primEmitVertex(x2, y1, *color);
+    primEmitVertex(x2, y1, color);
     GSgfxFifo.f32 = 1.0f;
     GSgfxFifo.f32 = 0.0f;
-    primEmitVertex(x1, y2, *color);
+    primEmitVertex(x1, y2, color);
     GSgfxFifo.f32 = 0.0f;
     GSgfxFifo.f32 = 1.0f;
-    primEmitVertex(x2, y2, *color);
+    primEmitVertex(x2, y2, color);
     GSgfxFifo.f32 = 1.0f;
     GSgfxFifo.f32 = 1.0f;
     primData.layer->endSurface();

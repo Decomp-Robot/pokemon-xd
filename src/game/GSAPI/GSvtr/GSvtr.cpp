@@ -9,57 +9,58 @@
 #include <GSres.h>
 #include <GSthread.h>
 
-extern "C" void GSprimDraw2DTexQuad(f32 x, f32 y, f32 x1, f32 y1, GStexture *texture, GSgfxColAu8 color);
-extern "C" void GSthreadExecuteGroup(unsigned long group);
-extern "C" void GSgfxRenderPause(void);
-extern "C" void GSgfxRenderUnpause(void);
+static const u32 GSVTR_GSGAPP_MAX = 4;
+static const u32 GSVTR_STATUS_TEXTURE_RES_ID = 0xAB21200;
+static const u32 GSVTR_SLOW_STEP_FRAMES = 5;
+static const s32 GSVTR_UPDATE_FUNC_PRIORITY = 253;
+static const s32 GSVTR_UPDATE_FUNC_USER_DATA = 10;
 
-// App block states the update drives.
-enum {
-    GSVTR_BLOCK_RUNNING = 0, // apps run
-    GSVTR_BLOCK_REQUEST = 1, // block requested, done next update
-    GSVTR_BLOCK_HELD = 2,    // apps blocked; selected thread groups still execute each update
-    GSVTR_BLOCK_RELEASE = 3, // release requested, done next update
+enum GSvtrThreadGroup {
+    GSVTR_HELD_THREAD_GROUP_FIRST = 3817836811UL,
+    GSVTR_HELD_THREAD_GROUP_SECOND = 392119074UL
 };
 
-// Handles of the game apps that follow the transport state. The update
-// blocks them while the transport is held and unblocks them when it runs.
-u32 _vtrGSgappHdlList[4];
-enum { GSVTR_GSAPP_HDL_MAX = sizeof(_vtrGSgappHdlList) / sizeof(_vtrGSgappHdlList[0]) };
+enum GSvtrBlockState {
+    GSVTR_BLOCK_RUNNING,
+    GSVTR_BLOCK_REQUEST,
+    GSVTR_BLOCK_HELD,
+    GSVTR_BLOCK_RELEASE
+};
 
-// Whether the overlay draws at all; GSvtrEnable/GSvtrDisable set it.
-u8 _vtrEnabled;
-// Transport state, reported by GSvtrGetState.
-s32 _vtrState;
-// App block state the update drives.
-s32 _vtrBlockState;
-// Number of occupied slots of _vtrGSgappHdlList.
+u32 _vtrGSgappHdlList[GSVTR_GSGAPP_MAX];
+
+static u8 _vtrEnabled;
+GSvtrState _vtrState;
+GSvtrBlockState _vtrBlockState;
 u32 _vtrGSgappCount;
-// Frames counted in slow play; every fifth frame releases the apps for one step.
 u32 _vtrSlowPlayFrame;
-// Whether the overlay draws its info display: strip, frame and transport
-// state text.
-u8 _vtrInfoDisp;
-// Whether the frame around the strip is drawn (on while a capture runs).
-u8 _vtrInfoFrame;
-// Overlay strip texture, set by GSvtrLoadTexture.
+static u8 _vtrInfoDisp;
+static u8 _vtrInfoFrame;
 GStexture *_vtrTex;
-// Mirror of the renderer pause state the update keeps in step.
-u8 _vtrRenderPaused;
+static u8 _vtrRenderPaused;
+
+enum GSvtrOverlayPart { GSVTR_OVERLAY_FRAME, GSVTR_OVERLAY_TEXTURE };
+
+static inline GSgfxColAu8 _vtrOverlayColor(GSvtrOverlayPart part)
+{
+    const GSgfxColAu8 frame = { 255, 0, 0, 255 };
+    const GSgfxColAu8 texture = { 255, 255, 255, 255 };
+    return part == GSVTR_OVERLAY_FRAME ? frame : texture;
+}
+
+void _vtrTexDispFunc();
+void _vtrUpdateFunc(u32 appID, u32 userData);
 
 static inline void _vtrBlockGapps(void)
 {
     u32 i;
     u32 *hdl;
 
-    i = 0;
     hdl = _vtrGSgappHdlList;
-    while (i < _vtrGSgappCount) {
+    for (i = 0; i < _vtrGSgappCount; i++, hdl++) {
         if (*hdl != 0) {
             GSgappBlock(*hdl);
         }
-        i++;
-        hdl++;
     }
 }
 
@@ -68,68 +69,120 @@ static inline void _vtrUnblockGapps(void)
     u32 i;
     u32 *hdl;
 
-    i = 0;
     hdl = _vtrGSgappHdlList;
-    while (i < _vtrGSgappCount) {
+    for (i = 0; i < _vtrGSgappCount; i++, hdl++) {
         if (*hdl != 0) {
             GSgappUnblock(*hdl);
         }
-        i++;
-        hdl++;
     }
 }
 
-void _vtrTexDispFunc(void)
+void GSvtrSlowPlay(void)
 {
-    GSgfxLayer *layer;
-    GSgfxColAu8 frameColor = { 255, 0, 0, 255 };
-    GSgfxColAu8 textureColor = { 255, 255, 255, 255 };
+    _vtrState = GSVTR_STATE_SLOW;
+    _vtrBlockState = GSVTR_BLOCK_RELEASE;
+    _vtrSlowPlayFrame = 0;
+}
 
-    if (_vtrEnabled == 0 || _vtrInfoDisp == 0) {
+void GSvtrSingleStep(void)
+{
+    _vtrState = GSVTR_STATE_SSTEP;
+    _vtrBlockState = GSVTR_BLOCK_RELEASE;
+}
+
+void GSvtrPlay(void)
+{
+    _vtrState = GSVTR_STATE_PLAY;
+    _vtrBlockState = GSVTR_BLOCK_RELEASE;
+}
+
+void GSvtrPause(void)
+{
+    _vtrState = GSVTR_STATE_PAUSE;
+    if (_vtrBlockState == GSVTR_BLOCK_HELD) {
         return;
     }
-    if (_vtrTex == 0) {
-        return;
-    }
-    layer = GSgfxLayerFindByID(GSGFX_LAYER_MENU);
-    if (layer == 0) {
-        return;
-    }
-    GSprimSetup2DRender(layer);
-    layer->blendMode(GSGFX_BLEND_BLEND, GSGFX_BLEND_ONE, GSGFX_BLEND_ZERO, true);
-    if (_vtrInfoFrame != 0) {
-        GSprimDraw2DQuad(frameColor, 6.0f, 24.0f, 634.0f, 68.0f);
-    }
-    GSprimDraw2DTexQuad(12.0f, 28.0f, 628.0f, 64.0f, _vtrTex, textureColor);
-    switch (_vtrState) {
-    case GSVTR_STATE_STOP:
-        GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "???");
-        break;
-    case GSVTR_STATE_PAUSE:
-        GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "Pause");
-        break;
-    case GSVTR_STATE_PLAY:
-        GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "Play");
-        break;
-    case GSVTR_STATE_SSTEP:
-        switch (_vtrBlockState) {
-        case GSVTR_BLOCK_RUNNING:
-        case GSVTR_BLOCK_REQUEST:
-            GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "SStep");
-            break;
-        case GSVTR_BLOCK_HELD:
-        case GSVTR_BLOCK_RELEASE:
-            GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "Pause");
-            break;
-        }
-        break;
-    case GSVTR_STATE_SLOW:
-        GSprint(layer->mLayerID, 560, 44, 0xFFFFFFFF, "Slow");
-        break;
+    _vtrBlockState = GSVTR_BLOCK_REQUEST;
+}
+
+u8 GSvtrGetInfoDisp(void)
+{
+    return _vtrInfoDisp;
+}
+
+void GSvtrSetInfoDisp(bool disp, u8 frame)
+{
+    _vtrInfoDisp = disp;
+    _vtrInfoFrame = frame;
+}
+
+s32 GSvtrGetState(void)
+{
+    return _vtrState;
+}
+
+u8 GSvtrIsActive(void)
+{
+    return _vtrEnabled;
+}
+
+void GSvtrDisable(void)
+{
+    _vtrState = GSVTR_STATE_STOP;
+    _vtrEnabled = 0;
+    _vtrUnblockGapps();
+    if (_vtrRenderPaused == 1) {
+        GSgfxRenderUnpause();
+        _vtrRenderPaused = 0;
     }
 }
 
-void _vtrUpdateFunc(u32 appID, u32 parameter)
+void GSvtrEnable(void)
+{
+    _vtrEnabled = 1;
+    _vtrState = GSVTR_STATE_PLAY;
+    _vtrBlockState = GSVTR_BLOCK_RELEASE;
+}
+
+void GSvtrLoadTexture(void)
+{
+    _vtrTex = (GStexture *)GSresGetResourceAllGroup(GSVTR_STATUS_TEXTURE_RES_ID);
+}
+
+s32 GSvtrRegisterGSgapp(s32 hdl)
+{
+    u32 i;
+    u32 *slot;
+
+    if (_vtrGSgappCount + 1 >= GSVTR_GSGAPP_MAX) {
+        return 0;
+    }
+    slot = _vtrGSgappHdlList;
+    for (i = 0; i < GSVTR_GSGAPP_MAX; i++, slot++) {
+        if (*slot == 0) {
+            *slot = hdl;
+            _vtrGSgappCount++;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void GSvtrInit(void)
+{
+    s32 hdl;
+
+    _vtrEnabled = 0;
+    _vtrState = GSVTR_STATE_STOP;
+    _vtrGSgappCount = 0;
+    _vtrTex = NULL;
+    _vtrInfoDisp = 1;
+    memset(_vtrGSgappHdlList, 0, sizeof(_vtrGSgappHdlList));
+    hdl = GSgappCreate(GSAPP_STATE_MAIN, GSVTR_UPDATE_FUNC_PRIORITY, GSVTR_UPDATE_FUNC_USER_DATA, _vtrUpdateFunc);
+    GSgappSetName(hdl, "GSvtr");
+}
+
+void _vtrUpdateFunc(u32 appID, u32 userData)
 {
     u8 paused;
 
@@ -137,6 +190,7 @@ void _vtrUpdateFunc(u32 appID, u32 parameter)
         return;
     }
     _vtrTexDispFunc();
+
     switch (_vtrBlockState) {
     case GSVTR_BLOCK_RUNNING:
         paused = 0;
@@ -155,6 +209,7 @@ void _vtrUpdateFunc(u32 appID, u32 parameter)
         paused = 0;
         break;
     }
+
     if (paused != _vtrRenderPaused) {
         if (paused == 1) {
             GSgfxRenderPause();
@@ -163,9 +218,9 @@ void _vtrUpdateFunc(u32 appID, u32 parameter)
         }
         _vtrRenderPaused = paused;
     }
+
     switch (_vtrState) {
     case GSVTR_STATE_PAUSE:
-        break;
     case GSVTR_STATE_PLAY:
         break;
     case GSVTR_STATE_SSTEP:
@@ -175,119 +230,83 @@ void _vtrUpdateFunc(u32 appID, u32 parameter)
         break;
     case GSVTR_STATE_SLOW:
         _vtrBlockState = (_vtrBlockState == GSVTR_BLOCK_RUNNING) ? GSVTR_BLOCK_REQUEST : GSVTR_BLOCK_HELD;
-        if (++_vtrSlowPlayFrame >= 5) {
+        if (++_vtrSlowPlayFrame >= GSVTR_SLOW_STEP_FRAMES) {
             _vtrBlockState = GSVTR_BLOCK_RELEASE;
             _vtrSlowPlayFrame = 0;
         }
         break;
     }
+
     if (_vtrBlockState == GSVTR_BLOCK_HELD) {
-        GSthreadExecuteGroup(0xE38F910B);
-        GSthreadExecuteGroup(0x175F4322);
+        GSthreadExecuteGroup(GSVTR_HELD_THREAD_GROUP_FIRST);
+        GSthreadExecuteGroup(GSVTR_HELD_THREAD_GROUP_SECOND);
     }
 }
 
-void GSvtrInit(void)
+static inline void _vtrPrintPaused(GSgfxLayerID layerID, s32 x, s32 y, u32 color)
 {
-    s32 appID;
-
-    _vtrEnabled = 0;
-    _vtrState = GSVTR_STATE_STOP;
-    _vtrGSgappCount = 0;
-    _vtrTex = 0;
-    _vtrInfoDisp = 1;
-    memset(_vtrGSgappHdlList, 0, sizeof(_vtrGSgappHdlList));
-    appID = GSgappCreate(1, 253, 10, _vtrUpdateFunc);
-    GSgappSetName(appID, "GSvtr");
+    GSprint(layerID, x, y, color, "Pause");
 }
 
-s32 GSvtrRegisterGSgapp(s32 hdl)
+void _vtrTexDispFunc(void)
 {
-    u32 i;
-    u32 *slot;
+    const f32 frameLeft = 6.0f;
+    const f32 frameTop = 24.0f;
+    const f32 frameRight = 634.0f;
+    const f32 frameBottom = 68.0f;
+    const f32 textureInsetX = 6.0f;
+    const f32 textureInsetY = 4.0f;
+    const s32 statusTextX = 560;
+    const s32 statusTextY = 44;
+    const u32 opaqueWhiteChannel = 255;
+    const u32 statusTextColor = (opaqueWhiteChannel << 24) | (opaqueWhiteChannel << 16) |
+                                (opaqueWhiteChannel << 8) | opaqueWhiteChannel;
+    const GSgfxColAu8 &frameColor = _vtrOverlayColor(GSVTR_OVERLAY_FRAME);
+    const GSgfxColAu8 &texColor = _vtrOverlayColor(GSVTR_OVERLAY_TEXTURE);
+    GSgfxLayer *layer;
 
-    if (_vtrGSgappCount + 1 >= GSVTR_GSAPP_HDL_MAX) {
-        return 0;
-    }
-    slot = _vtrGSgappHdlList;
-    for (i = 0; i < GSVTR_GSAPP_HDL_MAX; i++, slot++) {
-        if (*slot == 0) {
-            *slot = hdl;
-            _vtrGSgappCount++;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void GSvtrLoadTexture(void)
-{
-    _vtrTex = (GStexture *)GSresGetResourceAllGroup(0x0AB21200);
-}
-
-void GSvtrEnable(void)
-{
-    _vtrEnabled = 1;
-    _vtrState = GSVTR_STATE_PLAY;
-    _vtrBlockState = GSVTR_BLOCK_RELEASE;
-}
-
-void GSvtrDisable(void)
-{
-    _vtrState = GSVTR_STATE_STOP;
-    _vtrEnabled = 0;
-    _vtrUnblockGapps();
-    if (_vtrRenderPaused == 1) {
-        GSgfxRenderUnpause();
-        _vtrRenderPaused = 0;
-    }
-}
-
-u8 GSvtrIsActive(void)
-{
-    return _vtrEnabled;
-}
-
-s32 GSvtrGetState(void)
-{
-    return _vtrState;
-}
-
-void GSvtrSetInfoDisp(bool disp, u8 frame)
-{
-    _vtrInfoDisp = disp;
-    _vtrInfoFrame = frame;
-}
-
-u8 GSvtrGetInfoDisp(void)
-{
-    return _vtrInfoDisp;
-}
-
-void GSvtrPause(void)
-{
-    _vtrState = GSVTR_STATE_PAUSE;
-    if (_vtrBlockState == GSVTR_BLOCK_HELD) {
+    if (_vtrEnabled == 0 || _vtrInfoDisp == 0) {
         return;
     }
-    _vtrBlockState = GSVTR_BLOCK_REQUEST;
-}
+    if (_vtrTex == NULL) {
+        return;
+    }
+    layer = GSgfxLayerFindByID(GSGFX_LAYER_MENU);
+    if (layer == NULL) {
+        return;
+    }
+    GSprimSetup2DRender(layer);
+    layer->blendMode(GSGFX_BLEND_BLEND, GSGFX_BLEND_ONE, GSGFX_BLEND_ZERO, true);
+    if (_vtrInfoFrame != 0) {
+        GSprimDraw2DQuad(frameColor, frameLeft, frameTop, frameRight, frameBottom);
+    }
+    GSprimDraw2DTexQuad(frameLeft + textureInsetX, frameTop + textureInsetY, frameRight - textureInsetX,
+                      frameBottom - textureInsetY, _vtrTex, texColor);
 
-void GSvtrPlay(void)
-{
-    _vtrState = GSVTR_STATE_PLAY;
-    _vtrBlockState = GSVTR_BLOCK_RELEASE;
-}
-
-void GSvtrSingleStep(void)
-{
-    _vtrState = GSVTR_STATE_SSTEP;
-    _vtrBlockState = GSVTR_BLOCK_RELEASE;
-}
-
-void GSvtrSlowPlay(void)
-{
-    _vtrState = GSVTR_STATE_SLOW;
-    _vtrBlockState = GSVTR_BLOCK_RELEASE;
-    _vtrSlowPlayFrame = 0;
+    switch (_vtrState) {
+    case GSVTR_STATE_STOP:
+        GSprint(layer->mLayerID, statusTextX, statusTextY, statusTextColor, "???");
+        break;
+    case GSVTR_STATE_PAUSE:
+        _vtrPrintPaused(layer->mLayerID, statusTextX, statusTextY, statusTextColor);
+        break;
+    case GSVTR_STATE_PLAY:
+        GSprint(layer->mLayerID, statusTextX, statusTextY, statusTextColor, "Play");
+        break;
+    case GSVTR_STATE_SSTEP:
+        switch (_vtrBlockState) {
+        case GSVTR_BLOCK_RUNNING:
+        case GSVTR_BLOCK_REQUEST:
+            GSprint(layer->mLayerID, statusTextX, statusTextY, statusTextColor, "SStep");
+            break;
+        case GSVTR_BLOCK_HELD:
+        case GSVTR_BLOCK_RELEASE:
+            _vtrPrintPaused(layer->mLayerID, statusTextX, statusTextY, statusTextColor);
+            break;
+        }
+        break;
+    case GSVTR_STATE_SLOW:
+        GSprint(layer->mLayerID, statusTextX, statusTextY, statusTextColor, "Slow");
+        break;
+    }
 }

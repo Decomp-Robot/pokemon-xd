@@ -27,6 +27,7 @@ void GSprimSetTextColor(GSgfxColAu8 color);
 void GSprimSetTextWidth(f32 width);
 void GSprimSetTextSize(f32 width, f32 height);
 void GSprimWriteStr(f32 x, f32 y, const char *format, ...);
+void GSprimDraw2DTexQuad(f32 x1, f32 y1, f32 x2, f32 y2, GStexture *texture, GSgfxColAu8 color);
 void GSprimDraw2DTexQuad4V(GSvec2 *vertices, GSvec2 *texCoords, GStexture *texture, GSgfxColAu8 color);
 
 GSgfxLayerID GSgfxLayerGetActive(void);
