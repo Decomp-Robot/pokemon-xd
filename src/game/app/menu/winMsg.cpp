@@ -237,7 +237,7 @@ s32 _winMsgOpenSub(s8 kind, void *message, bool wait, bool keyWait, bool noWait,
     if (keyWait) flags |= WINMSG_OPTION_KEY_WAIT;
     if (noWait) flags |= WINMSG_OPTION_NO_WAIT;
     menu = _winMsgGetMenuID(kind);
-    return menuOpenCustom(menu, parent, 0, fixedPriority ? MENU_OPEN_FLAG_FIXED_PRIORITY : 0,
+    return menuOpenCustom(menu, parent, 0, fixedPriority ? MENU_OPEN_FLAG_TOP_PRIORITY : 0,
                           wait, WINMSG_ARG_COUNT, (u32)message, (u32)flags, (u32)sound);
 }
 s32 _winMsgGetMenuID(s8 kind)

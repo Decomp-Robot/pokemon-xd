@@ -2288,7 +2288,12 @@ game/app/kaisuu/kaisuuBios.cpp:
 	.text       start:0x8010C390 end:0x8010C3E4
 
 game/app/menu/menu.cpp:
-	.text       start:0x8010E980 end:0x8010ECC8
+	.text       start:0x8010E8C0 end:0x80110A04
+	.rodata     start:0x802F2EA8 end:0x802F2F00
+	.data       start:0x803D5280 end:0x803FBFB0
+	.bss        start:0x804454D8 end:0x80445918
+	.sbss       start:0x804EB060 end:0x804EB078
+	.sdata2     start:0x804ED670 end:0x804ED690
 
 game/app/menu/menuFace.cpp:
 	.text       start:0x80110A04 end:0x80112114

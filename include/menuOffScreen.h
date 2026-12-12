@@ -14,16 +14,16 @@ extern "C" {
 u8 menuOffScreenSetDisp(u8 enable);
 void menuOffScreenDraw(void);
 void menuOffScreenInit(void);
-void menuOffScreenFadeSet(float endRate, float frames);
+void menuOffScreenFadeSet(float endRate, float duration);
 u8 menuOffScreenFadeSync(u8 wait);
 u8 menuOffScreenCheckEnable(u8 wait);
 void menuOffScreenCreate(u8 wait);
 void menuOffScreenRelease(void);
 u8 menuOffScreenIsDoing(void);
 GStexture* menuOffScreenGetPtr(void);
-void menuCreateOffScreen(float frames, float frames2);
-void menuReleaseOffScreen(float frames);
-u8 menuDisableOffScreenCheck(void);
+void menuCreateOffScreen(float duration, float endRate);
+void menuReleaseOffScreen(float duration);
+u8 menuGetOffScreenFlag(void);
 #ifdef __cplusplus
 }
 #endif

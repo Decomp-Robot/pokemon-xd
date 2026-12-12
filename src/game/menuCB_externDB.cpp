@@ -519,7 +519,7 @@ extern "C" void menuTool_BattleBA06_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_BattleBA06_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 extern "C" void menuCB_BattleBeforeAfter5_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
@@ -692,7 +692,7 @@ extern "C" void menuTool_BattleBA05_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_BattleBA05_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (_CB.connectMode == MENU_CB_CONNECTION_LINK_BATTLE &&
         menuCBBattleStartGetStatus() == MENU_CB_BATTLE_START_PARTY &&
         menuCB_GetDisconnectedGBA() != 0) {
@@ -987,7 +987,7 @@ extern "C" void menuTool_BattleBA04_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_BattleBA04_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (_CB.connectMode == MENU_CB_CONNECTION_LINK_BATTLE &&
         menuCBBattleStartGetStatus() == MENU_CB_BATTLE_START_PARTY &&
         menuCB_GetDisconnectedGBA() != 0) {
@@ -1546,7 +1546,7 @@ extern "C" void menuTool_BattleBA03_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_BattleBA03_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (_CB.connectMode == 0 && menuCBBattleStartGetStatus() == 0 &&
         menuCB_GetDisconnectedGBA() != 0) {
         _CB.mGba.battleDisconnected = 1;
@@ -1565,7 +1565,7 @@ extern "C" void menuTool_BattleBA01_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_BattleBA01_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 extern "C" void menuCB_GBAConnect_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
@@ -1742,7 +1742,7 @@ extern "C" void menuTool_GBAConnect_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_GBAConnect_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (window->mState != WINDOW_STATE_ACTIVE) {
         return;
     }
@@ -1824,7 +1824,7 @@ extern "C" void menuTool_error01_Ctrl(tagWINDOW_WORK *window)
         }
     }
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 extern "C" void menuCB_error00_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
@@ -2072,7 +2072,7 @@ extern "C" void menuTool_error00_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_error00_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_AlphaGet(window);
 }
 
@@ -2213,7 +2213,7 @@ extern "C" void menuTool_tunaide03_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_tunaide03_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (menuCB_GetDisconnectedGBA() != 0) {
         _CB.mGba.mTeamSelectGbaDisconnected = 1;
         window->mAccept = 1;
@@ -2662,7 +2662,7 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_tunaide02_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     if (menuCB_GetDisconnectedGBA() != 0) {
         _CB.mGba.mGbaDisconnected = 1;
         window->mAccept = 1;
@@ -2719,7 +2719,7 @@ extern "C" void menuTool_tunaide01_4_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_tunaide01_4_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_MenuDispCheckONorOFF_TUNAIDESUB(window, TUNAIDE01_RULE_PAGE);
 }
 
@@ -2885,7 +2885,7 @@ extern "C" void menuTool_tunaide01_3_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_tunaide01_3_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_MenuDispCheckONorOFF_TUNAIDESUB(window, TUNAIDE01_FIELD_PAGE);
 }
 
@@ -2920,7 +2920,7 @@ extern "C" void menuTool_tunaide01_2_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_tunaide01_2_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_MenuDispCheckONorOFF_TUNAIDESUB(window, TUNAIDE01_BATTLE_STYLE_PAGE);
 }
 
@@ -2989,14 +2989,14 @@ extern "C" void menuTool_tunaide01_1_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_tunaide01_1_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_MenuDispCheckONorOFF_TUNAIDESUB(window, TUNAIDE01_OPPONENTS_PAGE);
 }
 
 extern "C" void menuTool_tunaide_back_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 enum SpriteBrightness {
@@ -3352,7 +3352,7 @@ extern "C" void menuTool_tunaide01_Button(tagWINDOW_WORK *)
 extern "C" void menuTool_tunaide01_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     CAnt::systemUpdate(true);
     menuCB_AlphaGet(window);
 }
@@ -3383,7 +3383,7 @@ extern "C" void menuCB_tunaideBattleType_Button(tagWINDOW_WORK *)
 extern "C" void menuCB_tunaideBattleType_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 
     if (_CB.mEntry.tunaideSlide != FIELD_SLIDE_IDLE) {
         return;
@@ -3750,7 +3750,7 @@ extern "C" void menuTool_imasugu02_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_imasugu02_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 extern "C" void menuCB_Imasugu01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
@@ -3791,7 +3791,7 @@ extern "C" void menuCB_Imasugu01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sp
 
 extern "C" void menuTool_imasugu01_Button(tagWINDOW_WORK *window)
 {
-    _CB.mVersus.mVsRank = (VsRank)window->mCursor.y;
+    _CB.mVersus.mVsRank = window->mCursor.y;
     if (pauseIsPause() == 0) {
         if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) != 0) {
             window->mAccept = 1;
@@ -3816,7 +3816,7 @@ extern "C" void menuTool_imasugu01_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_imasugu01_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
 }
 
 
@@ -4019,6 +4019,6 @@ extern "C" void menuTool_imasugu00_Button(tagWINDOW_WORK *window)
 extern "C" void menuTool_imasugu00_Ctrl(tagWINDOW_WORK *window)
 {
     menuCB_DispEffect(window);
-    menuSetStatus(window->mMenuID, MENU_STATUS_NO_DEFAULT_INPUT);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
     menuCB_AlphaGet(window);
 }

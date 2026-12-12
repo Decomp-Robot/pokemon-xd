@@ -274,7 +274,7 @@ enum MenuFightCommandResult {
 
 static const u32 FIGHT_MENU_FLOOR_ID = 907;
 
-extern "C" s32 menuFightOpenTop(FIGHT_TRAINER *, FightMenuTopParam *param, void *result, bool wait)
+extern "C" s32 menuFightOpenTop(FIGHT_TRAINER *, FightMenuTopParam *param, s32 *result, bool wait)
 {
     s32 ret;
     s32 docResult;
@@ -430,7 +430,7 @@ s32 chkWazaNew(MENU_WAZA_STATUS *status, u8 wazaIndex)
     return -1;
 }
 
-extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, void *result, bool wait)
+extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *result, bool wait)
 {
     bool retry = true;
     s32 ret;
@@ -472,11 +472,11 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, void *r
             while (retry) {
                 ret = menuOpenCustom(menuId, 0, result, 0, wait, 1, status);
                 if (ret != -1)
-                    menuCloseCustom(menuId, MENU_CLOSE_IMMEDIATE, wait);
+                    menuCloseCustom(menuId, WINDOW_CLOSE_KEEP_CHILDREN, wait);
                 if (ret == WAZA_CURSOR_KOUSAN) {
                     if (menuOpen(msgId, 1) == 1)
                         retry = false;
-                    menuCloseCustom(msgId, MENU_CLOSE_IMMEDIATE, 1);
+                    menuCloseCustom(msgId, WINDOW_CLOSE_KEEP_CHILDREN, 1);
                 }
                 else {
                     retry = false;
@@ -588,7 +588,7 @@ extern "C" s32 menuFightOpenPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *out
     return ret;
 }
 
-extern "C" s32 menuFightOpenTarget(FightTargetSelectParam *param, void *result, bool wait)
+extern "C" s32 menuFightOpenTarget(FightTargetSelectParam *param, s32 *result, bool wait)
 {
     s32 ret;
     s32 value;
@@ -615,7 +615,7 @@ extern "C" s32 menuFightOpenTarget(FightTargetSelectParam *param, void *result, 
                 subMenuId = MENU_ID_FIGHT_WAZA_DETAIL_1P;
             }
             ret = menuOpenCustom(menuId, 0, result, 0, wait, 1, param);
-            menuCloseCustom(menuId, MENU_CLOSE_IMMEDIATE, wait);
+            menuCloseCustom(menuId, WINDOW_CLOSE_KEEP_CHILDREN, wait);
             if (menuIsCheck(subMenuId))
                 menuClose(subMenuId);
         }

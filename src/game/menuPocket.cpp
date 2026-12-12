@@ -192,19 +192,11 @@ enum PocketItemMessageID {
     POCKET_MSG_EXIT_LABEL = 0x3A9E
 };
 
-// The cursor word is followed by the number window's argument words.
 enum PocketNumberWindowArgument {
     POCKET_NUMBER_ARG_WINDOW_ID,
     POCKET_NUMBER_ARG_MAX_VALUE,
     POCKET_NUMBER_ARG_UNIT_PRICE,
     POCKET_NUMBER_ARG_COUNT
-};
-
-struct PocketNumberInputParam {
-    int mCursor;
-    int mWindowID;
-    int mMaximumQuantity;
-    int mUnitPrice;
 };
 
 
@@ -963,7 +955,8 @@ int _actionMenuOpen(const SActionMenuItem *menu, int num)
 // cancelled. A positive unit price also displays the sale total.
 int _openNumberInputMenu(int initialQuantity, int maxQuantity, int digitCount, int unitPrice)
 {
-    PocketNumberInputParam param;
+    s32 cursor;
+    int windowArgs[POCKET_NUMBER_ARG_COUNT];
 
     if (maxQuantity < 0) {
         return 0;
@@ -973,29 +966,28 @@ int _openNumberInputMenu(int initialQuantity, int maxQuantity, int digitCount, i
 
     if (unitPrice > 0) {
         if (digitCount == POCKET_NUMBER_TWO_DIGITS) {
-            param.mCursor = POCKET_NUMBER_TWO_DIGIT_INITIAL_CURSOR;
+            cursor = POCKET_NUMBER_TWO_DIGIT_INITIAL_CURSOR;
             windowID = WIN_ID_NUMBER_PRICE_TWO_DIGITS;
         } else {
-            param.mCursor = POCKET_NUMBER_THREE_DIGIT_INITIAL_CURSOR;
+            cursor = POCKET_NUMBER_THREE_DIGIT_INITIAL_CURSOR;
             windowID = WIN_ID_NUMBER_PRICE_THREE_DIGITS;
         }
     } else {
         if (digitCount == POCKET_NUMBER_TWO_DIGITS) {
-            param.mCursor = POCKET_NUMBER_TWO_DIGIT_INITIAL_CURSOR;
+            cursor = POCKET_NUMBER_TWO_DIGIT_INITIAL_CURSOR;
             windowID = WIN_ID_NUMBER_ITEM_TWO_DIGITS;
         } else {
-            param.mCursor = POCKET_NUMBER_THREE_DIGIT_INITIAL_CURSOR;
+            cursor = POCKET_NUMBER_THREE_DIGIT_INITIAL_CURSOR;
             windowID = WIN_ID_NUMBER_ITEM_THREE_DIGITS;
         }
     }
 
-    param.mWindowID = windowID;
-    param.mMaximumQuantity = maxQuantity;
-    param.mUnitPrice = unitPrice;
+    windowArgs[POCKET_NUMBER_ARG_WINDOW_ID] = windowID;
+    windowArgs[POCKET_NUMBER_ARG_MAX_VALUE] = maxQuantity;
+    windowArgs[POCKET_NUMBER_ARG_UNIT_PRICE] = unitPrice;
     Data.mNumInputValue = initialQuantity;
 
-    int *windowArgs = (int *)&param + 1;
-    int result = menuOpenCustom(windowID, windowGetActiveID(), &param, 0, 1, 1, windowArgs);
+    int result = menuOpenCustom(windowID, windowGetActiveID(), &cursor, 0, 1, 1, windowArgs);
 
     menuClose(windowID);
     menuCloseSync(windowID, 1);

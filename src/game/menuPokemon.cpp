@@ -1173,7 +1173,7 @@ s32 _menuPokemonOpen(unsigned char mode, unsigned char bagPocket, unsigned char 
     case PARTY_MODE_MOVE_TUTOR:
     default:
         menuCreateOffScreen(20.0f / (f32)GSgfxVideoGetVsyncRate(), 50.0f);
-        while (menuDisableOffScreenCheck() == 0)
+        while (menuGetOffScreenFlag() == 0)
             GSthreadSwitch();
         _menuPokemon.mState = PARTY_OPEN_FLOOR;
         _menuPokemon.mFadeState = PARTY_FADE_OFFSCREEN;

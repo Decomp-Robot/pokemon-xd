@@ -196,7 +196,7 @@ typedef union MenuCBEntrySlotFlags {
 
 struct _MENUCBVersusState {
     VsBattleKind mVsBattleKind;
-    VsRank mVsRank;
+    s32 mVsRank;
     /* 0xAFDC */ s32 mBattleStartResult;
     /* 0xAFE0 */ s32 selectResult; // result of the battle-result selection dialogue.
     /* 0xAFE4 */ Tunaide01Page mEntryCursor;

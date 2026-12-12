@@ -4,6 +4,22 @@ symbols: config/GXXE01/symbols.txt
 splits: config/GXXE01/splits.txt
 ldscript_template: config/GXXE01/ldscript.tpl
 mw_comment_version: 10
+extract:
+  - symbol: uv_cmn_win_00
+    header_type: raw
+    header: menu/uv_cmn_win_00.inc
+  - symbol: tex_warning
+    header_type: raw
+    header: menu/tex_warning.inc
+  - symbol: tex_warning_pstar
+    header_type: raw
+    header: menu/tex_warning_pstar.inc
+  - symbol: uv_cmn_csr_00
+    header_type: raw
+    header: menu/uv_cmn_csr_00.inc
+  - symbol: uv_common_icon_00
+    header_type: raw
+    header: menu/uv_common_icon_00.inc
 block_relocations:
   # Extracted memcard consumers retain the original absolute addresses of the
   # compiler-local increment table supplied by memcard.cpp.

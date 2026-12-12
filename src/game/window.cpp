@@ -16,11 +16,6 @@
 const u32 WINDOW_COLOR_WHITE = (0xFFu << 24) | (0xFFu << 16) | (0xFFu << 8) | 0xFFu;
 const s32 WINDOW_RESULT_CANCELLED = -1;
 
-enum WindowOpenFlags {
-    WINDOW_OPEN_TOP_PRIORITY = 2,
-    WINDOW_OPEN_NO_ACTIVATE = 4
-};
-
 const s32 WINDOW_OPEN_PRIORITY_MAX = 100;
 const s32 WINDOW_ARG_COUNT_MAX = 8;
 const s8 WINDOW_STATE_FLAGS_INITIAL = WINDOW_STATE_FLAG_INUSE | WINDOW_STATE_FLAG_DISP | WINDOW_RUN_UPDATE;
@@ -92,12 +87,12 @@ u16 windowGetKeyTrg(void)
 tagWINDOW_KEY* windowGetPortKeyInfo(u8 portMask)
 {
     static tagWINDOW_KEY key;
-    u8 portBits[4] = { 1, 2, 4, 8 };
+    u8 portBits[PAD_MAX_CONTROLLERS] = { WINDOW_PORT_1, WINDOW_PORT_2, WINDOW_PORT_3, WINDOW_PORT_4 };
     s32 port;
     tagWINDOW_KEY* portKey;
 
     memset(&key, 0, sizeof(key));
-    for (port = 0; port < 4; port++) {
+    for (port = 0; port < PAD_MAX_CONTROLLERS; port++) {
         portKey = &winSysWork.mPortKeys[port];
         if (portMask & portBits[port]) {
             key.mKeyOn |= portKey->mKeyOn;
@@ -113,12 +108,12 @@ tagWINDOW_KEY* windowGetPortKeyInfo(u8 portMask)
 tagWINDOW_KEY* windowGetPortKeyInfo2(u8 portMask)
 {
     static tagWINDOW_KEY key;
-    u8 portBits[4] = { 1, 2, 4, 8 };
+    u8 portBits[PAD_MAX_CONTROLLERS] = { WINDOW_PORT_1, WINDOW_PORT_2, WINDOW_PORT_3, WINDOW_PORT_4 };
     s32 port;
     tagWINDOW_KEY* portKey;
 
     memset(&key, 0, sizeof(key));
-    for (port = 0; port < 4; port++) {
+    for (port = 0; port < PAD_MAX_CONTROLLERS; port++) {
         portKey = &winSysWork2.mPortKeys[port];
         if (portMask & portBits[port]) {
             key.mKeyOn |= portKey->mKeyOn;
@@ -294,7 +289,7 @@ tagWINDOW_WORK *windowOpen(s32 *cursor, s32 menuID, s32 parentID, u32 flags,
         s8 priority;
         if (menu->mOpenPriorityFlag) {
             priority = WINDOW_OPEN_PRIORITY_MAX;
-        } else if (flags & WINDOW_OPEN_TOP_PRIORITY) {
+        } else if (flags & MENU_OPEN_FLAG_TOP_PRIORITY) {
             priority = WINDOW_OPEN_PRIORITY_MAX;
         } else {
             if (!parentID) {
@@ -343,7 +338,7 @@ tagWINDOW_WORK *windowOpen(s32 *cursor, s32 menuID, s32 parentID, u32 flags,
         window->mFlag = 1;
     }
     if (!cursor) {
-        if (menu->mCursorID) {
+        if (menu->mCursorID != MENU_DATA_CURSOR_NONE) {
             CURSOR pos = cursorBiosGetPos(menu->mCursorID);
             window->mCursor.x = pos.x;
             window->mCursor.y = pos.y;
@@ -363,7 +358,7 @@ tagWINDOW_WORK *windowOpen(s32 *cursor, s32 menuID, s32 parentID, u32 flags,
     }
     if (!menu->mButtonMode) {
         window->mAccept = 1;
-    } else if (!(flags & WINDOW_OPEN_NO_ACTIVATE)) {
+    } else if (!(flags & MENU_OPEN_FLAG_NO_ACTIVATE)) {
         winSysWork.mActiveID = menuID;
     }
     if (winSysWork.mActiveID != menuID) {
@@ -588,7 +583,7 @@ s32 windowGetActiveID(void)
     return winSysWork.mActiveID;
 }
 
-u8 windowCheckCursor(s32 windowID, u8 wait)
+u8 windowCheckCursor(s32 windowID, bool wait)
 {
     while (true) {
         tagWINDOW_WORK *window = windowSearchID(windowID);

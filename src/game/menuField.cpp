@@ -219,7 +219,7 @@ void _menuFieldMenuCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, long r
     }
 
     if (window->mState == WINDOW_STATE_CLOSING) {
-        winSetSequence(&sprite->mSeq, 0);
+        winSetSequence(&sprite->mSeq, WINDOW_SEQUENCE_NONE);
     }
 }
 
@@ -383,7 +383,7 @@ s32 menuFieldMain(u8 mode)
 
     f32 offScreenFrames = 20.0f / GSgfxVideoGetVsyncRate();
     menuCreateOffScreen(offScreenFrames, 50.0f);
-    while (menuDisableOffScreenCheck() == 0)
+    while (menuGetOffScreenFlag() == 0)
         GSthreadSwitch();
 
     _soundEnvID = soundGetEnvID();

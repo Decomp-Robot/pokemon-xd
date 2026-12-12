@@ -3,6 +3,8 @@
 
 #include <GSgfx.h>
 #include <cursorBios.h>
+#include <dolphin/pad.h>
+#include <menu.h>
 #include <winSprite.h>
 #include <stdarg.h>
 
@@ -13,9 +15,10 @@ struct WINDOW_SYS_WORK {
     tagWINDOW_WORK* mWindowPool;
     tagWINDOW_WORK* mWindowList;
     tagWINDOW_KEY mKey;
-    tagWINDOW_KEY mPortKeys[4];
+    tagWINDOW_KEY mPortKeys[PAD_MAX_CONTROLLERS];
     u8 mEnablePortMask;
-    u8 mPadding2[9];
+    MenuError mLastError;
+    s32 mLastErrorMenuID;
 };
 
 extern WINDOW_SYS_WORK winSysWork;
@@ -33,7 +36,7 @@ tagWINDOW_KEY* windowGetPortKeyInfo2(u8 portMask);
 void windowCreateCursorSprite(tagWINDOW_WORK* window);
 tagWINDOW_WORK *windowSearchID(s32 windowID);
 tagSPRITE_WORK* windowSearchItemID(tagWINDOW_WORK* window, u16 itemID);
-u8 windowCheckCursor(s32 windowID, u8 wait);
+u8 windowCheckCursor(s32 windowID, bool wait);
 void windowSetParam(tagWINDOW_WORK *window, s32 index, s32 value);
 s32 windowGetParam(tagWINDOW_WORK *window, s32 index);
 CURSOR windowGetCursor(s32 windowID);
@@ -56,6 +59,7 @@ s32 windowGetActiveID();
 s32 windowGetValue(s32 windowID);
 u16 windowGetKeyOn();
 enum WindowCloseFlags {
+    WINDOW_CLOSE_DEFAULT = 0,
     WINDOW_CLOSE_CHILDREN_ONLY = 1,
     WINDOW_CLOSE_KEEP_CHILDREN = 2,
     WINDOW_CLOSE_RESPECT_MENU_FLAG = 4

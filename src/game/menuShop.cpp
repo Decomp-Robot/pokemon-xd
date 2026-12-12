@@ -514,7 +514,7 @@ int inputBuyNum(int initialValue, int max, int unitPrice, int couponPrice)
     NumValue = initialValue;
     arg.mValue = &NumValue;
     arg.mCouponPrice = couponPrice;
-    int startDigit = 1;
+    s32 startDigit = 1;
     s32 selected = menuOpenCustom(SHOP_NUM_MENU_ID, windowGetActiveID(), &startDigit,
                                   0, true, 1, &arg);
     menuClose(SHOP_NUM_MENU_ID);

@@ -1550,7 +1550,7 @@ void CMenuPokemonChange::stateFunctionSelectPokemon2CheckStatus()
     waitMenuOpen();
     _pokemonChangeFadeIn(0.3f);
     fadeCheck(1);
-    if (menuGetLastError() == 1) {
+    if (menuGetLastError() == MENU_ERROR_CONTROLLER_DISCONNECTED) {
         GSsndPlayNow(CHANGE_SOUND_ERROR);
         winMsgOpen(2, CHANGE_MSG_CONNECTION_LOST, 1, 0);
         mState.mNextState = STATE_SAVE_ERROR;

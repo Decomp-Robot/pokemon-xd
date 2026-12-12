@@ -16,6 +16,7 @@ enum WINDOW_STATE {
     WINDOW_STATE_WAITING = 1,
     WINDOW_STATE_ACTIVE = 2,
     WINDOW_STATE_CLOSING = 3,
+    WINDOW_STATE_CLOSED = 4,
     WINDOW_STATE_DELETE = 5,
 };
 
@@ -31,6 +32,8 @@ enum WindowStateFlag {
     // the window's per-frame update and its message printer advancing.
     WINDOW_RUN_UPDATE = 4
 };
+
+static const u16 WINDOW_SEQUENCE_NONE = 0;
 
 // Sequence record the menu windows and the menu sprites play back: the
 // record winSetSequence fills in, and the record the sequence mover advances.
@@ -66,7 +69,7 @@ struct tagWINDOW_WORK {
     tagWINDOW_WORK *mNext;       // next window in the window list.
     tagWINDOW_WORK *mPrevious;
     u8 mInactive;
-    u8 mShownItemCount;
+    s8 mShownItemCount;
     u8 mCursorMode;
     u8 mOpenFlags;
     GSgfxLayerID mLayerID;               // GSgfx layer the window draws on.
@@ -151,13 +154,30 @@ struct tagSPRITE_WORK {
     u8 mAlignMode;
 };
 
+enum WindowPortMask {
+    WINDOW_PORT_NONE = 0,
+    WINDOW_PORT_1 = 1 << 0,
+    WINDOW_PORT_2 = 1 << 1,
+    WINDOW_PORT_3 = 1 << 2,
+    WINDOW_PORT_4 = 1 << 3
+};
+
+enum WindowDirection {
+    WINDOW_DIRECTION_UP,
+    WINDOW_DIRECTION_DOWN,
+    WINDOW_DIRECTION_LEFT,
+    WINDOW_DIRECTION_RIGHT
+};
+
+#define WINDOW_KEY_COUNT 16
+
 // Key mask bits held in tagWINDOW_KEY: direction pad, accept/cancel, X/Z,
 // START and the L/R triggers.
 enum WindowKeyMask {
-    WINDOW_KEY_UP = 0x1,
-    WINDOW_KEY_DOWN = 0x2,
-    WINDOW_KEY_LEFT = 0x4,
-    WINDOW_KEY_RIGHT = 0x8,
+    WINDOW_KEY_UP = 1 << WINDOW_DIRECTION_UP,
+    WINDOW_KEY_DOWN = 1 << WINDOW_DIRECTION_DOWN,
+    WINDOW_KEY_LEFT = 1 << WINDOW_DIRECTION_LEFT,
+    WINDOW_KEY_RIGHT = 1 << WINDOW_DIRECTION_RIGHT,
     WINDOW_KEY_ACCEPT = 0x10,
     WINDOW_KEY_CANCEL = 0x20,
     WINDOW_KEY_X = 0x40,
@@ -166,6 +186,8 @@ enum WindowKeyMask {
     WINDOW_KEY_TRIGGER_L = 0x200,
     WINDOW_KEY_TRIGGER_R = 0x400,
     WINDOW_KEY_START = 0x800,
+    WINDOW_KEY_DISCONNECT = 0x8000,
+    WINDOW_KEY_ALL_BITS = (1 << WINDOW_KEY_COUNT) - 1,
     WINDOW_KEY_DIRECTION_VERTICAL = WINDOW_KEY_UP | WINDOW_KEY_DOWN,
     WINDOW_KEY_DIRECTION_HORIZONTAL = WINDOW_KEY_LEFT | WINDOW_KEY_RIGHT,
     WINDOW_KEY_DIRECTION = WINDOW_KEY_DIRECTION_VERTICAL | WINDOW_KEY_DIRECTION_HORIZONTAL,
@@ -178,7 +200,7 @@ struct tagWINDOW_KEY {
     u16 mKeyTrg;    // keys pressed this frame.
     u16 mKeyRepeat; // repeating keys.
     u16 mKeyRepeatActive;
-    s8 mKeyRepeatTimer[16];
+    s8 mKeyRepeatTimer[WINDOW_KEY_COUNT];
 };
 
 #ifdef __cplusplus
@@ -189,6 +211,7 @@ void winSpriteDrawTexture(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void winSpriteDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void winAnimeCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void winSetSequence(WINDOW_SEQUENCE *sequence, u16 sequenceID);
+void winSeqMoveMenu(tagWINDOW_WORK *window);
 
 // Key state of the window, also read directly by the debug menus.
 struct tagWINDOW_KEY *windowGetKeyInfo(void);

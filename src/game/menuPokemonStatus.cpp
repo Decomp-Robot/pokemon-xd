@@ -39,7 +39,6 @@
 extern "C" {
 void menuDrawReliveUpdate(void);
 void menuDrawReliveMeter(Pokemon *pokemon, long width, long height, GSgfxLayerID layer);
-void menuPlaySe(s32 p1, s32 p2);
 u16 mballBiosGetSpriteID(u8 ball);
 u32 floorGetPlaceName(u32 place);
 }

@@ -14,9 +14,15 @@ s32 menuBiosGetCursorSize(struct tagWINDOW_WORK *window);
 }
 #endif
 
-// mCursorMode / mButtonMode value that makes the window call the handler
-// stored in the menu's MenuData entry instead of the built-in behaviour.
-enum { MENU_DATA_MODE_CALLBACK = 4 };
+enum MenuDataMode {
+    MENU_DATA_MODE_NONE,
+    MENU_DATA_MODE_NORMAL,
+    MENU_DATA_MODE_WRAP,
+    MENU_DATA_MODE_SCRIPT,
+    MENU_DATA_MODE_CALLBACK
+};
+
+static const u8 MENU_DATA_CURSOR_NONE = 0;
 
 enum WindowValueMode {
     WINDOW_VALUE_NONE = 0,

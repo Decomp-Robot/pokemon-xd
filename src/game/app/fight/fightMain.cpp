@@ -4,6 +4,7 @@
 
 #include <GSfsys.h>
 #include <GSgfxVideo.h>
+#include <GSinput.h>
 #include <GSthread.h>
 #include <FightResult.h>
 #include <battleGrid.h>
@@ -22,6 +23,7 @@
 #include <fightSide.h>
 #include <fightTrainer.h>
 #include <floor.h>
+#include <menu.h>
 #include <menuFight.h>
 #include <sequence.h>
 #include <sound.h>
@@ -45,7 +47,6 @@ void fightTimerCommandInit(void);
 void fightTimerCommandStart(void);
 u8 fightTimerCommandBlock(void);
 void fightTimerCommandTerminate(void);
-void menuGetKeyInfo(tagWINDOW_KEY *key, u32 port);
 u32 wazaSequenceSysGetWazaGroupID(u16 wazaNo, u16 resourceCategory);
 u8 battleCameraIsSimple(void);
 void battleCameraDoFull(void);
@@ -216,7 +217,7 @@ void fightMainDebugMenu(void)
         frames = 0;
         while (frames < 4) {
             tagWINDOW_KEY key;
-            menuGetKeyInfo(&key, 1);
+            key = menuGetKeyInfo(GS_INPUT_PORT_1);
             if ((key.mKeyOn & WINDOW_KEY_START) != 0) {
                 break;
             }

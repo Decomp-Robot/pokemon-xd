@@ -100,9 +100,9 @@ s32 menuFightWazaCtrl(tagWINDOW_WORK *window);
 s32 menuFightWazaButton(tagWINDOW_WORK *window);
 u8 menuPokemonCheckPokemonChange(FightOutPokemon *outgoing, FIGHT_TRAINER *trainer, s32 index);
 
-s32 menuFightOpenTarget(FightTargetSelectParam *param, void *result, bool wait);
-s32 menuFightOpenTop(FIGHT_TRAINER *trainer, FightMenuTopParam *param, void *result, bool wait);
-s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, void *result, bool wait);
+s32 menuFightOpenTarget(FightTargetSelectParam *param, s32 *result, bool wait);
+s32 menuFightOpenTop(FIGHT_TRAINER *trainer, FightMenuTopParam *param, s32 *result, bool wait);
+s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *result, bool wait);
 s32 menuFightOpenPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *outgoing, u16 fightType, u8 battleSelection, u8 flag);
 long menuFightOpenGBAIrekae(u32 channel, FIGHT_TRAINER *trainer, u32 slot, u16 fightType);
 long menuFightOpenGBAMain(u32 channel, FIGHT_TRAINER *trainer, u32 slot, u16 fightType);

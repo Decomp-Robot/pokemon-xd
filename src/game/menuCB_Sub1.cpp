@@ -119,7 +119,6 @@ double fmod(double x, double y);
 
 s32 pokecoloGetCountryCode(void);
 
-s32 menuOpen(s32 menuID, s32 arg);
 void menuCB_MenuDispCheckONorOFF(tagWINDOW_WORK *window, bool on);
 struct tagWINDOW_KEY *windowGetKeyInfo(void);
 void spriteSetScissor(s32 layer, s32 x, s32 y, s32 w, s32 h);

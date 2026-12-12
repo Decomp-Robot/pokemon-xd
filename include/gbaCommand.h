@@ -16,6 +16,19 @@ enum {
     GBA_KEY_COMMAND_IDLE = 3,     // sends the idle word and reads its answer.
 };
 
+enum AgbButtonMask {
+    AGB_BUTTON_A = 1 << 0,
+    AGB_BUTTON_B = 1 << 1,
+    AGB_BUTTON_SELECT = 1 << 2,
+    AGB_BUTTON_START = 1 << 3,
+    AGB_BUTTON_RIGHT = 1 << 4,
+    AGB_BUTTON_LEFT = 1 << 5,
+    AGB_BUTTON_UP = 1 << 6,
+    AGB_BUTTON_DOWN = 1 << 7,
+    AGB_BUTTON_R = 1 << 8,
+    AGB_BUTTON_L = 1 << 9
+};
+
 enum GBAChannel {
     GBA_CHANNEL_ALL = -1,
     GBA_CHANNEL_0,

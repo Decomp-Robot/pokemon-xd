@@ -21,6 +21,8 @@ enum GStextureMipFilterMode { GS_TEXTURE_MIP_FILTER_NONE = 0, GS_TEXTURE_MIP_FIL
 
 #define GS_TEXTURE_MAX_MIP_LEVELS 8
 
+#define GS_TEXTURE_IMAGE_ALIGNMENT 32
+
 typedef struct GStexture {
     u16 mXsize;
     u16 mYsize;
