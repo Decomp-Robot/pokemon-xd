@@ -3,6 +3,8 @@
 
 #include <types.h>
 #include <GSvec.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
 typedef struct GSvec GSvec;
 
 #ifdef __cplusplus
@@ -16,14 +18,15 @@ typedef struct _HSD_CObj _HSD_CObj;
 struct _HSD_JObj;
 typedef struct _HSD_JObj _HSD_JObj;
 
-enum psBankCount { PS_NUM_BANK = 64 };
-#define PS_NUM_LINK 16
-#define PS_NUM_POINT_JOBJ 8
-
-#define PS_EMISSION_SHAPE_MASK 0xF
+static const int PS_NUM_BANK = 64;
+static const int PS_NUM_LINK = 16;
+static const int PS_NUM_PARTICLE_LINK = 8;
+static const int PS_NUM_POINT_JOBJ = 8;
 
 enum psParticleFlags {
+    PS_FLAG_TORNADO_MOTION = 0x00000004U,
     PS_FLAG_Z_WRITE = 0x00000008U,
+    PS_FLAG_SHARED_PALETTE = 0x00000010U,
     PS_FLAG_TEV_TEXTURE_BLEND = 0x00000080U,
     PS_FLAG_TEV_TEXTURE = 0x00000400U,
     PS_FLAG_POINT_JOBJ = 0x00008000U,
@@ -32,46 +35,179 @@ enum psParticleFlags {
     PS_FLAG_TEV_C2 = 0x80000000U
 };
 
-#define PS_Z_WRITE_SHIFT 3
-#define PS_POINT_JOBJ_INDEX_MASK 0x00007000U
-#define PS_POINT_JOBJ_INDEX_SHIFT 12
-#define PS_SORT_ORDER_MASK 0x0E000000U
-#define PS_SORT_ORDER_SHIFT 25
-#define PS_SORT_ORDER_COUNT 8
+static const int PS_Z_WRITE_SHIFT = 3;
+static const u32 PS_POINT_JOBJ_INDEX_MASK = 0x00007000U;
+static const int PS_POINT_JOBJ_INDEX_SHIFT = 12;
+static const u32 PS_SORT_ORDER_MASK = 0x0E000000U;
+static const int PS_SORT_ORDER_SHIFT = 25;
+static const int PS_SORT_ORDER_COUNT = 8;
+
+enum psBlendMode {
+    PS_BLEND_ALPHA,
+    PS_BLEND_ADD,
+    PS_BLEND_SUBTRACT,
+    PS_BLEND_MULTIPLY
+};
+
+static const u32 PS_BLEND_MODE_MASK = 0x3;
+static const int PS_BLEND_MODE_SHIFT = 22;
 
 struct _psAppSRT;
+
+typedef struct _psIntensityAlpha {
+    u8 intensity;
+    u8 alpha;
+} _psIntensityAlpha;
 
 typedef struct _psParticle _psParticle;
 struct _psParticle {
     _psParticle *next;
     u32 flags;
-    u8 _08[21];
+    u8 mBank;
+    u8 mTexGroup;
+    u8 mTextureIndex;
+    u8 mPaletteIndex;
+    u16 mSizeFrames;
+    u16 mColorDuration;
+    u16 mEnvColorDuration;
+    GXColor mColor;
+    GXColor mEnvColor;
+    u16 mCommandDelay;
+    u8 mLoopCount;
     u8 linkNo;
     u16 familyID;
-    u8 _20[108];
+    const u8 *mCommandStream;
+    u16 mCommandOffset;
+    u16 mReturnOffset;
+    u16 mLoopOffset;
+    u16 mNumFrames;
+    GSvec mVelocity;
+    f32 mGravity;
+    f32 mVelocityMultiplier;
+    GSvec mPosition;
+    f32 mSize;
+    f32 mRotation;
+    u16 mAlphaDuration;
+    u8 mAlphaCompare;
+    u8 mAlphaRef0;
+    u8 mAlphaRef1;
+    u8 mPointIndexBase;
+    u16 mTevBlendDuration;
+    u16 mChannelBlendDuration;
+    u16 mRotationFrames;
+    f32 mTargetSize;
+    f32 mRotationTargetOrVelocity;
+    f32 mAngularAccel;
+    u16 mColorFrames;
+    u16 mEnvColorFrames;
+    GXColor mTargetColor;
+    GXColor mTargetEnvColor;
+    u16 mTevBlendFrames;
+    u16 mChannelBlendFrames;
+    u16 mAlphaFrames;
+    u8 mTargetAlphaRef[2];
+    _psIntensityAlpha mTevBlend;
+    _psIntensityAlpha mChannelBlend;
+    _psIntensityAlpha mTargetTevBlend;
+    _psIntensityAlpha mTargetChannelBlend;
+    f32 mAlphaScale;
     struct _psGenerator *mGenerator;
     struct _psAppSRT *appSRT;
 };
 
 enum psEmissionShape {
-    PS_EMIT_RADIAL = 0,
-    PS_EMIT_LINE = 1,
-    PS_EMIT_TORNADO = 2,
-    PS_EMIT_DISK_RADIAL_SPEED = 3,
-    PS_EMIT_DISK = 4,
-    PS_EMIT_BOX = 5,
-    PS_EMIT_CONE = 6,
-    PS_EMIT_CYLINDER = 7,
-    PS_EMIT_SPHERE = 8
+    PS_EMIT_RADIAL,
+    PS_EMIT_LINE,
+    PS_EMIT_TORNADO,
+    PS_EMIT_DISK_RADIAL_SPEED,
+    PS_EMIT_DISK,
+    PS_EMIT_BOX,
+    PS_EMIT_CONE,
+    PS_EMIT_CYLINDER,
+    PS_EMIT_SPHERE
 };
 
 typedef struct _psCommandList {
-    u8 _00[32];
+    u16 mType;
+    u16 mTexGroup;
+    u16 mRemainFrames;
+    u16 mParticleLife;
+    u32 mFlags;
+    f32 mGravity;
+    f32 mVelocityMultiplier;
+    Vec mVelocity;
     f32 radius;
-    u8 _24[12];
-    f32 emissionParameters[3];
+    f32 mSpread;
+    f32 mRate;
+    f32 mSize;
+    union {
+        struct {
+            f32 azimuthStart;
+            f32 azimuthEnd;
+            f32 height;
+        } radial;
+        Vec line;
+        Vec boxDimensions;
+        struct {
+            f32 polarRange;
+            f32 secondaryParameter;
+        } sphere;
+    } mEmission;
     u8 commands[1];
 } _psCommandList;
+
+static const u16 PS_TEX_SHARED_PALETTE = 0x0001;
+
+enum psDataBankVersion {
+    PS_BANK_WHOLE = 0,
+    PS_BANK_RANGE_64 = 64,
+    PS_BANK_RANGE_65,
+    PS_BANK_RANGE_66,
+    PS_BANK_RANGE_67
+};
+
+typedef struct _psTexGroup {
+    u32 mNumImages;
+    u32 mTexFormat;
+    GXTlutFmt mTlutFormat;
+    u32 mWidth;
+    u32 mHeight;
+    u16 mNumPalettes;
+    u16 mFlags;
+    void *mEntries[1];
+} _psTexGroup;
+
+typedef struct _psForm _psForm;
+
+typedef struct _psFormGroup {
+    u32 mNumEntries;
+    _psForm *mEntries[1];
+} _psFormGroup;
+
+typedef struct _psParticleData {
+    u32 mNumTexGroups;
+    _psTexGroup *mTexGroups[1];
+} _psParticleData;
+
+typedef struct _psFormData {
+    u32 mNumFormGroups;
+    _psFormGroup *mFormGroups[1];
+} _psFormData;
+
+typedef struct _psDataBank {
+    u16 mVersion;
+    union {
+        struct {
+            s32 count;
+            _psCommandList *lists[1];
+        } whole;
+        struct {
+            s32 firstList;
+            s32 count;
+            _psCommandList *lists[1];
+        } range;
+    } commands;
+} _psDataBank;
 
 typedef union _psEmission {
     struct {
@@ -79,10 +215,10 @@ typedef union _psEmission {
         f32 azimuthEnd;
         f32 height;
     } radial;
-    GSvec line;
+    Vec line;
     f32 axialSpeed;
     struct {
-        GSvec dimensions;
+        Vec dimensions;
         f32 basis[3][3];
     } box;
     struct {
@@ -90,42 +226,64 @@ typedef union _psEmission {
         f32 velocityElevation;
         f32 polarRange;
         f32 velocityAzimuth;
-        f32 angle;
+        f32 secondaryParameter;
     } sphere;
 } _psEmission;
 
-/* Generator records shared by the particle-system modules. */
 typedef struct _psGenerator _psGenerator;
 struct _psGenerator {
     _psGenerator *next;
     u32 flags;
-    u8 _08[8];
-    u16 mRemainFrames;   // 0x10: frames the generator still runs; 0: never ends.
+    f32 mRate;
+    f32 mCredit;
+    u16 mRemainFrames;
     u16 mType;
     u8 mBankID;
-    u8 mListGroup;       // 0x15: particle-list group.
-    u8 _16;
-    u8 mLoop;            // 0x17: generator restarts when its frames run out.
-    u16 mFamilyID;       // 0x18: particle family the generator spawns.
-    u8 _1A[6];
-    GSvec mPosition;     // 0x20: base position of every particle it spawns.
-    u8 _2C[12];
+    u8 mListGroup;
+    u8 mTexGroup;
+    u8 mKeepOnExpire;
+    u16 mFamilyID;
+    u16 mParticleLife;
+    const u8 *mCommands;
+    GSvec mPosition;
+    GSvec mVelocity;
     f32 mGravity;
     f32 mVelocityMultiplier;
-    u8 _40[4];
+    f32 mSize;
     f32 mEmissionRadius;
-    u8 _48[4];
+    f32 mSpread;
     u32 mNumChildParticles;
     struct _psAppSRT *mAppSRT;
     _psEmission mEmission;
-    u8 _84[4];
-    _GScamera *mCamera;  // 0x88: camera the generator is interpreted with.
-    u16 mOptionFlags;    // 0x8C: bits the psSet*Scaling setters toggle.
-    u16 mIndex;          // 0x8E: index psCreateGeneratorID was called with.
-    GSvec mRotation;     // 0x90: Euler radians.
-    GSvec mScale;        // 0x9C
-    _HSD_JObj *mJObj;    // 0xA8: joint the linked child generators follow.
+    u16 mBoxFaceAxes;
+    _GScamera *mCamera;
+    u16 mOptionFlags;
+    u16 mIndex;
+    GSvec mRotation;
+    GSvec mScale;
+    _HSD_JObj *mJObj;
     GSvec mEmissionScale;
+};
+
+enum psGeneratorOption {
+    PS_OPTION_CHILD_GENS_ATTACHED = 0x0001,
+    PS_OPTION_JOINT_SYNC_DISABLED = 0x0002,
+    PS_OPTION_VELOCITY_ROTATION_IN_LOCAL = 0x0004,
+    PS_OPTION_OFFSET_ROTATION_IN_LOCAL = 0x0008,
+    PS_OPTION_OFFSET_ROTATION_IN_LOCAL_MODE = 0x0010,
+    PS_OPTION_PARTICLE_TEX_SCALING = 0x0020,
+    PS_OPTION_TORNADO_SCALING = 0x0040,
+    PS_OPTION_TORNADO_VELOCITY_SCALING = 0x0080,
+    PS_OPTION_NODE_SCALING = 0x0100,
+    PS_OPTION_RANDOM_VELOCITY_SCALING = 0x0200,
+    PS_OPTION_DYNAMICS_SCALING = 0x1000
+};
+
+enum psGeneratorTypeFlags {
+    PS_EMISSION_SHAPE_MASK = 0xF,
+    PS_TYPE_KILL_CHILDREN = 0x0080,
+    PS_TYPE_CREATE_APPSRT = 0x0800,
+    PS_TYPE_APPSRT_MASK = 0x3800
 };
 
 #ifdef __cplusplus
@@ -133,9 +291,6 @@ extern "C" {
 #endif
 
 extern _psGenerator *activeGenerator;
-extern _HSD_JObj *psPointJObj[PS_NUM_POINT_JOBJ];
-extern _psCommandList **psCmdListArray[PS_NUM_BANK];
-extern u32 psNumTexGroup[PS_NUM_BANK];
 
 extern u16 g_ps_token;
 extern u16 numPeakPSAppSRT;
@@ -145,21 +300,40 @@ extern u16 numActivePSAppSRT;
 extern u16 numActiveGenerators;
 extern u16 numActiveParticles;
 
+extern _HSD_JObj *psPointJObj[PS_NUM_POINT_JOBJ];
+extern s32 psNumCmdList[PS_NUM_BANK];
+extern u32 psNumTexGroup[PS_NUM_BANK];
+extern _psCommandList **psCmdListArray[PS_NUM_BANK];
+extern _psTexGroup **psTexGroupArray[PS_NUM_BANK];
+extern _psFormGroup **psFormGroupArray[PS_NUM_BANK];
+extern const s32 *ptclref[PS_NUM_BANK];
+
 _psParticle *particleSort(int linkNo, _psParticle **zWriteHead, _psParticle **xluHead);
 _psParticle *_psListGetFirst(int linkNo);
-void _psListDelete(_psParticle *pp, _psParticle *parent);
-_psParticle *_psListNew(_psParticle *parent, int linkNo);
+void _psListDelete(_psParticle *particle, _psParticle *previous);
+_psParticle *_psListNew(_psParticle *previous, int linkNo);
 void _psListClear(void);
 int _psLinkInit(int count);
 
+void psInitDataBank(int bankID, _psDataBank *dataBank,
+                    _psParticleData *particleData, const s32 *commandRemap,
+                    _psFormData *formData);
+void psInitDataBankLocate(_psDataBank *dataBank,
+                          _psParticleData *particleData,
+                          _psFormData *formData);
+void psRemoveParticle(void);
+void psKillAllParticle(void);
 void psInitParticle(u32 count);
 void psInitGenerator(u32 count);
-int psInitAppSRT(int count, u32 size);
-void psInitDataBank(int bankID, void *dataBank, void *particleData,
-                    void *table, void *formData);
-_psGenerator *psCreateGeneratorID(int listGroup, int bankID, int index);
+_psGenerator *psCreateGeneratorID(int listGroup, int bankID, int commandIndex);
 void psKillGenerator(_psGenerator *gen);
 void psKillGeneratorID(u16 familyID);
+void psKillAllGenerator(void);
+void psRemoveGenerator(void);
+f32 generateParticle(_psGenerator *gen);
+u16 psGetNewIDNum(void);
+_psParticle *psInterpretParticle0(_psParticle *particle, _psParticle *previous);
+void genPosUpdate(_psGenerator *gen);
 void psKillGeneratorChild(_psGenerator *gen);
 void psKillFamily(u16 familyID, int listGroup);
 void psDeletePntJObjwithParticle(_psParticle *particle);
@@ -196,6 +370,24 @@ void psDispParticles(u32 group, u32 mode, _GScamera *camera);
 void psSetToken(u16 token);
 void psSetPointJObjNodup(_HSD_JObj *jobj, int id);
 void psSetPointJObj(int id, _HSD_JObj *jobj);
+
+_psParticle *psGenerateParticle(int linkNo, u32 bankID, u32 reserved,
+                                u32 flags, u32 texGroupID, const u8 *command,
+                                u32 particleLife, BOOL addSharedPaletteFlag,
+                                f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz,
+                                f32 size, f32 gravity,
+                                f32 velocityMultiplier,
+                                _psGenerator *generator);
+_psParticle *psGenerateParticleID0(_psParticle *previous, int linkNo,
+                                   int bankID, int index, BOOL interpret);
+_psParticle *psGenerateParticle0(_psParticle *previous, int linkNo, u32 bankID,
+                                 u32 reservedGroupData, u32 reserved, u32 flags,
+                                 u32 texGroupID, const u8 *command,
+                                 f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz,
+                                 f32 size, f32 gravity,
+                                 u32 particleLife, f32 velocityMultiplier,
+                                 BOOL addSharedPaletteFlag,
+                                 _psGenerator *generator, BOOL interpret);
 
 #ifdef __cplusplus
 }

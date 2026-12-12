@@ -3,6 +3,7 @@
 #include <GSquat.h>
 #include <GScamera.h>
 #include <GSparticle.h>
+#include <GSAPI/GSsysdolphin_baselib/particle/psappsrt.h>
 #include <GSmodel.h>
 #include <GSlog.h>
 #include <HSD_JObj.h>
@@ -866,14 +867,11 @@ enum GSparticleFileMagic {
 };
 /* Version pair the packed emitter format carries (major 3, minor 2). */
 enum { GS_PARTICLE_FILE_VERSION = 0x00030002 };
-/* Version of the particle data bank the engine is built against; every file
- * has to carry it in its data bank header. */
-enum { GS_PARTICLE_DATA_VERSION = 67 };
+static const psDataBankVersion GS_PARTICLE_DATA_VERSION = PS_BANK_RANGE_67;
 /* Cache line the particle data block is flushed in before the engine reads
  * it. */
 enum { GS_PARTICLE_CACHE_LINE_SIZE = 32 };
 /* Bank ids are handed out of this range; the marker means every id is taken. */
-enum { GS_PARTICLE_BANK_ID_MAX = 64 };
 enum { GS_PARTICLE_BANK_ID_NONE = 0xFF };
 
 /* Header of an emitter bank file: the signature followed by the version pair
@@ -890,7 +888,7 @@ typedef struct _GSparticleGenFile {
     u32 mDataBank;  // 0x04: offset of the data bank header.
     u32 mDataBlock; // 0x08: offset of the particle data block.
     u32 mDataSize;  // 0x0C: byte size of the particle data block.
-    u32 mTable;     // 0x10: offset of the table block.
+    u32 mCommandRemap;
     u32 mUnknown;   // 0x14: not read by the loader.
 } _GSparticleGenFile;
 
@@ -943,7 +941,7 @@ static inline _GSparticleBank *_particleAllocBank(void)
 /* Id a new bank gets: the first one no other loaded bank uses. */
 static inline u8 _particleFindFreeBankID(void)
 {
-    for (u8 bankID = 0; bankID < GS_PARTICLE_BANK_ID_MAX; bankID++) {
+    for (u8 bankID = 0; bankID < PS_NUM_BANK; bankID++) {
         if (!_particleIsBankIDUsed(bankID)) return bankID;
     }
 
@@ -1005,7 +1003,7 @@ extern "C" _GSparticleGen *GSparticleCreateGenerator(_GSparticleBank *bank,
             return 0;
         }
 
-        genWork->mGenerator->mLoop = 1;
+        genWork->mGenerator->mKeepOnExpire = 1;
         psGeneratorSetCamera(genWork->mGenerator, bank->mCamera);
         genWork->mIndex = index;
         genWork->mBankGenerator = bankGenerator;
@@ -1114,9 +1112,9 @@ extern "C" _GSparticleBank *GSparticleLoad(void *fileData)
             /* The sections of the file are addressed through the header. */
             file->mDataBank += (u32)fileData;
             file->mDataBlock += (u32)fileData;
-            file->mTable += (u32)fileData;
+            file->mCommandRemap += (u32)fileData;
 
-            dataVersion = *(u16 *)file->mDataBank;
+            dataVersion = ((_psDataBank *)file->mDataBank)->mVersion;
             if (dataVersion != GS_PARTICLE_DATA_VERSION) {
                 GSlogWrite("GSparticle: version mismatch between system(%d) and ptcl-file(%d)",
                             GS_PARTICLE_DATA_VERSION, dataVersion);
@@ -1127,8 +1125,9 @@ extern "C" _GSparticleBank *GSparticleLoad(void *fileData)
             DCFlushRange((void *)file->mDataBlock,
                          (file->mDataSize + GS_PARTICLE_CACHE_LINE_SIZE - 1) &
                              ~(GS_PARTICLE_CACHE_LINE_SIZE - 1));
-            psInitDataBank(bankID, (void *)file->mDataBank,
-                           (void *)file->mDataBlock, (void *)file->mTable, 0);
+            psInitDataBank(bankID, (_psDataBank *)file->mDataBank,
+                           (_psParticleData *)file->mDataBlock,
+                           (const s32 *)file->mCommandRemap, 0);
             break;
         }
     }

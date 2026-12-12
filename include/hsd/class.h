@@ -32,6 +32,16 @@ typedef struct _HSD_Class {
     _HSD_ClassInfo *class_info;
 } _HSD_Class;
 
+static inline void hsdDelete(void *object)
+{
+    _HSD_Class *instance = (_HSD_Class *)object;
+
+    if (instance) {
+        instance->class_info->release(object);
+        instance->class_info->destroy(object);
+    }
+}
+
 #define HSD_CLASS_INFO_INITIALIZED 1U
 
 #ifdef __cplusplus

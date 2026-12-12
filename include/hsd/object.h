@@ -20,4 +20,13 @@ static inline void HSD_ObjRef(void *o)
     HSD_ASSERTLINE(93, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
 }
 
+static inline int ref_DEC(void *o)
+{
+    int noRef = HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF;
+
+    if (noRef)
+        return noRef;
+    return HSD_OBJ(o)->ref_count-- == 0;
+}
+
 #endif

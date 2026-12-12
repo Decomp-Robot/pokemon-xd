@@ -6,6 +6,7 @@
 #include <hsd/wobj.h>
 #include <hsd/cobjtypes.h>
 #include <hsd/class.h>
+#include <hsd/object.h>
 
 struct _HSD_CObj {
     _HSD_ClassInfo *classInfo; // 0x00
@@ -71,6 +72,20 @@ HSD_COBJ_INLINE void HSD_CObjClearFlags(_HSD_CObj *cobj, u32 flags)
 {
     HSD_ASSERTLINE(426, cobj);
     cobj->flags &= ~flags;
+}
+
+HSD_COBJ_INLINE void HSD_CObjUnref(_HSD_CObj *cobj)
+{
+    if (cobj && ref_DEC(cobj)) {
+        hsdDelete(cobj);
+    }
+}
+
+HSD_COBJ_INLINE void HSD_CObjRef(_HSD_CObj *cobj)
+{
+    if (cobj) {
+        HSD_ObjRef(cobj);
+    }
 }
 #undef HSD_COBJ_INLINE
 

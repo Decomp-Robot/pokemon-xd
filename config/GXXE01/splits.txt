@@ -3242,12 +3242,12 @@ game/GSAPI/GSsysdolphin_baselib/particle/pslist.c:
 	.sbss       start:0x804EB548 end:0x804EB550
 
 game/GSAPI/GSsysdolphin_baselib/particle/particle.c:
-	.text       start:0x80189250 end:0x80189B1C
-	.rodata     start:0x802F3F10 end:0x802F3F44
+	.text       start:0x80189250 end:0x8018A868
+	.rodata     start:0x802F3F10 end:0x802F3FA8
 	.data       start:0x8040AFE0 end:0x8040B004
-	.bss        start:0x80475180 end:0x80475380
+	.bss        start:0x80474E80 end:0x804754A0
 	.sbss       start:0x804EB550 end:0x804EB560
-	.sdata2     start:0x804EDFC8 end:0x804EDFCC
+	.sdata2     start:0x804EDFC8 end:0x804EDFD8
 
 game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c:
 	.text       start:0x8018A868 end:0x8018ADB8
@@ -3257,6 +3257,14 @@ game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c:
 game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c:
 	.text       start:0x8018F0FC end:0x8018F910
 	.sbss       start:0x804EB5B0 end:0x804EB5B4
+
+game/GSAPI/GSsysdolphin_baselib/particle/generator.c:
+	.text       start:0x80193B94 end:0x801964F4
+	.rodata     start:0x802F40A0 end:0x802F40F0
+	.data       start:0x8040B240 end:0x8040B2A8
+	.sdata      start:0x804E84A8 end:0x804E84B0
+	.sbss       start:0x804EB5C0 end:0x804EB5E0
+	.sdata2     start:0x804EE0C8 end:0x804EE138
 
 game/GSAPI/GSspline/GSspline.c:
 	.text       start:0x801964F4 end:0x80196A14

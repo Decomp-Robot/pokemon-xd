@@ -4,6 +4,8 @@
 #include <GSAPI/GSsysdolphin_baselib/particle/particle.h>
 #include <dolphin/mtx.h>
 
+static const u16 PS_APPSRT_OWNER_ONLY_REFS = 1;
+
 typedef struct _psAppSRT _psAppSRT;
 struct _psAppSRT {
     _psAppSRT *next;

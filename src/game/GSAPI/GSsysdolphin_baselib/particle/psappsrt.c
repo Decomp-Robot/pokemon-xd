@@ -138,7 +138,7 @@ _psAppSRT *psAddGeneratorAppSRT(_psGenerator *generator, u8 matrixMode)
     if (appSRT) {
         freeAppSRT = appSRT->next;
         appSRT->next = NULL;
-        appSRT->referenceCount = 1;
+        appSRT->referenceCount = PS_APPSRT_OWNER_ONLY_REFS;
         appSRT->cacheToken = 0;
         appSRT->matrixMode = matrixMode;
         appSRT->translation.x = appSRT->translation.y = appSRT->translation.z = 0.0F;

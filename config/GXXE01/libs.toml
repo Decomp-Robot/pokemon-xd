@@ -4412,12 +4412,24 @@ completed = true
 
 
 [[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/particle.c"
+name = "game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c"
 completed = true
 
 
 [[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c"
+name = "game/GSAPI/GSsysdolphin_baselib/particle/generator.c"
+completed = true
+
+
+[[lib]]
+name = "hsdparticle_gs_cpp"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-inline noauto", "-str reuse,readonly", "-lang=c++"]
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/particle.c"
 completed = true
 
 
