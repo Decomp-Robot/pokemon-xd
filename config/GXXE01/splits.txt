@@ -3306,7 +3306,7 @@ game/GSAPI/GSfsys/fsysTOC.c:
 	.text       start:0x8019F5EC end:0x8019FA90
 
 game/GSAPI/GSfsys/fsysTOC2.c:
-	.text       start:0x801A01E8 end:0x801A02CC
+	.text       start:0x801A01E8 end:0x801A02F0
 
 game/GSAPI/GSflag/GSflag.c:
 	.text       start:0x801A02F0 end:0x801A0364

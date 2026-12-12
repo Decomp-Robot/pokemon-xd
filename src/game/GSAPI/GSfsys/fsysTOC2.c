@@ -1,17 +1,8 @@
-/*
- * fsysTOC2.c
- *
- * The catalog side of the file system: the gsfsys.toc catalog that maps
- * group ids to the groups of the disc image, and the per-group expand
- * tracking the daemons poll while their reads run.
- */
-
 #include <dolphin/os.h>
 
 #include <GSAPI/GSfsys/fsys.h>
+#include <GSmem.h>
 
-/*! Load the gsfsys.toc catalog off the disc into memory of its own and rebase
- *  the group paths it keeps onto the loaded image. */
 u8 _fsysInitTOC(void)
 {
     u32 length;
@@ -23,7 +14,7 @@ u8 _fsysInitTOC(void)
     if (file == NULL) {
         return 0;
     }
-    length = (GSdvdGetLength(file) + 31) & ~31;
+    length = OSRoundUp32B(GSdvdGetLength(file));
     _fsysTOC = _fsysDoMalloc(length);
     if (_fsysTOC == NULL) {
         return 0;
@@ -41,4 +32,9 @@ u8 _fsysInitTOC(void)
         group++;
     }
     return 1;
+}
+
+void* _fsysDoMalloc(u32 size)
+{
+    return GSmemAllocAlign(size, DOLPHIN_ALIGNMENT);
 }
