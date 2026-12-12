@@ -430,6 +430,8 @@ void WS_ZUKAN(void);
 void WS_NICKNAME(void);
 void WS_ITEM_HP_KAIFUKU(void);
 void WS_ITEM_CONDITION_RECOVER(void);
+void WS_GETEND(void);
+void WS_ITEMEND(void);
 void fightSeqVanishOff(FightOutPokemon *pokemon);
 void fightSeqEventKurein(u8 index);
 void fightSeq_ClearUserWork(void);

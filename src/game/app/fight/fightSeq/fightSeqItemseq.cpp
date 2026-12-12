@@ -1,6 +1,18 @@
 #include <fightSeq.h>
 
 
+void WS_GETEND(void)
+{
+    fightSeqEndFlag = FIGHT_SEQ_END_FLAG_RUNNING_END_CHECK;
+}
+
+
+void WS_ITEMEND(void)
+{
+    fightSeqEndFlag = FIGHT_SEQ_END_FLAG_RUNNING_END_CHECK;
+}
+
+
 void WS_ITEM_CONDITION_RECOVER(void)
 {
     fightSeq_GetWazaSeq();
