@@ -18,6 +18,7 @@
 #include <hsd/mobj.h>
 #include <hsd/tobj.h>
 #include <hsd/pobj.h>
+#include <hsd/robj.h>
 #ifdef __cplusplus
 #include <HSDScene.h>
 #endif
@@ -51,7 +52,6 @@ struct _HSD_AnimJoint {
 extern "C" {
 #endif
 void *HSD_SetVertexBuffer(void *buffer, u32 count);
-void *HSD_SetExpArgBuffer(void *buffer, u32 count);
 void *HSD_SetNormalBuffer(void *buffer, u32 count);
 void HSD_JObjAddAnim(_HSD_JObj *joint, _HSD_AnimJoint *jointAnimation,
                     _HSD_MatAnimJoint *materialAnimation,

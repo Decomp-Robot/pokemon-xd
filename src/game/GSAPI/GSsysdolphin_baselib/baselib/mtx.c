@@ -427,7 +427,7 @@ void HSD_MtxGetRotationMtx(Mtx src, Mtx dst, char primary, char secondary)
     dst[2][3] = 0.0f;
 }
 
-void HSD_MtxGetRotation(Mtx m, Vec* rotate)
+void HSD_MtxGetRotation(Mtx m, Quaternion* rotate)
 {
     f32 scale_x;
     f32 scale_y;

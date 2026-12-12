@@ -29,4 +29,10 @@ static inline int ref_DEC(void *o)
     return HSD_OBJ(o)->ref_count-- == 0;
 }
 
+static inline void iref_INC(void *o)
+{
+    ++HSD_OBJ(o)->ref_count_individual;
+    HSD_ASSERTLINE(158, HSD_OBJ(o)->ref_count_individual != 0);
+}
+
 #endif

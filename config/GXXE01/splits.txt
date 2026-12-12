@@ -3966,9 +3966,12 @@ game/GSAPI/GSsysdolphin_baselib/baselib/random.c:
 	.sdata2     start:0x804EF190 end:0x804EF1A0
 
 game/GSAPI/GSsysdolphin_baselib/baselib/robj.c:
-	.text       start:0x8025EA98 end:0x8025EE68
+	.text       start:0x8025CA38 end:0x8025EE68
+	.rodata     start:0x802FA358 end:0x802FA4B0
+	.data       start:0x80419068 end:0x804190A8
 	.bss        start:0x804B2398 end:0x804B23F0
-	.sdata2     start:0x804EF1E8 end:0x804EF1F0
+	.sbss       start:0x804EBAA0 end:0x804EBAA8
+	.sdata2     start:0x804EF1A0 end:0x804EF208
 
 game/GSAPI/GSsysdolphin_baselib/baselib/spline.c:
 	.text       start:0x802601F8 end:0x80260E38

@@ -31,6 +31,67 @@ typedef enum {
     HSD_TRSP_TEXEDGE = 4
 } HSD_TrspMask;
 
+typedef enum HSD_JObjUpdateChannel {
+    HSD_A_J_UNK0,
+    HSD_A_J_ROTX,
+    HSD_A_J_ROTY,
+    HSD_A_J_ROTZ,
+    HSD_A_J_PATH,
+    HSD_A_J_TRAX,
+    HSD_A_J_TRAY,
+    HSD_A_J_TRAZ,
+    HSD_A_J_SCAX,
+    HSD_A_J_SCAY,
+    HSD_A_J_SCAZ,
+    HSD_A_J_NODE,
+    HSD_A_J_BRANCH,
+    HSD_A_J_UNK13,
+    HSD_A_J_UNK14,
+    HSD_A_J_UNK15,
+    HSD_A_J_UNK16,
+    HSD_A_J_UNK17,
+    HSD_A_J_UNK18,
+    HSD_A_J_UNK19,
+    HSD_A_J_SETBYTE0,
+    HSD_A_J_SETBYTE1,
+    HSD_A_J_SETBYTE2,
+    HSD_A_J_SETBYTE3,
+    HSD_A_J_SETBYTE4,
+    HSD_A_J_SETBYTE5,
+    HSD_A_J_SETBYTE6,
+    HSD_A_J_SETBYTE7,
+    HSD_A_J_SETBYTE8,
+    HSD_A_J_SETBYTE9,
+    HSD_A_J_SETFLOAT0,
+    HSD_A_J_SETFLOAT1,
+    HSD_A_J_SETFLOAT2,
+    HSD_A_J_SETFLOAT3,
+    HSD_A_J_SETFLOAT4,
+    HSD_A_J_SETFLOAT5,
+    HSD_A_J_SETFLOAT6,
+    HSD_A_J_SETFLOAT7,
+    HSD_A_J_SETFLOAT8,
+    HSD_A_J_SETFLOAT9,
+    HSD_A_J_PTCL,
+    HSD_A_J_SOUND,
+    HSD_A_J_PTCL_TARGET,
+    HSD_A_J_UNK43,
+    HSD_A_J_UNK44,
+    HSD_A_J_UNK45,
+    HSD_A_J_UNK46,
+    HSD_A_J_UNK47,
+    HSD_A_J_UNK48,
+    HSD_A_J_UNK49,
+    HSD_A_J_MTX_COL0,
+    HSD_A_J_MTX_COL1,
+    HSD_A_J_MTX_COL2,
+    HSD_A_J_MTX_COL3,
+    HSD_A_J_MTX_DECOMPOSE,
+    HSD_A_J_MTX_DECOMPOSE_ROT,
+    HSD_A_J_MTX_DECOMPOSE_TRA,
+    HSD_A_J_MTX_DECOMPOSE_SCA
+} HSD_JObjUpdateChannel;
+
 typedef struct _HSD_SPtcl {
     struct _HSD_SPtcl *next;
     u32 flags;
@@ -112,9 +173,12 @@ typedef enum _HSD_JObjBillboardType {
 #ifdef __cplusplus
 extern "C" {
 #endif
+extern _HSD_JObjInfo hsdJObj;
+
 void HSD_JObjReqAnim(_HSD_JObj *joint, f32 frame);
 void HSD_JObjWalkTree(_HSD_JObj *joint, void (*callback)(_HSD_JObj *, void **, int), void **arg);
 void HSD_JObjUnref(_HSD_JObj *jobj);
+void HSD_JObjUnrefThis(_HSD_JObj *jobj);
 
 static inline void HSD_JObjRef(_HSD_JObj *jobj)
 {
@@ -151,6 +215,7 @@ void HSD_JObjAnim(_HSD_JObj *jobj);
 void HSD_JObjClearFlags(_HSD_JObj *jobj, u32 flags);
 void HSD_JObjSetFlags(_HSD_JObj *jobj, u32 flags);
 void HSD_JObjSetMtxDirtySub(_HSD_JObj *jobj);
+void HSD_JObjMakeMatrix(HSD_JObj *jobj);
 void HSD_JObjSetupMatrixSub(_HSD_JObj *jobj);
 void HSD_JObjMakePositionMtx(_HSD_JObj *jobj, MtxPtr mtx, MtxPtr positionMtx);
 _HSD_JObj *HSD_JObjGetCurrent(void);

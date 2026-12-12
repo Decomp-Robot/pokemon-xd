@@ -27,7 +27,7 @@ void HSD_MkRotationMtx(Mtx m, Vec* rotation);
 void HSD_MtxGetScale(Mtx m, Vec* scale);
 void HSD_MtxGetTranslate(Mtx m, Vec* translation);
 void HSD_MtxGetRotationMtx(Mtx src, Mtx dst, char primary, char secondary);
-void HSD_MtxGetRotation(Mtx m, Vec* rotate);
+void HSD_MtxGetRotation(Mtx m, Quaternion* rotate);
 int HSD_MtxInverseConcat(Mtx left, Mtx right, Mtx result);
 
 #ifdef __cplusplus
