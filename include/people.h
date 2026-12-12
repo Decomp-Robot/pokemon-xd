@@ -25,6 +25,16 @@ s32 peopleReadObject(s32 slot, s32 kind, s32 objID);
 }
 #endif
 
+enum PeopleSidestepState {
+    PEOPLE_SIDESTEP_NONE,
+    PEOPLE_SIDESTEP_RIGHT,
+    PEOPLE_SIDESTEP_LEFT,
+    PEOPLE_SIDESTEP_UNK3,
+    PEOPLE_SIDESTEP_ANIM_PLAYING,
+    PEOPLE_SIDESTEP_UNK5,
+    PEOPLE_SIDESTEP_POSITION_SET
+};
+
 struct PeopleState {
     bool moveScriptEnabled;
     bool visible;
@@ -54,18 +64,23 @@ struct PeopleState {
     u16 walkListIndex;
     GSvec* walkList;
     u8 strictWalkList;
-    u8 unknown7D[31];
+    u8 unknown7D[19];
+    float randomWaitTimer;
+    u8 unknown94[8];
     u32 motionType;
     u8 savedFacing;
     u8 neckHold;
     u8 unknownA2[2];
     float savedYaw;
     GSvec previousPosition;
-    u8 unknownB4[16];
+    GSvec speedMeasurePos;
+    u8 neckRegistered;
+    u8 unknownC1[3];
     u8 neckMode;
     u8 unknownC5[3];
     GSvec neckVector;
-    u8 unknownD4[24];
+    u8 unknownD4[12];
+    GSvec neckRotation;
     GSvec savedVector;
     unsigned long targetGroup;
     unsigned long targetId;
@@ -77,7 +92,12 @@ struct PeopleState {
     s32 attachPartIndex;
     u8 unknown11C[4];
     float blendFactorStep;
-    u8 unknown124[24];
+    u8 unknown124[8];
+    float unknown12C;
+    u8 unknown130[3];
+    u8 animEnded;
+    PeopleSidestepState sidestepState;
+    u8 unknown138[4];
     float blinkTimer;
     u8 blinkEnabled;
     u8 speaking;
@@ -151,13 +171,29 @@ enum PeopleBiosStateFlags {
 };
 enum PeopleBehaviourFlags {
     PEOPLE_FLAG_NO_INTERACTION = 0x1,
+    PEOPLE_FLAG_HIT_COLLISION = 0x100,
+    PEOPLE_FLAG_HUMAN_COLLISION = 0x400,
+    PEOPLE_FLAG_DISABLE_SHADOW = 0x2000,
+    PEOPLE_FLAG_ANIM_RESTART = 0x4000,
     PEOPLE_FLAG_DISABLE_ANIM_RATE_UPDATE = 0x8000,
+    PEOPLE_FLAG_CLOSE = 0x40000,
     PEOPLE_FLAG_DISABLE_MOTION_RESET = 0x80000000
+};
+
+struct PeopleNeckInfo {
+    s8 neckIndex;
+    float neckLeftLimit;
+    float neckRightLimit;
+    float neckUpLimit;
+    float neckDownLimit;
+    GSvec position;
+    GSvec rotation;
 };
 
 // Group of the characters that live outside any floor.
 enum PeopleGroupID {
-    PEOPLE_GROUP_GLOBAL = 0
+    PEOPLE_GROUP_GLOBAL = 0,
+    PEOPLE_GROUP_VIEWER = 4001
 };
 
 struct MotionTable {
@@ -166,6 +202,10 @@ struct MotionTable {
 
 extern "C" {
 tagPeopleWork* peopleGet(unsigned long group, unsigned long id);
+void peopleViewerThread(void);
+void peopleViewerSetPlaySpeedRate(float rate);
+void peopleViewerSetHeroPos(s32 index);
+void peopleViewerDisplayDaemonInfo(tagPeopleWork* people);
 unsigned long peopleGetHumanID(unsigned long group, unsigned long id);
 tagPeopleWork* peopleSearchID(unsigned long humanID);
 _GSmodel* peopleBiosGetModelPtr(tagPeopleWork* people);

@@ -152,7 +152,7 @@ void peopleBiosPopData(void* data, unsigned long bufferSize)
             GSmodelSetPosition(model, &saved->attachedPosition);
             GSmodelSetRotation(model, &saved->attachedRotation);
         }
-        people->state.unknownB4[12] = 0;
+        people->state.neckRegistered = 0;
         people->state.unknown10C = 0;
         _peopleRegisterAnimMix(people);
         if (people->state.animBlendEnabled != 0) {

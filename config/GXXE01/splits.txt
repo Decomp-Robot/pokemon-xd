@@ -4151,6 +4151,12 @@ game/app/people/peopleBios.cpp:
 	.text       start:0x80297054 end:0x802979AC
 	.sbss       start:0x804EBBB8 end:0x804EBBC0
 
+game/app/people/people.cpp:
+	.text       start:0x802979AC end:0x80299008
+	.sdata      start:0x804E86B0 end:0x804E86B8
+	.sbss       start:0x804EBBC0 end:0x804EBC18
+	.sdata2     start:0x804EF7A8 end:0x804EF800
+
 game/app/people/peoplePartAnimation.cpp:
 	.text       start:0x802A1644 end:0x802A1A74
 	.sdata2     start:0x804EF908 end:0x804EF928
