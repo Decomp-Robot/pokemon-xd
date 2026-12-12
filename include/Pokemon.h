@@ -375,6 +375,7 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_SP_DEFENSE_STAGE = 233,
     POKEMON_STATUS_FIELD_SPEED_STAGE = 234,
     POKEMON_STATUS_FIELD_ACCURACY_STAGE = 235,
+    POKEMON_STATUS_FIELD_EVASION_STAGE = 236,
 };
 
 // Fields read out of the species table with pokemonGetStatus(NULL, speciesId, field, index).
@@ -488,6 +489,7 @@ u16 battlePokemonStatusGetCurrentHp(Pokemon *pokemon);
 // The field ID may select party data or deployed fight-record data.
 s32 pokemonGetStatus(void *record, u16 speciesId, u16 field, u16 elementIndex);
 void pokemonSetStatus(void *record, u16 speciesId, u16 fieldID, u16 index, unsigned long value);
+void pokemonSetOnZukanFlag(Pokemon *pokemon, u8 flag);
 void pokemon_SetCatchTrainerRnd(Pokemon *pokemon, u32 rnd);
 void pokemon_SetRnd(Pokemon *pokemon, u32 rnd);
 bool pokemonIsDarkPokemon(Pokemon *pokemon);

@@ -16,6 +16,11 @@ static const unsigned int FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_COUNT = 12;
 static const s16 FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_NONE = -1;
 static const unsigned int FIGHT_OUT_POKEMON_JOUTAI_COUNT = 52;
 static const unsigned int FIGHT_OUT_POKEMON_ZOKUSEI_MAX = 2;
+
+enum FightOutPokemonZokuseiSlot {
+    FIGHT_OUT_POKEMON_ZOKUSEI_SLOT_FIRST,
+    FIGHT_OUT_POKEMON_ZOKUSEI_SLOT_SECOND
+};
 static const unsigned int FIGHT_OUT_POKEMON_ENEMY_MAX = 4;
 static const s16 FIGHT_OUT_POKEMON_IREKAE_TARGET_NONE = -1;
 
@@ -146,6 +151,7 @@ u16 fightOutPokemon_GetFightoutTurnCount(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntAvoid(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntAverage(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntNimbleness(FightOutPokemon *pokemon);
+u32 fightOutPokemon_GetKanseiSndId(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntSpeDef(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntSpeAtk(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetAbicntPhyDef(FightOutPokemon *pokemon);

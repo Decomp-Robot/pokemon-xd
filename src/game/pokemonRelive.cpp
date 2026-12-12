@@ -141,7 +141,7 @@ inline void _reliveDisplayPokemon(Pokemon *pokemon)
     Sequence_SetVisibility(model, true);
     waza = Sequence_GetWaza(model, noWazaSeqTbl[0].sequence, noWazaSeqTbl[0].category);
     if (waza != 0) {
-        WazaSequence_Start(waza, 1);
+        WazaSequence_Start(waza, true);
         if (pokemon->getPokemonDataId() == POKEMON_DATA_ID_LUNATONE) {
             Sequence_DoAnimation(model, menuModelGetPokemonAnimationIndexByPointer(pokemon));
         }
@@ -314,7 +314,7 @@ inline bool _reliveHokoraDisplay(Pokemon *pokemon)
         for (i = 0; i < 2; i++) {
             waza = Sequence_GetWaza(model, reliveWazaSeqTbl[i].sequence, reliveWazaSeqTbl[i].category);
             if (waza != 0) {
-                WazaSequence_Start(waza, 1);
+                WazaSequence_Start(waza, true);
                 if (pokemon->getPokemonDataId() == POKEMON_DATA_ID_LUNATONE) {
                     Sequence_DoAnimation(model, menuModelGetPokemonAnimationIndexByPointer(pokemon));
                 }
@@ -354,8 +354,8 @@ inline ModelSequence *_reliveHologramLugiaDisplay(Pokemon *pokemon, NullSequence
     Sequence_SetScale(model, &scale);
     stageWaza = Sequence_GetWaza(stage, RELIVE_WAZA_SEQUENCE_LUGIA, RELIVE_WAZA_CATEGORY);
     modelWaza = Sequence_GetWaza(model, RELIVE_WAZA_SEQUENCE_LUGIA_MODEL, RELIVE_WAZA_CATEGORY);
-    WazaSequence_Start(stageWaza, 0);
-    WazaSequence_Start(modelWaza, 0);
+    WazaSequence_Start(stageWaza, false);
+    WazaSequence_Start(modelWaza, false);
     f32 time = 0.0f;
     while (WazaSequence_IsActive(stageWaza) || WazaSequence_IsActive(modelWaza)) {
         GSthreadSwitch();
@@ -389,7 +389,7 @@ inline void _reliveHologramDisplay(Pokemon *pokemon, NullSequence *stage)
     for (s32 j = 0; j < count; j++) {
         WazaSequence *waza = Sequence_GetWaza(stage, table[j].sequence, table[j].category);
         if (waza != 0) {
-            WazaSequence_Start(waza, 0);
+            WazaSequence_Start(waza, false);
             while (WazaSequence_IsActive(waza)) {
                 GSthreadSwitch();
             }

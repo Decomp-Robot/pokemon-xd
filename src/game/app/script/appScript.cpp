@@ -1372,7 +1372,7 @@ int AppScript::cmpWaza(int cmd, GSscript::tigaVariant* args, GSscript::tigaVaria
             waza->wazaSequence = Sequence_LoadWaza(waza->sequence, (u16)wazaId,
                                                  (u8)actor, (u8)target);
         }
-        WazaSequence_Start(waza->wazaSequence, 0);
+        WazaSequence_Start(waza->wazaSequence, false);
         if (args[4].getInteger() == 1)
             WaitWaza(waza);
         break;

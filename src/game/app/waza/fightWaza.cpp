@@ -8,7 +8,7 @@
 
 extern "C" {
 
-void fightWazaDoEffect(NullSequence *stage, u16 move, u16 category, u8 wait)
+void fightWazaDoEffect(NullSequence *stage, u16 move, u16 category, bool wait)
 {
     WazaSequence *sequence;
     u32 sequenceId;
@@ -18,7 +18,7 @@ void fightWazaDoEffect(NullSequence *stage, u16 move, u16 category, u8 wait)
     if (sequence == 0) {
         return;
     }
-    WazaSequence_Start(sequence, 1);
+    WazaSequence_Start(sequence, true);
     if (wait == 1) {
         while (WazaSequence_IsActive(sequence)) {
             GSthreadSwitch();

@@ -2,6 +2,7 @@
 #define WAZASEQUENCE_H
 
 #include <types.h>
+#include <sequence.h>
 #include <NullSequence.h>
 #include <ModelSequence.h>
 
@@ -10,6 +11,14 @@ class SequenceEntry;
 static const u32 WAZA_SEQUENCE_RESOURCE_GROUP_EFFECT = 20000;
 static const u32 WAZA_SEQUENCE_CAMERA_PART_CENTER = 16;
 
+enum WazaImpactPoint {
+    WAZA_IMPACT_POINT_BASE,
+    WAZA_IMPACT_POINT_SECOND,
+    WAZA_IMPACT_POINT_PENULTIMATE,
+    WAZA_IMPACT_POINT_LAST,
+    WAZA_IMPACT_POINT_STOPPED
+};
+
 enum WazaSequenceCategory {
     WAZA_SEQUENCE_CATEGORY_NONE,
     WAZA_SEQUENCE_CATEGORY_ATTACK,
@@ -17,6 +26,8 @@ enum WazaSequenceCategory {
     WAZA_SEQUENCE_CATEGORY_SPECIAL,
     WAZA_SEQUENCE_CATEGORY_GENERIC
 };
+
+static const u8 WAZA_SEQUENCE_VARIATION_DEFAULT = 0;
 
 enum WazaSequenceFlags {
     WAZA_SEQUENCE_FLAG_ZERO_OFFSET = 0x00000004,
@@ -48,7 +59,7 @@ public:
     ~WazaSequence();
 
     SequenceEntry *GetEntryFromID(u8 id);
-    bool IsImpactPoint(u8 variation);
+    bool IsImpactPoint(u8 impactPoint);
     bool Update(f32 delta);
     void SetRenderCamera(_GScamera *camera);
 
@@ -77,11 +88,22 @@ public:
     WazaSequence *prev;       // previous sequence of the stage.
 };
 
+static const u16 WAZA_RESOURCE_INDEX_NONE = 0;
+
+u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 wazaDataId, u16 category,
+                               u8 variation);
+
+struct WazaResourceData {
+    u32 groupID;
+    u32 resourceID;
+};
+extern struct WazaResourceData waza_resource_data[];
+
 extern "C" {
 __declspec(section ".sdata2") extern const f32 wazaSequenceUnitScale;
 __declspec(section ".sdata2") extern const f32 wazaSequenceZeroTransform;
 
-ModelSequence *Sequence_LoadPokemon(u16 species, u32 rnd, bool shiny);
+ModelSequence *Sequence_LoadPokemon(u16 pkxDataId, u32 rnd, bool shiny);
 ModelSequence *Sequence_LoadTrainer(u16 trainerDataId);
 u16 Sequence_GetID(NullSequence *sequence);
 u8 Sequence_GetFlags(NullSequence *sequence);
@@ -93,14 +115,12 @@ u32 Sequence_GetPokemonRndVal(NullSequence *sequence);
 WazaSequence *Sequence_GetWaza(NullSequence *stage, u16 sequence, u16 category);
 WazaSequence *Sequence_LoadWaza(NullSequence *model, u16 sequence, u8 category, u8 variation);
 NullSequence *Sequence_CreateNull(void);
-void Sequence_Free(NullSequence *sequence);
 void Sequence_SetDownFlag(NullSequence *sequence, bool downFlag);
 void Sequence_FreeAllWaza(NullSequence *sequence);
 void Sequence_Talk(NullSequence *sequence);
 void Sequence_CopyState(NullSequence *destination, NullSequence *source);
 void Sequence_SetDefaultFlags(NullSequence *sequence);
 void Sequence_ResetStatus(NullSequence *sequence, u8 status);
-void Sequence_SetVisibility(NullSequence *sequence, bool visible);
 void Sequence_GetPosition(NullSequence *sequence, GSvec *position);
 void Sequence_GetRotation(NullSequence *sequence, GSvec *rotation);
 void Sequence_GetScale(NullSequence *sequence, GSvec *scale);
@@ -111,7 +131,9 @@ bool wazaSequenceSysIsValidSequence(NullSequence *sequence);
 bool wazaSequenceSysIsValidWaza(WazaSequence *sequence);
 void wazaSequenceSysSetVisibilityAll(bool visible);
 u16 wazaSequenceSysGetActiveWazaNum(void);
-void WazaSequence_Start(WazaSequence *sequence, int mode);
+bool wazaSequenceSysLastWazaIsImpactPoint(u8 impactPoint);
+void wazaSequenceSysFreeAllWazaExcept(NullSequence *stage, WazaSequence *keep);
+void WazaSequence_Start(WazaSequence *sequence, bool startCamera);
 bool WazaSequence_IsActive(WazaSequence *sequence);
 void WazaSequence_Stop(WazaSequence *sequence);
 void WazaSequence_Free(WazaSequence *sequence);

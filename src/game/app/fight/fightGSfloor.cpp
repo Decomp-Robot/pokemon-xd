@@ -153,7 +153,7 @@ void fightGSfloorPopData(void *data, unsigned long size)
         sequence = Sequence_LoadTrainer(entry->mDataId);
         entry->mTrainer->mSequence = sequence;
         *entry->mSlot = sequence;
-        model = Sequence_GetGSmodel((u32)sequence);
+        model = Sequence_GetGSmodel(sequence);
         GSmodelPopState(model, &entry->mState);
         GSmodelGetPosition(model, &transform);
         Sequence_SetPosition(sequence, &transform);
@@ -172,7 +172,7 @@ void fightGSfloorPopData(void *data, unsigned long size)
 
         sequence = Sequence_LoadTrainer(FIGHT_GSEVENT_DATA_ID);
         fightEvtSetSequence(sequence);
-        model = Sequence_GetGSmodel((u32)sequence);
+        model = Sequence_GetGSmodel(sequence);
         GSmodelPopState(model, &entry->mState);
         GSmodelGetPosition(model, &transform);
         Sequence_SetPosition(sequence, &transform);
@@ -191,7 +191,7 @@ void fightGSfloorPopData(void *data, unsigned long size)
         sequence = Sequence_LoadPokemon(prec->mDataId, prec->mRnd, prec->mRare);
         prec->mPokemon->mSequence = sequence;
         *prec->mSlot = sequence;
-        model = Sequence_GetGSmodel((u32)sequence);
+        model = Sequence_GetGSmodel(sequence);
         GSmodelPopState(model, &prec->mState);
         GSmodelGetPosition(model, &transform);
         Sequence_SetPosition(sequence, &transform);
@@ -227,7 +227,7 @@ u8 _fightGSfloorTrainerEvt(void *unused, u16 index, void *argument)
         record->mFlags = Sequence_GetFlags(sequence);
         record->mFlipped = Sequence_IsFlipped(sequence);
         record->mSlot = &sequence;
-        GSmodelPushState(Sequence_GetGSmodel((u32)sequence), &record->mState);
+        GSmodelPushState(Sequence_GetGSmodel(sequence), &record->mState);
         pass->mRecord += sizeof(FightGSFloorTrainerRecord);
     }
 
@@ -265,7 +265,7 @@ u8 _fightGSfloorPokemonCB(void *pokemon, u16 index, void *argument)
         record->mRare = Sequence_IsRare(sequence);
         record->mRnd = Sequence_GetPokemonRndVal(sequence);
         record->mSlot = _fightGSfloorFindBGSeqPtr(pass->mGrid, (u32)sequence, false);
-        GSmodelPushState(Sequence_GetGSmodel((u32)sequence), &record->mState);
+        GSmodelPushState(Sequence_GetGSmodel(sequence), &record->mState);
         pass->mRecord += sizeof(FightGSFloorPokemonRecord);
     }
 
@@ -301,7 +301,7 @@ u8 _fightGSfloorTrainerCB(void *trainer, u16 index, void *argument)
         record->mFlags = Sequence_GetFlags(sequence);
         record->mFlipped = Sequence_IsFlipped(sequence);
         record->mSlot = _fightGSfloorFindBGSeqPtr(pass->mGrid, (u32)sequence, true);
-        GSmodelPushState(Sequence_GetGSmodel((u32)sequence), &record->mState);
+        GSmodelPushState(Sequence_GetGSmodel(sequence), &record->mState);
         pass->mRecord += sizeof(FightGSFloorTrainerRecord);
     }
 

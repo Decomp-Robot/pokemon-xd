@@ -15,14 +15,24 @@ enum ModelWazaCameraFlag {
     MODEL_WAZA_CAMERA_DOWN = 0x10
 };
 
-/*
- * Motion a model plays, the index of the timing template its move sequence is
- * read with. A model that is hit plays one of the defence motions in place of
- * a motion of the move it was hit by.
- */
 enum ModelMotionType {
-    MODEL_MOTION_DEFENSE_FIRST = 8,
-    MODEL_MOTION_DEFENSE_SECOND = 9
+    MODEL_MOTION_DEFAULT,
+    MODEL_MOTION_UNK1,
+    MODEL_MOTION_UNK2,
+    MODEL_MOTION_UNK3,
+    MODEL_MOTION_TRAINER_DAMAGE_REACTION,
+    MODEL_MOTION_UNK5,
+    MODEL_MOTION_UNK6,
+    MODEL_MOTION_UNK7,
+    MODEL_MOTION_DEFENSE_FIRST,
+    MODEL_MOTION_DEFENSE_SECOND,
+    MODEL_MOTION_DOWN,
+    MODEL_MOTION_UNK11,
+    MODEL_MOTION_UNK12,
+    MODEL_MOTION_UNK13,
+    MODEL_MOTION_UNK14,
+    MODEL_MOTION_UNK15,
+    MODEL_MOTION_ALTERNATE_IDLE
 };
 
 struct TemplateExpFileHeader {
@@ -89,7 +99,7 @@ public:
     bool colorStateApplied;     // 0x60: model color settings are applied.
     bool lookTargetEnabled;
     u8 _62[22];
-    NullSequence *lookTarget;
+    ModelSequence *lookTarget;
     ModelSequence *lookWatcher;
     u8 opaqueFields[20];
     _GSmodel *model;            // 0x94: engine model used for transforms.

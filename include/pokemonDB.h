@@ -534,7 +534,7 @@ enum PokemonDataID {
     POKEMON_DATA_ID_CHIMECHO
 };
 u32 pokemonDB_GetName(u16);
-u32 pokemonDB_GetShout(u16 pokemonDataId);
+u16 pokemonDB_GetShout(u16 pokemonDataId);
 u32 pokemonDB_GetVoice(u16 pokemonDataId);
 u8 pokemonDB_GetTeachWaza(u16 species, u16 index);
 u32 pokemonDB_GetPokebodyId(u16 species, u16 rare);
@@ -627,7 +627,7 @@ u16 fightOutPokemon_GetOumuWazaAllyDataId(FightOutPokemon *pokemon);
 void fightOutPokemon_SetSuccessCnt(FightOutPokemon *pokemon, u8 count);
 
 void fightOutPokemon_SetZokuseiDataId(FightOutPokemon *pokemon, u8 index, u16 typeId);
-void fightOutPokemon_SetMeetEnemyFightPokemonEntryId(FightOutPokemon *pokemon, u8 index, u16 entryId);
+void fightOutPokemon_SetMeetEnemyFightPokemonEntryId(FightOutPokemon *pokemon, u8 index, s16 entryId);
 void fightOutPokemon_SetUsedItemDataId(FightOutPokemon *pokemon, u16 itemDataId);
 void fightOutPokemon_SetNamakeFlag(FightOutPokemon *pokemon, u32 flag);
 void fightOutPokemon_SetGamanDamageTargetId(FightOutPokemon *pokemon, u16 targetId);

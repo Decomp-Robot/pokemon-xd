@@ -100,7 +100,6 @@ enum SeqEffectBits {
     SEQ_EFFECT_REVERSE_TARGET = 0x40
 };
 
-static const u8 STAT_STAGE_NORMAL = 6;
 static const u16 SPEED_BOOST_SKIP_TURN_COUNT = 2;
 static const u32 STAT_MESSAGE_MODE_NONE = 0;
 static const u8 POKEMON_STATUS_ELEMENT_FIRST = 0;

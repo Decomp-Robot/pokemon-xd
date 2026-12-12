@@ -437,12 +437,12 @@ CMenuHologram::StageModel *CMenuHologram::modelPokemonLoad(long index)
     unsigned short species;
     menuModelGetPkxRndFromPokemonForSeqenceLoad(rnd, species, pokemon);
     model->mSequence = Sequence_LoadPokemon(species, rnd, pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SHINY, 0) != 0);
-    model->mModel = Sequence_GetGSmodel((u32)model->mSequence);
+    model->mModel = Sequence_GetGSmodel(model->mSequence);
     Sequence_SetVisibility(model->mSequence, 1);
     if (waza != HOLOGRAM_SEQUENCE_NONE) {
         WazaSequence *sequence = Sequence_LoadWaza(model->mSequence, waza, HOLOGRAM_SEQUENCE_CATEGORY, 0);
         if (sequence != NULL) {
-            WazaSequence_Start(sequence, 0);
+            WazaSequence_Start(sequence, false);
         }
     }
     Sequence_DoAnimation(model->mSequence, menuModelGetPokemonAnimationIndexByPointer(pokemon));
@@ -785,7 +785,7 @@ void CMenuHologram::stageAllModelLoad()
         GSvec rotation(0.0f, 0.0f, 0.0f);
         Sequence_SetPosition(mSequenceStage, &position);
         Sequence_SetRotation(mSequenceStage, &rotation);
-        WazaSequence_Start(mStageWazaSequence, 0);
+        WazaSequence_Start(mStageWazaSequence, false);
     }
     mStageModelLoaded = true;
 }

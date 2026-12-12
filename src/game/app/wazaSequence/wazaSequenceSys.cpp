@@ -41,6 +41,7 @@ void Sequence_SetCamera(NullSequence *sequence, _GScamera *camera)
 void Sequence_SetLookTarget(NullSequence *sequence, NullSequence *target)
 {
     ModelSequence *model;
+    ModelSequence *targetModel;
 
     if (sequence == NULL) {
         return;
@@ -53,15 +54,15 @@ void Sequence_SetLookTarget(NullSequence *sequence, NullSequence *target)
         return;
     }
     if (isStageOnList(target) && target != NULL) {
-        target = (target->isModel == 1) ? target : NULL;
+        targetModel = (target->isModel == 1) ? (ModelSequence *)target : NULL;
     } else {
-        target = NULL;
+        targetModel = NULL;
     }
-    if (target != NULL && !((ModelSequence *)target)->useExtendedWazaCameraShots) {
-        target = NULL;
+    if (targetModel != NULL && !targetModel->useExtendedWazaCameraShots) {
+        targetModel = NULL;
     }
     if (model->lookTargetEnabled) {
-        model->lookTarget = target;
+        model->lookTarget = targetModel;
     }
 }
 
@@ -231,12 +232,10 @@ u16 Sequence_GetID(NullSequence *sequence)
     return sequence->modelID;
 }
 
-_GSmodel *Sequence_GetGSmodel(u32 modelID)
+_GSmodel *Sequence_GetGSmodel(NullSequence *sequence)
 {
-    NullSequence *sequence;
     ModelSequence *model;
 
-    sequence = (NullSequence *)modelID;
     if (sequence == NULL) {
         return NULL;
     }
@@ -250,23 +249,21 @@ _GSmodel *Sequence_GetGSmodel(u32 modelID)
     return model->model;
 }
 
-s32 Sequence_GetModelSize(u32 modelID)
+enum MODEL_SIZE_CLASS Sequence_GetModelSize(NullSequence *sequence)
 {
-    NullSequence *sequence;
     ModelSequence *model;
 
-    sequence = (NullSequence *)modelID;
     if (sequence == NULL) {
-        return 0;
+        return MODEL_SIZE_CLASS_MEDIUM;
     }
     if (!isStageOnList(sequence)) {
-        return 0;
+        return MODEL_SIZE_CLASS_MEDIUM;
     }
     model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
-        return 0;
+        return MODEL_SIZE_CLASS_MEDIUM;
     }
-    return model->modelSize;
+    return (enum MODEL_SIZE_CLASS)model->modelSize;
 }
 
 void Sequence_SetDownFlag(NullSequence *sequence, bool downFlag)
@@ -460,9 +457,9 @@ void Sequence_SetVisibility(NullSequence *sequence, bool visible)
     sequence->SetVisibility(visible);
 }
 
-ModelSequence *Sequence_LoadPokemon(u16 species, u32 rnd, bool shiny)
+ModelSequence *Sequence_LoadPokemon(u16 pkxDataId, u32 rnd, bool shiny)
 {
-    return New_ModelSequence(species, rnd, shiny);
+    return New_ModelSequence(pkxDataId, rnd, shiny);
 }
 
 ModelSequence *Sequence_LoadTrainer(u16 trainerDataId)

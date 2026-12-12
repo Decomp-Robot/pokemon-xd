@@ -9,7 +9,7 @@ typedef struct FIGHT_WAZA FIGHT_WAZA;
 enum { FIGHT_WAZA_JOUTAI_COUNT = 9 };
 
 struct FIGHT_WAZA {
-    u8 mWazaBanme; // 0x00
+    s8 mWazaBanme;
     u16 mMotoWazaDataId; // 0x02
     u16 mUseWazaDataId; // 0x04
     u16 mTargetDataId; // 0x06
@@ -60,7 +60,9 @@ void fightWaza_SetDamageValue(FIGHT_WAZA *waza, u8 damageValue);
 void fightWaza_SetKaisuu(FIGHT_WAZA *waza, u8 kaisuu);
 void fightWaza_SetAutoMakeFlag(FIGHT_WAZA *waza, u8 autoMakeFlag);
 
-u8 fightWaza_GetWazaBanme(FIGHT_WAZA *waza);
+s8 fightWaza_GetWazaBanme(FIGHT_WAZA *waza);
+bool fightWazaCheckValid(FIGHT_WAZA *waza);
+void fightWazaDoEffect(struct NullSequence *stage, u16 move, u16 category, bool wait);
 u16 fightWaza_GetMotoWazaDataId(FIGHT_WAZA *waza);
 u16 fightWaza_GetUseWazaDataId(FIGHT_WAZA *waza);
 u16 fightWaza_GetTargetDataId(FIGHT_WAZA *waza);

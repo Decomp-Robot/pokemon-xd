@@ -21,8 +21,8 @@ enum MODEL_SIZE_CLASS {
 #ifdef __cplusplus
 extern "C" {
 #endif
-struct _GSmodel *Sequence_GetGSmodel(u32 modelID);
-s32 Sequence_GetModelSize(u32 modelID);
+struct _GSmodel *Sequence_GetGSmodel(struct NullSequence *sequence);
+enum MODEL_SIZE_CLASS Sequence_GetModelSize(struct NullSequence *sequence);
 void Sequence_SetCamera(struct NullSequence *sequence, struct _GScamera *camera);
 void Sequence_SetLookTarget(struct NullSequence *sequence, struct NullSequence *target);
 void Sequence_DoAnimation(struct NullSequence *sequence, int animation);

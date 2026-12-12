@@ -18,6 +18,7 @@ extern "C" {
 void fightSoundOpenPlayInit(void);
 extern s8 fightColosseumTrainerIndex;
 extern u8 fightResultReadyFlag;
+extern u32 dbgEffLoadFsysGroupID;
 extern u8 fightMenuCancelFlag;
 extern u8 fightNekoniKobanFlag;
 u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action);

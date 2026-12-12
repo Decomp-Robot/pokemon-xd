@@ -16,7 +16,7 @@
 
 extern "C" {
 
-u16 fightOutPokemon_GetKanseiSndId(FightOutPokemon *pokemon)
+u32 fightOutPokemon_GetKanseiSndId(FightOutPokemon *pokemon)
 {
     return pokemonDB_GetShout(figthOutPokemonGetPokemonDataId(pokemon));
 }

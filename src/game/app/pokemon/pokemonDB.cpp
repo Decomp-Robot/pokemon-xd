@@ -331,7 +331,7 @@ void fightOutPokemon_SetZokuseiDataId(FightOutPokemon *pokemon, u8 index, u16 ty
 }
 
 void fightOutPokemon_SetMeetEnemyFightPokemonEntryId(FightOutPokemon *pokemon, u8 index,
-                                                     u16 entryId)
+                                                     s16 entryId)
 {
     if (pokemon == 0) {
         return;
@@ -612,7 +612,7 @@ void fightPokemon_SetAiDamage(FightPokemon *pokemon, u16 index, u16 target, s32 
     if (index >= FIGHT_POKEMON_AI_DAMAGE_MAX) {
         return;
     }
-    pokemon->mAiDamage[index][target] = damage;
+    pokemon->mBattleData.mAiDamage[index][target] = damage;
 }
 
 void fightPokemon_SetHokakuFlag(FightPokemon *pokemon, u8 flag)
@@ -620,7 +620,7 @@ void fightPokemon_SetHokakuFlag(FightPokemon *pokemon, u8 flag)
     if (pokemon == 0) {
         return;
     }
-    pokemon->mHokakuFlag = flag;
+    pokemon->mBattleData.mHokakuFlag = flag;
 }
 
 void fightPokemon_SetDarkOutFlag(FightPokemon *pokemon, u8 flag)
@@ -628,7 +628,7 @@ void fightPokemon_SetDarkOutFlag(FightPokemon *pokemon, u8 flag)
     if (pokemon == 0) {
         return;
     }
-    pokemon->mDarkOutFlag = flag;
+    pokemon->mBattleData.mDarkOutFlag = flag;
 }
 
 void fightPokemon_SetLevelUpFlag(FightPokemon *pokemon, u8 flag)
@@ -636,7 +636,7 @@ void fightPokemon_SetLevelUpFlag(FightPokemon *pokemon, u8 flag)
     if (pokemon == 0) {
         return;
     }
-    pokemon->mLevelUpFlag = flag;
+    pokemon->mBattleData.mLevelUpFlag = flag;
 }
 
 void fightPokemon_SetCatchEntryFlag(FightPokemon *pokemon, u8 flag)
@@ -644,7 +644,7 @@ void fightPokemon_SetCatchEntryFlag(FightPokemon *pokemon, u8 flag)
     if (pokemon == 0) {
         return;
     }
-    pokemon->mCatchEntryFlag = flag;
+    pokemon->mBattleData.mCatchEntryFlag = flag;
 }
 
 void fightPokemon_SetEntryId(FightPokemon *pokemon, s16 entryId)
@@ -652,7 +652,7 @@ void fightPokemon_SetEntryId(FightPokemon *pokemon, s16 entryId)
     if (pokemon == 0) {
         return;
     }
-    pokemon->mEntryId = entryId;
+    pokemon->mBattleData.mEntryId = entryId;
 }
 
 void fightPokemon_SetMotoPokemonPtr(FightPokemon *pokemon, Pokemon *original)
@@ -2017,7 +2017,7 @@ u8 fightPokemon_GetHokakuFlag(FightPokemon *pokemon)
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mHokakuFlag;
+    return pokemon->mBattleData.mHokakuFlag;
 }
 
 u8 fightPokemon_GetDarkOutFlag(FightPokemon *pokemon)
@@ -2025,7 +2025,7 @@ u8 fightPokemon_GetDarkOutFlag(FightPokemon *pokemon)
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mDarkOutFlag;
+    return pokemon->mBattleData.mDarkOutFlag;
 }
 
 u8 fightPokemon_GetLevelUpFlag(FightPokemon *pokemon)
@@ -2033,7 +2033,7 @@ u8 fightPokemon_GetLevelUpFlag(FightPokemon *pokemon)
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mLevelUpFlag;
+    return pokemon->mBattleData.mLevelUpFlag;
 }
 
 u8 fightPokemon_GetCatchEntryFlag(FightPokemon *pokemon)
@@ -2041,7 +2041,7 @@ u8 fightPokemon_GetCatchEntryFlag(FightPokemon *pokemon)
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mCatchEntryFlag;
+    return pokemon->mBattleData.mCatchEntryFlag;
 }
 
 s16 fightPokemon_GetEntryId(FightPokemon *pokemon)
@@ -2049,7 +2049,7 @@ s16 fightPokemon_GetEntryId(FightPokemon *pokemon)
     if (pokemon == 0) {
         return FIGHT_POKEMON_ENTRY_NONE;
     }
-    return pokemon->mEntryId;
+    return pokemon->mBattleData.mEntryId;
 }
 
 _JOUTAI *fightPokemon_GetFightJoutaiPtr(FightPokemon *pokemon, u16 index)
@@ -2060,7 +2060,7 @@ _JOUTAI *fightPokemon_GetFightJoutaiPtr(FightPokemon *pokemon, u16 index)
     if (index >= FIGHT_POKEMON_JOUTAI_SLOT_COUNT) {
         return 0;
     }
-    return &pokemon->mFightJoutai[index];
+    return &pokemon->mBattleData.mFightJoutai[index];
 }
 
 Pokemon *fightPokemon_GetPokemonBuffPtr(FightPokemon *pokemon)
@@ -2446,7 +2446,7 @@ u32 pokemonDB_GetTukamaetaFlag(u16 species)
     return GSflagGet(data->mTukamaetaFlagId);
 }
 
-u32 pokemonDB_GetShout(u16 species)
+u16 pokemonDB_GetShout(u16 species)
 {
     PokemonData *data;
 

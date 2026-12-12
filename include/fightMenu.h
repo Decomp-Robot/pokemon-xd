@@ -19,6 +19,8 @@ void fightMenuCloseInfoMenu(u8 menu);
 void fightMenuAllFightTrainerCloseStatusMenu(u8 waitForClose);
 void fightMenuAllFightOutPokemonCloseStatusMenu(u8 waitForClose);
 u8 fightMenuOpenMsg(s32 msgId);
+u8 fightMenuOpenMsg2(s32 msgId, u8 fixedPriority);
+s32 fightMenuCloseCustom(s32 statusMenuId, s32 mode, u8 wait);
 void fightMenuFightOutPokemonCloseStatusMenu(FightOutPokemon *pokemon, u16 fightType, bool unused);
 u32 fightMenuGetFightOutPokemonPtrToStatusMenuId(FightOutPokemon *pokemon, u16 fightType, bool unused);
 

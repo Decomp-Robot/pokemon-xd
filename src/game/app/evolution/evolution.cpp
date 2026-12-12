@@ -426,7 +426,7 @@ s32 cbWazaForget(Pokemon *pokemon, u16 wazaID, s32 context) {
     if (result >= POKEMON_WAZA_COUNT) result = -1;
     WORK *work = (WORK *)context;
     loadSequenceAfter(work, pokemon);
-    GSmodelSetAnimType(Sequence_GetGSmodel((u32)work->sequenceAfter), GS_MODEL_ANIM_LOOP);
+    GSmodelSetAnimType(Sequence_GetGSmodel(work->sequenceAfter), GS_MODEL_ANIM_LOOP);
     toVisible(work, EVOLUTION_MODEL_AFTER, true);
     restoreCamera(&store);
     fadeSet(FADE_IN_BLACK, 0.5f);

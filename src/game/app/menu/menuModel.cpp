@@ -13,6 +13,7 @@
 #include <fightSeq.h>
 #include <memo.h>
 #include <sequence.h>
+#include <pokemonPkxIds.h>
 #include <wazaSequence.h>
 #include <floor.h>
 #include <menuFace.h>
@@ -61,7 +62,6 @@ enum MENU_MODEL_LIGHT {
     MENU_MODEL_LIGHT_POINT
 };
 static const u8 MENU_MODEL_WAZA_CATEGORY = 4;
-static const u16 MENU_MODEL_PKX_DARK_LUGIA = 417;
 
 
 void _menuModelMakeLoadInfo(MENU_MODEL_LOAD *info, Pokemon *pokemon,
@@ -181,8 +181,8 @@ s32 _menuModelAdjustCamera(MENU_MODEL *model, bool reset)
 
     if (model == NULL) return 0;
     if (model->current.isPokemon) {
-        gsmodel = Sequence_GetGSmodel((u32)model->object.sequence);
-        switch (Sequence_GetModelSize((u32)model->object.sequence)) {
+        gsmodel = Sequence_GetGSmodel(model->object.sequence);
+        switch (Sequence_GetModelSize(model->object.sequence)) {
         case MODEL_SIZE_CLASS_SMALLEST: sizeScale = 0.8f; break;
         case MODEL_SIZE_CLASS_SMALL: sizeScale = 0.9f; break;
         case MODEL_SIZE_CLASS_MEDIUM: sizeScale = 1.0f; break;
@@ -347,8 +347,8 @@ s32 _menuModelAdjustCamera2(MENU_MODEL *model, MENU_MODEL *other)
     if (model == NULL) return 0;
     if (other == NULL) return 0;
     if (model->current.isPokemon) {
-        gsmodel = Sequence_GetGSmodel((u32)model->object.sequence);
-        switch (Sequence_GetModelSize((u32)model->object.sequence)) {
+        gsmodel = Sequence_GetGSmodel(model->object.sequence);
+        switch (Sequence_GetModelSize(model->object.sequence)) {
         case MODEL_SIZE_CLASS_SMALLEST: sizeScale = 0.8f; break;
         case MODEL_SIZE_CLASS_SMALL: sizeScale = 0.9f; break;
         case MODEL_SIZE_CLASS_MEDIUM: sizeScale = 1.0f; break;
@@ -479,7 +479,7 @@ s32 _menuModelLoadThread(MENU_MODEL *model)
                 model->state = MENU_MODEL_STATE_NONE;
                 return 0;
             }
-            gsmodel = Sequence_GetGSmodel((u32)model->nextObject.sequence);
+            gsmodel = Sequence_GetGSmodel(model->nextObject.sequence);
             if (gsmodel == NULL) {
                 model->state = MENU_MODEL_STATE_NONE;
                 return 0;
@@ -488,7 +488,7 @@ s32 _menuModelLoadThread(MENU_MODEL *model)
                 if ((model->nextWaza = Sequence_LoadWaza(
                          model->nextObject.sequence, model->current.id.pokemon.wazaID,
                          MENU_MODEL_WAZA_CATEGORY, 0)) != NULL) {
-                    WazaSequence_Start(model->nextWaza, 0);
+                    WazaSequence_Start(model->nextWaza, false);
                 }
             }
             Sequence_DoAnimation(model->nextObject.sequence,
@@ -834,7 +834,7 @@ GStexture *menuModelRender(MENU_MODEL *model)
     if (model->state != MENU_MODEL_STATE_READY) return 0;
     if (model->current.isPokemon) {
         if (model->object.sequence == NULL) return 0;
-        gsmodel = Sequence_GetGSmodel((u32)model->object.sequence);
+        gsmodel = Sequence_GetGSmodel(model->object.sequence);
     } else {
         gsmodel = model->object.model;
     }
@@ -849,7 +849,7 @@ GStexture *menuModelRender(MENU_MODEL *model)
         if (model->current.isPokemon && model->waza != NULL
             && wazaSequenceSysIsValidWaza(model->waza) == true
             && WazaSequence_IsActive(model->waza) == false) {
-            WazaSequence_Start(model->waza, 0);
+            WazaSequence_Start(model->waza, false);
             Sequence_DoAnimation(model->object.sequence, model->current.animIndex);
         }
     }
@@ -865,9 +865,9 @@ s32 menuModelRender2(MENU_MODEL *model, MENU_MODEL *other)
     if (other == NULL) return 0;
     if (model->state != MENU_MODEL_STATE_READY) return 0;
     if (other->state != MENU_MODEL_STATE_READY) return 0;
-    if (model->current.isPokemon) gsmodel = Sequence_GetGSmodel((u32)model->object.sequence);
+    if (model->current.isPokemon) gsmodel = Sequence_GetGSmodel(model->object.sequence);
     else gsmodel = model->object.model;
-    if (other->current.isPokemon) gsmodel2 = Sequence_GetGSmodel((u32)other->object.sequence);
+    if (other->current.isPokemon) gsmodel2 = Sequence_GetGSmodel(other->object.sequence);
     else gsmodel2 = other->object.model;
     if (gsmodel == NULL) return 0;
     if (gsmodel2 == NULL) return 0;
@@ -935,7 +935,7 @@ void menuModelSetClip(MENU_MODEL *model, u8 clip)
 _GSmodel *menuModelGetModelPtr(MENU_MODEL *model)
 {
     if (model->current.isPokemon) {
-        return Sequence_GetGSmodel((u32)model->object.sequence);
+        return Sequence_GetGSmodel(model->object.sequence);
     }
     return model->object.model;
 }
@@ -994,15 +994,15 @@ void menuModelGetPkxRndFromPokemonForSeqenceLoad(u32 &random,
     random = pokemon->getRnd();
 
     switch (pkxID) {
-    case POKEMON_SPECIES_ANNON:
+    case POKEMON_PKX_ID_UNOWN:
         random = pokemonGetAnnonKatati(random);
         break;
-    case POKEMON_SPECIES_DEOXYS:
+    case POKEMON_PKX_ID_DEOXYS:
         random = 0;
         break;
-    case POKEMON_SPECIES_RUGIA:
+    case POKEMON_PKX_ID_LUGIA:
         if (pokemon->isDarkPokemon()) {
-            pkxID = MENU_MODEL_PKX_DARK_LUGIA;
+            pkxID = POKEMON_PKX_ID_SHADOW_LUGIA;
         }
         random = 0;
         break;

@@ -73,9 +73,9 @@ u16 wazaSequenceSysGetActiveWazaNum(void)
     return count;
 }
 
-bool wazaSequenceSysLastWazaIsImpactPoint(u8 variation)
+bool wazaSequenceSysLastWazaIsImpactPoint(u8 impactPoint)
 {
-    return g_LastStartedWaza != NULL ? g_LastStartedWaza->IsImpactPoint(variation) : true;
+    return g_LastStartedWaza != NULL ? g_LastStartedWaza->IsImpactPoint(impactPoint) : true;
 }
 
 void wazaSequenceSysFreeAllWazaExcept(NullSequence *stage, WazaSequence *keep)

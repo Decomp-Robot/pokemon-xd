@@ -3630,7 +3630,9 @@ game/app/item/fightItem.cpp:
 	.text       start:0x8020058C end:0x80200644
 
 game/app/pokemon/fightPokemon.cpp:
-	.text       start:0x802027C8 end:0x80203C00
+	.text       start:0x802027C8 end:0x80207010
+	.rodata     start:0x802F89F0 end:0x802F8A00
+	.sdata2     start:0x804EEAB8 end:0x804EEAC0
 
 game/app/pokemon/fightPokemonBios.cpp:
 	.text       start:0x80207448 end:0x802080C4

@@ -14,6 +14,8 @@ extern "C" {
 
 typedef struct FightOutPokemon FightOutPokemon;
 struct FIGHT_SIDE;
+struct FIGHT_TRAINER;
+struct _GSmodel;
 struct NullSequence;
 struct MENU_POKEMON_STATUS;
 #ifdef __cplusplus
@@ -62,8 +64,8 @@ void fightPokemonInitJoutaiDataId(FightPokemon *pokemon, u16 dataId);
 Pokemon *fightOutPokemonGetPokemonPtr(FightOutPokemon *pokemon);
 u8 figthPokemonGetLevel(FightPokemon *pokemon);
 u16 figthPokemonGetPokemonDataId(FightPokemon *pokemon);
-u8 fightPokemonCheckValid(FightPokemon *pokemon);
-u8 fightPokemonCheckFightOut(FightPokemon *pokemon);
+bool fightPokemonCheckValid(FightPokemon *pokemon);
+bool fightPokemonCheckFightOut(FightPokemon *pokemon);
 u8 fightPokemonCheckMotoFightPokemon(FightPokemon *pokemon, FightOutPokemon *fightoutPokemon);
 u16 fightPokemonGetSoubiItemDataId(FightPokemon *pokemon);
 u16 fightPokemonGetSoubiItemSoubiDataId(FightPokemon *pokemon);
@@ -100,7 +102,7 @@ void fightOutPokemonSetNowKaisuuJoutaiDataId(FightOutPokemon *pokemon, u16 id, s
 s32 fightOutPokemonGetJoutaiMigawariHp(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsZokuseiDataId(FightOutPokemon *pokemon, u16 type);
 u8 fightOutPokemonIsHpMantan(FightOutPokemon *pokemon);
-u8 fightOutPokemonCheckFightOut(FightOutPokemon *pokemon);
+bool fightOutPokemonCheckFightOut(FightOutPokemon *pokemon);
 u8 fightOutPokemonCheckIrekaeReserveFightPokemon(FightOutPokemon *fightoutPokemon,
                                                 FightPokemon *pokemon);
 
@@ -111,6 +113,7 @@ enum FightActionItemKindComparison {
 
 u8 fightOutPokemonIsFightActionUseItemKind(FightOutPokemon *pokemon, u8 itemKind,
                                              u8 matchKind, u8 unused);
+u8 fightOutPokemonIsFightActionUseItem(FightOutPokemon *pokemon, u16 itemDataId, void *target);
 u16 fightOutPokemonGetFightActionUseItemDataId(FightOutPokemon *pokemon);
 u16 *fightOutPokemonGetNicknamePtr(FightOutPokemon *pokemon);
 u16 *fightPokemonGetNicknamePtr(FightPokemon *pokemon);
@@ -127,9 +130,9 @@ void fightOutPokemonResetSeqStatus(FightOutPokemon *pokemon, u16 status);
 u8 fightOutPokemonIsNokoriHpFollowing(FightOutPokemon *pokemon, u16 divisor);
 s8 fightOutPokemonGetTasteLike(FightOutPokemon *pokemon, u16 taste);
 void fightOutPokemonSetKaisuuJoutaiDataId(FightOutPokemon *pokemon, u16 status, u32 count);
-void fightOutPokemonLoadWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u8 slot, u8 variation);
-void fightOutPokemonWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u8 slot, bool wait, s32 statusMenuSelector);
-void fightOutPokemonFreeWazaEffect(FightOutPokemon *pokemon, u32 effect, u32 slot);
+void fightOutPokemonLoadWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category, u8 variation);
+void fightOutPokemonWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category, bool wait, s32 statusMenuSelector);
+void fightOutPokemonFreeWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category);
 u8 fightOutPokemonGetFightOutPokemonEnemyOumuWazaDataIdAry(FightOutPokemon *pokemon, u16 *moves);
 void fightOutPokemonCreateFightPokemonEnemyAryEnemySideAll(FightOutPokemon *pokemon, struct FIGHT_SIDE *side);
 void fightOutPokemonSetMeetEnemyFightPokemonEnemySideAll(FightOutPokemon *pokemon, struct FIGHT_SIDE *side);
@@ -149,17 +152,16 @@ enum { FIGHT_POKEMON_RARE_AUTO = -1 };
 struct NullSequence *fightOutPokemonCreateSequence(FightOutPokemon *pokemon, u16 tenkou, s8 rare);
 u16 figthOutPokemonGetPokemonDataId(FightOutPokemon *pokemon);
 FIGHT_ACTION *fightOutPokemonCreateFightActionAttackWaza(FightOutPokemon *pokemon, struct FIGHT_ACTION_DATA_dd_ *motoActionData, u16 actionKind, s32 bufferSelector, struct FIGHT_ACTION_DATA_dd_ *wazaActionData, u32 wazaId, u16 targetId, s8 stockWaza, u8 autoMakeFlag);
-FIGHT_ACTION *fightOutPokemonCreateFightActionUseItem(FightOutPokemon *pokemon, struct FIGHT_ACTION_DATA_dd_ *motoActionData, u16 actionKind, s32 bufferSelector, struct FIGHT_ACTION_DATA_dd_ *itemActionData, u16 itemDataId, u16 targetId, s32 stockItem, u8 autoMakeFlag);
+FIGHT_ACTION *fightOutPokemonCreateFightActionUseItem(FightOutPokemon *pokemon, struct FIGHT_ACTION_DATA_dd_ *motoActionData, u16 actionKind, s32 bufferSelector, struct FIGHT_ACTION_DATA_dd_ *itemActionData, u32 itemDataId, u16 targetId, s32 stockItem, u8 autoMakeFlag);
 void fightOutPokemonCreate(FightOutPokemon *fightOutPokemon, FightPokemon *pokemon, struct NullSequence *sequence);
 u8 fightOutPokemonIsFightActionAttackWazaOut(FightOutPokemon *pokemon, u16 wazaDataId, void *target);
 FIGHT_ACTION *fightOutPokemonCreateFightAction(FightOutPokemon *pokemon, FIGHT_ACTION_DATA_dd_ *motoActionData, u16 kind, s32 bufferSelector, FIGHT_ACTION_DATA_dd_ *actionData, u32 buffDataId);
-void fightOutPokemonDarkPokemonKaijoEffect(FightOutPokemon *pokemon, u8 wokeFromSleep, u8 endedHyperMode, u8 raisedAccuracy, s32 msgId, s32 mode);
 void fightOutPokemon_SetAbicntAverage(FightOutPokemon *pokemon, u8 abicnt);
 u8 fightOutPokemonIsGcHeroFightOutPokemon(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsHinsi(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetFixAiWaza(FightOutPokemon *pokemon);
 u8 fightOutPokemon_GetFixAiDef(FightOutPokemon *pokemon);
-u8 fightOutPokemonCheckValid(FightOutPokemon *pokemon);
+bool fightOutPokemonCheckValid(FightOutPokemon *pokemon);
 void fightOutPokemonInitFightActionBuff(FightOutPokemon *pokemon);
 u8 fightOutPokemonIsAlly(FightOutPokemon *a, FightOutPokemon *b);
 u16 fightOutPokemonIsJoutaiKie(FightOutPokemon *pokemon);
@@ -172,7 +174,7 @@ void fightOutPokemon_SetLastSelectWazaDataId(FightOutPokemon *pokemon, u16 wazaD
 void fightOutPokemon_SetLastUseWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId);
 void fightOutPokemon_SetSketchWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId);
 void fightOutPokemonSetIdBuffJoutaiDataId(FightOutPokemon *pokemon, u16 dataId, u16 wazaDataId);
-void fightOutPokemonSetVisibility(FightOutPokemon *pokemon, s32 visibility);
+void fightOutPokemonSetVisibility(FightOutPokemon *pokemon, bool visibility);
 void fightOutPokemonSetOumuWazaDataId(FightOutPokemon *defender, FightOutPokemon *attacker, u16 wazaDataId);
 void fightPokemonSetNonTrainerPokemonIsActiveFlag(u8 flag);
 u8 fightPokemonGetNonTrainerPokemonIsActiveFlag(void);
@@ -184,6 +186,84 @@ void fightOutPokemonSetBuffJoutaiDataId(FightOutPokemon *pokemon, u16 dataId, u3
 u16 fightOutPokemonGetUserFightTargetIdJoutaiDataId(FightOutPokemon *pokemon, u16 status);
 void fightOutPokemonToMenuPokemonStatus(FightOutPokemon *pokemon,
                                         struct MENU_POKEMON_STATUS *status);
+
+void fightPokemonReplace(FightPokemon *pokemon, FightPokemon *replacePokemon);
+void fightPokemonInit(FightPokemon *pokemon);
+void fightPokemonInitAry(FightPokemon *pokemon, u16 count);
+void fightPokemonCreate(struct FIGHT_TRAINER *trainer, FightPokemon *pokemon, Pokemon *motoPokemon, s16 entryId);
+
+void fightOutPokemonInit(FightOutPokemon *pokemon);
+void fightOutPokemonInitAry(FightOutPokemon *pokemonAry, u16 count);
+void fightOutPokemonInitAbiCntAll(FightOutPokemon *pokemon);
+void fightOutPokemonInitFightOutPokemonEnemyAry(FightOutPokemon *pokemon);
+s8 fightOutPokemonSetMeetEnemyFightPokemon(FightOutPokemon *pokemon, FightPokemon *target);
+u8 fightOutPokemonCheckMeetEnemyFightPokemon(FightOutPokemon *pokemon, FightPokemon *target);
+void fightOutPokemonSetOnZukanFlag(FightOutPokemon *pokemon, u8 flag);
+s16 fightOutPokemonGetFightEntryId(FightOutPokemon *pokemon);
+u8 fightOutPokemonCheckFightActionSelect(FightOutPokemon *pokemon, u8 checkFlag);
+static const s32 ZOKUSEI_LIST_UNUSED_ENTRY = -1;
+u16 fightOutPokemonGetTeikouZokuseiDataIdAry(FightOutPokemon *pokemon, u16 zokuseiDataId, s32 *zokuseiDataIdAry);
+
+struct _GSmodel *fightOutPokemonGetGsmodelPtr(FightOutPokemon *pokemon);
+void fightOutPokemonFreeSequence(FightOutPokemon *pokemon);
+void fightOutPokemonRegWzxFree(FightOutPokemon *pokemon);
+void fightOutPokemonRegWzxLoad(FightOutPokemon *pokemon);
+void fightOutPokemonSetWazaEffectDownFlag(FightOutPokemon *pokemon, bool downFlag);
+void fightOutPokemonFreeAllSequenceWaza(FightOutPokemon *pokemon);
+
+enum FightSequenceOperation {
+    FIGHT_SEQUENCE_OPERATION_LOAD,
+    FIGHT_SEQUENCE_OPERATION_START,
+    FIGHT_SEQUENCE_OPERATION_WAIT,
+    FIGHT_SEQUENCE_OPERATION_FREE,
+    FIGHT_SEQUENCE_OPERATION_STOP
+};
+
+enum FightDarkEffectKind {
+    FIGHT_DARK_EFFECT_REVEAL,
+    FIGHT_DARK_EFFECT_ENTER_HYPER_MODE,
+    FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE
+};
+
+enum FightCapturePhase {
+    FIGHT_CAPTURE_LOAD,
+    FIGHT_CAPTURE_THROW_AND_SHAKE,
+    FIGHT_CAPTURE_START_BREAKOUT,
+    FIGHT_CAPTURE_WAIT_BREAKOUT,
+    FIGHT_CAPTURE_FREE
+};
+
+enum FightSendOutPhase {
+    FIGHT_SEND_OUT_LOAD,
+    FIGHT_SEND_OUT_START_BALL_OPEN,
+    FIGHT_SEND_OUT_WAIT_BALL_OPEN,
+    FIGHT_SEND_OUT_RELEASE_POKEMON,
+    FIGHT_SEND_OUT_WAIT_POKEMON,
+    FIGHT_SEND_OUT_FREE
+};
+
+enum FightWithdrawPhase {
+    FIGHT_WITHDRAW_LOAD,
+    FIGHT_WITHDRAW_START,
+    FIGHT_WITHDRAW_WAIT,
+    FIGHT_WITHDRAW_FREE_EFFECT,
+    FIGHT_WITHDRAW_REMOVE_POKEMON
+};
+
+enum FightFaintPhase {
+    FIGHT_FAINT_LOAD,
+    FIGHT_FAINT_START,
+    FIGHT_FAINT_WAIT,
+    FIGHT_FAINT_REMOVE_POKEMON
+};
+
+void fightOutPokemonDarkPokemonKaijoEffect(FightOutPokemon *pokemon, u8 wokeFromSleep, u8 endedHyperMode, u8 raisedAccuracy, s32 msgId, u8 operation);
+void fightOutPokemonDarkPokemonEffect(FightOutPokemon *pokemon, u8 openDarkStatusMenu, u8 kind, u8 operation);
+void fightOutPokemonHokakuEffect(FightOutPokemon *pokemon, u8 shakeCount, u16 itemId, u8 phase, u8 *savedFlags);
+void fightOutPokemonDasuEffect(struct FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 phase);
+void fightOutPokemonModosuEffect(FightOutPokemon *pokemon, u8 phase);
+void fightOutPokemonKizetuEffect(FightOutPokemon *pokemon, u8 phase);
+void fightOutPokemonDamageEffect(FightOutPokemon *pokemon);
 
 #ifdef __cplusplus
 }

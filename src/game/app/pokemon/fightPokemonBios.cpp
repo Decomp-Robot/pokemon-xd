@@ -894,42 +894,42 @@ void fightPokemonBiosSetHokakuFlag(FightPokemon *pokemon, u8 flag) {
     if (pokemon == 0) {
         return;
     }
-    pokemon->mHokakuFlag = flag;
+    pokemon->mBattleData.mHokakuFlag = flag;
 }
 
 u8 fightPokemonBiosGetHokakuFlag(FightPokemon *pokemon) {
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mHokakuFlag;
+    return pokemon->mBattleData.mHokakuFlag;
 }
 
 void fightPokemonBiosSetDarkOutFlag(FightPokemon *pokemon, u8 flag) {
     if (pokemon == 0) {
         return;
     }
-    pokemon->mDarkOutFlag = flag;
+    pokemon->mBattleData.mDarkOutFlag = flag;
 }
 
 void fightPokemonBiosSetLevelUpFlag(FightPokemon *pokemon, u8 flag) {
     if (pokemon == 0) {
         return;
     }
-    pokemon->mLevelUpFlag = flag;
+    pokemon->mBattleData.mLevelUpFlag = flag;
 }
 
 void fightPokemonBiosSetCatchEntryFlag(FightPokemon *pokemon, u8 flag) {
     if (pokemon == 0) {
         return;
     }
-    pokemon->mCatchEntryFlag = flag;
+    pokemon->mBattleData.mCatchEntryFlag = flag;
 }
 
 void fightPokemonBiosSetEntryId(FightPokemon *pokemon, s16 entryId) {
     if (pokemon == 0) {
         return;
     }
-    pokemon->mEntryId = entryId;
+    pokemon->mBattleData.mEntryId = entryId;
 }
 
 void fightPokemonBiosSetMotoPokemonPtr(FightPokemon *pokemon, Pokemon * pokemonPtr) {
@@ -1044,28 +1044,28 @@ u8 fightPokemonBiosGetDarkOutFlag(FightPokemon *pokemon) {
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mDarkOutFlag;
+    return pokemon->mBattleData.mDarkOutFlag;
 }
 
 u8 fightPokemonBiosGetLevelUpFlag(FightPokemon *pokemon) {
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mLevelUpFlag;
+    return pokemon->mBattleData.mLevelUpFlag;
 }
 
 u8 fightPokemonBiosGetCatchEntryFlag(FightPokemon *pokemon) {
     if (pokemon == 0) {
         return 0;
     }
-    return pokemon->mCatchEntryFlag;
+    return pokemon->mBattleData.mCatchEntryFlag;
 }
 
 s16 fightPokemonBiosGetEntryId(FightPokemon *pokemon) {
     if (pokemon == 0) {
         return FIGHT_POKEMON_ENTRY_NONE;
     }
-    return pokemon->mEntryId;
+    return pokemon->mBattleData.mEntryId;
 }
 
 _JOUTAI *fightPokemonBiosGetFightJoutaiPtr(FightPokemon *pokemon, u16 index) {
@@ -1075,7 +1075,7 @@ _JOUTAI *fightPokemonBiosGetFightJoutaiPtr(FightPokemon *pokemon, u16 index) {
     if (index >= FIGHT_POKEMON_JOUTAI_SLOT_COUNT) {
         return 0;
     }
-    return &pokemon->mFightJoutai[index];
+    return &pokemon->mBattleData.mFightJoutai[index];
 }
 
 Pokemon *fightPokemonBiosGetPokemonBuffPtr(FightPokemon *pokemon) {

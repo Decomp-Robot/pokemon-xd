@@ -38,14 +38,6 @@ enum { FIGHT_BATTLE_TYPE_ESCAPE = 12 };
  */
 
 
-// Operations accepted by the move-sequence helpers.
-enum FightSequenceOperation {
-    FIGHT_SEQUENCE_OPERATION_LOAD = 0,
-    FIGHT_SEQUENCE_OPERATION_START = 1,
-    FIGHT_SEQUENCE_OPERATION_WAIT = 2,
-    FIGHT_SEQUENCE_OPERATION_FREE = 3
-};
-
 enum FightEscapeResult {
     FIGHT_ESCAPE_ALLOWED = 0,
     FIGHT_ESCAPE_BLOCKED_BY_STATUS = 1,

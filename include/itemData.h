@@ -770,6 +770,21 @@ u32 itemDB_GetBuff(u16 itemID);
 u16 itemDB_GetItemSoubiDataId(u16 itemID);
 u8 itemDB_GetKind(u16 itemID);
 u32 itemDB_GetName(u16 itemID);
+u32 itemBallDB_GetDowninWzxDataId(u16 itemID);
+u32 itemBallDB_GetInWzxDataId(u16 itemID);
+u32 itemBallDB_GetOutWzxDataId(u16 itemID);
+u32 itemBallDB_GetOpenWzxDataId(u16 itemID);
+u32 itemBallDB_GetThrowWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchAttackWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchBalllandWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchMissWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchPokeoutWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchShakeWzxDataId(u16 itemID);
+u32 itemBallDB_GetSnatchSnatchWzxDataId(u16 itemID);
+u32 itemBallDB_GetYaseiPokeoutWzxDataId(u16 itemID);
+u32 itemBallDB_GetYaseiGetWzxDataId(u16 itemID);
+u32 itemBallDB_GetYaseiShakeWzxDataId(u16 itemID);
+u32 itemBallDB_GetYaseiBallLandWzxDataId(u16 itemID);
 
 #ifdef __cplusplus
 }

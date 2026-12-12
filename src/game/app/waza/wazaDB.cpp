@@ -207,7 +207,7 @@ u16 fightWaza_GetMotoWazaDataId(FIGHT_WAZA *waza)
     return waza->mMotoWazaDataId;
 }
 
-u8 fightWaza_GetWazaBanme(FIGHT_WAZA *waza)
+s8 fightWaza_GetWazaBanme(FIGHT_WAZA *waza)
 {
     if (waza == 0) {
         return 0;

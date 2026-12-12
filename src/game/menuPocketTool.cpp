@@ -135,11 +135,11 @@ void menuPocketButtonWait()
     } while (!(windowGetKeyTrg() & (MENU_KEY_A | MENU_KEY_B)));
 }
 
-float menuGetPokemonScale(unsigned long modelID, int pokemonID)
+float menuGetPokemonScale(unsigned long sequenceHandle, int pokemonID)
 {
-    _GSmodel *model = Sequence_GetGSmodel(modelID);
+    _GSmodel *model = Sequence_GetGSmodel((NullSequence *)sequenceHandle);
     float size;
-    switch (Sequence_GetModelSize(modelID)) {
+    switch (Sequence_GetModelSize((NullSequence *)sequenceHandle)) {
     case -2: size = 0.6f; break;
     case -1: size = 0.75f; break;
     case 0: size = 1.0f; break;
