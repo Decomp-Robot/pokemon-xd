@@ -3740,7 +3740,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/menu/menuModel.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

@@ -62,6 +62,8 @@ enum MENU_MODEL_LIGHT {
     MENU_MODEL_LIGHT_POINT
 };
 static const u8 MENU_MODEL_WAZA_CATEGORY = 4;
+static const f32 MENU_MODEL_ASPECT_RATIO = 4.0f / 3.0f;
+static const f32 MENU_MODEL_CAMERA_DISTANCE_SCALE = 0.8f;
 
 
 void _menuModelMakeLoadInfo(MENU_MODEL_LOAD *info, Pokemon *pokemon,
@@ -119,11 +121,11 @@ void _menuModelSetupViewport(MENU_MODEL *model)
     originalWidth = width;
     originalHeight = height;
     if (_menuModelFitViewport) {
-        if (width > height) width = 1.3333334f * height;
-        else height = width / 1.3333334f;
+        if (width > height) width = MENU_MODEL_ASPECT_RATIO * height;
+        else height = width / MENU_MODEL_ASPECT_RATIO;
     } else {
-        if (width < height) width = 1.3333334f * height;
-        else height = width / 1.3333334f;
+        if (width < height) width = MENU_MODEL_ASPECT_RATIO * height;
+        else height = width / MENU_MODEL_ASPECT_RATIO;
     }
     xOffset = 0.5f * (originalWidth - width);
     yOffset = 0.5f * (originalHeight - height);
@@ -221,7 +223,7 @@ s32 _menuModelAdjustCamera(MENU_MODEL *model, bool reset)
     GSmodelSetPosition(gsmodel, &modelPosition);
     if (model->camera == NULL) return 0;
     GScameraGetPerspective(model->camera, &fov, &aspect, &nearPlane, &farPlane);
-    aspect = 1.3333334f;
+    aspect = MENU_MODEL_ASPECT_RATIO;
     fov = _camFov;
     if (model->width > model->height) {
         aspectScale = 1.0f;
@@ -233,8 +235,8 @@ s32 _menuModelAdjustCamera(MENU_MODEL *model, bool reset)
     } else {
         maxSize = model->boundsSize.y;
     }
-    distance = 0.8f * (maxSize / sizeScale) /
-               (f32)tan(0.017453292f * fov / 2.0f);
+    distance = MENU_MODEL_CAMERA_DISTANCE_SCALE * (maxSize / sizeScale) /
+               (f32)tan(MTXDegToRad(fov) / 2.0f);
     distance = distance * modelScale / aspectScale / model->zoom;
     cameraPosition.x = 0.0f;
     cameraPosition.y = 0.0f;
@@ -281,8 +283,8 @@ void _menuModelSetupViewport2(MENU_MODEL *model, MENU_MODEL *other)
     height = model->height;
     originalWidth = width;
     originalHeight = height;
-    if (width > height) width = 1.3333334f * height;
-    else height = width / 1.3333334f;
+    if (width > height) width = MENU_MODEL_ASPECT_RATIO * height;
+    else height = width / MENU_MODEL_ASPECT_RATIO;
     xOffset = 0.5f * (originalWidth - width);
     yOffset = 0.5f * (originalHeight - height);
     x += xOffset;
@@ -407,7 +409,7 @@ s32 _menuModelAdjustCamera2(MENU_MODEL *model, MENU_MODEL *other)
 
     if (model->camera == NULL) return 0;
     GScameraGetPerspective(model->camera, &fov, &aspect, &nearPlane, &farPlane);
-    aspect = 1.3333334f;
+    aspect = MENU_MODEL_ASPECT_RATIO;
     fov = _camFov;
     switch (model->current.id.pokemon.pkxID) {
     case POKEMON_SPECIES_RAPIDASH:
@@ -424,7 +426,8 @@ s32 _menuModelAdjustCamera2(MENU_MODEL *model, MENU_MODEL *other)
         break;
     }
     maxExtent = extent.x > extent.y ? extent.x : extent.y;
-    distance = 0.8f * (maxExtent / sizeScale) / (f32)tan(0.017453292f * fov / 2.0f);
+    distance = MENU_MODEL_CAMERA_DISTANCE_SCALE * (maxExtent / sizeScale) /
+               (f32)tan(MTXDegToRad(fov) / 2.0f);
     distance = distance * modelScale / specialScale / model->zoom;
     target.y = 0.75f * extent.y;
     cameraPosition.x = 0.0f;
