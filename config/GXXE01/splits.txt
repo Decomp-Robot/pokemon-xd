@@ -3959,8 +3959,12 @@ game/GSAPI/GSsysdolphin_baselib/baselib/object.c:
 	.sdata2     start:0x804EF100 end:0x804EF108
 
 game/GSAPI/GSsysdolphin_baselib/baselib/pobj.c:
-	.text       start:0x8025C304 end:0x8025C54C
-	.sbss       start:0x804EBA80 end:0x804EBA94
+	.text       start:0x802596E8 end:0x8025C54C
+	.rodata     start:0x802FA0D0 end:0x802FA358
+	.data       start:0x80418FB0 end:0x80419064
+	.bss        start:0x804B2388 end:0x804B2398
+	.sbss       start:0x804EBA80 end:0x804EBAA0
+	.sdata2     start:0x804EF108 end:0x804EF168
 
 game/GSAPI/GSsysdolphin_baselib/baselib/random.c:
 	.text       start:0x8025C940 end:0x8025CA38

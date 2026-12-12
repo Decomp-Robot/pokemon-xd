@@ -62,7 +62,7 @@ extern _HSD_DObjInfo hsdDObj;
 void HSD_DObjSetCurrent(_HSD_DObj *dobj);
 void HSD_DObjDisp(_HSD_DObj *dobj, Mtx mtx, Mtx mtx2, u32 flags);
 void HSD_DObjCountVertices(_HSD_DObj *dobj, u32 *vertices, u32 *polygons);
-void HSD_DObjResolveRefsAll(_HSD_DObj *dobj, _HSD_DObj *dobj2);
+void HSD_DObjResolveRefsAll(_HSD_DObj *dobj, _HSD_DObjDesc *desc);
 void HSD_DObjRemoveAll(_HSD_DObj *dobj);
 _HSD_DObj *HSD_DObjLoadDesc(_HSD_DObjDesc *desc);
 void HSD_DObjAnimAll(_HSD_DObj *dobj);

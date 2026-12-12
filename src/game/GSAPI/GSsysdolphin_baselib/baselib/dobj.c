@@ -76,19 +76,19 @@ void HSD_DObjCountVertices(_HSD_DObj *dobj, u32 *vertices, u32 *polygons)
     if (polygons != NULL) *polygons = nb_polygons;
 }
 
-static inline void DObjResolveRefs(_HSD_DObj *dobj, _HSD_DObj *dobj2)
+static inline void DObjResolveRefs(_HSD_DObj *dobj, _HSD_DObjDesc *desc)
 {
-    if (dobj != NULL && dobj2 != NULL) {
-        HSD_PObjResolveRefsAll(dobj->mPrimitive, dobj2->mPrimitive);
+    if (dobj != NULL && desc != NULL) {
+        HSD_PObjResolveRefsAll(dobj->mPrimitive, desc->primitive);
     }
 }
 
-void HSD_DObjResolveRefsAll(_HSD_DObj *dobj, _HSD_DObj *dobj2)
+void HSD_DObjResolveRefsAll(_HSD_DObj *dobj, _HSD_DObjDesc *desc)
 {
-    while (dobj != NULL && dobj2 != NULL) {
-        DObjResolveRefs(dobj, dobj2);
+    while (dobj != NULL && desc != NULL) {
+        DObjResolveRefs(dobj, desc);
         dobj = dobj->mNext;
-        dobj2 = dobj2->mNext;
+        desc = desc->next;
     }
 }
 

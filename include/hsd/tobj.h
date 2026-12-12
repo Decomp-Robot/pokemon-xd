@@ -68,10 +68,13 @@ typedef struct _HSD_TObjDesc {
 } HSD_TObjDesc;
 
 enum HSD_TObjCoordMode {
-    HSD_TOBJ_COORD_REFLECTION = 1,
-    HSD_TOBJ_COORD_TOON = 4,
-    HSD_TOBJ_COORD_GRADATION = 5,
-    HSD_TOBJ_COORD_BACKLIGHT = 6
+    HSD_TOBJ_COORD_UV,
+    HSD_TOBJ_COORD_REFLECTION,
+    HSD_TOBJ_COORD_HIGHLIGHT,
+    HSD_TOBJ_COORD_SHADOW,
+    HSD_TOBJ_COORD_TOON,
+    HSD_TOBJ_COORD_GRADATION,
+    HSD_TOBJ_COORD_BACKLIGHT
 };
 
 #define HSD_TOBJ_COORD_MASK 0xFUL
@@ -107,6 +110,8 @@ _HSD_TObj *HSD_TObjLoadDesc(_HSD_TObjDesc *desc);
 s32 HSD_TObjAssignResources(_HSD_TObj *tobj);
 void HSD_TObjSetup(_HSD_TObj *tobj);
 void HSD_TObjSetupTextureCoordGen(_HSD_TObj *tobj);
+HSD_TObj *_HSD_TObjGetCurrentByType(HSD_TObj *from, u32 mapping);
+GXTexMtx HSD_Index2TexMtx(u32 index);
 void HSD_TObjSetupVolatileTev(_HSD_TObj *tobj, u32 render_mode);
 HSD_ImageDesc *HSD_ImageDescAlloc(void);
 void HSD_ImageDescRemove(HSD_ImageDesc *desc);

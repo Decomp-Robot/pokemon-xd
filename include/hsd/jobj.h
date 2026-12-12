@@ -170,6 +170,8 @@ typedef enum _HSD_JObjBillboardType {
 #define HSD_JOBJ_CHILD_TRSP_SHIFT 28
 #define JOBJ_DRAWABLE(jobj) ((jobj)->flags & (HSD_JOBJ_FLAG_SPLINE | HSD_JOBJ_FLAG_PARTICLE) ? FALSE : TRUE)
 
+static const u32 JOBJ_LIGHTING = 0x00000080U;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -184,6 +186,13 @@ static inline void HSD_JObjRef(_HSD_JObj *jobj)
 {
     if (jobj) {
         HSD_ObjRef(jobj);
+    }
+}
+
+static inline void HSD_JObjRefThis(_HSD_JObj *jobj)
+{
+    if (jobj) {
+        iref_INC(jobj);
     }
 }
 

@@ -18,7 +18,11 @@ enum HSD_PObjType {
     HSD_POBJ_ENVELOPE = 0x2000
 };
 
-#define HSD_SHAPE_SET_WEIGHTS 0x2
+enum HSD_ShapeSetFlags {
+    HSD_SHAPE_SET_AVERAGE = 1 << 0,
+    HSD_SHAPE_SET_WEIGHTS = 1 << 1
+};
+
 #define HSD_SHAPE_WEIGHT_CHANNEL_BASE 2
 
 enum HSDVertexDescriptorConstants {
@@ -69,6 +73,36 @@ struct _HSD_ShapeAnim {
 typedef struct _HSD_PObjDesc _HSD_PObjDesc;
 typedef struct _HSD_PObjDesc HSD_PObjDesc;
 
+typedef struct _HSD_ShapeSetDesc {
+    u16 flags;
+    u16 nb_shape;
+    s32 nb_vertex_index;
+    HSD_VtxDescList *vertex_desc;
+    u8 **vertex_index;
+    s32 nb_normal_index;
+    HSD_VtxDescList *normal_desc;
+    u8 **normal_index;
+} HSD_ShapeSetDesc;
+
+typedef struct _HSD_EnvelopeDesc {
+    HSD_Joint *joint;
+    f32 weight;
+} HSD_EnvelopeDesc;
+
+struct _HSD_PObjDesc {
+    const char *class_name;
+    HSD_PObjDesc *next;
+    HSD_VtxDescList *verts;
+    u16 flags;
+    u16 n_display;
+    u8 *display;
+    union {
+        HSD_Joint *joint;
+        HSD_ShapeSetDesc *shape_set;
+        HSD_EnvelopeDesc **envelope_p;
+    } u;
+};
+
 typedef struct _HSD_PObjInfo _HSD_PObjInfo;
 typedef struct _HSD_PObjInfo HSD_PObjInfo;
 
@@ -110,7 +144,8 @@ struct _HSD_PObj {
 
 typedef enum {
     HSD_POBJ_MTX_MARK_POSITION,
-    HSD_POBJ_MTX_MARK_JOINT
+    HSD_POBJ_MTX_MARK_JOINT,
+    HSD_POBJ_MTX_MARK_COUNT
 } HSD_PObjMtxMark;
 
 typedef enum {
@@ -122,9 +157,13 @@ typedef enum {
 #ifdef __cplusplus
 extern "C" {
 #endif
+extern HSD_PObjInfo hsdPObj;
+
+void HSD_PObjSetDefaultClass(HSD_PObjInfo *info);
+void HSD_PObjDisp(HSD_PObj *pobj, Mtx vmtx, Mtx pmtx, u32 rendermode);
 void HSD_ClearVtxDesc(void);
 void HSD_PObjCountVertices(HSD_PObj *pobj, u32 *vertices, u32 *polygons);
-void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObj *pobj2);
+void HSD_PObjResolveRefsAll(HSD_PObj *pobj, HSD_PObjDesc *desc);
 void HSD_PObjRemoveAll(HSD_PObj *pobj);
 HSD_PObj *HSD_PObjLoadDesc(HSD_PObjDesc *desc);
 void HSD_PObjAnimAll(HSD_PObj *pobj);
