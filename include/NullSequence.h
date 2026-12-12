@@ -6,6 +6,8 @@
 class WazaSequence;
 struct _GScamera;
 
+static const s32 MODEL_SEQUENCE_TAG = 1;
+
 /*
  * Stage a waza sequence plays back on (wazaSequence.a nullSequence.o): the model
  * of a Pokemon is a stage of this kind, and so are the plain stages of the

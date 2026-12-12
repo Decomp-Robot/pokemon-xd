@@ -3321,9 +3321,11 @@ game/GSAPI/GSbound/GSbound.cpp:
 	.sdata2     start:0x804EE1E8 end:0x804EE220
 
 game/app/battleGrid/battleGrid.cpp:
-	.text       start:0x801A25F4 end:0x801A2BE4
+	.text       start:0x801A25F4 end:0x801A37DC
+	.rodata     start:0x802F4A50 end:0x802F4A78
 	.bss        start:0x80478170 end:0x804781D0
 	.sbss       start:0x804EB680 end:0x804EB688
+	.sdata2     start:0x804EE220 end:0x804EE268
 
 game/app/battleGrid/wazaSequenceCamera.cpp:
 	.text       start:0x801A37DC end:0x801A57F8

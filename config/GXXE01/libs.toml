@@ -4530,7 +4530,7 @@ cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/battleGrid/battleGrid.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

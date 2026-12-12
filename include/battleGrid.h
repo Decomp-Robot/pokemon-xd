@@ -1,27 +1,31 @@
 #ifndef BATTLEGRID_H
 #define BATTLEGRID_H
 
+#include <bool.h>
 #include <types.h>
+#include <sequence.h>
 
 struct ModelSequence;
 struct NullSequence;
 struct GSvec;
 
-// One position of the battle grid: the sequence that drives the model of the
-// trainer standing there and the sequences of the two Pokemon deployed on it.
+#define BATTLE_GRID_TRAINERS (4)
+#define BATTLE_GRID_POKEMON_PER_TRAINER (2)
+#define BATTLE_GRID_POKEMON (BATTLE_GRID_TRAINERS * BATTLE_GRID_POKEMON_PER_TRAINER)
+#define BATTLE_GRID_MODELS (BATTLE_GRID_TRAINERS + BATTLE_GRID_POKEMON)
+
 struct battleGridPosition {
-    struct ModelSequence *trainerSequence;      // 0x00
-    struct ModelSequence *pokemonSequence[2];   // 0x04, 0x08
-    u16 pokemonNum;                            // 0x0C
-    u8 _0E[2];                                 // 0x0E
+    struct ModelSequence *trainerSequence;
+    struct ModelSequence *pokemonSequence[BATTLE_GRID_POKEMON_PER_TRAINER];
+    u16 pokemonNum;
+    bool flipped;
+    s8 rowOffset;
 };
 
-// The positions the battle models stand on, followed by the number of trainers
-// that were put on the grid.
 struct battleGrid {
-    struct battleGridPosition position[4];      // 0x00
-    u16 trainerNum;                             // 0x40
-    u16 pokemonNum;                             // 0x42
+    struct battleGridPosition position[BATTLE_GRID_TRAINERS];
+    u16 trainerNum;
+    u16 pokemonNum;
 };
 
 #ifdef __cplusplus
@@ -29,9 +33,9 @@ extern "C" {
 #endif
 
 extern struct battleGrid gBattleGrid;
-extern s32 g_max_model_size;
-extern bool gSavedVisibilityCodes[12];
-extern bool gBackupVisibilityCodes[12];
+extern enum MODEL_SIZE_CLASS g_max_model_size;
+extern bool gSavedVisibilityCodes[BATTLE_GRID_MODELS];
+extern bool gBackupVisibilityCodes[BATTLE_GRID_MODELS];
 
 struct battleGrid *battleGridGetPtr(void);
 u16 battleGridGetNumPokemonsForTrainer(struct NullSequence *sequence);
@@ -40,7 +44,10 @@ void battleGridBackupModelVisibilityFlags(void);
 void battleGridResetModelVisibilityFlags(void);
 void battleGridStoreModelVisibilityFlags(void);
 void battleGridHideModelsExcept(struct NullSequence *sequence);
-void battleGridReplacePokemon(void *oldSequence, void *newSequence);
+void battleGridRemovePokemon(struct NullSequence *sequence);
+void battleGridReplacePokemon(struct NullSequence *oldSequence, struct NullSequence *newSequence);
+void battleGridAddPokemon(struct NullSequence *trainerSequence, struct NullSequence *pokemonSequence);
+void battleGridAddTrainer(struct NullSequence *sequence, bool flipped, s8 rowOffset);
 void battleGridUpdate(void);
 void battleGridReset(void);
 f32 battleGridGetUnscaledDistance(bool pokemon);

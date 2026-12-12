@@ -90,7 +90,8 @@ public:
     bool lookTargetEnabled;
     u8 _62[22];
     NullSequence *lookTarget;
-    u8 _7C[24];
+    ModelSequence *lookWatcher;
+    u8 opaqueFields[20];
     _GSmodel *model;            // 0x94: engine model used for transforms.
     u8 _98[4];
     TemplateExpFileHeader *templates;

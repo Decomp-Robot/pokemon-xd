@@ -110,6 +110,7 @@ void Sequence_SetScale(NullSequence *sequence, GSvec *scale);
 bool wazaSequenceSysIsValidSequence(NullSequence *sequence);
 bool wazaSequenceSysIsValidWaza(WazaSequence *sequence);
 void wazaSequenceSysSetVisibilityAll(bool visible);
+u16 wazaSequenceSysGetActiveWazaNum(void);
 void WazaSequence_Start(WazaSequence *sequence, int mode);
 bool WazaSequence_IsActive(WazaSequence *sequence);
 void WazaSequence_Stop(WazaSequence *sequence);
