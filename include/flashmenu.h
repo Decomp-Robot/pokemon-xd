@@ -8,7 +8,6 @@
 struct GStexture;
 struct tagWINDOW_WORK;
 struct tagSPRITE_WORK;
-struct _PLACEOBJECT2;
 struct FlashTag;
 
 struct FlashDisplayObject;
@@ -69,17 +68,198 @@ enum { FLASH_TEXTURE_BINDING_COUNT = 30 };
 enum { FLASH_DEFINITION_MAX = 200 };
 enum { FLASH_DEFAULT_CAPACITY = 40 };
 
-struct _FILLSTYLE;
 struct _LINESTYLE;
 
+struct _GRADIENTRECORD {
+    u8 ratio;
+    u32 color;
+};
+
+static const s32 FLASH_GRADIENT_STOP_CAPACITY = 8;
+
+struct _FILLGRADIENT {
+    u8 recordCount;
+    _GRADIENTRECORD records[FLASH_GRADIENT_STOP_CAPACITY];
+};
+
+enum FillStyleFlag {
+    FILL_STYLE_SOLID = 0,
+    FILL_STYLE_HAS_GRADIENT = 0x10,
+};
+
+struct _FILLSTYLE {
+    u8 flags;
+    u32 color;
+    FLASHMATRIX gradientMatrix;
+    _FILLGRADIENT gradient;
+    u32 bitmapID;
+    FLASHMATRIX bitmapMatrix;
+};
+
+struct _SHAPERECORD;
+
+struct _STYLECHANGERECORD {
+    u8 flags;
+    s32 moveX;
+    s32 moveY;
+    u8 fillStyle0;
+    u8 fillStyle1;
+    u8 lineStyle;
+    s32 fillCount;
+    _FILLSTYLE* fills;
+    s32 lineCount;
+    _LINESTYLE* lines;
+};
+
+struct _MORPHGRADIENTRECORD {
+    u8 firstRatio;
+    u8 secondRatio;
+    u32 firstColor;
+    u32 secondColor;
+};
+
+static const s32 FLASH_MORPH_GRADIENT_STOP_CAPACITY = 12;
+
+struct _MORPHGRADIENT {
+    u8 recordCount;
+    _MORPHGRADIENTRECORD records[FLASH_MORPH_GRADIENT_STOP_CAPACITY];
+    u32 reserved;
+};
+
+struct _MORPHFILLSTYLE {
+    u8 flags;
+    u32 firstColor;
+    u32 secondColor;
+    FLASHMATRIX startGradientMatrix;
+    FLASHMATRIX endGradientMatrix;
+    _MORPHGRADIENT gradient;
+};
+
+struct _DEFINESHAPE;
+
+struct _DEFINEFONT2 {
+    u16 characterID;
+    u16 reserved0;
+    u16 glyphCount;
+    u16 reserved1;
+    u8 reserved2[8];
+    void* codeTable;
+    void* advanceTable;
+    u32 reserved3;
+    _DEFINESHAPE** glyphShapes;
+};
+
+struct _GLYPHRECORD {
+    u32 glyphID;
+    s32 scale;
+};
+
+struct _TEXTGLYPHRUN {
+    u8 glyphCount;
+    _GLYPHRECORD* glyphs;
+};
+
+struct _TEXTSTYLE {
+    u8 flags;
+    u16 fontID;
+    s16 x;
+    s16 y;
+    u16 textHeight;
+    u32 color;
+};
+
+enum TextRecordKind {
+    TEXT_RECORD_NONE,
+    TEXT_RECORD_STYLE,
+    TEXT_RECORD_GLYPH_RUN,
+};
+
+struct _TEXTRECORD {
+    u8 code;
+    void* data;
+    _TEXTRECORD* next;
+};
+
+struct _DEFINETEXT {
+    u16 characterID;
+    u8 reserved[42];
+    _TEXTRECORD* records;
+};
+
+enum EditTextFlag {
+    EDIT_TEXT_HAS_TEXT = 0x80,
+};
+
+struct _DEFINEEDITTEXT {
+    u8 reserved0[4];
+    u32 color;
+    u16 characterID;
+    u16 flags;
+    u8 reserved1[2];
+    u16 textHeight;
+    u8 reserved2[12];
+    u16* initialText;
+};
+
+struct _DEFINESPRITE {
+    u16 characterID;
+    u16 frameCount;
+};
+
+enum PlaceObjectFlag {
+    PLACE_OBJECT_MOVE = 0x01,
+    PLACE_OBJECT_HAS_CHARACTER = 0x02,
+    PLACE_OBJECT_HAS_MATRIX = 0x04,
+    PLACE_OBJECT_HAS_COLOR_TRANSFORM = 0x08,
+    PLACE_OBJECT_HAS_RATIO = 0x10,
+    PLACE_OBJECT_HAS_NAME = 0x20,
+    PLACE_OBJECT_MASK_BLEND = 0x40,
+};
+
+struct _PLACEOBJECT2 {
+    u8 flags;
+    u32 characterID;
+    u32 depth;
+    FLASHMATRIX matrix;
+    FLASHCXFORM colorTransform;
+    u32 ratio;
+    char* name;
+    u32 reserved[2];
+};
+
+struct _ACTIONRECORD {
+    u32 reserved;
+    void* data;
+    _ACTIONRECORD* next;
+};
+
+enum TextStyleFlag {
+    TEXT_STYLE_HAS_X = 0x01,
+    TEXT_STYLE_HAS_Y = 0x02,
+    TEXT_STYLE_HAS_COLOR = 0x04,
+    TEXT_STYLE_HAS_FONT = 0x08,
+};
+
 struct _FILLSTYLEARRAY {
-    u32 count;
+    s32 count;
     _FILLSTYLE* styles;
 };
 
 struct _LINESTYLEARRAY {
-    u32 count;
+    s32 count;
     _LINESTYLE* styles;
+};
+
+enum ShapeRecordKind {
+    SHAPE_RECORD_END,
+    SHAPE_RECORD_STYLE_CHANGE,
+    SHAPE_RECORD_STRAIGHT_EDGE,
+    SHAPE_RECORD_CURVED_EDGE,
+};
+
+enum ShapeStyleChangeFlag {
+    SHAPE_STYLE_MOVE_TO = 0x01,
+    SHAPE_STYLE_NEW_STYLES = 0x10,
 };
 
 struct _SHAPERECORD {
@@ -88,9 +268,43 @@ struct _SHAPERECORD {
     _SHAPERECORD* next;
 };
 
+struct _STRAIGHTEDGERECORD {
+    u8 flags;
+    s32 deltaX;
+    s32 deltaY;
+};
+
+struct _CURVEDEDGERECORD {
+    s32 controlDeltaX;
+    s32 controlDeltaY;
+    s32 anchorDeltaX;
+    s32 anchorDeltaY;
+};
+
+struct _DEFINESHAPE {
+    u32 characterID;
+    _FILLSTYLEARRAY fills;
+    _LINESTYLEARRAY lines;
+    u32 reserved;
+    _SHAPERECORD* records;
+};
+
+struct _DEFINEMORPHSHAPE {
+    u32 characterID;
+    u32 reserved;
+    s32 morphFillCount;
+    _MORPHFILLSTYLE* morphFillStyles;
+    s32 morphLineCount;
+    void* morphLineStyles;
+    _FILLSTYLEARRAY fills;
+    _LINESTYLEARRAY lines;
+    _DEFINESHAPE* startShape;
+    _DEFINESHAPE* endShape;
+    _DEFINESHAPE* blendedShape;
+};
+
 struct FlashSpriteState {
     u16 frameCount;
-    u16 unknown;
     FlashDisplayObject* displayList;
 };
 
@@ -106,7 +320,6 @@ struct FlashMovieHeader {
 
 struct FlashDefinition {
     u8 kind;
-    u8 unknownPadding[3];
     void* data;
 };
 
@@ -141,7 +354,9 @@ public:
     void Update();
     void Draw(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite);
     void DrawSub(GSgfxLayerID layer, tagWINDOW_WORK* window, tagSPRITE_WORK* sprite);
-    u8 ParseTag(u32 tagID, u32 tagLength, bool ignorePlayFrame, bool unused, bool registerDefinitions);
+    void DrawText(_DEFINETEXT* text, FLASHMATRIXF* parentMatrix, FLASHMATRIXF* objectMatrix, FLASHCXFORM* colorTransform, u8 flags);
+    void DrawSprite(_DEFINESPRITE* sprite, FLASHMATRIXF* parentMatrix, FLASHCXFORM* parentColorTransform, u16 depth, u8 flags);
+    u8 ParseTag(u32 tagID, u32 tagLength, bool ignorePlayFrame, bool, bool registerDefinitions);
     void InitDataPointer();
     GStexture* GetGStexture(s32 textureID);
     u16 GetFrameFromLabel(char* label);
@@ -152,9 +367,23 @@ private:
     void ResetDisplays();
     void ResetPlacements();
     void ResetPlayback();
+    void AdvanceSpriteFrame(u16 characterId, u16 depth);
     void ResetSpriteDisplay(u32 sprite, u32 depth);
     void ParseMovie(FlashTag* tag);
     void AdvanceFrame();
+    void ParsePlaceObject2(bool registerDefinitions);
+    void ParaseTextRecord(_DEFINETEXT* text);
+    void ParseDefineFont2Sub(_DEFINEFONT2* font);
+    void ParseDefineMorphShapeSub(_DEFINEMORPHSHAPE* morphShape);
+    void ParsePlaceObject2Sub(_PLACEOBJECT2* placeObject);
+    void ParseDefineShapeSub(_DEFINESHAPE* shape);
+    void ReplayCurrentFrame();
+    void DrawMorphShape(const FlashDefinition* definition, f32 ratio, FLASHMATRIXF* parentMatrix,
+                        FLASHMATRIXF& objectMatrix, FLASHCXFORM& localTransform, u8 flags);
+    void BlendShapeRecord(_SHAPERECORD* result, _SHAPERECORD* start, _SHAPERECORD* end, f32 ratio);
+    FlashDefinition* GetDisplayDefinition(const FlashDisplayObject& display);
+    FlashDisplayObject* GetRootDisplay(u32 depth);
+    void* FixPointer(void* base, void** pointer);
     FlashMovieHeader* GetMovieHeader() { return movie; }
     void SetSpriteFrameCount(u32 sprite, u16 count) { sprites[sprite].frameCount = count; }
 

@@ -18,9 +18,6 @@ block_relocations:
   - source: ".text:0x801AD94C"
   - source: ".text:0x801AE3EC"
   - source: ".text:0x801AEDE8"
-  - source: ".text:0x802708C0"
-  - source: ".text:0x80271E24"
-  - source: ".text:0x80271E5C"
   # psSetupTev's TEV selection masks are plain immediates; they do not
   # reference the nearby GSpartGetTransform/GSpartRegisterAnimMix code.
   - source: ".text:0x8018F104"
