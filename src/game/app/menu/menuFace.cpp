@@ -17,34 +17,28 @@
 #define FACE_SIZE 42
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Resource group the face textures are read into and registered under.
 #define MENU_FACE_GROUP 1472
 
-// Size and alignment of the buffer one loaded face texture is kept in.
 #define MENU_FACE_TEX_SIZE 8032
 #define MENU_FACE_TEX_ALIGN 32
 
-// Load state of a cached face.
 enum MENU_FACE_STATE {
-    MENU_FACE_STATE_WAIT = 0, // listed, not read yet
-    MENU_FACE_STATE_LOADING,  // read requested, waiting for the callback
-    MENU_FACE_STATE_ENABLE    // texture loaded and registered
+    MENU_FACE_STATE_WAIT = 0,
+    MENU_FACE_STATE_LOADING,
+    MENU_FACE_STATE_ENABLE
 };
 
-// One entry of the face cache. The list is kept in use order: the most
-// recently requested face is at the end, the oldest one at the start.
 struct MenuFaceList {
-    u32 mTexID;                       // resource id of the face texture
+    u32 mTexID;
     u16 mFaceID;
     u8 mState;
-    s8 mTexIndex;                     // buffer of pMenuFaceTexList the entry owns
-    MenuFaceLoadCallback mCallback;   // next face request, see menuFaceLoad
+    s8 mTexIndex;
+    MenuFaceLoadCallback mCallback;
     void* mContext;
 };
 
-// Texture buffer a cache entry decodes its face into.
 struct MenuFaceTexList {
-    u32 _00;
+    u32 mUnused;
     void* mBuffer;
 };
 
@@ -55,23 +49,21 @@ MenuFaceTexList* pMenuFaceTexList;
 static u8 _menuFaceLoadNormal;
 static u8 _menuFaceDeoxysSel;
 
-// Portrait IDs used by the menu, including alternate forms.
 enum MENU_FACE_ID {
     MENU_FACE_ID_DEOXYS = 385,
     MENU_FACE_ID_DEOXYS_RARE = 771,
-    MENU_FACE_ID_ANNON = 773,             // first Unown letter face, 28 in a row.
-    MENU_FACE_ID_ANNON_RARE = 801,        // first shiny Unown letter face.
-    MENU_FACE_ID_TAMAGO = 829,            // egg, also shown for an invalid pokemon.
+    MENU_FACE_ID_ANNON = 773,
+    MENU_FACE_ID_ANNON_RARE = 801,
+    MENU_FACE_ID_TAMAGO = 829,
     MENU_FACE_ID_DEOXYS_SPEED = 830,
     MENU_FACE_ID_DEOXYS_DEFENSE = 831,
     MENU_FACE_ID_DEOXYS_ATTACK = 832,
     MENU_FACE_ID_DEOXYS_SPEED_RARE = 834,
     MENU_FACE_ID_DEOXYS_DEFENSE_RARE = 835,
     MENU_FACE_ID_DEOXYS_ATTACK_RARE = 836,
-    MENU_FACE_ID_DARK_RUGIA = 837         // Shadow Lugia.
+    MENU_FACE_ID_DARK_RUGIA = 837
 };
 
-// Deoxys form selection, as handed out by the GBA ROM version.
 enum MENU_FACE_DEOXYS_SEL {
     MENU_FACE_DEOXYS_NORMAL = 0,
     MENU_FACE_DEOXYS_ATTACK = 1,
@@ -80,9 +72,6 @@ enum MENU_FACE_DEOXYS_SEL {
 };
 
 #define ANNON_KATATI_MAX 28
-
-void _menuFaceLoadCallBack(long fileMode, void* context, long argument);
-s32 _menuFaceGetListNum(void);
 
 static bool _unloadTexture(void* data, unsigned long group, unsigned long res)
 {
@@ -334,7 +323,6 @@ u8 _menuFaceDispFromID(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite, u16 faceI
     if (menuFaceBiosGetRareFlag(faceID) && GStextureGetYsize(texture) > FACE_SIZE) {
         sprite_work.mSpriteY = FACE_SIZE;
     }
-    // A negative width asks for the face to look the other way.
     if (sprite_work.mWidth < 0 && GStextureGetXsize(texture) > FACE_SIZE) {
         sprite_work.mSpriteX = FACE_SIZE;
         sprite_work.mWidth = ABS(sprite_work.mWidth);
@@ -379,7 +367,6 @@ u8 _menuFaceDispFromID3(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite, u16 face
     }
     sprite_work.mWidth = size->x;
     sprite_work.mHeight = size->y;
-    // A negative width asks for the face to look the other way.
     if (size->x < 0 && GStextureGetXsize(texture) > FACE_SIZE) {
         sprite_work.mSpriteX = FACE_SIZE;
         sprite_work.mWidth = ABS(size->x);
@@ -428,8 +415,6 @@ void _menuFaceLoadCallBack(long fileMode, void* context, long argument)
     list = &pMenuFaceList[index];
     texture = (GStexture*)GSresGetResource(MENU_FACE_GROUP, texID);
 
-    // Turn the image and palette pointers back into file offsets so
-    // GStextureLoad can resolve them against the copy.
     texture->mStateDirty = FALSE;
     texture->mImage[0] = (void*)((u32)texture->mImage[0] - (u32)texture);
     if (texture->mFormat <= GS_TEXTURE_FORMAT_CI8) {
@@ -472,7 +457,7 @@ u8 menuFaceLoadFromID(u16 faceID, MenuFaceLoadCallback callback, void* context)
     s32 i;
     s32 index;
 
-    while (TRUE) {
+    while (true) {
         if (faceID == 0) {
             Pokemon* pokemon = NULL;
             if (callback != NULL) {
@@ -528,7 +513,7 @@ u8 menuFaceLoadFromID_Tool(u16 faceID, MenuFaceLoadCallback callback, void* cont
     s32 i;
     s32 index;
 
-    while (TRUE) {
+    while (true) {
         if (faceID == 0) {
             Pokemon* pokemon = NULL;
             if (callback != NULL) {
@@ -597,7 +582,7 @@ u8 menuFaceLoadFightPokemon(FightPokemon* fightPokemon, MenuFaceLoadCallback cal
     deoxysSel = pokemonGetFightPokemonDeoxysSel(fightPokemon);
     faceID = menuFaceGetID2(pokemon, deoxysSel);
     menuFaceLoadFromID(faceID, callback, context);
-    while (TRUE) {
+    while (true) {
         if (menuFaceSearchEnable(faceID)) {
             break;
         }
@@ -608,7 +593,7 @@ u8 menuFaceLoadFightPokemon(FightPokemon* fightPokemon, MenuFaceLoadCallback cal
         faceID == MENU_FACE_ID_DEOXYS_SPEED) {
         faceID = MENU_FACE_ID_DEOXYS;
         menuFaceLoadFromID(faceID, callback, context);
-        while (TRUE) {
+        while (true) {
             if (menuFaceSearchEnable(faceID)) {
                 break;
             }
@@ -619,7 +604,7 @@ u8 menuFaceLoadFightPokemon(FightPokemon* fightPokemon, MenuFaceLoadCallback cal
         faceID == MENU_FACE_ID_DEOXYS_SPEED_RARE) {
         faceID = MENU_FACE_ID_DEOXYS_RARE;
         menuFaceLoadFromID(faceID, callback, context);
-        while (TRUE) {
+        while (true) {
             if (menuFaceSearchEnable(faceID)) {
                 break;
             }
