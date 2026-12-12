@@ -32,6 +32,12 @@ enum ZokuseiAisyouDirection {
     ZOKUSEI_AISYOU_DIRECTION_ATTACKER
 };
 
+enum ZokuseiWazaKind {
+    ZOKUSEI_WAZA_KIND_NONE,
+    ZOKUSEI_WAZA_KIND_PHYSICAL,
+    ZOKUSEI_WAZA_KIND_SPECIAL
+};
+
 typedef struct ZokuseiData {
     u8 wazaKind;
     u16 spriteID;

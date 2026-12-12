@@ -681,7 +681,7 @@ void fightWazaWzxTypeFuncNull(u16 wazaId, FightOutPokemon *attacker, FightOutPok
 void *wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move);
 void *wazaDB_GetFightTrainerAiWazaDamageFuncPtr(u16 move);
 FightTrainerAiWazaHitFunc wazaDB_GetFightTrainerAiWazaHitFuncPtr(u16 move);
-void *wazaDB_GetFightTrainerAiWazaValueFuncPtr(u16 move);
+FightTrainerAiWazaValueFunc wazaDB_GetFightTrainerAiWazaValueFuncPtr(u16 move);
 
 void wazaDataBiosSetName(struct WazaData *data, u32 value);
 void wazaDataBiosSetPp(struct WazaData *data, u8 value);

@@ -241,7 +241,7 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_SORAWOTOBU_17,
     AI_ADDSUB_SORAWOTOBU_18,
     AI_ADDSUB_SORAWOTOBU_19,
-    AI_ADDSUB_SORAWOTOBU_20,
+    AI_ADDSUB_SORAWOTOBU_ENEMY_HAS_COUNTER_MOVE,
     AI_ADDSUB_SORAWOTOBU_21,
 
     AI_ADDSUB_TOBIHANERU_1,
@@ -265,17 +265,17 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_TOBIHANERU_19,
     AI_ADDSUB_TOBIHANERU_20,
     AI_ADDSUB_TOBIHANERU_21,
-    AI_ADDSUB_TOBIHANERU_22,
+    AI_ADDSUB_TOBIHANERU_ENEMY_HAS_COUNTER_MOVE,
     AI_ADDSUB_TOBIHANERU_23,
 
     AI_ADDSUB_JIBAKU_1,
     AI_ADDSUB_JIBAKU_2,
-    AI_ADDSUB_JIBAKU_3,
-    AI_ADDSUB_JIBAKU_4,
+    AI_ADDSUB_JIBAKU_ALLY_CAN_PROTECT_DETECT_OR_ENDURE,
+    AI_ADDSUB_JIBAKU_PROTECT_DETECT_OR_ENDURE_QUEUED,
     AI_ADDSUB_JIBAKU_5,
 
-    AI_ADDSUB_JIBAKU_6,
-    AI_ADDSUB_JIBAKU_7,
+    AI_ADDSUB_JIBAKU_FIRST_OPPONENT_SUBSTITUTE,
+    AI_ADDSUB_JIBAKU_LATER_OPPONENT_SUBSTITUTE,
     AI_ADDSUB_JIBAKU_8,
     AI_ADDSUB_JIBAKU_9,
 
@@ -297,8 +297,8 @@ enum AI_ADDSUB_ID {
 
     AI_ADDSUB_JISIN_1,
     AI_ADDSUB_JISIN_2,
-    AI_ADDSUB_JISIN_3,
-    AI_ADDSUB_JISIN_4,
+    AI_ADDSUB_JISIN_ALLY_CAN_PROTECT_DETECT_OR_ENDURE,
+    AI_ADDSUB_JISIN_PROTECT_DETECT_OR_ENDURE_QUEUED,
     AI_ADDSUB_JISIN_5,
     AI_ADDSUB_JISIN_6,
     AI_ADDSUB_JISIN_7,
@@ -403,15 +403,15 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_IRYOKU_HONOO_4,
 
     AI_ADDSUB_HONOONOUZU_1,
-    AI_ADDSUB_HONOONOUZU_2,
-    AI_ADDSUB_HONOONOUZU_3,
-    AI_ADDSUB_HONOONOUZU_4,
-    AI_ADDSUB_HONOONOUZU_5,
-    AI_ADDSUB_HONOONOUZU_6,
-    AI_ADDSUB_HONOONOUZU_7,
-    AI_ADDSUB_HONOONOUZU_8,
-    AI_ADDSUB_HONOONOUZU_9,
-    AI_ADDSUB_HONOONOUZU_10,
+    AI_ADDSUB_HONOONOUZU_TARGET_POISON,
+    AI_ADDSUB_HONOONOUZU_TARGET_BAD_POISON,
+    AI_ADDSUB_HONOONOUZU_TARGET_BURN,
+    AI_ADDSUB_HONOONOUZU_TARGET_LEECH_SEED,
+    AI_ADDSUB_HONOONOUZU_TARGET_CONFUSION,
+    AI_ADDSUB_HONOONOUZU_TARGET_INFATUATION,
+    AI_ADDSUB_HONOONOUZU_TARGET_CURSE,
+    AI_ADDSUB_HONOONOUZU_TARGET_PERISH_SONG,
+    AI_ADDSUB_HONOONOUZU_TARGET_FREEZE,
     AI_ADDSUB_HONOONOUZU_11,
 
     AI_ADDSUB_JIKOKAITOU_1,
@@ -622,7 +622,7 @@ enum AI_ADDSUB_ID {
 
     AI_ADDSUB_KORAERU_1,
     AI_ADDSUB_KORAERU_2,
-    AI_ADDSUB_KORAERU_3,
+    AI_ADDSUB_KORAERU_ALLY_HAS_JISIN_OR_JIBAKU_MOVE,
     AI_ADDSUB_KORAERU_4,
     AI_ADDSUB_KORAERU_5,
     AI_ADDSUB_KORAERU_6,
@@ -648,15 +648,15 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_ITAMIWAKE_3,
     AI_ADDSUB_ITAMIWAKE_4,
 
-    AI_ADDSUB_GANUSYARA_HP_RATIO,
+    AI_ADDSUB_GAMUSYARA_HP_RATIO_WEIGHT,
     AI_ADDSUB_SUBAYASA_DAUN_1,
     AI_ADDSUB_SUBAYASA_DAUN_2,
 
     AI_ADDSUB_KOUGEKI_DAUN_1,
     AI_ADDSUB_KOUGEKI_DAUN_2,
 
-    AI_ADDSUB_KOUGEKI_DAUN_3,
-    AI_ADDSUB_KOUGEKI_DAUN_4,
+    AI_ADDSUB_BOUGYO_DAUN_PHY_DEF_ABOVE_SPE_DEF,
+    AI_ADDSUB_BOUGYO_DAUN_LOW_PHY_DEF_STAGE,
     AI_ADDSUB_TOKUBOU_DAUN_1,
     AI_ADDSUB_TOKUBOU_DAUN_2,
 
@@ -695,15 +695,15 @@ enum AI_ADDSUB_ID {
 
     AI_ADDSUB_KANASIBARI,
 
-    AI_ADDSUB_KOUKAN_KINSI_1,
-    AI_ADDSUB_KOUKAN_KINSI_2,
-    AI_ADDSUB_KOUKAN_KINSI_3,
-    AI_ADDSUB_KOUKAN_KINSI_4,
-    AI_ADDSUB_KOUKAN_KINSI_5,
-    AI_ADDSUB_KOUKAN_KINSI_6,
-    AI_ADDSUB_KOUKAN_KINSI_7,
-    AI_ADDSUB_KOUKAN_KINSI_8,
-    AI_ADDSUB_KOUKAN_KINSI_9,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_POISON,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_BAD_POISON,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_BURN,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_PARALYSIS,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_CONFUSION,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_INFATUATION,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_CURSE,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_PERISH_SONG,
+    AI_ADDSUB_KOUKAN_KINSI_TARGET_LEECH_SEED,
     AI_ADDSUB_KOUKAN_KINSI_10,
 
     AI_ADDSUB_KONOYUBITOMARE_1,
@@ -755,13 +755,13 @@ enum AI_ADDSUB_ID {
 
     AI_ADDSUB_RANDOM_SELECT_MOOD,
     AI_ADDSUB_SAWAGU_1,
-    AI_ADDSUB_SAWAGU_2,
+    AI_ADDSUB_SAWAGU_ALLY_CAN_REST,
     AI_ADDSUB_SAWAGU_3,
 
-    AI_ADDSUB_MIGAWARI_1,
-    AI_ADDSUB_MIGAWARI_2,
-    AI_ADDSUB_MIGAWARI_3,
-    AI_ADDSUB_MIGAWARI_4,
+    AI_ADDSUB_MIGAWARI_HIGH_HP,
+    AI_ADDSUB_MIGAWARI_POST_COST_PINCH_ABILITY,
+    AI_ADDSUB_MIGAWARI_POST_COST_FLAIL_OR_REVERSAL,
+    AI_ADDSUB_MIGAWARI_POST_COST_PINCH_BERRY,
 
     AI_ADDSUB_NEMURI_KOUDOU_1,
     AI_ADDSUB_NEMURI_KOUDOU_2,
@@ -781,7 +781,7 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_MAMORU_6,
     AI_ADDSUB_MAMORU_7,
     AI_ADDSUB_MAMORU_8,
-    AI_ADDSUB_MAMORU_9,
+    AI_ADDSUB_MAMORU_ALLY_CAN_FOLLOW_ME,
 
     AI_ADDSUB_SUKIRUSUWAPPU_1,
     AI_ADDSUB_SUKIRUSUWAPPU_2,
@@ -1063,6 +1063,16 @@ enum FightAiWazaUsabilityCheck {
     FIGHT_AI_WAZA_SKIP_USABILITY_CHECK,
     FIGHT_AI_WAZA_CHECK_USABILITY
 };
+
+static const u16 JOUTAI_IZYOU_WAZA_COUNT = 18;
+static const u8 KONRAN_WAZA_COUNT = 5;
+static const u8 PINCH_POWER_TOKUSEI_COUNT = 4;
+static const u8 PINCH_BERRY_SOUBI_COUNT = 7;
+
+extern const u16 joutaiIzyouWazaTbl[];
+extern const u16 konranWazaTbl[];
+extern const u16 pinchPowerTokuseiDataIdTbl[];
+extern const u16 pinchBerrySoubiDataIdTbl[];
 
 static const u16 FIGHT_AI_WAZA_LIST_CAPACITY = 8;
 u16 fightTrainerAiGetFightOutPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
@@ -1696,6 +1706,7 @@ u8 fightTrainerAiWazaHit216(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u
 u8 fightTrainerAiWazaHit217(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 u8 fightTrainerAiWazaHitNull(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaDoWazaDamageFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender, u8 useMoveRange);
+s32 fightTrainerAiWazaDoWazaValueFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 u8 fightTrainerAiWazaDoWazaHitFunc(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueAbareru(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueAkumu(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
@@ -1830,6 +1841,7 @@ s32 fightTrainerAiWazaValueToriaezutukae(FIGHT_TRAINER *trainer, FightOutPokemon
 s32 fightTrainerAiWazaValueTuikaDoku(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueTuikaHirumi(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueTuikaKoori(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
+s32 fightTrainerAiWazaValueTuikaNemuri(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueTuikaKougekiAppu(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueTuikaMahi(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
 s32 fightTrainerAiWazaValueTuikouBougyoDaun(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId, FightOutPokemon *defender);
@@ -1850,6 +1862,8 @@ u8 fightTrainerAiGetFightFloorNowTenkouDataId(FIGHT_TRAINER *trainer, FIGHT_FLOO
 u16 fightTrainerAiGetFightOutPokemonMaxHp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonPokemonDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonSpeAtk(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonSpeDef(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonPhyDef(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonPhyAtk(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightPokemonPokemonDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonAllAbiCntTakai(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
@@ -1860,10 +1874,14 @@ u8 fightTrainerAiGetFightOutPokemonAbiCntSpeAtk(FIGHT_TRAINER *trainer, FightOut
 u8 fightTrainerAiGetFightOutPokemonAbiCntSpeDef(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiGetFightOutPokemonAbiCntSubayasa(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiGetFightOutPokemonAbiCntAvd(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerAiGetFightOutPokemonAbiCntAvg(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+s32 fightTrainerAiCmpFightOutPokemonSubayasa(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon1, FightOutPokemon *pokemon2);
 u8 fightTrainerAiIsFightOutPokemonZokuseiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 typeId);
+u16 fightTrainerAiGetFightOutPokemonZokuseiDataIdAry(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 *zokuseiDataIdAry);
 s16 fightTrainerAiGetWazaIryoku(FIGHT_TRAINER *trainer, u16 wazaDataId);
 u16 fightTrainerAiGetFightOutPokemonZokuseiDataIdWazaJoutaiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 typeId, s16 power);
 u16 fightTrainerAiGetFightOutPokemonNowHp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+s32 fightTrainerAiGetFightOutPokemonNowHpPercentage(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiGetFightOutPokemonLevel(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiGetFightOutPokemonWazaNowPp(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 wazaIndex);
 u16 fightTrainerAiGetFightOutPokemonLastSelectWazaDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
@@ -1890,11 +1908,13 @@ u16 fightTrainerAiCheckOumu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiCheckSimerike(FIGHT_TRAINER *trainer);
 u8 fightTrainerAiCheckSawagu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonJoutaiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 joutaiDataId);
+u8 fightTrainerAiIsFightPokemonJoutaiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 joutaiDataId);
 u8 fightTrainerAiIsFightOutPokemonJoutaiKaragenki(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonJoutaiNormal(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonUsedItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiGetFightOutPokemonPartDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u16 fightTrainerAiGetFightOutPokemonSoubiItemDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u16 fightTrainerAiGetFightOutPokemonSoubiItemSoubiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 u8 fightTrainerAiIsFightOutPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 tokuseiDataId);
 u8 fightTrainerAiIsFightPokemonTokuseiDataId(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 tokuseiDataId);
 u16 fightTrainerAiGetFightPokemonSubayasa(FIGHT_TRAINER *trainer, FightPokemon *pokemon);

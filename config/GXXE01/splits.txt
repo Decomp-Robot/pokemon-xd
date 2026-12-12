@@ -4321,8 +4321,9 @@ game/app/fight/fightTrainerAiWazaDamageFightPokemon.cpp:
 	.text       start:0x802DC20C end:0x802DDCD0
 
 game/app/fight/fightTrainerAiWazaValue.cpp:
-	.text       start:0x802DDCD0 end:0x802DF948
-	.sdata2     start:0x804EFC60 end:0x804EFC64
+	.text       start:0x802DDCD0 end:0x802E9808
+	.data       start:0x8041FA00 end:0x8041FA70
+	.sdata2     start:0x804EFC60 end:0x804EFC78
 
 game/app/fight/fightTrainerAiComboContinueFunc.cpp:
 	.text       start:0x802E9808 end:0x802E9F7C

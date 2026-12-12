@@ -299,7 +299,7 @@ FightTrainerAiWazaHitFunc wazaDB_GetFightTrainerAiWazaHitFuncPtr(u16 move)
     return funcData->mFightTrainerAiWazaHitFunc;
 }
 
-void *wazaDB_GetFightTrainerAiWazaValueFuncPtr(u16 move)
+FightTrainerAiWazaValueFunc wazaDB_GetFightTrainerAiWazaValueFuncPtr(u16 move)
 {
     struct WazaData *data;
     struct WazaFuncData *funcData;
