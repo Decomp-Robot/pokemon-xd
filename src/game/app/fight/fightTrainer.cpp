@@ -616,7 +616,8 @@ void fightTrainerTimeOutSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemo
     }
     for (banme = 0; banme < POKEMON_WAZA_COUNT; banme++) {
         wazaDataId = pokemon_GetPokemonWazaDataId(fightOutPokemonGetPokemonPtr(pokemon), 0);
-        if (fightOutPokemonCheckCanOutOkWazaBanme(pokemon, banme, 1, 0) == 0) {
+        if (fightOutPokemonCheckCanOutOkWazaBanme(pokemon, banme, FIGHT_WAZA_CHECK_RESET_JOUTAI_KEEP, 0)
+            == FIGHT_WAZA_USE_ALLOWED) {
             wazaDataId = pokemon_GetPokemonWazaDataId(fightOutPokemonGetPokemonPtr(pokemon), banme);
             break;
         }

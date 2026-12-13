@@ -16,6 +16,7 @@ static const unsigned int FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_COUNT = 12;
 static const s16 FIGHT_OUT_POKEMON_MEET_ENEMY_ENTRY_NONE = -1;
 static const unsigned int FIGHT_OUT_POKEMON_JOUTAI_COUNT = 52;
 static const unsigned int FIGHT_OUT_POKEMON_ZOKUSEI_MAX = 2;
+static const s32 FIGHT_OUT_POKEMON_KAIGARA_DAMAGE_INVALID = 65535;
 
 enum FightOutPokemonZokuseiSlot {
     FIGHT_OUT_POKEMON_ZOKUSEI_SLOT_FIRST,

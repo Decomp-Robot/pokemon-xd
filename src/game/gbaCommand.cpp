@@ -62,9 +62,6 @@ static const u8 CONTROLLER_ID_SECOND = 2;
 // Battle status used while a Pokemon is transformed; transformed Deoxys is
 // reported in its base form.
 #define JOUTAI_DATA_ID_TRANSFORM 16
-// Ban kind fightOutPokemonCheckCanOutOkWazaBanme reports for a waza that bans
-// the Pokemon with a waza: the out value then carries that waza.
-#define WAZA_BAN_KIND_FORCED_WAZA 5
 
 enum GbaSiRefreshChannel {
     GBA_SI_REFRESH_CHANNEL = 2
@@ -476,10 +473,11 @@ extern "C" long gbaCommandRequestAction(u32 chan, void *target, u32 slot, long f
                 wazaSelection |= GBA_WAZA_REQUIRES_TARGET_SELECTION << (i * 4);
             }
             {
-                u8 ban = fightOutPokemonCheckCanOutOkWazaBanme(targetPokemon, i, 1, &banOut);
+                u8 ban = fightOutPokemonCheckCanOutOkWazaBanme(targetPokemon, i,
+                    FIGHT_WAZA_CHECK_RESET_JOUTAI_KEEP, &banOut);
 
                 wazaSelection |= ban << (i * 4);
-                if (ban == WAZA_BAN_KIND_FORCED_WAZA) {
+                if (ban == FIGHT_WAZA_USE_CHOICE_LOCKED) {
                     banme = banOut;
                 }
             }

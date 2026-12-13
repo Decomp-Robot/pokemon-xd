@@ -350,7 +350,7 @@ extern "C" u8 fightSeqSoubiItemCheckWazaHitAfter(FightOutPokemon *attacker,
         }
         break;
     case ITEM_SOUBI_DATA_SHELL_BELL:
-        if (hit == 1 && shellBellDamage != 0 && shellBellDamage != 0xFFFF &&
+        if (hit == 1 && shellBellDamage != 0 && shellBellDamage != FIGHT_OUT_POKEMON_KAIGARA_DAMAGE_INVALID &&
             attacker != defender && !fightOutPokemonIsHpMantan(attacker) &&
             fightOutPokemonCheckFightOut(attacker) == 1) {
             fightFloor_SetAppointItemDataId(0, item);
@@ -426,7 +426,7 @@ extern "C" u8 fightSeqSoubiItemCheckTurn(FightOutPokemon *pokemon, u8 mode)
             u8 recoveredPp = pp + parameter;
             if (pp + parameter > maxPp) recoveredPp = maxPp;
             pokemon_SetPokemonWazaPp(originalRecord, slot, recoveredPp);
-            fightSeqPpdecMonomane(pokemon, (u8)slot, 1);
+            fightSeqPpdecMonomane(pokemon, (u8)slot, FIGHT_HENSIN_COPY_TO_TRANSFORMED);
             fightMsgctrlSetValue(FIGHT_MSG_STATUS_NAME, (unsigned long)GSmsgGetStringPtr(wazaDB_GetName(move)));
             sequence = seqSoubiRecoverPp;
             category = ITEM_CHECK_PP;

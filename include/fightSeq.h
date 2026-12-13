@@ -151,7 +151,9 @@ enum FightSeqServerFlag {
     FIGHT_SEQ_FLAG_FAINT_PENDING = 0x40,
     FIGHT_SEQ_FLAG_ATTACKER_DEFENDER_SWAPPED = 0x1000,
     FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING = 0x4000,
-    FIGHT_SEQ_FLAG_SKIP_DAMAGE_ACCOUNTING = 0x00100000
+    FIGHT_SEQ_FLAG_SKIP_DAMAGE_ACCOUNTING = 0x00100000,
+    FIGHT_SEQ_FLAG_TAME_WAZA_TURN = 0x08000000,
+    FIGHT_SEQ_FLAG_MICHIDURE_CHECK = 0x01000000
 };
 enum FightMsgStatusSlot {
     FIGHT_MSG_STATUS_NAME = 13,
@@ -473,6 +475,8 @@ extern s16 msgFrame;
 extern u8 fightSeqEndFlag;
 extern u8 fightSeqWazaWork[8];
 extern u8 *UserWork;
+extern s32 WazaDamage;
+extern u16 PushWazaNo;
 extern u8 *_wazaSeqAdrs;
 extern u32 ServerStatusFlag;
 extern u8 fightSeqJibakuIndex;
@@ -484,6 +488,7 @@ u16 fightSeqGetOngaesiIryoku(u16 friendship);
 u16 fightSeqGetYatuatariIryoku(u16 friendship);
 u16 fightSeqGetKetaguriIryoku(u16 weight);
 u16 fightSeqGetJitabataIryoku(u16 nowHp, u16 maxHp);
+FightOutPokemon *fightSeqGetEnemyFightSideKonoyubitomareFightOutPokemonPtr(FightOutPokemon *pokemon);
 s32 fightSeqGetHukuroDatakiDamage(u16 wazaDataId, u16 attackerDataId, u16 level,
                                  u16 defenderDataId, u16 defenderLevel);
 void fightWazaWzxTypeFuncAllAlly(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender, u16 invocation, u8 variation);
@@ -554,7 +559,12 @@ u8 fightSeqFightActionCreateAndFlowFifo(FIGHT_ACTION_DATA_dd_ *currentActionData
 void fightSeqTypeCheck(s32 modifyTypeDamage, s32 advanceSequence, s32 updateMoveResult,
                        s32 skipZeroPowerMoves, s32 scriptBytesToAdvance);
 void fightSeqExec(FIGHT_ACTION *action, u8 *sequence, u8 mode);
-void fightSeqPpdecMonomane(FightOutPokemon *pokemon, u8 slot, u8 mode);
+enum FightHensinCopyDirection {
+    FIGHT_HENSIN_COPY_TO_ORIGINAL,
+    FIGHT_HENSIN_COPY_TO_TRANSFORMED
+};
+
+void fightSeqPpdecMonomane(FightOutPokemon *pokemon, u8 slot, u8 direction);
 s32 fightSeqWazaDamageCalcHikaePokemon(FightOutPokemon *attacker, FightPokemon *reservePokemon,
                                       FIGHT_SIDE *defenderSide, u16 wazaDataId, u16 iryoku, s32 zokusei);
 u8 fightSeqSoubiItemCheckWazaHitAfter(FightOutPokemon *attacker, FightOutPokemon *defender);
@@ -579,9 +589,20 @@ u8 fightSeqIsTenkouHit(u16 wazaDataId);
 u8 fightSeqIsAllwaysHit(u16 wazaDataId);
 u8 fightSeqRegulationZenmetuCheck(u16 wazaDataId);
 u8 fightSeqRendouWazaCheck(u16 wazaDataId);
+
+enum FightTameWazaTurn {
+    FIGHT_TAME_WAZA_CHARGE_TURN = 1,
+    FIGHT_TAME_WAZA_ATTACK_TURN
+};
+
+s32 fightSeqTameWazaTurnCheck(FightOutPokemon *pokemon, u16 wazaDataId);
+void fightSeqMichidureCheckAct(void);
 u8 fightSeqIsSketchNgWazaDataId(u16 wazaDataId);
 u8 fightSeqIsEncoreNgWazaDataId(u16 wazaDataId);
 u8 fightSeqMonomaneNGCheck(u16 wazaDataId);
+static const s32 FIGHT_WAZA_SEQ_OPCODE_SIZE = 1;
+static const s32 FIGHT_WAZA_SEQ_BRANCH_SIZE = FIGHT_WAZA_SEQ_OPCODE_SIZE + sizeof(u32);
+
 void fightSeq_NextWazaSeq(s32 count);
 void fightSeq_JumpWazaSeq(u8 *sequence);
 void fightSeqCheckSetHensinBuffToMotoPokemon(FightOutPokemon *pokemon, u32 field);
@@ -594,6 +615,9 @@ u8 fightSeqRegulationCheck(u16 wazaDataId, FightOutPokemon *attacker, FightOutPo
 u8 fightSeqRegulationOverTwoCheck(u16 joutaiDataId, FightOutPokemon *defender);
 s32 fightSeqGetTemotiPokemonNekonoteWazaDataAry(FIGHT_TRAINER *trainer, u16 *wazaDataIdAry, u16 count,
                                                 FightOutPokemon *attacker);
+
+static const u8 FIGHT_WAZA_TARGET_SELECT = 1;
+static const u8 FIGHT_WAZA_TARGET_CHECK_REDIRECT = 1;
 
 FightOutPokemon *fightSeqSelectDefensePokemonPtr(FightOutPokemon *pokemon,
     u16 waza, u16 fightType, FightPokemonSelectCallback selectCallback,

@@ -58,16 +58,6 @@
 #include <fightEncountData.h>
 #include <menuBattleDisk.h>
 
-enum WazaBanKind {
-    WAZA_BAN_KIND_NONE,
-    WAZA_BAN_KIND_NO_PP,
-    WAZA_BAN_KIND_SHADOW_TAG,
-    WAZA_BAN_KIND_MAGNET_PULL,
-    WAZA_BAN_KIND_ARENA_TRAP,
-    WAZA_BAN_KIND_FORCED_WAZA,
-    WAZA_BAN_KIND_SOUUBI_ITEM,
-};
-
 enum MenuFightWindowSequence {
     MENU_SEQ_WINDOW_OPEN = 32,
     MENU_SEQ_WINDOW_CLOSE = 34,
@@ -1263,11 +1253,12 @@ s32 _menuFightIsUse(MENU_WAZA_STATUS *status, u16 wazaIndex)
     FightOutPokemon *fightOutPokemon = status->fightOutPokemon;
     Pokemon *pokemon = fightOutPokemonGetPokemonPtr(fightOutPokemon);
     u16 out;
-    u8 kind = fightOutPokemonCheckCanOutOkWazaBanme(fightOutPokemon, wazaIndex, 1, &out);
+    u8 kind = fightOutPokemonCheckCanOutOkWazaBanme(fightOutPokemon, wazaIndex,
+        FIGHT_WAZA_CHECK_RESET_JOUTAI_KEEP, &out);
     u16 wazaID = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_MOVE, wazaIndex);
     s32 messageID;
 
-    if (kind != WAZA_BAN_KIND_NONE) {
+    if (kind != FIGHT_WAZA_USE_ALLOWED) {
         msgctrlSetValue(MSGCTRL_VALUE_CLIENT_MONS, (u32)fightOutPokemon);
         messageID = wazaGetStatus(0, wazaID, WAZA_FIELD_NAME, 0);
         msgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME, (u32)GSmsgGetStringPtr(messageID));
@@ -1276,27 +1267,27 @@ s32 _menuFightIsUse(MENU_WAZA_STATUS *status, u16 wazaIndex)
         fightFloorSetStatus(0, 0, FIGHT_FLOOR_STATUS_APPOINT_ITEM_DATA_ID, 0, itemId);
     }
 
-    if (kind == WAZA_BAN_KIND_SOUUBI_ITEM) {
-        messageID = MSG_FIGHT_WAZA_BAN_SOUUBI_ITEM;
+    if (kind == FIGHT_WAZA_USE_SLOT_UNAVAILABLE) {
+        messageID = MSG_FIGHT_WAZA_BAN_SLOT_UNAVAILABLE;
     }
-    else if (kind == WAZA_BAN_KIND_FORCED_WAZA) {
+    else if (kind == FIGHT_WAZA_USE_CHOICE_LOCKED) {
         msgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME, (u32)GSmsgGetStringPtr(wazaGetStatus(0, out, WAZA_FIELD_NAME, 0)));
         messageID = MSG_FIGHT_WAZA_BAN_FORCED_WAZA;
     }
-    else if (kind == WAZA_BAN_KIND_ARENA_TRAP) {
-        messageID = MSG_FIGHT_WAZA_BAN_ARENA_TRAP;
+    else if (kind == FIGHT_WAZA_USE_IMPRISONED) {
+        messageID = MSG_FIGHT_WAZA_BAN_IMPRISONED;
     }
-    else if (kind == WAZA_BAN_KIND_MAGNET_PULL) {
-        messageID = MSG_FIGHT_WAZA_BAN_MAGNET_PULL;
+    else if (kind == FIGHT_WAZA_USE_TAUNT) {
+        messageID = MSG_FIGHT_WAZA_BAN_TAUNT;
     }
-    else if (kind == WAZA_BAN_KIND_SHADOW_TAG) {
-        messageID = MSG_FIGHT_WAZA_BAN_SHADOW_TAG;
+    else if (kind == FIGHT_WAZA_USE_TORMENT) {
+        messageID = MSG_FIGHT_WAZA_BAN_TORMENT;
     }
-    else if (kind == WAZA_BAN_KIND_NO_PP) {
-        messageID = MSG_FIGHT_WAZA_BAN_NO_PP;
+    else if (kind == FIGHT_WAZA_USE_DISABLED) {
+        messageID = MSG_FIGHT_WAZA_BAN_DISABLED;
     }
 
-    if (kind != WAZA_BAN_KIND_NONE)
+    if (kind != FIGHT_WAZA_USE_ALLOWED)
         return messageID;
     return 0;
 }

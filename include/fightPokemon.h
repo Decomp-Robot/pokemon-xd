@@ -81,7 +81,23 @@ u16 *fightOutPokemonGetNamePtr(FightOutPokemon *pokemon);
 u16 *fightPokemonGetNamePtr(FightPokemon *pokemon);
 u8 fightOutPokemonIsUseHensinBuff(FightOutPokemon *pokemon);
 u16 fightOutPokemonGetTokuseiDataId(FightOutPokemon *pokemon);
-u8 fightOutPokemonCheckCanOutOkWazaBanme(FightOutPokemon *pokemon, u16 wazaIndex, u8 checkFlag, u16 *out);
+enum FightWazaUseResult {
+    FIGHT_WAZA_USE_ALLOWED,
+    FIGHT_WAZA_USE_DISABLED,
+    FIGHT_WAZA_USE_TORMENT,
+    FIGHT_WAZA_USE_TAUNT,
+    FIGHT_WAZA_USE_IMPRISONED,
+    FIGHT_WAZA_USE_CHOICE_LOCKED,
+    FIGHT_WAZA_USE_SLOT_UNAVAILABLE
+};
+
+enum FightWazaCheckMode {
+    FIGHT_WAZA_CHECK_NO_RESET,
+    FIGHT_WAZA_CHECK_RESET_JOUTAI_KEEP
+};
+
+u8 fightOutPokemonCheckCanOutOkWazaBanme(FightOutPokemon *pokemon, u16 wazaIndex,
+                                       u8 resetJoutaiKeep, u16 *forcedWazaId);
 u8 fightOutPokemonCheckFightActionWazaSelect(FightOutPokemon *pokemon, u8 checkFlag);
 void fightOutPokemonGetRndStatus(FightOutPokemon *pokemon, u32 *random1, u32 *random2);
 u16 fightOutPokemonMaxHpWaruValue(FightOutPokemon *pokemon, u16 divisor);
