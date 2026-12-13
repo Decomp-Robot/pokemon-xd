@@ -3419,9 +3419,11 @@ game/app/script/contSave.cpp:
 	.text       start:0x801C986C end:0x801C9968
 
 game/app/memcard/memcard.cpp:
-	.text       start:0x801C9E04 end:0x801CA12C
-	.rodata     start:0x802F8708 end:0x802F8718
-	.sbss       start:0x804EB6E0 end:0x804EB6E8
+	.text       start:0x801C9968 end:0x801CD160
+	.rodata     start:0x802F4D08 end:0x802F8770
+	.data       start:0x8040C298 end:0x8040C3D4
+	.sbss       start:0x804EB6E0 end:0x804EB6F8
+	.sdata2     start:0x804EE7A0 end:0x804EE7C0
 
 game/app/memcard/savedata.cpp:
 	.text       start:0x801CE8FC end:0x801CF11C

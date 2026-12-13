@@ -153,9 +153,9 @@ u32 gba_SIProbe(long chan)
 }
 
 // Leaves the link session the channel had open.
-extern "C" void gbaCommandChangePokemonEnd(long chan)
+extern "C" long gbaCommandChangePokemonEnd(long chan)
 {
-    PKJB_ExchangeEnd(chan - 1);
+    return PKJB_ExchangeEnd(chan - 1);
 }
 
 // Watches the exchange the last change-Pokemon command started. The wait count

@@ -27,6 +27,7 @@ void GSgfxReset(s32 type);
 u8 GSgfxResetGetStatus(void);
 u8 GSgfxResetDisable(void);
 u8 GSgfxResetEnable(void);
+u8 GSgfxResetRestore(u8 enable);
 void GSgfxResetSetShutdownCallback(void (*callback)(void));
 
 void GSgfxZCompare(u8 enable, s32 comparison);

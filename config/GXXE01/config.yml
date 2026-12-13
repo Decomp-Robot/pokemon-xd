@@ -23,10 +23,6 @@ extract:
 block_relocations:
   # Extracted memcard consumers retain the original absolute addresses of the
   # compiler-local increment table supplied by memcard.cpp.
-  - source: ".text:0x801CA2A8"
-  - source: ".text:0x801CA2C0"
-  - source: ".text:0x801CC334"
-  - source: ".text:0x801CC350"
   - source: ".text:0x801CD1C4"
   - source: ".text:0x801CD1D4"
   # Extracted fade distortion consumers retain the original SDA2 displacement

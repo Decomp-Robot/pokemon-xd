@@ -149,6 +149,8 @@ typedef struct CARDStat {
 
 #define CARD_MAX_MOUNT_STEP (CARD_NUM_SYSTEM_BLOCK + 2)
 
+#define CARD_STAT_ANIM_MASK 0x04
+
 #define CARD_STAT_SPEED_END 0
 #define CARD_STAT_SPEED_FAST 1
 #define CARD_STAT_SPEED_MIDDLE 2
@@ -228,7 +230,7 @@ void CARDInit(void);
 s32 CARDGetResultCode(s32 chan);
 s32 CARDCheckAsync(s32 chan, CARDCallback callback);
 s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed);
-s32 CARDRenameAsync(s32 chan, const char* old, const char* new, CARDCallback callback);
+s32 CARDRenameAsync(s32 chan, const char* oldName, const char* newName, CARDCallback callback);
 
 // CARDBios
 void CARDInit(void);
@@ -265,6 +267,7 @@ s32 CARDErase(CARDFileInfo* fileInfo, s32 length, s32 offset);
 
 // CARDFormat
 s32 CARDFormat(s32 chan);
+s32 CARDFormatAsync(s32 chan, CARDCallback callback);
 
 // CARDMount
 int CARDProbe(s32 chan);
@@ -300,7 +303,7 @@ s32 CARDRead(CARDFileInfo*  fileInfo, void*  buf, s32 length, s32 offset);
 s32 CARDCancel(CARDFileInfo* fileInfo);
 
 // CARDRename
-s32 CARDRename(s32 chan, const char* old, const char* new);
+s32 CARDRename(s32 chan, const char* oldName, const char* newName);
 
 // CARDStat
 s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat);

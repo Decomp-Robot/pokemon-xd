@@ -43,7 +43,7 @@ extern "C" {
 
 void gba_SIProbe_ErrorCntClear(GBAChannel chan);
 u32 gba_SIProbe(long chan);
-void gbaCommandChangePokemonEnd(long channel);
+long gbaCommandChangePokemonEnd(long channel);
 long gbaCommandChangePokemonIsPrepared(long channel);
 long gbaCommandChangePokemon(long channel, struct Pokemon *pokemon, u32 partyIndex, long species);
 u16 gbaCommandGetGBAChangePokemon(u32 key);
