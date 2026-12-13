@@ -1245,7 +1245,6 @@ bool fightTrainerAiDB_GetPokemonSelectRandomFlag(u16 aiDataId)
 }
 
 static const u8 POKEMON_PART_WAZA_TYPE_REVISE_COUNT = 14;
-static const u8 DECK_POKEMON_STAT_COUNT = 6;
 static const u8 TRAINER_ITEM_SLOT_COUNT = 4;
 static const u8 TRAINER_MESSAGE_SLOT_COUNT = 4;
 

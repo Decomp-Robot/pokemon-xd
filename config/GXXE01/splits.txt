@@ -4086,8 +4086,11 @@ game/GSAPI/GSshape/GSshape.cpp:
 	.sdata2     start:0x804EF630 end:0x804EF658
 
 game/app/deck/deck.cpp:
-	.text       start:0x8028B348 end:0x8028BFB8
-	.sbss       start:0x804EBB60 end:0x804EBB74
+	.text       start:0x8028ABF4 end:0x8028BFB8
+	.rodata     start:0x802FACE8 end:0x802FAD00
+	.data       start:0x8041A770 end:0x8041A790
+	.sbss       start:0x804EBB58 end:0x804EBB80
+	.sdata2     start:0x804EF658 end:0x804EF690
 
 game/app/deck/deckDataVirtualBios.cpp:
 	.text       start:0x8028BFB8 end:0x8028C400

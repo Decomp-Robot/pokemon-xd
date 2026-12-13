@@ -5,6 +5,8 @@
 #include <darkPokemon.h>
 
 #ifdef __cplusplus
+#include <Pokemon.h>
+
 extern "C" {
 void deckInit(void);
 #endif
@@ -124,8 +126,9 @@ enum DeckColosseumTrainerId {
 };
 
 u32 deckGetTrainerCount(void);
-u32 getDeckResourceID(u8 deckId);
-char *getDeckMsgID(u16 trainerId, u8 deckId);
+u32 getDeckResourceID(u32 deckId);
+char *getDeckMsgID(u16 encounterId, u8 trainerSlot);
+void deckInitDarkPokemon(DarkPokemon *pokemon);
 
 extern u32 deck_group_data_number;
 extern u32 deck_group_data[];
@@ -200,6 +203,12 @@ public:
     void setTrainerKind(u8 kind);
     u8 getTrainerKind() const;
 
+    u16 getIDNameOffset() const
+    {
+        if (this == NULL) return 0;
+        return mIDNameOffset;
+    }
+
 private:
     bool isDarkPokemon(u8 index) const
     {
@@ -208,7 +217,8 @@ private:
         return (mDarkPokemonSlotMask & (1 << index)) != 0;
     }
 
-    u8 mUnknown[4];
+    u16 mIDNameOffset;
+    u8 mUnknown[2];
     u8 mDarkPokemonSlotMask;
     u8 mTrainerKind;
     u16 mTrainerName;
@@ -334,7 +344,7 @@ private:
 /* Shadow Pokemon parameters stored in the Dark Pokemon deck. */
 class DeckDarkPokemon {
 public:
-    static DeckDarkPokemon *getDeckDarkPokemonObj(unsigned long darkID);
+    static DeckDarkPokemon *getDeckDarkPokemonObj(u32 darkID);
     u8 getUnderTakerFlag() const;
     u8 getRevers() const;
     bool isScenarioPokemon() const;
@@ -347,6 +357,8 @@ public:
     u8 getWorth() const;
 
 private:
+    friend void deckInitDarkPokemon(DarkPokemon *pokemon);
+
     u8 mWorth;
     u8 mSnatchRatio;
     u8 mPlayerLevel;
@@ -360,6 +372,8 @@ private:
     u8 mUnderTakerFlag;
     u8 mReserved[2];
 };
+
+static const u8 DECK_POKEMON_STAT_COUNT = 6;
 
 /* A Pokemon's battle-deck settings, including its authored stats and moves. */
 class DeckPokemon {
@@ -379,15 +393,59 @@ public:
     u8 getLevel() const;
     u16 getPokemonID() const;
 
+    void setPokemonID(u16 id)
+    {
+        if (this == NULL) return;
+        mPokemonID = id;
+    }
+    void setLevel(u8 level)
+    {
+        if (this == NULL) return;
+        mLevel = level;
+    }
+    void setFriendLevel(u8 friendLevel)
+    {
+        if (this == NULL) return;
+        mFriendLevel = friendLevel;
+    }
+    void setSeikakuID(u8 seikakuID)
+    {
+        if (this == NULL) return;
+        mSeikakuID = seikakuID;
+    }
+    void setTokuseiFlag(u16 tokuseiFlag)
+    {
+        if (this == NULL) return;
+        mTokuseiFlag = tokuseiFlag;
+    }
+    void setStatusEffort(u8 index, u8 value)
+    {
+        if (this == NULL) return;
+        if (index >= DECK_POKEMON_STAT_COUNT) return;
+        mStatusEffort[index] = value;
+    }
+    void setStatusRnd(u8 index, u8 value)
+    {
+        if (this == NULL) return;
+        if (index >= DECK_POKEMON_STAT_COUNT) return;
+        mStatusRnd[index] = value;
+    }
+    void setWazaID(u8 index, u16 id)
+    {
+        if (this == NULL) return;
+        if (index >= POKEMON_WAZA_COUNT) return;
+        mWazaID[index] = id;
+    }
+
     u16 mPokemonID;
     u8 mLevel;
     u8 mFriendLevel;
     u16 mHoldItem;
     u8 mRole;
     u8 mKeyPlayer;
-    u8 mStatusRnd[6];
-    u8 mStatusEffort[6];
-    u16 mWazaID[4];
+    u8 mStatusRnd[DECK_POKEMON_STAT_COUNT];
+    u8 mStatusEffort[DECK_POKEMON_STAT_COUNT];
+    u16 mWazaID[POKEMON_WAZA_COUNT];
 
 private:
     u8 mReserved;
@@ -411,8 +469,6 @@ extern "C" {
 /* Number of Shadow Pokemon entries the deck holds. */
 u32 deckGetDarkPokemonSize(void);
 
-void deckInitDarkPokemon(DarkPokemon *pokemon);
-
 /* The deck's Shadow Pokemon entry for a dark pokemon ID, or NULL when the
  * deck has no entry with that ID. */
 #ifdef __cplusplus
@@ -424,6 +480,9 @@ struct DeckDarkPokemon *deckGetDeckDarkPokemon(u32 darkID);
 
 #ifdef __cplusplus
 DeckPokemon *getDeckPokemonObj(u32 index);
+void deckCreate(u32 index, u16 pokemonId, Pokemon *pokemon);
+void deckRegister(u32 group, u32 resId);
+void deckUnRegister(u32 group, u32 resId);
 }
 #endif
 

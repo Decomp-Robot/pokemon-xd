@@ -9,6 +9,7 @@
 #include <floor.h>
 #include <flashsystem.h>
 #include <ant.h>
+#include <deck.h>
 
 // Floor/map resource loading. Format-specific pre/post callbacks allocate
 // resource memory and initialize DECK, ANT, GSW and relative-link data.
@@ -28,11 +29,6 @@ extern "C" {
 // Name the public data of a stage archive carries its scene description under;
 // the camera and the light registration both look their part up in it.
 extern char floorSceneDataName[];
-
-// The DECK data of a stage floor takes what the reader read in, and gives it
-// back when the stage is left.
-void deckRegister(u32 group, u32 res);
-void deckUnRegister(u32 group, u32 res);
 
 }
 

@@ -5,6 +5,8 @@
 #include <bool.h>
 
 #ifdef __cplusplus
+static const int DARK_POKEMON_MAX = 128;
+
 enum DarkPokemonID {
     DARK_POKEMON_ID_NONE,
     DARK_POKEMON_ID_TEDDIURSA,

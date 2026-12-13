@@ -8,7 +8,6 @@ public:
     virtual bool exec(u32 darkID, DeckDarkPokemon *deckPokemon, DarkPokemon *pokemon) = 0;
 };
 
-static const u32 DARK_POKEMON_MAX = 128;
 static const u8 DARK_POKEMON_PARTY_INDEX_MAX = 6;
 static const float DARK_POKEMON_POINT_MAX = 65535.0f;
 

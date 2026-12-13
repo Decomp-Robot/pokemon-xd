@@ -1,11 +1,238 @@
 #include <deck.h>
+#include <GSAPI/GSscript/chank.h>
+#include <GSres.h>
+#include <Pokemon.h>
+#include <fightEncountBios.h>
+#include <savedata.h>
 
-/* Deck table state shared by the registration and lookup routines. */
+DeckTrainer* _deckTrainer;
+DeckPokemon* _deckPokemon;
 DeckDarkPokemon* _deckDarkPokemon;
 DeckTrainerAI* _deckTrainerAI;
 u32 _deckTrainerSize;
 u32 _deckPokemonSize;
 u32 _deckDarkPokemonSize;
+u32 _deckTrainerAISize;
+char* _deckIDNameStr;
+
+char *getDeckMsgID(u16 encounterId, u8 trainerSlot)
+{
+    FightEncountRecord *record = fightEncountDataBiosGetPtr(encounterId);
+    u32 trainerDataId = fightEncountDataBiosGetFightTrainerDataId(record, trainerSlot);
+    DeckTrainer *trainer;
+    if (_deckTrainerSize <= trainerDataId)
+        trainer = NULL;
+    else
+        trainer = &_deckTrainer[trainerDataId];
+    return _deckIDNameStr + trainer->getIDNameOffset();
+}
+
+void deckCreate(u32 index, u16 pokemonId, Pokemon *pokemon)
+{
+    index = (u16)index;
+    DeckPokemon *deckPokemon;
+    if (_deckPokemonSize <= index)
+        deckPokemon = NULL;
+    else
+        deckPokemon = &_deckPokemon[index];
+
+    u8 wazaIndex;
+    u16 rndFields[DECK_POKEMON_STAT_COUNT] = {
+        POKEMON_STATUS_FIELD_HP_IV,
+        POKEMON_STATUS_FIELD_ATTACK_IV,
+        POKEMON_STATUS_FIELD_DEFENSE_IV,
+        POKEMON_STATUS_FIELD_SP_ATTACK_IV,
+        POKEMON_STATUS_FIELD_SP_DEFENSE_IV,
+        POKEMON_STATUS_FIELD_SPEED_IV
+    };
+    u16 effortFields[DECK_POKEMON_STAT_COUNT] = {
+        POKEMON_STATUS_FIELD_HP_EFFORT,
+        POKEMON_STATUS_FIELD_ATTACK_EFFORT,
+        POKEMON_STATUS_FIELD_DEFENSE_EFFORT,
+        POKEMON_STATUS_FIELD_SP_ATTACK_EFFORT,
+        POKEMON_STATUS_FIELD_SP_DEFENSE_EFFORT,
+        POKEMON_STATUS_FIELD_SPEED_EFFORT
+    };
+
+    deckPokemon->setPokemonID(pokemonId);
+    pokemon->getSex();
+    deckPokemon->setSeikakuID(pokemon->getSeikaku());
+    deckPokemon->setLevel(pokemon->getLevel());
+    for (u8 statIndex = 0; statIndex < DECK_POKEMON_STAT_COUNT; statIndex++) {
+        deckPokemon->setStatusEffort(statIndex, pokemonGetStatus(pokemon, 0, effortFields[statIndex], 0));
+        deckPokemon->setStatusRnd(statIndex, pokemonGetStatus(pokemon, 0, rndFields[statIndex], 0));
+    }
+    deckPokemon->setFriendLevel(pokemon->getFriendLevel());
+    deckPokemon->setTokuseiFlag(pokemon->isTokuseiFlag());
+    for (wazaIndex = 0; wazaIndex < POKEMON_WAZA_COUNT; wazaIndex++) {
+        deckPokemon->setWazaID(wazaIndex, pokemon->getPokemonWaza(wazaIndex)->dataId);
+    }
+}
+
+u32 getDeckResourceID(u32 deckId)
+{
+    switch ((u8)deckId) {
+    case FIGHT_DECK_GRP_ID_STORY:
+        return DECK_RESOURCE_STORY;
+    case FIGHT_DECK_GRP_ID_HUNDRED:
+        return DECK_RESOURCE_HUNDRED;
+    case FIGHT_DECK_GRP_ID_IMASUGU:
+        return DECK_RESOURCE_IMASUGU;
+    case FIGHT_DECK_GRP_ID_VIRTUAL:
+        return DECK_RESOURCE_VIRTUAL;
+    case FIGHT_DECK_GRP_ID_BINGO:
+        return DECK_RESOURCE_BINGO;
+    case FIGHT_DECK_GRP_ID_COLOSSEUM:
+        return DECK_RESOURCE_COLOSSEUM;
+    case FIGHT_DECK_GRP_ID_SAMPLE:
+        return DECK_RESOURCE_SAMPLE;
+    }
+    return deckId;
+}
+
+DeckTrainerAI *DeckTrainerAI::getDeckTrainerAIObj(u32 index)
+{
+    if (_deckTrainerAISize <= index) return NULL;
+    return &_deckTrainerAI[index];
+}
+
+DeckDarkPokemon *DeckDarkPokemon::getDeckDarkPokemonObj(u32 darkID)
+{
+    if (_deckDarkPokemonSize <= darkID) return NULL;
+    return &_deckDarkPokemon[darkID];
+}
+
+DeckPokemon *getDeckPokemonObj(u32 index)
+{
+    if (_deckPokemonSize <= index) return NULL;
+    return &_deckPokemon[index];
+}
+
+u32 deckGetTrainerCount(void)
+{
+    return _deckTrainerSize;
+}
+
+DeckTrainer *DeckTrainer::getDeckTrainerObj(u32 index)
+{
+    if (_deckTrainerSize <= index) return NULL;
+    return &_deckTrainer[index];
+}
+
+u32 deckGetDarkPokemonSize(void)
+{
+    return DARK_POKEMON_MAX;
+}
+
+DeckDarkPokemon *deckGetDeckDarkPokemon(u32 darkID)
+{
+    if (darkID < DARK_POKEMON_MAX) return &_deckDarkPokemon[darkID];
+    return NULL;
+}
+
+void deckInitDarkPokemon(DarkPokemon *)
+{
+    DarkPokemon *darkPokemon;
+    DeckDarkPokemon *deckDarkPokemon = _deckDarkPokemon;
+    darkPokemon = (DarkPokemon *)savedataGetStatus(0, SAVE_DATA_DARK_POKEMON);
+    if (darkPokemon == NULL) return;
+
+    u16 pokemonId;
+    int i;
+    for (i = 0; i < DARK_POKEMON_MAX; i++) {
+        pokemonId = darkPokemonListBiosGetPokemonID(i);
+        darkPokemon->init();
+        u16 darkPoint;
+        if (deckDarkPokemon == NULL)
+            darkPoint = 0;
+        else
+            darkPoint = deckDarkPokemon->mInitDarkPoint;
+        darkPokemon->setDarkPoint(darkPoint);
+        darkPokemon->setPokemonID(pokemonId);
+        darkPokemon->setDarkPokemonID(i);
+        deckDarkPokemon++;
+        darkPokemon++;
+    }
+}
+
+void deckUnRegister(u32 group, u32 resId)
+{
+    CChankBlock block;
+    char *resource = (char *)GSresGetResource(group, resId);
+    if (resource == NULL) return;
+    if (!block.loadFromMemory(resource, "DECK")) return;
+
+    ChankHeader *chunk = block.searchSubChankID("DDPK");
+    if (chunk != NULL) {
+        _deckDarkPokemonSize = 0;
+        _deckDarkPokemon = NULL;
+    }
+    chunk = block.searchSubChankID("DTNR");
+    if (chunk != NULL) {
+        _deckTrainerSize = 0;
+        _deckTrainer = NULL;
+    }
+    chunk = block.searchSubChankID("DPKM");
+    if (chunk != NULL) {
+        _deckPokemonSize = 0;
+        _deckPokemon = NULL;
+    }
+    chunk = block.searchSubChankID("DTAI");
+    if (chunk != NULL) {
+        _deckTrainerAISize = 0;
+        _deckTrainerAI = NULL;
+    }
+    chunk = block.searchSubChankID("DSTR");
+    if (chunk != NULL) {
+        _deckIDNameStr = NULL;
+    }
+}
+
+void deckRegister(u32 group, u32 resId)
+{
+    CChankBlock block;
+    char *resource = (char *)GSresGetResource(group, resId);
+    if (resource == NULL) return;
+    if (!block.loadFromMemory(resource, "DECK")) return;
+
+    ChankHeader *chunk = block.searchSubChankID("DDPK");
+    if (chunk != NULL) {
+        _deckDarkPokemonSize = chunk->id;
+        _deckDarkPokemon = (DeckDarkPokemon *)(chunk + 1);
+    }
+    chunk = block.searchSubChankID("DTNR");
+    if (chunk != NULL) {
+        _deckTrainerSize = chunk->id;
+        _deckTrainer = (DeckTrainer *)(chunk + 1);
+    }
+    chunk = block.searchSubChankID("DPKM");
+    if (chunk != NULL) {
+        _deckPokemonSize = chunk->id;
+        _deckPokemon = (DeckPokemon *)(chunk + 1);
+    }
+    chunk = block.searchSubChankID("DTAI");
+    if (chunk != NULL) {
+        _deckTrainerAISize = chunk->id;
+        _deckTrainerAI = (DeckTrainerAI *)(chunk + 1);
+    }
+    chunk = block.searchSubChankID("DSTR");
+    if (chunk != NULL) {
+        _deckIDNameStr = (char *)(chunk + 1);
+    }
+}
+
+void deckInit(void)
+{
+    _deckTrainer = NULL;
+    _deckPokemon = NULL;
+    _deckDarkPokemon = NULL;
+    _deckTrainerAI = NULL;
+    _deckIDNameStr = NULL;
+    _deckTrainerSize = 0;
+    _deckPokemonSize = 0;
+    _deckDarkPokemonSize = 0;
+    _deckTrainerAISize = 0;
+}
 
 void DeckTrainerAI::setTotalCorrection(u8 correction)
 {
@@ -443,21 +670,21 @@ u8 DeckPokemon::getComboPartnerAll() const
 u16 DeckPokemon::getWazaID(u8 index) const
 {
     if (this == NULL) return 0;
-    if (index >= 4) return 0;
+    if (index >= POKEMON_WAZA_COUNT) return 0;
     return mWazaID[index];
 }
 
 u8 DeckPokemon::getStatusEffort(u8 index) const
 {
     if (this == NULL) return 0;
-    if (index >= 6) return 0;
+    if (index >= DECK_POKEMON_STAT_COUNT) return 0;
     return mStatusEffort[index];
 }
 
 u8 DeckPokemon::getStatusRnd(u8 index) const
 {
     if (this == NULL) return 0;
-    if (index >= 6) return 0;
+    if (index >= DECK_POKEMON_STAT_COUNT) return 0;
     return mStatusRnd[index];
 }
 
