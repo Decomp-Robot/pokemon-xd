@@ -4,6 +4,7 @@
 #include <types.h>
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/mtx.h>
+#include <GSAPI/GSsysdolphin_baselib/baselib/quatlib.h>
 #ifdef __cplusplus
 #include <GSmath.h>
 #endif
@@ -22,11 +23,6 @@
 #ifdef __cplusplus
 #include <HSDScene.h>
 #endif
-
-#ifdef __cplusplus
-extern "C"
-#endif
-int QuatSlerp(const Quaternion *first, const Quaternion *second, Quaternion *out, f32 blend);
 
 struct _HSD_MatAnimJoint {
     _HSD_MatAnimJoint *mChild;
