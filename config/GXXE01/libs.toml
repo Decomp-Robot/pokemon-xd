@@ -3274,7 +3274,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuPcBoxNew.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

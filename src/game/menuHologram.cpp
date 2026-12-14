@@ -316,7 +316,7 @@ void CMenuHologram::loop()
             {
                 CMenuGlobalState *globalState = mGlobalState;
                 globalState->mMode = globalState->mResult;
-                globalState->mResult = 2;
+                globalState->mResult = CMenuGlobalState::TRANSITION_RELIVE_HALL;
             }
             return;
         case STATE_EXIT_QUERY:
@@ -333,7 +333,7 @@ void CMenuHologram::loop()
             {
                 CMenuGlobalState *globalState = mGlobalState;
                 globalState->mMode = globalState->mResult;
-                globalState->mResult = 0;
+                globalState->mResult = CMenuGlobalState::TRANSITION_DEFAULT;
             }
             return;
         }

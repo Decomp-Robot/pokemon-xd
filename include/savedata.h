@@ -45,6 +45,8 @@ enum SaveDataRegion {
     SAVE_DATA_REGION_COUNT
 };
 
+#define SAVE_DATA_IMAGE_SIZE 163792
+
 typedef struct AnywaySaveHeader {
     char signature[4];
     u32 size;

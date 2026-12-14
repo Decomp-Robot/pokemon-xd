@@ -452,7 +452,7 @@ void menuCB_SAVEDATA_recover(void)
     memcpy(savedataGetStatus(toolBattleTempSaveData, SAVE_DATA_FIGHT_RULE),
            savedataGetStatus(NULL, SAVE_DATA_FIGHT_RULE),
            sizeof(_CB.mRulesetData));
-    memcpy(savedataGetStatus(NULL, SAVE_DATA_IMAGE), toolBattleTempSaveData, MENU_CB_SAVE_IMAGE_SIZE);
+    memcpy(savedataGetStatus(NULL, SAVE_DATA_IMAGE), toolBattleTempSaveData, SAVE_DATA_IMAGE_SIZE);
 }
 
 void menuCB_GCEntry_Job(void)
@@ -1130,7 +1130,7 @@ extern "C" void menuColosseumBattleInit(void)
     _menuCB_Temp = (_MENUCBTEMPWORK *)GSmemAllocAlign(sizeof(_MENUCBTEMPWORK), 32);
     menuCBBios_RuleConstRuleSet();
     toolBattleTempSaveData = memcardMemAllocForSavedata();
-    memcpy(toolBattleTempSaveData, savedataGetStatus(NULL, SAVE_DATA_IMAGE), MENU_CB_SAVE_IMAGE_SIZE);
+    memcpy(toolBattleTempSaveData, savedataGetStatus(NULL, SAVE_DATA_IMAGE), SAVE_DATA_IMAGE_SIZE);
     toolentryDebugPokemonCreate();
     menuCBBios_InitContext(&_CB);
     menuCBBios_ContextIsLocked();

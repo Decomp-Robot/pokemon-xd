@@ -18,7 +18,7 @@ void menuReliveHallInit();
 void menuPcBoxExit();
 void menuPcBoxMain();
 void menuPcBoxInit();
-long menuPcBoxSelectMenuItem(tagWINDOW_WORK *window);
+long menuPcBoxSelectMenuItem(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 long menuPcBoxCtrl(tagWINDOW_WORK *window);
 long menuPcBoxItem3(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 long menuPcBoxItem2(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);

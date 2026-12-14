@@ -14,6 +14,15 @@ typedef struct MenuSeqData {
     s32 mOperands[2];  // Command operands, read according to the command code.
 } MenuSeqData;
 
+enum MenuSequenceId {
+    MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_OUT = 413,
+    MENU_SEQ_FIGHT_STATUS_UP_RIGHT_OUT = 417,
+    MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN = 421,
+    MENU_SEQ_FIGHT_STATUS_UP_RIGHT_IN = 425,
+    MENU_SEQ_PC_BOX_OPEN = 452,
+    MENU_SEQ_PC_BOX_CLOSE = 456
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

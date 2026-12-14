@@ -5,6 +5,7 @@
 #include <menuIds.h>
 #include <menuFight.h>
 #include <menuItemBios.h>
+#include <menuSeqBios.h>
 #include <menuSub.h>
 #include <menuSeBios.h>
 #include <menuWazaStatus.h>

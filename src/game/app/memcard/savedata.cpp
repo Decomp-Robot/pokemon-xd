@@ -283,7 +283,7 @@ void savedataInit(void *saveData) {
 
     memcpy(gamedataBackup, savedataGetStatus(saveData, SAVE_DATA_GAME), sizeof(gamedataBackup));
     memcpy(rulesBackup, savedataGetStatus(saveData, SAVE_DATA_FIGHT_RULE), sizeof(rulesBackup));
-    memset(savedataGetStatus(NULL, SAVE_DATA_IMAGE), 0, 163792);
+    memset(savedataGetStatus(NULL, SAVE_DATA_IMAGE), 0, SAVE_DATA_IMAGE_SIZE);
     memcpy(savedataGetStatus(saveData, SAVE_DATA_GAME), gamedataBackup, sizeof(gamedataBackup));
     memcpy(savedataGetStatus(saveData, SAVE_DATA_FIGHT_RULE), rulesBackup, sizeof(rulesBackup));
 

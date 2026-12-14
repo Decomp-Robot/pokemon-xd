@@ -764,6 +764,9 @@ force_active:
   - menuColosseumBattleConnectionMain
   - menuColosseumBattleInit
   - menuFlashTestInit
+  - menuHologramExit
+  - menuHologramInit
+  - menuHologramMain
   - menuKeyDiscExit
   - menuKeyDiscInit
   - menuKeyDiscMain
@@ -772,11 +775,20 @@ force_active:
   - menuMoveDemoMain
   - menuPcBoxDouguDebugCtrl
   - menuPcBoxDouguDebugMain
+  - menuPcBoxExit
+  - menuPcBoxInit
+  - menuPcBoxMain
   - menuPocketMain
   - menuPokeCouponExit
   - menuPokeCouponInit
   - menuPokeCouponMain
   - menuPokemonMain
+  - menuReliveHallExit
+  - menuReliveHallInit
+  - menuReliveHallMain
+  - menuReliveHallTutorialExit
+  - menuReliveHallTutorialInit
+  - menuReliveHallTutorialMain
   - menuScriptMailOpenExit
   - menuScriptMailOpenInit
   - menuScriptMailOpenMain

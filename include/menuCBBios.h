@@ -30,9 +30,6 @@ enum RuleRowIndex {
     RULE_ROW_COUNT = 7
 };
 
-/* Byte size of the SAVE_DATA_IMAGE block. */
-#define MENU_CB_SAVE_IMAGE_SIZE 163792
-
 /* Numbers of 32-bit words in the transient menu state blocks. */
 enum MenuCBStateWordCount {
     CB_MENU_RESULT_WORDS = 32,

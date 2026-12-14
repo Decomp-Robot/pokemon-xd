@@ -78,12 +78,6 @@ extern "C" {
 
 void menuFightCloseAll(void);
 
-enum MenuFightStatusSequence {
-    MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_OUT = 413,
-    MENU_SEQ_FIGHT_STATUS_UP_RIGHT_OUT = 417,
-    MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN = 421,
-    MENU_SEQ_FIGHT_STATUS_UP_RIGHT_IN = 425
-};
 s32 menuFightGetStatus(void);
 void menuFightSetStatus(u32 status);
 s32 menuFightGetKeyWaitMenuId(FIGHT_TRAINER *trainer, u16 fightType);
