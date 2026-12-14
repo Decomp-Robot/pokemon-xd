@@ -4595,7 +4595,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/script/objCamera.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

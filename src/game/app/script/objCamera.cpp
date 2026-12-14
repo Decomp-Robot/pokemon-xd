@@ -144,9 +144,12 @@ int AppScript::cmpCamera(int command, GSscript::tigaVariant* args, GSscript::tig
         cameraResumeAnime();
         break;
 
-    case CameraMethodWaitSyncAnime:
-        result->setInteger(cameraWaitSyncAnime(args[1].getInteger() != 0));
+    case CameraMethodWaitSyncAnime: {
+        long syncStatus = cameraWaitSyncAnime(args[1].getInteger() != 0);
+        result->kind = GSscript::VariantInteger;
+        result->value = syncStatus;
         break;
+    }
 
     case CameraMethodSetAnimeRate:
         cameraSetAnimeRate(args[1].getSingle());
@@ -202,9 +205,12 @@ int AppScript::cmpCamera(int command, GSscript::tigaVariant* args, GSscript::tig
         break;
     }
 
-    case CameraMethodMoveEndCheck:
-        result->setInteger(cameraMoveEndCheck(args[1].getInteger() != 0));
+    case CameraMethodMoveEndCheck: {
+        long moveStatus = cameraMoveEndCheck(args[1].getInteger() != 0);
+        result->kind = GSscript::VariantInteger;
+        result->value = moveStatus;
         break;
+    }
 
     case CameraMethodSetHeight:
         cameraSetHeight(args[1].getSingle());
