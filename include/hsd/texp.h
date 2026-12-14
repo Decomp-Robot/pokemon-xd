@@ -44,10 +44,104 @@ typedef enum _HSD_TEType {
     HSD_TE_F64
 } HSD_TEType;
 
-struct _HSD_TExp {
+typedef struct _HSD_TExpIn {
+    u8 type;
+    u8 sel;
+    u8 arg;
+    u8 reserved;
+    _HSD_TExp *texp;
+} HSD_TExpIn;
+
+#define HSD_TEXP_INPUTS_PER_CHANNEL 4
+
+typedef struct _HSD_TExpCnstNode {
     HSD_TExpType type;
     _HSD_TExp *mNext;
+    const void *value;
+    u8 comp;
+    u8 ctype;
+    u8 reg;
+    u8 reg_comp;
+    u8 ref;
+    u8 reserved;
+} HSD_TExpCnstNode;
+
+typedef struct _HSD_TExpTevNode {
+    HSD_TExpType type;
+    _HSD_TExp *mNext;
+    int cref;
+    u8 c_dst;
+    u8 cop;
+    u8 c_clamp;
+    u8 cbias;
+    u8 cscale;
+    u8 c_range;
+    u8 reserved0[2];
+    int aref;
+    u8 a_dst;
+    u8 aop;
+    u8 a_clamp;
+    u8 abias;
+    u8 ascale;
+    u8 a_range;
+    u8 tex_swap;
+    u8 ras_swap;
+    u8 kcsel;
+    u8 kasel;
+    u8 reserved1[2];
+    GXTevColorChan swap[4];
+    HSD_TExpIn color_in[HSD_TEXP_INPUTS_PER_CHANNEL];
+    HSD_TExpIn alpha_in[HSD_TEXP_INPUTS_PER_CHANNEL];
+    _HSD_TObj *tobj;
+    u8 ras_chan;
+} HSD_TExpTevNode;
+
+typedef struct _HSD_TExpHeader {
+    HSD_TExpType type;
+    _HSD_TExp *mNext;
+} HSD_TExpHeader;
+
+struct _HSD_TExp {
+    union {
+        HSD_TExpHeader head;
+        HSD_TExpCnstNode cnst;
+        HSD_TExpTevNode tev;
+    };
 };
+
+#define HSD_TEXP_MAX_NUM 32
+
+typedef struct _HSD_TExpDag {
+    _HSD_TExp *texp;
+    u8 id;
+    u8 num_pred;
+    u8 num_succ;
+    u8 reserved;
+    struct _HSD_TExpDag *pred[2 * HSD_TEXP_INPUTS_PER_CHANNEL];
+} HSD_TExpDag;
+
+typedef enum _HSD_TExpRegSlot {
+    HSD_TEXP_REG0,
+    HSD_TEXP_REG1,
+    HSD_TEXP_REG2,
+    HSD_TEXP_REG_PREV,
+    HSD_TEXP_REG_COUNT
+} HSD_TExpRegSlot;
+
+#define HSD_TEXP_COLOR_COMPONENTS 3
+#define HSD_TEXP_ALPHA_COMPONENTS 1
+
+typedef struct _HSD_TExpRegUse {
+    u8 color;
+    u8 alpha;
+} HSD_TExpRegUse;
+
+typedef struct _HSD_TExpRegInfo {
+    u8 unknown_before_regs[12];
+    HSD_TExpRegUse konst[GX_MAX_KCOLOR];
+    HSD_TExpRegUse tev[HSD_TEXP_REG_COUNT];
+    u8 unknown_after_regs[16];
+} HSD_TExpRegInfo;
 
 typedef struct _HSD_TExpTevDesc _HSD_TExpTevDesc;
 
@@ -79,6 +173,8 @@ void HSD_TExpAlphaIn(_HSD_TExp *texp, HSD_TEInput selA, _HSD_TExp *expA,
                      HSD_TEInput selD, _HSD_TExp *expD);
 _HSD_TExp *HSD_TExpFreeList(_HSD_TExp *list, HSD_TExpType type, s32 all);
 void HSD_TExpFreeTevDesc(_HSD_TExpTevDesc *tevdesc);
+int HSD_TExpMakeDag(_HSD_TExp *root, HSD_TExpDag *dag);
+void HSD_TExpSchedule(int num, HSD_TExpDag *dag, _HSD_TExp **order, HSD_TExpRegInfo *reginfo);
 int HSD_TExpCompile(_HSD_TExp *texp, _HSD_TExpTevDesc **tevdesc, _HSD_TExp **list);
 void HSD_TExpSetupTev(_HSD_TExpTevDesc *tevdesc, _HSD_TExp *texp);
 #ifdef __cplusplus

@@ -4009,6 +4009,13 @@ game/GSAPI/GSsysdolphin_baselib/baselib/tev.c:
 	.sbss       start:0x804EBAF0 end:0x804EBB10
 	.sdata2     start:0x804EF2B8 end:0x804EF2C8
 
+game/GSAPI/GSsysdolphin_baselib/baselib/texpdag.c:
+	.text       start:0x80265A84 end:0x80266A94
+	.rodata     start:0x802FA7C8 end:0x802FA810
+	.data       start:0x80419690 end:0x804196C0
+	.sdata2     start:0x804EF300 end:0x804EF308
+	.sbss2      start:0x804EFD38 end:0x804EFD40
+
 game/GSAPI/GSsysdolphin_baselib/baselib/util.c:
 	.text       start:0x8026CA60 end:0x8026CC2C
 	.data       start:0x80419AA8 end:0x80419AD0

@@ -5348,6 +5348,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/baselib/texpdag.c"
+completed = true
+
+
+[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/util.c"
 completed = true
 

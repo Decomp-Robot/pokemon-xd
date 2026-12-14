@@ -333,7 +333,7 @@ _HSD_TExp *_matGSmatObjMakeTExp(_HSD_MObj *mobj, _HSD_TObj *tobj,
                                   (GXTevColorChan)material->mColorChannels[2],
                                   (GXTevColorChan)material->mColorChannels[3]);
             }
-            node = node->mNext;
+            node = node->head.mNext;
         }
     }
     if ((material->mEnabledExtensions & GS_MATERIAL_EXT_MODULATION) != 0) {
