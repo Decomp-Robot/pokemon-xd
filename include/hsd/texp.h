@@ -36,6 +36,14 @@ typedef enum _HSD_TEInput {
     HSD_TE_UNDEF = 0xFF
 } HSD_TEInput;
 
+typedef enum TevInputIndex {
+    TEV_INPUT_A,
+    TEV_INPUT_B,
+    TEV_INPUT_C,
+    TEV_INPUT_D,
+    TEV_INPUT_COUNT
+} TevInputIndex;
+
 typedef enum _HSD_TEType {
     HSD_TE_U8,
     HSD_TE_U16,
@@ -52,7 +60,7 @@ typedef struct _HSD_TExpIn {
     _HSD_TExp *texp;
 } HSD_TExpIn;
 
-#define HSD_TEXP_INPUTS_PER_CHANNEL 4
+#define HSD_TEXP_INPUTS_PER_CHANNEL TEV_INPUT_COUNT
 
 typedef struct _HSD_TExpCnstNode {
     HSD_TExpType type;
@@ -72,7 +80,7 @@ typedef struct _HSD_TExpTevNode {
     int cref;
     u8 c_dst;
     u8 cop;
-    u8 c_clamp;
+    GXBool c_clamp;
     u8 cbias;
     u8 cscale;
     u8 c_range;
@@ -80,7 +88,7 @@ typedef struct _HSD_TExpTevNode {
     int aref;
     u8 a_dst;
     u8 aop;
-    u8 a_clamp;
+    GXBool a_clamp;
     u8 abias;
     u8 ascale;
     u8 a_range;
@@ -171,6 +179,10 @@ void HSD_TExpAlphaIn(_HSD_TExp *texp, HSD_TEInput selA, _HSD_TExp *expA,
                      HSD_TEInput selB, _HSD_TExp *expB,
                      HSD_TEInput selC, _HSD_TExp *expC,
                      HSD_TEInput selD, _HSD_TExp *expD);
+void HSD_TExpRef(_HSD_TExp *texp, u8 sel);
+void HSD_TExpUnref(_HSD_TExp *texp, u8 sel);
+int HSD_TExpSimplify(_HSD_TExp *texp);
+int HSD_TExpSimplify2(_HSD_TExp *texp);
 _HSD_TExp *HSD_TExpFreeList(_HSD_TExp *list, HSD_TExpType type, s32 all);
 void HSD_TExpFreeTevDesc(_HSD_TExpTevDesc *tevdesc);
 int HSD_TExpMakeDag(_HSD_TExp *root, HSD_TExpDag *dag);
