@@ -141,7 +141,7 @@ void _fadeSnapshot()
     _fadeWork.snapshot = 0;
     if (!menuOffScreenIsDoing()) texture = menuOffScreenGetPtr();
     if (texture == 0) {
-        long method = GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(), ALLOC_METHOD_LARGEST);
+        s32 method = GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(), ALLOC_METHOD_LARGEST);
         texture = GStextureCreate(0, 0, GS_TEXTURE_FORMAT_RGB565, GS_TEXTURE_TLUT_FORMAT_NONE, 0);
         GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(), method);
     }

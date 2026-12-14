@@ -1,20 +1,12 @@
-/*
- * GSmem heap entry points: the current-heap/layer state the pool allocator
- * shares, the game-facing allocation wrappers and the heap debugging hooks.
- */
-
 #include <string.h>
 #include <dolphin/os.h>
 
 #include <GSmemman.h>
 
-/* Heap used by callers that do not name one; -1 until GSmemInit runs. */
 s32 _currentHeap = -1;
 
-/* Set once the arena and the pool allocator are ready. */
 static u8 _isInitialized;
 
-/* Layer stored in the cells of the blocks handed out. */
 u16 _currentLayer;
 
 bool GSmemCheckHeap(s32 heap) {

@@ -3389,11 +3389,11 @@ name = "GSmemman"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-O0,p", "-inline noauto", "-opt peephole", "-schedule on", "-use_lmw_stmw on", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmemman/GSmemman.cpp"
-completed = false
+completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/os", "-i src/ext/dolphin_sdk/dvd", "-D__GEKKO__", "-DSDK_REVISION=1"]
 
 

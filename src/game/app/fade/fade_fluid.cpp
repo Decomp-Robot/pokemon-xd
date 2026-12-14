@@ -5,6 +5,7 @@
 #include <GSmath.h>
 #include <GSsprite.h>
 #include <GSmem.h>
+#include <GSmemman.h>
 #include <math.h>
 #include <dolphin/os.h>
 
@@ -457,8 +458,7 @@ void _fadeFluidDoFree(void *memory)
 void *_fadeFluidDoMalloc(unsigned long bytes)
 {
     void *memory;
-    long previousMethod = GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(),
-                                                3);
+    s32 previousMethod = GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(), ALLOC_METHOD_LARGEST);
     memory = GSmemAllocAlign(bytes, 32);
     (void)GSmemSetAllocMethodHeap(GSmemGetCurrentHeap(), previousMethod);
     return memory;
