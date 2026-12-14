@@ -1,7 +1,6 @@
 #ifndef INCLUDE_APP_CAMERA_CAMERAWORK_H
 #define INCLUDE_APP_CAMERA_CAMERAWORK_H
 
-#include <app/camera/CameraType.h>
 #include <GSAPI/GSvec/GSvec.h>
 #include <app/camera/CameraAnimation.h>
 #include <GSAPI/GScamera/GScamera.h>
@@ -9,8 +8,8 @@
 #include <relglobal.h>
 
 struct FloorCamera {
-    enum InitState { UNINITIALIZED = 0, FROM_CAMERA = 1, DEFAULT_SET = 2 };
-    s32 flags;
+    enum InitState { UNINITIALIZED, FROM_CAMERA, DEFAULT_SET };
+    InitState initState;
     u32 floorID;
     f32 defaultHeight;
     f32 defaultDistance;
@@ -60,11 +59,9 @@ enum CameraFlag {
     CAMERA_LOCK_Y_TARGET = 32
 };
 
-enum CameraTarget {
-    CAMERA_DEFAULT_GROUP = 0,
-    CAMERA_DEFAULT_TARGET = 100,
-    CAMERA_NO_PART = -1
-};
+static const u32 CAMERA_DEFAULT_GROUP = 0;
+static const u32 CAMERA_DEFAULT_TARGET = 100;
+static const s32 CAMERA_NO_PART = -1;
 
 struct CameraStateData { CameraWork work; GScameraState camera; };
 extern CameraWork _cameraWork, _cameraWorkBak;
@@ -73,19 +70,11 @@ extern FloorModuleInterface _floorModuleCamera;
 extern CameraWork* pCamWork;
 extern FloorCamera* _pFloorCamera;
 
-enum CameraPadButton {
-    CAMERA_PAD_FOV = 0x20,
-    CAMERA_PAD_DISTANCE = 0x40,
-    CAMERA_PAD_MENU = 0x400,
-    CAMERA_PAD_VERTICAL = 0x800
-};
-
-
 #include <app/camera/camera.h>
 
-void _cameraOffsetAnimeUpdate(_GScamera* camera);
-void _cameraPadRotateUpdate(_GScamera* camera);
-void _cameraPadMoveUpdate(_GScamera* camera);
+void _cameraOffsetAnimeUpdate(GScamera* camera);
+void _cameraPadRotateUpdate(GScamera* camera);
+void _cameraPadMoveUpdate(GScamera* camera);
 const char* _cameraGetModuleName();
 unsigned long _cameraGetUID();
 unsigned long _cameraGetStateSize(FloorStateMode);

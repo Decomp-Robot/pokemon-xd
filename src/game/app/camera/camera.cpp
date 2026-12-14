@@ -7,36 +7,41 @@
 #include <GSAPI/GSmemman/GSmemman.h>
 #include <GSAPI/GSlog/GSlog.h>
 #include <GSAPI/GSinput/GSinput.h>
+#include <dolphin/pad.h>
 #include <GSAPI/GSsysdolphin_baselib/baselib/quatlib.h>
 #include <app/floor/floorManager.h>
 #include <app/floor/floorFieldCamera.h>
 #include <app/menu/menu.h>
 #include <time.h>
 #include <string.h>
-extern "C" unsigned char dbgMenuIsOpen(void);
+#include <dbgMenu.h>
 
 extern "C" {
 #include <math.h>
 }
 
-static const unsigned long CAMERA_MODULE_REGISTRATION_CATEGORY = 0x80;
-static const unsigned long CAMERA_MODULE_UID = 0x11;
+static const u8 CAMERA_MODULE_PRIORITY = 128;
+static const unsigned long CAMERA_MODULE_UID = 17;
+static const u32 CAMERA_PRIMARY_GROUP = 0;
+static const u32 CAMERA_PRIMARY_ID = 0;
+static const f32 CAMERA_MOVE_EPSILON = 0.0000001f;
+static const f32 CAMERA_MIN_DISTANCE = 10.0f;
+static const f32 CAMERA_MAX_DISTANCE = 500.0f;
+static const f32 CAMERA_FALLBACK_ORBIT_DISTANCE = 30.0f;
+static const f32 CAMERA_MIN_FOV = 3.0f;
+static const f32 CAMERA_MAX_FOV = 120.0f;
+static const f32 CAMERA_DEFAULT_FOV = 30.0f;
+static const f32 CAMERA_DEFAULT_ANIM_RATE = 0.5f;
+static const f32 CAMERA_DEFAULT_ACCELERATION = 0.05f;
 
 static void cameraResetOffsets(bool resetFov)
 {
     pCamWork->offsetPosition = GSvec(0.0f, 0.0f, 0.0f);
     pCamWork->offsetRotation = GSvec(0.0f, 0.0f, 0.0f);
     f32 fov;
-    if (resetFov) fov = 30.0f;
+    if (resetFov) fov = CAMERA_DEFAULT_FOV;
     pCamWork->offsetScale = GSvec(1.0f, 1.0f, 1.0f);
     if (resetFov) pCamWork->fov = fov;
-}
-
-static inline void cameraCopyVector(GSvec* to, GSvec* from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
 }
 
 static inline void cameraSetVector(GSvec* to, f32 x, f32 y, f32 z)
@@ -55,12 +60,12 @@ static inline FloorCamera* cameraGetFloor(u32 floorID)
     return 0;
 }
 
-static inline _GScamera* cameraGetAnimationCamera()
+static inline GScamera* cameraGetAnimationCamera()
 {
     CameraWork* work = pCamWork;
-    _GScamera* camera = (_GScamera*)GSresGetResource(work->animationGroup, work->animationID);
+    GScamera* camera = (GScamera*)GSresGetResource(work->animationGroup, work->animationID);
     if (!camera)
-        camera = (_GScamera*)GSresGetResourceAllGroup(work->animationID);
+        camera = (GScamera*)GSresGetResourceAllGroup(work->animationID);
     return camera;
 }
 
@@ -72,7 +77,7 @@ static inline void rotateVector(Mtx matrix, GSvec* vector, const Quaternion* rot
 
 static inline f32 cameraAtan2(f32 y, f32 x)
 {
-    return (f32)atan2(y, x);
+    return atan2(y, x);
 }
 
 #pragma defer_codegen on
@@ -88,11 +93,11 @@ u8 cameraSetType(u8 type)
 
 u8 cameraGetType() { return pCamWork->type; }
 
-_GScamera* cameraGetActive()
+GScamera* cameraGetActive()
 {
-    _GScamera* camera = GScameraGetActiveCamera();
+    GScamera* camera = GScameraGetActiveCamera();
     if (camera) return camera;
-    camera = (_GScamera*)GSresGetResource(0, 0);
+    camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
     GScameraSetActiveCamera(camera);
     return camera;
 }
@@ -112,24 +117,24 @@ void cameraSetTargetExt(u32 group, u32 id, s32 part)
     cameraSetVector(&pCamWork->partTargetOffset, 0.0f, 0.0f, 0.0f);
 }
 
-void cameraSetPartTargetOffset(GSvec* offset) { cameraCopyVector(&pCamWork->partTargetOffset, offset); }
+void cameraSetPartTargetOffset(GSvec* offset) { pCamWork->partTargetOffset = *offset; }
 
-void cameraSetTargetOfs(GSvec* offset) { cameraCopyVector(&pCamWork->targetOffset, offset); }
+void cameraSetTargetOfs(GSvec* offset) { pCamWork->targetOffset = *offset; }
 
 void cameraGetTargetOfs(GSvec* offset) { *offset = pCamWork->targetOffset; }
 
-void cameraSetTargetPos(GSvec* position) { cameraCopyVector(&pCamWork->targetPosition, position); }
+void cameraSetTargetPos(GSvec* position) { pCamWork->targetPosition = *position; }
 
 void cameraGetTargetPos(GSvec* position) { *position = pCamWork->targetPosition; }
 
-void cameraSetPosition(GSvec* position) { cameraCopyVector(&pCamWork->position, position); }
+void cameraSetPosition(GSvec* position) { pCamWork->position = *position; }
 
 void cameraGetPosition(GSvec* position) { *position = pCamWork->position; }
 
 void cameraSetRotation(GSvec* rotation)
 {
-    _GScamera* camera = (_GScamera*)GSresGetResource(0, 0);
-    cameraCopyVector(&pCamWork->rotation, rotation);
+    GScamera* camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
+    pCamWork->rotation = *rotation;
     GScameraSetRotation(camera, rotation);
 }
 
@@ -137,18 +142,16 @@ void cameraGetRotation(GSvec* rotation) { *rotation = pCamWork->rotation; }
 
 void cameraMoveTarget(u8 type, u32 group, u32 id, f32 duration)
 {
-    #pragma unused(type)
     GSvec position(0.0f, 0.0f, 0.0f);
     cameraSetTarget(group, id);
     _GSmodel* model = (_GSmodel*)GSresGetResource(group, id);
     if (model) GSmodelGetPosition(model, &position);
-    cameraMoveTargetPos(CAMERA_NORMAL, &position, duration);
+    cameraMoveTargetPos(type, &position, duration);
 }
 
 void cameraMoveTargetPos(u8 type, GSvec* position, f32 duration)
 {
-    #pragma unused(type)
-    if (duration < 0.0000001f && duration > -0.0000001f)
+    if (duration < CAMERA_MOVE_EPSILON && duration > -CAMERA_MOVE_EPSILON)
         cameraSetTargetPos(position);
     else {
         pCamWork->movePending = 1;
@@ -158,27 +161,19 @@ void cameraMoveTargetPos(u8 type, GSvec* position, f32 duration)
 
 void cameraMoveTargetOfs(u8 type, GSvec* offset, f32 duration)
 {
-    #pragma unused(type)
     pCamWork->movePending = 1;
     pCamWork->targetOffsetAnimation.start(&pCamWork->targetOffset, offset, duration);
 }
 
 void cameraMoveTargetXYZ(u8 type, f32 x, f32 y, f32 z, f32 duration)
 {
-    #pragma unused(type)
     GSvec position(x, y, z);
-    if (duration < 0.0000001f && duration > -0.0000001f)
-        cameraSetTargetPos(&position);
-    else {
-        pCamWork->movePending = 1;
-        pCamWork->targetPositionAnimation.start(&pCamWork->targetPosition, &position, duration);
-    }
+    cameraMoveTargetPos(type, &position, duration);
 }
 
 void cameraMovePosition(u8 type, GSvec* position, f32 duration)
 {
-    #pragma unused(type)
-    if (duration < 0.0000001f && duration > -0.0000001f)
+    if (duration < CAMERA_MOVE_EPSILON && duration > -CAMERA_MOVE_EPSILON)
         cameraSetPosition(position);
     else {
         pCamWork->movePending = 1;
@@ -188,27 +183,19 @@ void cameraMovePosition(u8 type, GSvec* position, f32 duration)
 
 void cameraMovePositionXYZ(u8 type, f32 x, f32 y, f32 z, f32 duration)
 {
-    #pragma unused(type)
     GSvec position(x, y, z);
-    if (duration < 0.0000001f && duration > -0.0000001f)
-        cameraSetPosition(&position);
-    else {
-        pCamWork->movePending = 1;
-        pCamWork->positionAnimation.start(&pCamWork->position, &position, duration);
-    }
+    cameraMovePosition(type, &position, duration);
 }
 
 void cameraMoveFov(u8 type, f32 fov, f32 duration)
 {
-    #pragma unused(type)
     pCamWork->movePending = 1;
     pCamWork->fovAnimation.start(&pCamWork->fov, &fov, duration);
 }
 
 void cameraMoveRotation(u8 type, GSvec* rotation, f32 duration)
 {
-    #pragma unused(type)
-    if (duration < 0.0000001f && duration > -0.0000001f)
+    if (duration < CAMERA_MOVE_EPSILON && duration > -CAMERA_MOVE_EPSILON)
         cameraSetRotation(rotation);
     else {
         pCamWork->movePending = 1;
@@ -218,14 +205,8 @@ void cameraMoveRotation(u8 type, GSvec* rotation, f32 duration)
 
 void cameraMoveRotationXYZ(u8 type, f32 x, f32 y, f32 z, f32 duration)
 {
-    #pragma unused(type)
     GSvec rotation(x, y, z);
-    if (duration < 0.0000001f && duration > -0.0000001f)
-        cameraSetRotation(&rotation);
-    else {
-        pCamWork->movePending = 1;
-        pCamWork->rotationAnimation.start(&pCamWork->rotation, &rotation, duration);
-    }
+    cameraMoveRotation(type, &rotation, duration);
 }
 
 void cameraMoveTargetPosAcc(f32 acceleration) { pCamWork->targetPositionAnimation.setAcceleration(acceleration); }
@@ -240,7 +221,7 @@ void cameraMoveFovAcc(f32 acceleration) { pCamWork->fovAnimation.setAcceleration
 
 void cameraReturn(f32 duration, u8 wait)
 {
-    _GScamera* camera = GScameraGetActiveCamera();
+    GScamera* camera = GScameraGetActiveCamera();
     if (floorFieldCameraDataExist()) {
         if (pCamWork->type == CAMERA_FREE) {
             GSvec position;
@@ -314,12 +295,12 @@ void cameraPlayAnime(u32 group, u32 id, f32 frame, bool loop)
     pCamWork->animationGroup = group;
     pCamWork->animationID = id;
     pCamWork->previousType = previousType;
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (camera) {
         GScameraSetAnimIndex(camera, 0);
-        if (loop) GScameraSetAnimType(camera, 1);
-        else GScameraSetAnimType(camera, 0);
-        GScameraSetAnimRate(camera, 0.5f);
+        if (loop) GScameraSetAnimType(camera, GSCAMERA_ANIM_LOOP);
+        else GScameraSetAnimType(camera, GSCAMERA_ANIM_ONCE);
+        GScameraSetAnimRate(camera, CAMERA_DEFAULT_ANIM_RATE);
         GScameraSetAnimFrame(camera, frame);
         GScameraStartAnimation(camera);
         GScameraSetActiveCamera(camera);
@@ -334,22 +315,22 @@ void cameraPlayOffsetAnime(u32 group, u32 id, s32 frame, u8 loop)
     pCamWork->animationGroup = group;
     pCamWork->animationID = id;
     pCamWork->previousType = previousType;
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (camera) {
         GScameraSetAnimIndex(camera, 0);
-        if (loop) GScameraSetAnimType(camera, 1);
-        else GScameraSetAnimType(camera, 0);
-        GScameraSetAnimRate(camera, 0.5f);
+        if (loop) GScameraSetAnimType(camera, GSCAMERA_ANIM_LOOP);
+        else GScameraSetAnimType(camera, GSCAMERA_ANIM_ONCE);
+        GScameraSetAnimRate(camera, CAMERA_DEFAULT_ANIM_RATE);
         GScameraSetAnimFrame(camera, (f32)frame);
         GScameraStartAnimation(camera);
         cameraResetOffsets(false);
-        GScameraSetActiveCamera((_GScamera*)GSresGetResource(0, 0));
+        GScameraSetActiveCamera((GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID));
     }
 }
 
 u8 cameraWaitSyncAnime(u8 wait)
 {
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (!camera) return 0;
     if (wait) {
         while (true) {
@@ -368,7 +349,7 @@ u8 cameraWaitSyncAnime(u8 wait)
 
 void cameraStopAnime()
 {
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     pCamWork->animationGroup = 0;
     pCamWork->animationID = 0;
     if (camera) GScameraStopAnimation(camera);
@@ -376,19 +357,19 @@ void cameraStopAnime()
 
 void cameraPauseAnime()
 {
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (camera) GScameraStopAnimation(camera);
 }
 
 void cameraResumeAnime()
 {
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (camera) GScameraStartAnimation(camera);
 }
 
 void cameraSetAnimeRate(f32 rate)
 {
-    _GScamera* camera = cameraGetAnimationCamera();
+    GScamera* camera = cameraGetAnimationCamera();
     if (camera) GScameraSetAnimRate(camera, rate);
 }
 
@@ -431,8 +412,8 @@ void cameraSetRotY(f32 rotation)
 
 void cameraSetFov(f32 fov)
 {
-    if (fov < 3.0f) fov = 3.0f;
-    if (fov > 120.0f) fov = 120.0f;
+    if (fov < CAMERA_MIN_FOV) fov = CAMERA_MIN_FOV;
+    if (fov > CAMERA_MAX_FOV) fov = CAMERA_MAX_FOV;
     FloorCamera* floor = cameraGetFloor(GSfloorGetCurrent());
     if (floor) floor->fov = fov;
     pCamWork->fov = fov;
@@ -446,11 +427,11 @@ f32 cameraGetRotY() { return pCamWork->rotation.y; }
 
 f32 cameraGetFov() { return pCamWork->fov; }
 
-void cameraSetOffsetPosition(GSvec* position) { cameraCopyVector(&pCamWork->offsetPosition, position); }
+void cameraSetOffsetPosition(GSvec* position) { pCamWork->offsetPosition = *position; }
 
-void cameraSetOffsetRotation(GSvec* rotation) { cameraCopyVector(&pCamWork->offsetRotation, rotation); }
+void cameraSetOffsetRotation(GSvec* rotation) { pCamWork->offsetRotation = *rotation; }
 
-void cameraSetOffsetScale(GSvec* scale) { cameraCopyVector(&pCamWork->offsetScale, scale); }
+void cameraSetOffsetScale(GSvec* scale) { pCamWork->offsetScale = *scale; }
 
 void cameraSetMirrorFlag(u32 flags)
 {
@@ -475,14 +456,14 @@ void cameraLockYTarget(u8 lock)
 }
 
 #pragma defer_codegen off
-static inline void _cameraPerspectiveUpdate(_GScamera* camera)
+static inline void _cameraPerspectiveUpdate(GScamera* camera)
 {
     f32 fov, aspect, nearPlane, farPlane;
     GScameraGetPerspective(camera, &fov, &aspect, &nearPlane, &farPlane);
     GScameraSetPerspective(camera, pCamWork->fov, aspect, nearPlane, farPlane);
 }
 
-static inline void _cameraOrbitUpdate(_GScamera* camera)
+static inline void _cameraOrbitUpdate(GScamera* camera)
 {
     Mtx matrix;
     GSvec target;
@@ -493,8 +474,9 @@ static inline void _cameraOrbitUpdate(_GScamera* camera)
     PSVECAdd(&pCamWork->targetPosition, &pCamWork->targetOffset, &target);
     PSVECAdd(&target, &displacement, &pCamWork->position);
     PSVECSubtract(&pCamWork->position, &target, &direction);
-    if (direction.x < 0.00001f && direction.x > -0.00001f &&
-        direction.z < 0.00001f && direction.z > -0.00001f)
+    const f32 lookDirectionEpsilon = 0.00001f;
+    if (direction.x < lookDirectionEpsilon && direction.x > -lookDirectionEpsilon &&
+        direction.z < lookDirectionEpsilon && direction.z > -lookDirectionEpsilon)
         pCamWork->position.z += 1.0f;
     if (pCamWork->flags & CAMERA_CAPTURE_TARGET_HEIGHT) {
         pCamWork->flags &= ~CAMERA_CAPTURE_TARGET_HEIGHT;
@@ -506,7 +488,7 @@ static inline void _cameraOrbitUpdate(_GScamera* camera)
     _cameraPerspectiveUpdate(camera);
 }
 
-static inline void _cameraLookAtUpdate(_GScamera* camera)
+static inline void _cameraLookAtUpdate(GScamera* camera)
 {
     GSvec target, direction;
     PSVECAdd(&pCamWork->targetPosition, &pCamWork->targetOffset, &target);
@@ -519,12 +501,12 @@ static inline void _cameraLookAtUpdate(_GScamera* camera)
     PSVECSubtract(&pCamWork->position, &target, &direction);
     pCamWork->height = direction.y;
     pCamWork->distance = sqrtf(direction.x * direction.x + direction.z * direction.z);
-    pCamWork->rotation.y = (f32)atan2(direction.x, direction.z);
+    pCamWork->rotation.y = atan2(direction.x, direction.z);
     pCamWork->rotation.x = -(f32)atan2(pCamWork->height, pCamWork->distance);
     _cameraPerspectiveUpdate(camera);
 }
 
-static inline void _cameraDirectUpdate(_GScamera* camera)
+static inline void _cameraDirectUpdate(GScamera* camera)
 {
     GScameraSetPosition(camera, &pCamWork->position);
     GScameraSetRotation(camera, &pCamWork->rotation);
@@ -534,7 +516,7 @@ static inline void _cameraDirectUpdate(_GScamera* camera)
     _cameraPerspectiveUpdate(camera);
 }
 
-static inline void _cameraOffsetUpdate(_GScamera* camera)
+static inline void _cameraOffsetUpdate(GScamera* camera)
 {
     Mtx matrix;
     GSvec target;
@@ -559,7 +541,7 @@ static inline void _cameraOffsetUpdate(_GScamera* camera)
 
 extern "C" void cameraUpdate()
 {
-    _GScamera* camera = (_GScamera*)GSresGetResource(0, 0);
+    GScamera* camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
     CameraWork* initialWork = pCamWork;
     if (initialWork->movePending == 1) {
         f32 delta = timeGetLastFrameSec();
@@ -596,7 +578,7 @@ extern "C" void cameraUpdate()
             pCamWork->height = direction.y;
             pCamWork->distance = sqrtf(direction.x * direction.x + direction.z * direction.z);
             if (!pCamWork->rotationAnimation.isMove() && !(pCamWork->flags & CAMERA_LOCK_Y_TARGET))
-                pCamWork->rotation.y = (f32)atan2(direction.x, direction.z);
+                pCamWork->rotation.y = atan2(direction.x, direction.z);
             break;
         }
         if (!cameraMoveEndCheck(0)) pCamWork->movePending = 0;
@@ -623,8 +605,8 @@ extern "C" void cameraUpdate()
             }
             break;
         case CAMERA_ANIMATION: {
-            _GScamera* animation = (_GScamera*)GSresGetResource(initialWork->animationGroup, initialWork->animationID);
-            if (!animation) animation = (_GScamera*)GSresGetResourceAllGroup(initialWork->animationID);
+            GScamera* animation = (GScamera*)GSresGetResource(initialWork->animationGroup, initialWork->animationID);
+            if (!animation) animation = (GScamera*)GSresGetResourceAllGroup(initialWork->animationID);
             camera = animation;
             if (!camera) {
                 pCamWork->animationGroup = 0;
@@ -633,7 +615,7 @@ extern "C" void cameraUpdate()
                 pCamWork->targetGroup = CAMERA_DEFAULT_GROUP;
                 pCamWork->targetID = CAMERA_DEFAULT_TARGET;
                 pCamWork->targetPart = CAMERA_NO_PART;
-                camera = (_GScamera*)GSresGetResource(0, 0);
+                camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
             }
             break;
         }
@@ -666,7 +648,7 @@ extern "C" void cameraUpdate()
     }
     case CAMERA_OFFSET_ANIMATION:
         _cameraOffsetAnimeUpdate(camera);
-        GScameraLoadActiveCameraMatrix((GSgfxLayerID)-1);
+        GScameraLoadActiveCameraMatrix(GSGFX_LAYER_INVALID);
         return;
     case CAMERA_OFFSET: {
         _cameraOffsetUpdate(camera);
@@ -674,7 +656,7 @@ extern "C" void cameraUpdate()
     }
     }
     GScameraSetActiveCamera(camera);
-    GScameraLoadActiveCameraMatrix((GSgfxLayerID)-1);
+    GScameraLoadActiveCameraMatrix(GSGFX_LAYER_INVALID);
 }
 
 extern "C" void cameraRefreshTargetPos()
@@ -696,9 +678,9 @@ extern "C" void cameraRefreshTargetPos()
     }
 }
 
-void _cameraOffsetAnimeUpdate(_GScamera* camera)
+void _cameraOffsetAnimeUpdate(GScamera* camera)
 {
-    _GScamera* animation = cameraGetAnimationCamera();
+    GScamera* animation = cameraGetAnimationCamera();
     if (!animation || animation == camera || !GScameraIsAnimating(animation) || GScameraHasAnimationEnded(animation))
         return;
     Quaternion sdkRotation;
@@ -707,30 +689,25 @@ void _cameraOffsetAnimeUpdate(_GScamera* camera)
     GScameraGetPerspective(animation, &fov, &aspect, &nearPlane, &farPlane);
     GScameraGetLookAt(animation, &up, &target);
     GScameraGetPosition(animation, &position);
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
+    cameraSetVector(&up, 0.0f, 1.0f, 0.0f);
     position.x *= pCamWork->offsetScale.x;
     position.y *= pCamWork->offsetScale.y;
     position.z *= pCamWork->offsetScale.z;
     target.x *= pCamWork->offsetScale.x;
     target.y *= pCamWork->offsetScale.y;
     target.z *= pCamWork->offsetScale.z;
-    Quaternion rotation;
-    EulerToQuat(&pCamWork->offsetRotation, &rotation.x);
-    sdkRotation.x = rotation.x;
-    sdkRotation.y = rotation.y;
-    sdkRotation.z = rotation.z;
-    sdkRotation.w = rotation.w;
+    f32 rotation[4];
+    EulerToQuat(&pCamWork->offsetRotation, rotation);
+    sdkRotation.x = rotation[0];
+    sdkRotation.y = rotation[1];
+    sdkRotation.z = rotation[2];
+    sdkRotation.w = rotation[3];
     Mtx positionMatrix, targetMatrix, upMatrix;
     rotateVector(positionMatrix, &position, &sdkRotation);
     rotateVector(targetMatrix, &target, &sdkRotation);
     Quaternion sdkInverseRotation, inverseRotation;
     PSQUATInverse(&sdkRotation, &inverseRotation);
-    sdkInverseRotation.x = inverseRotation.x;
-    sdkInverseRotation.y = inverseRotation.y;
-    sdkInverseRotation.z = inverseRotation.z;
-    sdkInverseRotation.w = inverseRotation.w;
+    sdkInverseRotation = inverseRotation;
     rotateVector(upMatrix, &up, &sdkInverseRotation);
     if (pCamWork->flags & CAMERA_MIRROR_X) {
         target.x *= -1.0f;
@@ -765,34 +742,39 @@ void _cameraOffsetAnimeUpdate(_GScamera* camera)
     PSVECSubtract(&position, &target, &position);
     pCamWork->height = position.y;
     pCamWork->distance = sqrtf(position.x * position.x + position.z * position.z);
-    pCamWork->rotation.y = (f32)atan2(position.x, position.z);
+    pCamWork->rotation.y = atan2(position.x, position.z);
     pCamWork->rotation.x = -(f32)atan2(pCamWork->height, pCamWork->distance);
 }
 
-void _cameraPadRotateUpdate(_GScamera* camera)
+void _cameraPadRotateUpdate(GScamera* camera)
 {
+    const f32 fovDivisor = 64.0f;
+    const f32 radiusDivisor = 64.0f;
+    const f32 pitchDivisor = 4096.0f;
+    const f32 yawDivisor = 2048.0f;
+
     if (dbgMenuIsOpen()) return;
-    s32 rightX = GSinputGetRightStickXData(1, 1) * (s32)GSgfxVideoGetLastRenderTime();
-    s32 rightY = GSinputGetRightStickYData(1, 1) * (s32)GSgfxVideoGetLastRenderTime();
+    s32 rightX = GSinputGetRightStickXData(GS_INPUT_PORT_1, true) * (s32)GSgfxVideoGetLastRenderTime();
+    s32 rightY = GSinputGetRightStickYData(GS_INPUT_PORT_1, true) * (s32)GSgfxVideoGetLastRenderTime();
     f32 inclination = cameraAtan2(pCamWork->height, pCamWork->distance);
     f32 radius = sqrtf(pCamWork->height * pCamWork->height + pCamWork->distance * pCamWork->distance);
-    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & CAMERA_PAD_FOV) {
-        f32 newFov = rightY / 64.0f + cameraGetFov();
+    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & PAD_TRIGGER_R) {
+        f32 newFov = rightY / fovDivisor + cameraGetFov();
         cameraSetFov(newFov);
-    } else if (GSinputButtonsPressed(GS_INPUT_PORT_1) & CAMERA_PAD_DISTANCE) {
-        radius += rightY / 64.0f;
+    } else if (GSinputButtonsPressed(GS_INPUT_PORT_1) & PAD_TRIGGER_L) {
+        radius += rightY / radiusDivisor;
     } else {
-        inclination -= rightY / 4096.0f;
+        inclination -= rightY / pitchDivisor;
     }
     pCamWork->height = radius * (f32)sin(inclination);
     pCamWork->distance = radius * (f32)cos(inclination);
-    if (pCamWork->distance < 10.0f) pCamWork->distance = 10.0f;
-    else if (pCamWork->distance > 500.0f) pCamWork->distance = 500.0f;
+    if (pCamWork->distance < CAMERA_MIN_DISTANCE) pCamWork->distance = CAMERA_MIN_DISTANCE;
+    else if (pCamWork->distance > CAMERA_MAX_DISTANCE) pCamWork->distance = CAMERA_MAX_DISTANCE;
     cameraSetHeight(pCamWork->height);
     cameraSetDistance(pCamWork->distance);
     GSvec target;
     GSvec displacement(0.0f, pCamWork->height, pCamWork->distance);
-    pCamWork->rotation.y += rightX / 2048.0f;
+    pCamWork->rotation.y += rightX / yawDivisor;
     cameraSetRotY(pCamWork->rotation.y);
     Mtx matrix;
     PSMTXRotRad(matrix, 'Y', pCamWork->rotation.y);
@@ -806,24 +788,26 @@ void _cameraPadRotateUpdate(_GScamera* camera)
     GScameraSetPosition(camera, &pCamWork->position);
     GScameraLookAt(camera, &gUpVec, &target);
     pCamWork->rotation.x = -(f32)atan2(pCamWork->height, pCamWork->distance);
-    f32 farPlane, nearPlane, aspect, fov;
-    GScameraGetPerspective(camera, &fov, &aspect, &nearPlane, &farPlane);
-    GScameraSetPerspective(camera, pCamWork->fov, aspect, nearPlane, farPlane);
+    _cameraPerspectiveUpdate(camera);
 }
 
-void _cameraPadMoveUpdate(_GScamera* camera)
+void _cameraPadMoveUpdate(GScamera* camera)
 {
+    const f32 baseStickDivisor = 64.0f;
+    const f32 slowModeDivisorMultiplier = 4.0f;
+    const f32 lookDivisorMultiplier = 32.0f;
+
     f32 frameTime = GSgfxVideoGetLastRenderTime();
     f32 rightX;
-    f32 divisor = 64.0f;
+    f32 divisor = baseStickDivisor;
     if (dbgMenuIsOpen()) return;
     u32 changed = GSinputButtonsChanged(GS_INPUT_PORT_1);
     u32 pressed = GSinputButtonsPressed(GS_INPUT_PORT_1);
-    if (pressed & changed & CAMERA_PAD_MENU) {
+    if (pressed & changed & PAD_BUTTON_X) {
         if (menuIsCheck(MENU_ID_DEBUG_CAMERA)) menuClose(MENU_ID_DEBUG_CAMERA);
         else {
-            menuOpenCustom(MENU_ID_DEBUG_CAMERA, 0, 0, 0, 1, 0);
-            menuSetPosition(MENU_ID_DEBUG_CAMERA, 20, 260);
+            menuOpenCustom(MENU_ID_DEBUG_CAMERA, 0, 0, 0, true, 0);
+            menuSetPosition(MENU_ID_DEBUG_CAMERA, DBG_MENU_CAMERA_WINDOW_X, DBG_MENU_CAMERA_WINDOW_Y);
         }
     }
     Mtx matrix, yawMatrix, rollMatrix;
@@ -832,13 +816,13 @@ void _cameraPadMoveUpdate(_GScamera* camera)
     PSMTXConcat(yawMatrix, matrix, matrix);
     PSMTXRotRad(rollMatrix, 'Z', pCamWork->rotation.z);
     PSMTXConcat(rollMatrix, matrix, matrix);
-    f32 leftX = frameTime * GSinputGetLeftStickXData(1, 0);
-    f32 leftY = frameTime * GSinputGetLeftStickYData(1, 0);
-    rightX = frameTime * GSinputGetRightStickXData(1, 0);
-    f32 rightY = frameTime * GSinputGetRightStickYData(1, 0);
-    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & CAMERA_PAD_DISTANCE) divisor *= 4.0f;
+    f32 leftX = frameTime * GSinputGetLeftStickXData(GS_INPUT_PORT_1, false);
+    f32 leftY = frameTime * GSinputGetLeftStickYData(GS_INPUT_PORT_1, false);
+    rightX = frameTime * GSinputGetRightStickXData(GS_INPUT_PORT_1, false);
+    f32 rightY = frameTime * GSinputGetRightStickYData(GS_INPUT_PORT_1, false);
+    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & PAD_TRIGGER_L) divisor *= slowModeDivisorMultiplier;
     GSvec movement, displacement;
-    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & CAMERA_PAD_VERTICAL) {
+    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & PAD_BUTTON_Y) {
         displacement.x = leftX / divisor;
         displacement.y = -leftY / divisor;
         displacement.z = 0.0f;
@@ -849,31 +833,21 @@ void _cameraPadMoveUpdate(_GScamera* camera)
     }
     PSMTXMultVec(matrix, &displacement, &movement);
     PSVECAdd(&pCamWork->position, &movement, &pCamWork->position);
-    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & CAMERA_PAD_FOV) {
+    if (GSinputButtonsPressed(GS_INPUT_PORT_1) & PAD_TRIGGER_R) {
         f32 newFov = rightY / divisor + cameraGetFov();
         cameraSetFov(newFov);
     }
-    else pCamWork->rotation.x -= rightY / (32.0f * divisor);
-    pCamWork->rotation.y -= rightX / (32.0f * divisor);
+    else pCamWork->rotation.x -= rightY / (lookDivisorMultiplier * divisor);
+    pCamWork->rotation.y -= rightX / (lookDivisorMultiplier * divisor);
     GScameraSetPosition(camera, &pCamWork->position);
     GScameraSetRotation(camera, &pCamWork->rotation);
-    f32 farPlane, nearPlane, aspect, fov;
-    GScameraGetPerspective(camera, &fov, &aspect, &nearPlane, &farPlane);
-    GScameraSetPerspective(camera, pCamWork->fov, aspect, nearPlane, farPlane);
+    _cameraPerspectiveUpdate(camera);
 }
 
-
-static inline void setMode(u8 type)
-{
-    if (pCamWork->type != type) {
-        pCamWork->type = type;
-        pCamWork->flags &= ~CAMERA_LOCK_Y_TARGET;
-    }
-}
 
 static inline GScamera* getStateCamera()
 {
-    GScamera* camera = (GScamera*)GSresGetResource(0, 0);
+    GScamera* camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
     CameraWork* work = pCamWork;
     if (work->type == CAMERA_ANIMATION || work->type == CAMERA_OFFSET_ANIMATION) {
         GScamera* resource = (GScamera*)GSresGetResource(work->animationGroup, work->animationID);
@@ -886,40 +860,35 @@ static inline GScamera* getStateCamera()
 void cameraSetGScamera(GScamera* camera)
 {
     if (camera) {
-        GScamera* mainCamera = (GScamera*)GSresGetResource(0, 0);
+        GScamera* mainCamera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
         f32 fov, aspect, nearClip, farClip;
         GSvec distance;
         GScameraGetPerspective(camera, &fov, &aspect, &nearClip, &farClip);
         GScameraSetPerspective(mainCamera, fov, aspect, nearClip, farClip);
         GScameraGetDistanceVector(camera, &distance);
-        pCamWork->flags = 0;
-        setMode(CAMERA_FREE);
-        mainCamera->mInterest.x = camera->mInterest.x;
-        mainCamera->mInterest.y = camera->mInterest.y;
-        mainCamera->mInterest.z = camera->mInterest.z;
-        mainCamera->mPosition.x = camera->mPosition.x;
-        mainCamera->mPosition.y = camera->mPosition.y;
-        mainCamera->mPosition.z = camera->mPosition.z;
+        cameraSetType(CAMERA_FREE);
+        mainCamera->mInterest = camera->mInterest;
+        mainCamera->mPosition = camera->mPosition;
         f32 camHeight, camDistance, camFov, yaw;
         camFov = fov;
-        yaw = (f32)atan2(distance.x, distance.z);
+        yaw = atan2(distance.x, distance.z);
         camDistance = distance.z;
         camHeight = distance.y;
         FloorCamera* floor = cameraGetFloor(GSfloorGetCurrent());
         if (floor) {
-            if (floor->flags) {
+            if (floor->initState != FloorCamera::UNINITIALIZED) {
                 camHeight = floor->height;
                 camDistance = floor->distance;
                 yaw = floor->rotY;
             } else {
                 if (camHeight < 0.0f) camHeight = 0.0f;
-                if (camDistance < 10.0f) {
-                    camDistance = 30.0f;
+                if (camDistance < CAMERA_MIN_DISTANCE) {
+                    camDistance = CAMERA_FALLBACK_ORBIT_DISTANCE;
                     camHeight = 0.0f;
-                } else if (camDistance > 500.0f) {
-                    camDistance = 500.0f;
+                } else if (camDistance > CAMERA_MAX_DISTANCE) {
+                    camDistance = CAMERA_MAX_DISTANCE;
                 }
-                floor->flags = FloorCamera::FROM_CAMERA;
+                floor->initState = FloorCamera::FROM_CAMERA;
                 floor->defaultHeight = camHeight;
                 floor->defaultDistance = camDistance;
                 floor->defaultRotY = yaw;
@@ -929,8 +898,8 @@ void cameraSetGScamera(GScamera* camera)
         cameraSetHeight(camHeight);
         cameraSetDistance(camDistance);
         cameraSetRotY(yaw);
-        if (camFov < 3.0f) camFov = 3.0f;
-        if (camFov > 120.0f) camFov = 120.0f;
+        if (camFov < CAMERA_MIN_FOV) camFov = CAMERA_MIN_FOV;
+        if (camFov > CAMERA_MAX_FOV) camFov = CAMERA_MAX_FOV;
         FloorCamera* fovFloor = cameraGetFloor(GSfloorGetCurrent());
         if (fovFloor) fovFloor->fov = camFov;
         pCamWork->fov = camFov;
@@ -939,10 +908,8 @@ void cameraSetGScamera(GScamera* camera)
 
 void cameraResetFloor()
 {
-    if (pCamWork->type == CAMERA_PAD_MOVE) {
-        pCamWork->flags = 0;
-        setMode(CAMERA_NORMAL);
-    }
+    if (pCamWork->type == CAMERA_PAD_MOVE)
+        cameraSetType(CAMERA_NORMAL);
     FloorCamera* floor = cameraGetFloor(GSfloorGetCurrent());
     if (floor) {
         cameraSetHeight(floor->defaultHeight);
@@ -959,8 +926,8 @@ void cameraSetFloorDefault(f32 height, f32 distance, f32 yaw)
         floor->defaultHeight = height;
         floor->defaultDistance = distance;
         floor->defaultRotY = yaw;
-        if (floor->flags == FloorCamera::FROM_CAMERA) {
-            floor->flags = FloorCamera::DEFAULT_SET;
+        if (floor->initState == FloorCamera::FROM_CAMERA) {
+            floor->initState = FloorCamera::DEFAULT_SET;
             cameraSetHeight(height);
             cameraSetDistance(distance);
             cameraSetRotY(yaw);
@@ -976,16 +943,15 @@ void cameraInit()
     memset(&_cameraWork, 0, sizeof(CameraWork));
     pCamWork = &_cameraWork;
     GScamera* camera = GScameraCreate();
-    GSresRegisterResource(camera, 0, 0, 0);
-    pCamWork->flags = 0;
-    setMode(CAMERA_NORMAL);
+    GSresRegisterResource(camera, CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID, 0);
+    cameraSetType(CAMERA_NORMAL);
     pCamWork->targetGroup = CAMERA_DEFAULT_GROUP;
     pCamWork->targetID = CAMERA_DEFAULT_TARGET;
     pCamWork->targetPart = CAMERA_NO_PART;
     pCamWork->targetOffset = target;
     _pFloorCamera = (FloorCamera*)GSmemAllocClr(floordata_number->floorCount * sizeof(FloorCamera));
-    for (unsigned long i = 0; i < floordata_number->floorCount; i++) {
-        _pFloorCamera[i].flags = FloorCamera::UNINITIALIZED;
+    for (u32 i = 0; i < floordata_number->floorCount; i++) {
+        _pFloorCamera[i].initState = FloorCamera::UNINITIALIZED;
         _pFloorCamera[i].floorID = floordata[i].floorID;
     }
     cameraResetOffsets(true);
@@ -995,11 +961,11 @@ void cameraInit()
     _floorModuleCamera.getStateSize = _cameraGetStateSize;
     _floorModuleCamera.getUID = _cameraGetUID;
     _floorModuleCamera.getModuleName = _cameraGetModuleName;
-    _hModuleField = floorRegisterModule(CAMERA_MODULE_REGISTRATION_CATEGORY, 0, &_floorModuleCamera);
+    _hModuleField = floorRegisterModule(CAMERA_MODULE_PRIORITY, 0, &_floorModuleCamera);
     GScameraLookAt(camera, &up, &target);
     GScameraSetPosition(camera, &position);
     GScameraSetActiveCamera(camera);
-    GScameraLoadActiveCameraMatrix((GSgfxLayerID)0);
+    GScameraLoadActiveCameraMatrix(GSGFX_LAYER_BASE);
 }
 
 const char* _cameraGetModuleName() { return "camera"; }
@@ -1015,52 +981,45 @@ unsigned long _cameraGetStateSize(FloorStateMode type)
 
 void _cameraRestoreStateData(FloorStateMode type, void* data, unsigned long size)
 {
-#pragma unused(size)
     if (type == FLOOR_STATE_MODE_FIELD || type == FLOOR_STATE_MODE_FIGHT) {
-        memcpy(pCamWork, data, sizeof(CameraWork));
+        CameraStateData* state = (CameraStateData*)data;
+        memcpy(pCamWork, &state->work, sizeof(state->work));
         GScamera* camera = getStateCamera();
         if (pCamWork->flags & CAMERA_LOCK_TARGET_HEIGHT)
             pCamWork->flags |= CAMERA_CAPTURE_TARGET_HEIGHT;
-        GScameraPopState(camera, (GScameraState*)((u8*)data + sizeof(CameraWork)));
+        GScameraPopState(camera, &state->camera);
         GScameraSetActiveCamera(camera);
     }
 }
 
 void _cameraMakeStateData(FloorStateMode mode, void* data, unsigned long size)
 {
-#pragma unused(size)
     if (mode == FLOOR_STATE_MODE_FIELD || mode == FLOOR_STATE_MODE_FIGHT) {
         GScamera* camera;
-        u8* state = (u8*)data;
-        camera = (GScamera*)GSresGetResource(0, 0);
+        CameraStateData* state = (CameraStateData*)data;
+        camera = (GScamera*)GSresGetResource(CAMERA_PRIMARY_GROUP, CAMERA_PRIMARY_ID);
         const CameraWork* work = pCamWork;
         if (work->type == CAMERA_ANIMATION || work->type == CAMERA_OFFSET_ANIMATION) {
             GScamera* resource = (GScamera*)GSresGetResource(work->animationGroup, work->animationID);
             if (!resource) resource = (GScamera*)GSresGetResourceAllGroup(work->animationID);
             camera = resource;
         }
-        memcpy(state, pCamWork, sizeof(CameraWork));
-        GScameraPushState(camera, (GScameraState*)(state + sizeof(CameraWork)));
+        memcpy(&state->work, pCamWork, sizeof(state->work));
+        GScameraPushState(camera, &state->camera);
     }
 }
 
 template <> void CameraAnimation<GSvec>::start(const GSvec* from, const GSvec* to, f32 duration)
 {
-    if (duration < 0.0000001f) {
-        if (duration > -0.0000001f)
-            return;
-    }
+    if (duration < CAMERA_MOVE_EPSILON && duration > -CAMERA_MOVE_EPSILON)
+        return;
 
     m_isRunning = 1;
     m_duration = duration;
     m_elapsed = 0.0f;
-    m_start.x = from->x;
-    m_start.y = from->y;
-    m_start.z = from->z;
-    m_end.x = to->x;
-    m_end.y = to->y;
-    m_end.z = to->z;
-    m_acceleration = 0.05f;
+    m_start = *from;
+    m_end = *to;
+    m_acceleration = CAMERA_DEFAULT_ACCELERATION;
     m_speed = 0.0f;
     m_state = CAMERA_ANIMATION_ACCELERATING;
 }
@@ -1092,9 +1051,7 @@ template <> u8 CameraAnimation<GSvec>::update(f32 delta)
     elapsed = m_elapsed;
     duration = m_duration;
     if (elapsed >= duration) {
-        m_current.x = m_end.x;
-        m_current.y = m_end.y;
-        m_current.z = m_end.z;
+        m_current = m_end;
         m_elapsed = 0.0f;
         m_isRunning = 0;
         m_useAcceleration = 0;
@@ -1119,15 +1076,15 @@ template <> u8 CameraAnimation<GSvec>::updateAcceleration(f32 delta)
     if (m_rampPending) {
         if (!m_useDirectRamp && m_frameRateScaled) {
             f32 sum = 0.0f;
-            f32 step;
+            f32 secondsPerFrame;
             f32 ramp;
             m_speed = 1.0f;
-            step = 1.0f / (f32)GSgfxVideoGetVsyncRate();
-            if (GSgfxVideoGetLockFrameRate() == 1)
-                step *= 2.0f;
+            secondsPerFrame = 1.0f / GSgfxVideoGetVsyncRate();
+            if (GSgfxVideoGetLockFrameRate() == GSGFX_VIDEO_LOCK_FRAME_RATE_30)
+                secondsPerFrame *= 2.0f;
             ramp = 0.0f;
             while (ramp < 1.0f) {
-                sum += step * ramp;
+                sum += secondsPerFrame * ramp;
                 ramp += m_acceleration;
             }
             m_decelerationTime = m_duration - sum;
@@ -1140,9 +1097,7 @@ template <> u8 CameraAnimation<GSvec>::updateAcceleration(f32 delta)
     elapsed = m_elapsed;
     duration = m_duration;
     if (elapsed >= duration) {
-        m_current.x = m_end.x;
-        m_current.y = m_end.y;
-        m_current.z = m_end.z;
+        m_current = m_end;
         m_elapsed = 0.0f;
         m_isRunning = 0;
         m_useAcceleration = 0;
@@ -1191,17 +1146,15 @@ template <> const GSvec* CameraAnimation<GSvec>::getCurrentPos() const
 
 template <> void CameraAnimation<f32>::start(const f32* from, const f32* to, f32 duration)
 {
-    if (duration < 0.0000001f) {
-        if (duration > -0.0000001f)
-            return;
-    }
+    if (duration < CAMERA_MOVE_EPSILON && duration > -CAMERA_MOVE_EPSILON)
+        return;
 
     m_isRunning = 1;
     m_duration = duration;
     m_elapsed = 0.0f;
     m_start = *from;
     m_end = *to;
-    m_acceleration = 0.05f;
+    m_acceleration = CAMERA_DEFAULT_ACCELERATION;
     m_speed = 0.0f;
     m_state = CAMERA_ANIMATION_ACCELERATING;
 }
@@ -1248,15 +1201,15 @@ template <> u8 CameraAnimation<f32>::updateAcceleration(f32 delta)
     if (m_rampPending) {
         if (!m_useDirectRamp && m_frameRateScaled) {
             f32 sum = 0.0f;
-            f32 step;
+            f32 secondsPerFrame;
             f32 ramp;
             m_speed = 1.0f;
-            step = 1.0f / (f32)GSgfxVideoGetVsyncRate();
-            if (GSgfxVideoGetLockFrameRate() == 1)
-                step *= 2.0f;
+            secondsPerFrame = 1.0f / GSgfxVideoGetVsyncRate();
+            if (GSgfxVideoGetLockFrameRate() == GSGFX_VIDEO_LOCK_FRAME_RATE_30)
+                secondsPerFrame *= 2.0f;
             ramp = 0.0f;
             while (ramp < 1.0f) {
-                sum += step * ramp;
+                sum += secondsPerFrame * ramp;
                 ramp += m_acceleration;
             }
             m_decelerationTime = m_duration - sum;
@@ -1332,5 +1285,5 @@ template <class T> CameraAnimation<T>::CameraAnimation()
     m_useAcceleration = 0;
     m_frameRateScaled = 0;
     m_useDirectRamp = 0;
-    m_acceleration = 0.05f;
+    m_acceleration = CAMERA_DEFAULT_ACCELERATION;
 }

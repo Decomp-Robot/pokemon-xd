@@ -5,6 +5,9 @@
 
 struct tagWINDOW_WORK;
 
+#define DBG_MENU_CAMERA_WINDOW_X 20
+#define DBG_MENU_CAMERA_WINDOW_Y 260
+
 enum DbgMenuAction {
     DBG_MENU_ACTION_REDISPLAY = -1,
     DBG_MENU_ACTION_CLOSE = 0,

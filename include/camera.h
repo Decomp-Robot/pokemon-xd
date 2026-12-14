@@ -3,14 +3,9 @@
 
 #include <types.h>
 #include <bool.h>
+#include <app/camera/CameraType.h>
 
 struct GSvec;
-
-enum {
-    CAMERA_TYPE_DEFAULT = 0,
-    CAMERA_TYPE_DEBUG_PRIMARY = 5,
-    CAMERA_TYPE_DEBUG_SECONDARY = 6
-};
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,6 +14,7 @@ u8 cameraWaitSyncAnime(u8 wait);
 
 u8 cameraSetType(u8 type);
 u8 cameraGetType(void);
+void cameraResetFloor(void);
 void battleCameraStartRandom(s32 mode);
 void battleCameraStartWaza(struct WazaSequence *waza);
 void cameraGetPosition(struct GSvec *position);

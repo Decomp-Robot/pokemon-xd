@@ -1,53 +1,41 @@
 #include <camera.h>
+#include <dbgMenu.h>
 #include <menu.h>
 #include <types.h>
-
-
-
-extern u8 menuIsCheck(s32 menuId);
-extern void menuSetPosition(s32 menuId, s16 x, s16 y);
-/* Drop the debug camera (type 6) and restore the current room's floor
- * camera defaults. */
-extern void cameraResetFloor(void);
-
 
 void dbgMenuCameraInit(void)
 {
 }
 
-/* Drop the debug camera and restore the room floor camera defaults. */
 s32 dbgMenuCameraResetFloor(void)
 {
     cameraResetFloor();
     return 0;
 }
 
-/* Open the debug camera window when it is down, close it when it is up. */
 s32 dbgMenuCameraChangeDisp(void)
 {
     if (menuIsCheck(MENU_ID_DEBUG_CAMERA) != 0) {
         menuClose(MENU_ID_DEBUG_CAMERA);
     } else {
         menuOpenCustom(MENU_ID_DEBUG_CAMERA, 0, 0, 0, 1, 0);
-        menuSetPosition(MENU_ID_DEBUG_CAMERA, 0x14, 0x104);
+        menuSetPosition(MENU_ID_DEBUG_CAMERA, DBG_MENU_CAMERA_WINDOW_X, DBG_MENU_CAMERA_WINDOW_Y);
     }
     return 0;
 }
 
-/* Camera the debug camera menu entries select: entry 1 and entry 2 pick the
- * two debug cameras, everything else keeps the default camera. */
 s32 dbgMenuCameraSetType(void* window, s32 index)
 {
     switch (index) {
     case 0:
     default:
-        cameraSetType(CAMERA_TYPE_DEFAULT);
+        cameraSetType(CAMERA_NORMAL);
         break;
     case 1:
-        cameraSetType(CAMERA_TYPE_DEBUG_PRIMARY);
+        cameraSetType(CAMERA_PAD_ROTATE);
         break;
     case 2:
-        cameraSetType(CAMERA_TYPE_DEBUG_SECONDARY);
+        cameraSetType(CAMERA_PAD_MOVE);
         break;
     }
     return 0;
