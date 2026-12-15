@@ -5714,11 +5714,11 @@ name = "GSstream"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-str reuse,readonly", "-inline noauto"]
 
 [[lib.object]]
 name = "GSAPI/GSstream/GSstream.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
