@@ -449,7 +449,7 @@ tagGScol4ub GsKeyObject::GetShapeColor(const tagGsFilePrimKeyFrame* cur,
     return result;
 }
 
-int GsKeyObject::GetFrameInterval(u32 frame, tagGsFilePrimKeyFrame*& cur,
+u8 GsKeyObject::GetFrameInterval(u32 frame, tagGsFilePrimKeyFrame*& cur,
                                   tagGsFilePrimKeyFrame*& next, f32& fraction) {
     for (u32 i = 0; i < mFilePrim->mKeyFrameCount; i++) {
         if (frame > mKeyFrames[i]->mTime) {

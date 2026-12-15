@@ -20,6 +20,30 @@ enum GsShapePlayMode {
     GS_SHAPE_PLAY_CLAMP,
 };
 
+enum GsShapeBillboardMode {
+    GS_SHAPE_BILLBOARD_NONE,
+    GS_SHAPE_BILLBOARD_SCREEN_ALIGNED,
+    GS_SHAPE_BILLBOARD_Y_AXIS,
+    GS_SHAPE_BILLBOARD_CAMERA_FACING,
+};
+
+enum GsShapeLightMode {
+    GS_SHAPE_LIGHT_NONE,
+    GS_SHAPE_LIGHT_PLANAR,
+};
+
+enum GsShapeVertexColorMode {
+    GS_SHAPE_VERTEX_COLOR_ALPHA_ONLY,
+    GS_SHAPE_VERTEX_COLOR_ANIMATED,
+};
+
+enum GsShapeAlphaSource {
+    GS_SHAPE_ALPHA_UNIFORM,
+    GS_SHAPE_ALPHA_PER_VERTEX,
+};
+
+static const u8 GS_SHAPE_STATE_REFRACTION = 8;
+
 struct tagGsFilePrimShapeData {
     u32 mFlags;
     u32 mFrameCount;
@@ -64,6 +88,12 @@ struct tagGsFilePrimObjectEntry {
     GSvec mRotation1Axis;
     f32 mRotation2Angle;
     f32 mRotation1Angle;
+    u8 mReserved2[20];
+    f32 mDeformLength;
+    u8 mSpiralCurveMode;
+    u8 mBillboardMode;
+    u8 mCylinderExShadeMode;
+    u8 mSphereStartAtPole;
 };
 
 struct GsShapeTexture {
@@ -140,11 +170,23 @@ struct tagGsFilePrimKeyFrame {
 };
 
 struct tagGsFilePrim {
-    u8 mReserved0[6];
+    u8 mReserved0[4];
+    u16 mObjectIndex;
     u16 mKeyFrameCount;
-    u8 mReserved1[20];
+    u8 mReserved1[6];
+    u8 mEnableRadius;
+    u8 mReserved2;
+    u8 mEnableShowAngle;
+    u8 mEnableTwist;
+    u8 mTwistTarget;
+    u8 mVertexColorMode;
+    u8 mAlphaSource;
+    u8 mEnableDeformAnim;
+    u8 mDeformTarget;
+    u8 mReserved3;
+    u8 mTexTransformAnim[4];
     u8 mTexColorAnim[4];
-    u8 mReserved2[24];
+    u8 mReserved4[24];
     f32 mTransformWeight[GS_KEY_TRANSFORM_MAX];
     f32 mRadiusWeight;
     f32 mAngleWeight;
@@ -189,7 +231,7 @@ public:
                            const tagGsFilePrimKeyFrame* next, f32 time) const;
     tagGScol4ub GetShapeColor(const tagGsFilePrimKeyFrame* cur,
                               const tagGsFilePrimKeyFrame* next, f32 time) const;
-    int GetFrameInterval(u32 frame, tagGsFilePrimKeyFrame*& cur,
+    u8 GetFrameInterval(u32 frame, tagGsFilePrimKeyFrame*& cur,
                          tagGsFilePrimKeyFrame*& next, f32& fraction);
 
 private:
@@ -201,6 +243,11 @@ private:
 
     tagGsFilePrim* mFilePrim;
     tagGsFilePrimKeyFrame** mKeyFrames;
+    u8 mVisible;
+    u8 mReserved0[3];
+    GSmtx mTextureMatrices[4];
+    GSmtx mMatrix;
+    GSmtx mWorkMatrix;
 };
 
 class GsShapeObject {
@@ -210,6 +257,19 @@ public:
     u8 CreateShapeDrawBuffer(s16 index);
     u8 FreeShapeDrawBuffer(s16 index);
     void MakeShapeGfxDL();
+    void CallDisplayListShape(GSgfxLayer* layer, s16 instance, u8 currentBuffer);
+    void MakeMatrixBillboard(GSmtx* matrix, f32 near);
+    void RefractTextureCoord(f32 offsetX, f32 offsetY, GSmtx* work, GSmtx* matrix,
+                             GSmtx* shapeMatrix, f32 near);
+    void SetStateMode(GSgfxLayer* layer);
+    void SetStateTexture(GSgfxLayer* layer, GsShapeTexture* textures,
+                         GStexture* blendTexture);
+    void SetVertexColorAlpha(int alphaSource, int stateMode, f32 alpha, bool update);
+    void SetVertexColorGradation(u8 gradationSelect, const tagGScol4ub* gradation,
+                                 int stateMode, f32 alpha, bool update);
+    void SetVertexColorSpecify(const tagGScol4ub& color, bool update);
+    void ShadeVertexColor(GSmtx* work, GSmtx* matrix, GSmtx* shapeMatrix, f32 near,
+                          bool radiusEnable);
 
 private:
     struct GsShapeTextureColor {
