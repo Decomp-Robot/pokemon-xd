@@ -4605,7 +4605,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/script/objPeople.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
