@@ -1,6 +1,7 @@
 #include <types.h>
 #include <GSgfx.h>
 #include <GSprim.h>
+#include <libc/extras.h>
 
 void _sysvarsProcess(char *arguments);
 
@@ -76,7 +77,6 @@ extern "C" void sysvarsReadSettings(int *argc, char ***argv)
     }
 }
 
-extern "C" int stricmp(const char *left, const char *right);
 extern "C" int atoi(const char *text);
 extern "C" double atof(const char *text);
 extern "C" char *strcpy(char *destination, const char *source);

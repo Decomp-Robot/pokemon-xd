@@ -52,7 +52,7 @@ void modelDistortionRender(void)
     if (!layer->IsLayerVisible()) {
         return;
     }
-    tex = (GStexture *)GSgfxLayerGetFrameBufferTexture();
+    tex = GSgfxLayer::GetFBTexture();
     if (tex == NULL) {
         return;
     }

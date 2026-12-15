@@ -212,6 +212,7 @@ struct GSgfxState {
 };
 extern GSgfxState *gsgfxState;
 extern GSgfxGPUMode gsgfx_gpu_mode;
+extern "C" u8 *_layerStateLastHWState;
 
 struct _GScamera;
 typedef struct _GScamera GScamera;
@@ -388,14 +389,32 @@ enum GSgfxBlendType { GSGFX_BLEND_NONE, GSGFX_BLEND_BLEND, GSGFX_BLEND_LOGIC, GS
 enum GSgfxBlendFactor { GSGFX_BLEND_ZERO, GSGFX_BLEND_ONE, GSGFX_BLEND_SRC_COLOR, GSGFX_BLEND_INV_SRC_COLOR, GSGFX_BLEND_SRC_ALPHA, GSGFX_BLEND_INV_SRC_ALPHA, GSGFX_BLEND_DST_ALPHA, GSGFX_BLEND_INV_DST_ALPHA , GS_GFX_FACTOR_ZERO = 0, GS_GFX_FACTOR_ONE = 1 };
 enum GSgfxLayerPass {
     GSGFX_LAYER_PASS_OPAQUE = 0,
-    GSGFX_LAYER_PASS_XLU = 1, GS_GFX_PASS_OPAQUE = 0, GS_GFX_PASS_TRANSLUCENT = 1 };
+    GSGFX_LAYER_PASS_XLU,
+    GSGFX_LAYER_PASS_NONE,
+    GS_GFX_PASS_OPAQUE = GSGFX_LAYER_PASS_OPAQUE,
+    GS_GFX_PASS_TRANSLUCENT = GSGFX_LAYER_PASS_XLU,
+};
+
+enum GSgfxLayerOffset { GS_LAYER_INSERT_NONE = 0, GS_LAYER_INSERT_BEFORE = 1, GS_LAYER_INSERT_AFTER = 2,
+                        GS_LAYER_INSERT_FIRST = 3, GS_LAYER_INSERT_LAST = 4 };
 struct _gsgfxLayerFifo {
     void *mFifoBuffer;
     u32 bufferSize;
     GSgfx_GCFifoObj fifo;
     void *renderStart;
     void *renderEnd;
-    u8 reserved[44];
+    u32 perfColor;
+    u8 redirectEnabled;
+    GSgfxLayerID redirectLayerID;
+    GSgfxLayerPass redirectPass;
+    GSgfxLayerOffset redirectOffset;
+    _gsgfxLayerFifo *fifoBefore;
+    _gsgfxLayerFifo *fifoAfter;
+    u16 wrapCount;
+    u16 overflowFlag;
+    u32 prevFrameBytes;
+    u32 frameBytes;
+    u32 peakBytes;
 };
 typedef _gsgfxLayerFifo GSgfxDrawPass;
 extern _gsgfxLayerFifo *gsgfx_layer_activeFifo;
@@ -556,9 +575,6 @@ struct GSgfxProjectionState {
     f32 mViewportCentreY;
 };
 enum GSgfxGeometryFlag { GSGFX_GEOMETRY_TEXGEN_COUNT = 1, GSGFX_GEOMETRY_LINE_WIDTH = 0x4, GSGFX_GEOMETRY_POINT_SIZE = 0x8, GSGFX_GEOMETRY_PROJECTION = 0x20 };
-
-enum GSgfxLayerOffset { GS_LAYER_INSERT_NONE = 0, GS_LAYER_INSERT_BEFORE = 1, GS_LAYER_INSERT_AFTER = 2,
-                        GS_LAYER_INSERT_FIRST = 3, GS_LAYER_INSERT_LAST = 4 };
 
 
 enum GSgfxTgenFunc { GS_GFX_TGEN_MTX3X4 = 0, GS_GFX_TGEN_MTX2X4 = 1 };
@@ -745,11 +761,21 @@ enum GSgfxTextureCopyMode {
 /* Selects the layer-owned, shared framebuffer copy in SetTextureCopy. */
 #define GS_GFX_LAYER_SHARED_TEXTURE_COPY ((GStexture *)0xFEFEFEFE)
 
+// One marked-off stretch of a layer fifo. When the fifo is handed to the
+// renderer it is split at each segment end and the callback runs when the
+// GPU reaches that point; a zero callback marks the end of the list.
+struct GSgfxLayerFifoSegment {
+    GSgfxLayerPass pass;
+    void *end;
+    void (*callback)(void *);
+    void *callbackArgument;
+};
+
 // Graphics state and draw commands for one layer.
 class GSgfxLayer {
 public:
-    GSgfxLayer(GSgfxLayerID id, char *name, unsigned long pass0FifoSize, unsigned long pass1FifoSize,
-               unsigned long matrixStackCapacity, GSgfxLayerType type);
+    GSgfxLayer(GSgfxLayerID id, char *name, u32 pass0FifoSize, u32 pass1FifoSize,
+               u32 matrixStackCapacity, GSgfxLayerType type);
     ~GSgfxLayer();
     void SetupGPUState();
     void SetupRenderState();
@@ -1098,6 +1124,15 @@ public:
     }
     void InvalidateState();
     void SetupFifo();
+    void PrepareNextFrame();
+    void BuildRenderList();
+    void BuildRenderListPass(GSgfxLayerPass pass);
+    void SendFifoToRenderer(_gsgfxLayerFifo *fifo);
+    void Prerender();
+    void PrerenderPass(GSgfxLayerPass pass);
+    void MarkAndInvalidate();
+    void CreateFifo(GSgfxLayerPass pass, u32 size);
+    static GStexture *GetFBTexture(void);
     u16 tokenMark();
     void SetDistortionParams(f32 (*matrix)[3], signed char scaleExponent);
     void setRenderState(GSgfxVF *vf);
@@ -1152,9 +1187,9 @@ public:
 /* Layer registry entry and cached render state. */
     GSgfxLayer *mNext;
     u32 mRenderFlags;
-    u8 _0008[0x20];
-    GSgfxLayerID mLayerID; // 0x028: Slot the layer was registered in.
-    s32 mRenderMode;
+    char mName[32];
+    GSgfxLayerID mLayerID;
+    GSgfxLayerType mLayerType;
     u8 mSavedHWState[3136];
     GSgfxRenderState mRenderState;
     u8 mCunitCount;        // 0xDB8
@@ -1219,7 +1254,7 @@ public:
     GSgfxVF *mVertexFormat; // 0x199C
     GSgfxMatrixStack *mMatrixStack; // 0x19A0
     GStexture *mTextureCopy; // texture used for the layer's framebuffer copy.
-    u32 mTextureCopyMode; // selects the copy configuration source.
+    GSgfxTextureCopyMode mTextureCopyMode;
     u8 mTextureCopyConfig[7]; // caller-supplied copy configuration.
     u8 mVisibleHolds; // 0x19B3: holders that keep the layer on screen.
     GScolor mSavedClearColor; // 0x19B4
@@ -1230,7 +1265,7 @@ public:
     static u16 fbTexRefCount;
     static u16 distTexRefCount;
     f32 mDistortionMatrix[2][3];
-    u8 _19D4[64];
+    GSgfxLayerFifoSegment mFifoSegments[4];
 };
 
 struct GSgfxLight {
@@ -1481,6 +1516,8 @@ void GSgfxRenderModuleInit(void);
 bool GSgfxRenderModuleIsRendering(void);
 void GSgfxRenderModuleDoPreUpdate(f32 delta);
 void GSgfxRenderModuleDoPostUpdate(f32 delta);
+void GSgfxRenderModuleDoRender(GSgfxLayer *layer, GSgfxLayerPass pass);
+void GSgfxRenderModuleDoRenderFast(void);
 void GSgfxLayerPrepareNextFrame(void);
 void GSgfxLayerUpdateActiveFifoStats(void);
 GSgfxLayer *GSgfxLayerPrerender(void);
@@ -1556,7 +1593,6 @@ GSgfxPerfbarRenderMode GSgfxPerfbarGetRenderMode(void);
 void GSgfxPerfbarSetRenderMode(GSgfxPerfbarRenderMode renderMode);
 GSgfxLayer *GSgfxLayerFindByName(const char *name);
 extern "C" GSgfxLayerID GSgfxLayerFindByName_C(const char *name);
-void *GSgfxLayerGetFrameBufferTexture(void);
 u8 GSgfxVFGetTextureCount(GSgfxVF *vf);
 u8 GSgfxVFGetColorCount(GSgfxVF *vf);
 void GSgfxVFRemoveElement(GSgfxVF *vf, GXAttr attribute);

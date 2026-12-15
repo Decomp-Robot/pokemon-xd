@@ -4228,7 +4228,13 @@ game/GSAPI/GSgfx/GSgfx.cpp:
 	.sdata2     start:0x804EF988 end:0x804EF990
 
 game/GSAPI/GSgfx/layer.cpp:
-	.text       start:0x802A9F18 end:0x802AA1C4
+	.text       start:0x802A74BC end:0x802AAF90
+	.rodata     start:0x802FBBA0 end:0x802FBC98
+	.data       start:0x8041CC38 end:0x8041CC58
+	.bss        start:0x804E1B10 end:0x804E1B50
+	.sdata      start:0x804E86D8 end:0x804E86E0
+	.sbss       start:0x804EBCA0 end:0x804EBCB0
+	.sdata2     start:0x804EF990 end:0x804EFA80
 
 game/GSAPI/GSgfx/render.cpp:
 	.text       start:0x802AAF90 end:0x802ABFE4

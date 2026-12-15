@@ -290,7 +290,7 @@ void _lensFlareRender(GSgfxLayer *layer, GSgfxLayerPass pass)
             continue;
         GSlensFlareData *data = flare->data;
         f32 left, top, right, size, strength, distance, sampleStep, visibility, sunSize, scaleRadius, sizeParameter;
-        if (layer->mRenderMode == GSGFX_RENDER_MODE_BLUE_CHANNEL && !(data->flags & LENS_FLARE_SYNC_LAYER))
+        if (layer->mLayerType == GS_GFX_LAYER_DISTORTION && !(data->flags & LENS_FLARE_SYNC_LAYER))
             continue;
         if (!cameraReady) {
             GScamera *camera = GScameraGetActiveCamera();
@@ -387,7 +387,7 @@ void _lensFlareRender(GSgfxLayer *layer, GSgfxLayerPass pass)
             GSlensFlareElement *element = flare->elements;
             s32 elementCount = data->elementCount;
             while (elementCount--) {
-                if (layer->mRenderMode == GSGFX_RENDER_MODE_BLUE_CHANNEL && !(element->flags & LENS_FLARE_ELEMENT_BLUE_CHANNEL)) {
+                if (layer->mLayerType == GS_GFX_LAYER_DISTORTION && !(element->flags & LENS_FLARE_ELEMENT_BLUE_CHANNEL)) {
                     ++element;
                     continue;
                 }
@@ -444,7 +444,7 @@ void _lensFlareRender(GSgfxLayer *layer, GSgfxLayerPass pass)
                 ++element;
             }
 
-            if (layer->mRenderMode != GSGFX_RENDER_MODE_NORMAL)
+            if (layer->mLayerType != GS_GFX_LAYER_NORMAL)
                 continue;
             if (!(radius < (f32)data->fullStrengthRadius))
                 continue;
@@ -473,7 +473,7 @@ void _lensFlareRender(GSgfxLayer *layer, GSgfxLayerPass pass)
             DrawGlareVertex(width, height, color, flare->intensity, visibility, zero, gain, rounding);
             layer->endSurface();
         } else {
-            if (layer->mRenderMode != GSGFX_RENDER_MODE_NORMAL)
+            if (layer->mLayerType != GS_GFX_LAYER_NORMAL)
                 continue;
             PSVECSubtract((const Vec *)&cameraPosition, (const Vec *)&flare->sunPosition, (Vec *)&screenOffset);
             PSVECAdd((const Vec *)&cameraPosition, (const Vec *)&screenOffset, (Vec *)&screenOffset);

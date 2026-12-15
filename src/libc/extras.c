@@ -1,6 +1,6 @@
 /* Non-standard MSL string extras. */
 
-#include "extras.h"
+#include <libc/extras.h>
 #include "ctype_inline.h"
 
 int stricmp(const char *left, const char *right) {

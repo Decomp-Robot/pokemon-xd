@@ -70,7 +70,7 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         _GSmodel *model;
         u8 rendered = 0;
         perfbarEntry = GSgfxPerfbarCPUEntry(GSGFX_PERFBAR_MODEL_RENDER);
-        if (layer->mRenderMode == GSGFX_RENDER_MODE_BLUE_CHANNEL)
+        if (layer->mLayerType == GS_GFX_LAYER_DISTORTION)
             HSD_InitColorSwapTable(GX_TEV_SWAP0, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_ALPHA);
         else
             HSD_InitColorSwapTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
@@ -106,7 +106,7 @@ void GSmodelDrawModel(_GSmodel *model, GSgfxLayer *layer, GSgfxLayerPass pass)
 
     if (model != 0 && (model->mFlags & MODEL_FLAG_RENDER_ENABLED) != 0) {
         oldFog = layer->mFog != 0;
-        if (layer->mRenderMode == GSGFX_RENDER_MODE_BLUE_CHANNEL)
+        if (layer->mLayerType == GS_GFX_LAYER_DISTORTION)
             HSD_InitColorSwapTable(GX_TEV_SWAP0, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_ALPHA);
         else
             HSD_InitColorSwapTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
@@ -125,7 +125,7 @@ void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
     _GScamera *camera;
     modelUpdateTransform(model);
     bool oldFog = layer->mFog != 0;
-    if (layer->mRenderMode != GSGFX_RENDER_MODE_NORMAL) return;
+    if (layer->mLayerType != GS_GFX_LAYER_NORMAL) return;
     switch (pass) {
     case GSGFX_LAYER_PASS_OPAQUE: {
         if (oldFog != ((model->mFlags & MODEL_FLAG_OPAQUE_FOG_ENABLED) == MODEL_FLAG_OPAQUE_FOG_ENABLED))
