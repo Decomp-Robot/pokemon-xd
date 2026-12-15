@@ -2325,8 +2325,8 @@ completed = true
 extra_cflags = ["-Cpp_exceptions on", "-inline deferred"]
 
 [[lib.object]]
-name = "__fini_cpp_exceptions.cpp"
-completed = false
+name = "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"
+completed = true
 
 
 

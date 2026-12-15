@@ -1778,9 +1778,11 @@ Runtime.PPCEABI.H/EABISupport.c:
 	.text       start:0x800DA05C end:0x800DA88C
 	.rodata     start:0x802ECA18 end:0x802ECA30
 
-__fini_cpp_exceptions.cpp:
-	.text       start:0x800DA88C end:0x800DA8C0
+Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
+	.text       start:0x800DA88C end:0x800DA8FC
+	.ctors      start:0x802E9F80 end:0x802E9F84
 	.dtors      start:0x802EA000 end:0x802EA004
+	.sdata      start:0x804E82D0 end:0x804E82D8
 
 Runtime.PPCEABI.H/Gecko_ExceptionPPC.c:
 	.text       start:0x800DA8FC end:0x800DA964

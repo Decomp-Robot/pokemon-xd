@@ -2,11 +2,11 @@
  * Exception fragment registration for dynamically loaded code.
  */
 
+#include "Gecko_ExceptionPPC.h"
+
 /* ------------------------------------------------------------------ */
 /* Exception fragments                                                      */
 /* ------------------------------------------------------------------ */
-
-typedef struct ExceptionTableInitInfo ExceptionTableInitInfo;
 
 typedef struct {
     ExceptionTableInitInfo *exception_info;
