@@ -3651,7 +3651,7 @@ name = "GSmsg"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-str reuse,readonly", "-opt nopeephole"]
 
 [[lib.object]]
 name = "game/GSAPI/GSmsg/GSmsg.cpp"
@@ -3660,7 +3660,7 @@ completed = false
 
 [[lib.object]]
 name = "game/GSAPI/GSmsg/sprite.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
