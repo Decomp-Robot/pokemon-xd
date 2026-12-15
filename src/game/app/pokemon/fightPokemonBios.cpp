@@ -11,6 +11,16 @@ extern "C" {
  * other values read as zero.
  */
 
+void fightOutPokemonBiosCopy(FightOutPokemon *dst, const FightOutPokemon *src) {
+    if (dst == 0) {
+        return;
+    }
+    if (src == 0) {
+        return;
+    }
+    *dst = *src;
+}
+
 void fightOutPokemonBiosSetOumuWazaDataId(FightOutPokemon *pokemon, u16 wazaDataId) {
     if (pokemon == 0) {
         return;

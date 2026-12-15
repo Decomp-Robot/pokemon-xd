@@ -677,13 +677,6 @@ u8 fightPokemonCheckMotoFightPokemon(FightPokemon *pokemon, FightOutPokemon *fig
     return fightOutPokemon_GetMotoFightPokemonPtr(fightoutPokemon) == pokemon;
 }
 
-static inline void copyFightPokemon(FightPokemon &destination, const FightPokemon &source)
-{
-    destination.mMotoPokemon = source.mMotoPokemon;
-    memcpy(&destination.mPokemonBuff, &source.mPokemonBuff, sizeof(destination.mPokemonBuff));
-    destination.mBattleData = source.mBattleData;
-}
-
 void fightPokemonReplace(FightPokemon *pokemon, FightPokemon *replacePokemon)
 {
     FightPokemon pokemonBuff;
@@ -694,9 +687,9 @@ void fightPokemonReplace(FightPokemon *pokemon, FightPokemon *replacePokemon)
     if (replacePokemon == 0) {
         return;
     }
-    copyFightPokemon(pokemonBuff, *pokemon);
-    copyFightPokemon(*pokemon, *replacePokemon);
-    copyFightPokemon(*replacePokemon, pokemonBuff);
+    pokemonBuff = *pokemon;
+    *pokemon = *replacePokemon;
+    *replacePokemon = pokemonBuff;
 }
 
 struct _GSmodel *fightOutPokemonGetGsmodelPtr(FightOutPokemon *pokemon)

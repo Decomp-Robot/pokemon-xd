@@ -3,6 +3,7 @@
 
 #include <Pokemon.h>
 #include <joutai.h>
+#include <string.h>
 
 typedef struct FightPokemon FightPokemon;
 
@@ -32,6 +33,12 @@ struct FightPokemonBattleData {
 struct FightPokemon {
 #ifdef __cplusplus
     Pokemon *getPokemonBuffPtr();
+    FightPokemon &operator=(const FightPokemon &other) {
+        mMotoPokemon = other.mMotoPokemon;
+        memcpy(&mPokemonBuff, &other.mPokemonBuff, sizeof(mPokemonBuff));
+        mBattleData = other.mBattleData;
+        return *this;
+    }
 #endif
     Pokemon *mMotoPokemon;
     Pokemon mPokemonBuff;
