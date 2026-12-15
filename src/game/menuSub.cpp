@@ -585,7 +585,7 @@ u8 menuSubOpenNumberInputSub(u32 initialValue, u32 *result, u8 mode,
                               s16 x, s16 y, bool closeOnExit,
                               u16 *(*getName)(u32))
 {
-    u8 accepted = 0;
+    u8 status = MENU_SUB_NUMBER_INPUT_NOT_ACCEPTED;
     tagWINDOW_WORK *window;
 
     menuOpenCustom(MENU_ID_NUMBER_INPUT, windowGetActiveID(), NULL, 0, false,
@@ -598,11 +598,11 @@ u8 menuSubOpenNumberInputSub(u32 initialValue, u32 *result, u8 mode,
         if (result != NULL)
             *result = window->mCursorIndex;
         if (window->mCancel == 0)
-            accepted = 1;
+            status = MENU_SUB_NUMBER_INPUT_ACCEPTED;
         if (closeOnExit)
             menuSubCloseNumberInput();
     }
-    return accepted;
+    return status;
 }
 
 u8 menuSubOpenNumberInput(u32 initialValue, u32 *result, u8 mode,

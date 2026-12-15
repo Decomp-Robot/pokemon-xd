@@ -21,6 +21,11 @@ enum MenuSubNumberInputMode {
     MENU_SUB_NUMBER_HEXADECIMAL = 2
 };
 
+enum MenuSubNumberInputStatus {
+    MENU_SUB_NUMBER_INPUT_NOT_ACCEPTED = 0,
+    MENU_SUB_NUMBER_INPUT_ACCEPTED
+};
+
 struct tagWINDOW_WORK;
 struct tagSPRITE_WORK;
 
@@ -58,7 +63,8 @@ s32 menuSubOpenSelect(u8 type, u32 *messages, int count,
 
 // Yes/No sub dialog: type selects the dialog, x/y position it.
 s8 menuSubOpenYesNo(u8 type, s16 x, s16 y, s32 answer);
-// Unsigned decimal entry; result receives the edited value even on cancel.
+// If the dialog window is available, writes the edited value through a non-null
+// result pointer even on cancellation. With no window, the output is unchanged.
 u8 menuSubOpenNumberInputDigit(u32 initialValue, u32 *result);
 // Number entry sub dialog with an explicit numeric mode and screen position;
 // closeOnExit closes the dialog after either confirmation or cancellation.

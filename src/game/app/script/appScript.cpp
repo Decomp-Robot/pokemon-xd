@@ -124,7 +124,7 @@ static inline void SetSingle(GSscript::tigaVariant* value, float single)
 static inline Pokemon* GetPokemon(GSscript::tigaVariant* value)
 {
     if (value->kind == GSscript::VariantPokemon)
-        return (Pokemon*)value->object;
+        return value->pokemon;
     GSscript::tigaErrMessage("pokemon not access");
     return 0;
 }
@@ -259,7 +259,7 @@ void AppScript::unload()
 
 int AppScript::execExtendMethod(int objectKind, int methodId, GSscript::tigaVariant* args, GSscript::tigaVariant* result)
 {
-    int status = 0;
+    int status = GSscript::MethodContinue;
     switch (objectKind) {
     case ScriptPeople: status = cmpPeople(methodId, args, result); break;
     case ScriptCamera: status = cmpCamera(methodId, args, result); break;
@@ -1341,7 +1341,7 @@ int AppScript::cmpSodateya(int cmd, GSscript::tigaVariant* args, GSscript::tigaV
     case GetPokemon:
         Pokemon* pokemon = sodateyaGetPokemonPtr(0);
         result->kind = GSscript::VariantPokemon;
-        result->object = pokemon;
+        result->pokemon = pokemon;
         break;
     }
     return 0;

@@ -20,11 +20,6 @@
 #include <winMsg.h>
 #include <app/recovery/recoveryEvent.h>
 
-enum PeopleMethodResult {
-    PEOPLE_METHOD_CONTINUE = 0,
-    PEOPLE_METHOD_STOP = 1
-};
-
 enum PeopleCommand {
     PEOPLE_COMMAND_INIT = 1,
     PEOPLE_COMMAND_SET_DISPLAY = 16,
@@ -189,11 +184,11 @@ int AppScript::cmpPeople(int methodId, GSscript::tigaVariant* args, GSscript::ti
     if (methodId != PEOPLE_COMMAND_INIT) {
         if (args->kind != GSscript::VariantPeople) {
             result->setInteger(0);
-            return PEOPLE_METHOD_STOP;
+            return GSscript::MethodStopPass;
         }
         people = args->getPeople();
     } else {
-        return PEOPLE_METHOD_CONTINUE;
+        return GSscript::MethodContinue;
     }
 
     switch (methodId) {
@@ -871,5 +866,5 @@ int AppScript::cmpPeople(int methodId, GSscript::tigaVariant* args, GSscript::ti
         }
     }
 
-    return PEOPLE_METHOD_CONTINUE;
+    return GSscript::MethodContinue;
 }

@@ -12,6 +12,7 @@ class WazaSequence;
 
 struct ScriptResultContext;
 struct GSthread;
+struct Pokemon;
 struct TPCCode {
     u8 opcode;
     u8 operand;
@@ -43,6 +44,11 @@ public:
 
 
 namespace GSscript {
+enum MethodStatus {
+    MethodContinue = 0,
+    MethodStopPass
+};
+
 enum PresetVariableId {
     PresetVariableThreadHandle = 5,
     PresetVariableFirstPeople = 128,
@@ -79,6 +85,7 @@ struct tigaVariant {
         GSvec* vector;
         tigaWaza* waza;
         void* object;
+        Pokemon* pokemon;
         GSresID* people;
         GSresID* resource;
         tigaArrayFixed* array;
@@ -99,7 +106,11 @@ struct tigaVariant {
             return single;
         return getCnvSingle();
     }
-    void setInteger(long integer);
+    void setInteger(long integer)
+    {
+        kind = VariantInteger;
+        value = integer;
+    }
     GSvec* getVector()
     {
         if (kind == VariantVector)
