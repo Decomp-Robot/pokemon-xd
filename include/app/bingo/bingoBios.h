@@ -12,6 +12,21 @@ enum {
     BINGO_HOSEI_KIND_SHIFT = 12
 };
 
+enum BingoCardId {
+    BINGO_CARD_REGULAR_START = 3,
+    BINGO_CARD_EXPERT_START = 6,
+    BINGO_CARD_EXTRA_START = 9,
+    BINGO_CARD_BONSLY
+};
+
+enum BingoClearLevel {
+    BINGO_CLEAR_LEVEL_NOVICE,
+    BINGO_CLEAR_LEVEL_REGULAR,
+    BINGO_CLEAR_LEVEL_EXPERT,
+    BINGO_CLEAR_LEVEL_EXTRA,
+    BINGO_CLEAR_LEVEL_COUNT
+};
+
 struct BINGO_DATA_dd_ {
     struct Panel {
         u8 type;
@@ -42,6 +57,14 @@ struct BINGO_DATA_dd_ {
 
 class bingo_bios {
 public:
+    u8 isClearPlus(u32 index);
+    void setClearPlus(u32 index);
+    void setClear(u32 index);
+    static void setSelect(u32 index);
+    u8 isSelect(u32 index);
+    u8 isClear(u32 index);
+    u32 getClearLv();
+
     u16 getScore(BINGO_DATA_dd_* sheet, u8 index);
     u8 getGridPos(BINGO_DATA_dd_* sheet, u32 index);
     u8 getGridGrid(BINGO_DATA_dd_* sheet, u32 index);

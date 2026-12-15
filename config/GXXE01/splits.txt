@@ -4167,7 +4167,8 @@ game/app/underTaker/undertakerBios.cpp:
 	.text       start:0x802966C0 end:0x8029677C
 
 game/app/bingo/bingoBios.cpp:
-	.text       start:0x80296B3C end:0x80296D4C
+	.text       start:0x8029677C end:0x80296D4C
+	.rodata     start:0x802FAEB8 end:0x802FAED8
 	.sbss       start:0x804EBBB0 end:0x804EBBB8
 
 game/app/people/peopleInfoBios.cpp:

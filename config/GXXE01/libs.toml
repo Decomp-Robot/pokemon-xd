@@ -5655,7 +5655,7 @@ name = "bingo"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-O4,s", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/bingo/bingoBios.cpp"
