@@ -12,6 +12,8 @@
 #include <battleGrid.h>
 #include <GSthread.h>
 #include <fight.h>
+#include <FightResult.h>
+#include <app/fight/fightTimer/fightTimer.h>
 
 
 /* Ordered post-move processing stages. */
@@ -1391,4 +1393,197 @@ void fightSeqLoopInitAct(FIGHT_WAZA *waza)
     ServerStatusFlag &= ~FIGHT_SEQ_FLAG_FAINT_PENDING;
     fightSeqWazaWork[SEQ_MOVE_MISS_REASON] = 0;
     ServerStatusFlag &= ~FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING;
+}
+
+u8 _fightSeqZenmetuCheckSubFightOutPokemon(void *data, u16 fightType, void *argument);
+u8 _fightSeqZenmetuCheckSubFightTrainer(void *data, u16 fightType, void *argument);
+
+extern u8 fightSeqKizetuIrekaeWazaSeq[];
+
+extern "C" void WS_ZENMETSU_CHECK(void)
+{
+    const s32 commandSize = FIGHT_WAZA_SEQ_OPCODE_SIZE + sizeof(u32);
+    u8 *script;
+    u8 bIrekaeCheck;
+    FightOutPokemon *attacker;
+    u16 trainerNum;
+    u16 entryPokemonNum;
+    u16 wazaDataId;
+
+    script = fightSeq_GetWazaSeq();
+    bIrekaeCheck = (*(u32 *)(script + FIGHT_WAZA_SEQ_OPCODE_SIZE) != 0);
+    attacker = (FightOutPokemon *)fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_ATTACKER, 0);
+    wazaDataId = fightOutPokemon_GetUseWazaDataId(attacker);
+    trainerNum = fightFloor_GetFightTypeTrainerNum(0);
+    entryPokemonNum = fightFloor_GetFightTypeEntryPokemonNum(0);
+
+    if (fightSideGetFightPokemonNokoriHp((FIGHT_SIDE *)fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_HOST_ENEMY_SIDE, 0),
+                                         trainerNum, entryPokemonNum) == 0)
+        fightFloorSetFightResultId(0, kFightResultHostVictory);
+    if (fightSideGetFightPokemonNokoriHp((FIGHT_SIDE *)fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_HOST_SIDE, 0),
+                                         trainerNum, entryPokemonNum) == 0)
+        fightFloorSetFightResultId(0, kFightResultOtherSideVictory);
+
+    if (fightGetFightResultId() != kFightResultUndecided) {
+        if (fightSeqRegulationZenmetuCheck(wazaDataId) == 1 &&
+            fightGetFightResultId() == kFightResultOtherDraw) {
+            void *ownSide;
+
+            fightFloorSetFightResultId(0, kFightResultUndecided);
+            ownSide = fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_OWN_SIDE, attacker);
+            if (fightTargetGetPtrAsNowFightType(FIGHT_TARGET_ID_HOST_SIDE, 0) == ownSide)
+                fightFloorSetFightResultId(0, kFightResultOtherSideVictory);
+            else
+                fightFloorSetFightResultId(0, kFightResultHostVictory);
+        }
+    } else if (bIrekaeCheck == 1) {
+        if (fightFloorIsIrekaeFightOutPokemon(0) != FIGHT_FLOOR_IREKAE_RESULT_NONE) {
+            fightMainDebugMenu();
+            if (fightGetFightResultId() != kFightResultUndecided) {
+                fightSeq_NextWazaSeq(commandSize);
+                return;
+            }
+            if (fightFloorIsUseFightTimerCommand(0) == 1) {
+                fightTimerCommandInit();
+                fightTimerCommandStart();
+            }
+            fightMainAllCamera(0, 0);
+            fightFloorLoopValidFightTrainer(0, _fightSeqZenmetuCheckSubFightTrainer, 0, FIGHT_FLOOR_TRAINER_VISIT_THREADED);
+            fightMenuCloseInfoMenu(0);
+            if (fightFloorIsUseFightTimerCommand(0) == 1) {
+                fightTimerCommandBlock();
+                fightTimerCommandTerminate();
+            }
+            if (fightGetFightResultId() != kFightResultUndecided) {
+                fightSeq_NextWazaSeq(commandSize);
+                return;
+            }
+        }
+        fightFloorLoopValidFightOutPokemon(0, _fightSeqZenmetuCheckSubFightOutPokemon, 0, FIGHT_FLOOR_COMBATANT_VISIT_TRAINER_ORDER);
+    }
+    fightSeq_NextWazaSeq(commandSize);
+}
+
+u8 _fightSeqZenmetuCheckSubFightOutPokemon(void *data, u16 fightType, void *argument)
+{
+    FightOutPokemon *pokemon;
+    FightPokemon *motoFightPokemon;
+    FightPokemon *fightPokemon;
+    Pokemon *motoPokemon;
+    Pokemon *buffPokemon;
+    u8 kizetuFlag;
+    u8 hokakuFlag;
+    s16 irekaeTargetEntryId;
+
+    pokemon = (FightOutPokemon *)data;
+    fightFloorGetFightOutPokemonPtrToFightTrainerPtr(0, pokemon);
+    fightFloorGetFightOutPokemonPtrToHeroPtr(0, pokemon);
+    motoFightPokemon = fightOutPokemon_GetMotoFightPokemonPtr(pokemon);
+    fightPokemon = fightOutPokemon_GetFightPokemonPtr(pokemon);
+    motoPokemon = fightPokemon_GetMotoPokemonPtr(motoFightPokemon);
+    buffPokemon = fightPokemon_GetPokemonBuffPtr(motoFightPokemon);
+    kizetuFlag = fightOutPokemon_GetKizetuFlag(pokemon);
+    hokakuFlag = fightPokemon_GetHokakuFlag(fightPokemon);
+
+    if (fightOutPokemonCheckFightOut(pokemon) == 0) {
+        irekaeTargetEntryId = fightOutPokemon_GetIrekaeTargetEntryId(pokemon);
+        if (irekaeTargetEntryId < 0) {
+            if (kizetuFlag == 1) {
+                fightOutPokemonInit(pokemon);
+            }
+            if (hokakuFlag == 1) {
+                pokemonInit(motoPokemon);
+                pokemonInit(buffPokemon);
+                fightPokemonInit(motoFightPokemon);
+                fightPokemonInit(fightPokemon);
+                fightOutPokemonInit(pokemon);
+            }
+        } else {
+            fightFloor_SetIrekaePokemonPtr(0, pokemon);
+            fightFloor_SetKizetuPokemonPtr(0, pokemon);
+            if (hokakuFlag == 1) {
+                pokemonInit(motoPokemon);
+                pokemonInit(buffPokemon);
+                fightPokemonInit(motoFightPokemon);
+                fightPokemonInit(fightPokemon);
+            }
+            fightSeq_CallWazaSeq(fightSeqKizetuIrekaeWazaSeq);
+        }
+    }
+    return 1;
+}
+
+u8 _fightSeqZenmetuCheckSubFightTrainer(void *data, u16 fightType, void *argument)
+{
+    u16 index;
+    FIGHT_TRAINER *trainer;
+    FightOutPokemon *pokemon;
+    FightPokemon *temotiFightPokemon;
+    FightPokemon *irekaePokemon;
+    s16 irekaeTargetEntryId;
+    s16 temotiBanme;
+    u16 fightoutPokemonNum;
+
+    trainer = (FIGHT_TRAINER *)data;
+    if (fightGetFightResultId() != kFightResultUndecided) {
+        return 1;
+    }
+    if (fightTrainerCheckValid(trainer) == 0) {
+        return 1;
+    }
+
+    fightoutPokemonNum = fightFloor_GetFightTypeFightoutPokemonNum(0);
+    for (index = 0; index < fightoutPokemonNum; index++) {
+        u16 searchIndex;
+
+        pokemon = fightTrainer_GetFightoutPokemonPtr(trainer, index);
+        if (pokemon == 0) {
+            continue;
+        }
+        if (fightOutPokemonCheckFightOut(pokemon) == 1) {
+            continue;
+        }
+        if (fightOutPokemon_GetIrekaetaFlag(pokemon) == 1) {
+            continue;
+        }
+
+        searchIndex = 0;
+        if (fightTrainerSearchIrekaeFightPokemon(trainer, &searchIndex) == 0) {
+            break;
+        }
+
+        irekaeTargetEntryId = FIGHT_OUT_POKEMON_IREKAE_TARGET_NONE;
+        irekaePokemon = 0;
+        if (fightOutPokemonCheckValid(pokemon) == 0) {
+            temotiBanme = fightTrainerGetFightOutPokemonToTemotiBanme(trainer, pokemon);
+            temotiFightPokemon = fightTrainer_GetFightPokemonPtr(trainer, temotiBanme);
+            if (fightPokemonCheckFightOut(temotiFightPokemon) == 1) {
+                irekaePokemon = temotiFightPokemon;
+                irekaeTargetEntryId = fightPokemon_GetEntryId(temotiFightPokemon);
+            }
+        }
+
+        if (irekaePokemon == 0) {
+            irekaeTargetEntryId = fightTrainerSelectIrekaeFightPokemon(trainer, fightType, false, pokemon);
+            if (irekaeTargetEntryId < 0) {
+                if (irekaeTargetEntryId == FIGHT_TRAINER_IREKAE_SELECT_COMM_ERROR) {
+                    fightFloorSetTuusinErrorFightResult(0);
+                }
+                break;
+            }
+            fightTrainerGetEntryIdToFightPokemonPtr(trainer, irekaeTargetEntryId);
+        }
+
+        if (fightOutPokemonCheckValid(pokemon) == 0) {
+            temotiBanme = fightTrainerGetFightOutPokemonToTemotiBanme(trainer, pokemon);
+            fightOutPokemonCreate(pokemon,
+                                  fightTrainer_GetFightPokemonPtr(trainer, temotiBanme),
+                                  0);
+            fightOutPokemon_SetKizetuFlag(pokemon, 1);
+        }
+
+        fightOutPokemon_SetIrekaeTargetEntryId(pokemon, irekaeTargetEntryId);
+        fightOutPokemon_SetIrekaetaFlag(pokemon, 1);
+    }
+    return 1;
 }

@@ -550,7 +550,7 @@ void fightFloorInitJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
 void fightFloorCreateFightPokemonEnemyAryEnemySideAll(FIGHT_FLOOR *floor);
 void fightFloorRegistFightTrainerEnemyPokemonFightSideAll(FIGHT_FLOOR *floor);
 void fightFloorSetMeetEnemyFightPokemonEnemySideAll(FIGHT_FLOOR *floor);
-FightFloorIrekaeFightOutPokemonResult fightFloorIsIrekaeFightOutPokemon(FIGHT_FLOOR *floor);
+u8 fightFloorIsIrekaeFightOutPokemon(FIGHT_FLOOR *floor);
 u16 fightFloorCheckFightOutPokemonPtrAryJoutaiDataId(FIGHT_FLOOR *floor, u16 joutaiDataId);
 u16 fightFloorCheckFightOutPokemonPtrAryPokemonTokuseiDataId(FIGHT_FLOOR *floor, u16 tokuseiDataId, u8 relation, FightOutPokemon *referencePokemon);
 u8 fightFloorSortFightOutPokemonDefault(FightOutPokemon *pokemonA, FightOutPokemon *pokemonB);

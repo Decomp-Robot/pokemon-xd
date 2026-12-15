@@ -1,6 +1,7 @@
 #include <types.h>
 
 #include <app/fight/fightTrainer.h>
+#include <app/fight/fightTimer/fightTimer.h>
 
 #include <GSfsys.h>
 #include <GSgfxVideo.h>
@@ -43,10 +44,6 @@ void fightTimerAllStart(void);
 u8 fightTimerAllIsOver(void);
 u8 fightTimerAllBlock(void);
 void fightTimerAllTerminate(void);
-void fightTimerCommandInit(void);
-void fightTimerCommandStart(void);
-u8 fightTimerCommandBlock(void);
-void fightTimerCommandTerminate(void);
 u32 wazaSequenceSysGetWazaGroupID(u16 wazaNo, u16 resourceCategory);
 u8 battleCameraIsSimple(void);
 void battleCameraDoFull(void);
@@ -57,7 +54,6 @@ u8 fightRegWzxLoadGenric(u16 wazaNo);
 void fightMainSetAllDispFlag(bool visible);
 void fightMainWaitFrameEffect(u32 frames);
 void fadeEffectHookFunction_virtual_end_Init(void);
-void fightMainDebugMenu(void);
 
 }
 

@@ -1195,12 +1195,12 @@ u8 _fightFloorCheckFightOutPokemonPtrAryJoutaiDataIdSub(void *target, u16, void 
 u8 _fightFloorGetFightOutPokemonPtrAryPokemonTokuseiDataIdFirstSub(void *target, u16, void *argument);
 u8 _fightFloorCheckFightOutPokemonPtrAryPokemonTokuseiDataIdSub(void *target, u16, void *argument);
 
-FightFloorIrekaeFightOutPokemonResult fightFloorIsIrekaeFightOutPokemon(FIGHT_FLOOR *floor)
+u8 fightFloorIsIrekaeFightOutPokemon(FIGHT_FLOOR *floor)
 {
     u8 result = FIGHT_FLOOR_IREKAE_RESULT_NONE;
 
     fightFloorLoopValidFightTrainer(floor, _fightFloorIsIrekaeFightOutPokemonSub, &result, FIGHT_FLOOR_TRAINER_VISIT_SYNCHRONOUS);
-    return (FightFloorIrekaeFightOutPokemonResult)result;
+    return result;
 }
 
 u8 _fightFloorIsIrekaeFightOutPokemonSub(void *target, u16, void *argument)

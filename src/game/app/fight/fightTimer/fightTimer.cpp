@@ -24,11 +24,7 @@ FightTimer gCommandTimer;
 FightTimer gBattleTimer;
 
 extern "C" {
-void fightTimerCommandTerminate(void);
 f32 fightTimerCommandGetNokoriTime(void);
-u8 fightTimerCommandBlock(void);
-void fightTimerCommandStart(void);
-void fightTimerCommandInit(void);
 u8 fightTimerAllIsOver(void);
 f32 fightTimerAllGetNokoriTime(void);
 u8 fightTimerAllBlock(void);

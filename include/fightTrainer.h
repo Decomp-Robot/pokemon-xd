@@ -336,6 +336,12 @@ bool fightTrainerIsMinePokemon(FIGHT_TRAINER *trainer, Pokemon *pokemon);
 void fightTrainerTimeOutSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
 u8 fightTrainerSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 s16 fightTrainerTimeOutSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
+
+enum FightTrainerIrekaeSelectStatus {
+    FIGHT_TRAINER_IREKAE_SELECT_NO_ENTRY = -1,
+    FIGHT_TRAINER_IREKAE_SELECT_COMM_ERROR = -2
+};
+/* Returns a party entry ID or a negative selection status. */
 s16 fightTrainerSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, u8 allowCancel, FightOutPokemon *pokemon);
 void fightTrainerAllInitFightActionBuff(FIGHT_TRAINER *trainer);
 s32 fightTrainerGetDoFightOutFightOutPokemonCount(FIGHT_TRAINER *trainer);

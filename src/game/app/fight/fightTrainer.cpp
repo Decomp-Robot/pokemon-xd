@@ -671,7 +671,7 @@ s16 fightTrainerSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, 
     u16 trainerDataId;
     u16 aiDataId;
     s32 controllerId;
-    s16 result = -1;
+    s16 result = FIGHT_TRAINER_IREKAE_SELECT_NO_ENTRY;
 
     trainerDataId = fightTrainer_GetFightTrainerDataId(trainer);
     aiDataId = fightTrainerDB_GetAiDataId(trainerDataId);

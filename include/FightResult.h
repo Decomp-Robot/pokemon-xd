@@ -6,12 +6,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-unsigned short fightGetFightResultId(void);
+u16 fightGetFightResultId(void);
 #ifdef __cplusplus
 }
 #endif
 
 enum FightResult {
+    kFightResultUndecided,
     kFightResultCommunicationError = 1,
     kFightResultHostVictory = 2,
     kFightResultOtherSideVictory = 3,

@@ -17,6 +17,11 @@ u8 fightTimerCommandIsOver(void);
 // Remaining battle timer time in seconds.
 f32 fightTimerAllGetNokoriTime(void);
 
+void fightTimerCommandInit(void);
+void fightTimerCommandStart(void);
+u8 fightTimerCommandBlock(void);
+void fightTimerCommandTerminate(void);
+
 #ifdef __cplusplus
 }
 #endif
