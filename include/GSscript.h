@@ -12,6 +12,7 @@ class WazaSequence;
 
 struct ScriptResultContext;
 struct GSthread;
+struct GSmtx;
 struct Pokemon;
 struct TPCCode {
     u8 opcode;
@@ -25,6 +26,7 @@ struct TPCFunc {
 
 namespace GSscript {
 void tigaErrMessage(const char*);
+int strcmpw(const char* string1, const char* string2);
 class tigaArrayFixed;
 class tigaCellMemory;
 class Tiga;
@@ -57,19 +59,58 @@ enum PresetVariableId {
     PresetVariableLastArray = 767
 };
 
+#define TIGA_COMMON_VARIANT_TYPES(TYPE) \
+    TYPE(VariantEmpty, "type_nodef") \
+    TYPE(VariantInteger, "type_integer") \
+    TYPE(VariantSingle, "type_single") \
+    TYPE(VariantString, "type_string") \
+    TYPE(VariantVector, "type_vector") \
+    TYPE(VariantMatrix, "type_matrix") \
+    TYPE(VariantObject, "type_object") \
+    TYPE(VariantArray, "type_tarray") \
+    TYPE(VariantFunctionPointer, "type_funcptr")
+
+#define TIGA_EXTENDED_VARIANT_TYPES(FIRST, TYPE) \
+    FIRST(VariantCmpTask, 64, "cmp_task") \
+    TYPE(VariantCmpFrame, "cmp_frame") \
+    TYPE(VariantCmpModel, "cmp_model") \
+    TYPE(VariantCmpLight, "cmp_light") \
+    TYPE(VariantCmpTexture, "cmp_texture") \
+    TYPE(VariantCmpSwitch, "cmp_switch") \
+    TYPE(VariantCmpFrameMotion, "cmp_frame_motion") \
+    TYPE(VariantCmpPad, "cmp_pad") \
+    TYPE(VariantCmpPlayer, "cmp_player") \
+    TYPE(VariantCmpMap, "cmp_map") \
+    TYPE(VariantCmpEnemy, "cmp_enemy") \
+    TYPE(VariantCmpCamera, "cmp_camera") \
+    TYPE(VariantCmpChara, "cmp_chara") \
+    TYPE(VariantCmpAdpcm, "cmp_adpcm") \
+    TYPE(VariantCmpText, "cmp_text") \
+    TYPE(VariantCmpFog, "cmp_fog") \
+    TYPE(VariantCmpMenu, "cmp_menu") \
+    TYPE(VariantCmpBlight, "cmp_blight") \
+    TYPE(VariantCmpRadio, "cmp_radio") \
+    TYPE(VariantCmpItem, "cmp_item") \
+    TYPE(VariantCmpEffect, "cmp_effect") \
+    TYPE(VariantCmpSound, "cmp_sound") \
+    TYPE(VariantCmpLast, "cmp_last")
+
+#define TIGA_VARIANT_ID(kind, name) kind,
+#define TIGA_FIRST_VARIANT_ID(kind, first, name) kind = first,
+
 enum VariantKind {
-    VariantEmpty = 0,
-    VariantInteger = 1,
-    VariantSingle = 2,
-    VariantString = 3,
-    VariantVector = 4,
-    VariantArray = 7,
-    VariantFunctionPointer = 8,
+    TIGA_COMMON_VARIANT_TYPES(TIGA_VARIANT_ID)
     VariantResource = 35,
-    VariantPeople = 0x23,
-    VariantPokemon = 0x25,
-    VariantWaza = 0x3a
+    VariantPeople = VariantResource,
+    VariantPokemon = 37,
+    VariantCodeAddress = 53,
+    VariantUNK55 = 55,
+    VariantWaza = 58,
+    TIGA_EXTENDED_VARIANT_TYPES(TIGA_FIRST_VARIANT_ID, TIGA_VARIANT_ID)
 };
+
+#undef TIGA_FIRST_VARIANT_ID
+#undef TIGA_VARIANT_ID
 struct tigaWaza {
     NullSequence* sequence;
     WazaSequence* wazaSequence;
@@ -83,6 +124,8 @@ struct tigaVariant {
         float single;
         char* string;
         GSvec* vector;
+        GSmtx* matrix;
+        TPCCode* codeAddress;
         tigaWaza* waza;
         void* object;
         Pokemon* pokemon;
@@ -144,6 +187,20 @@ struct tigaVariant {
 
     void restoreStateData(GSBinReadStream* stream);
     void makeStateData(GSBinWriteStream* stream);
+
+    static char* getTypeString(int type);
+    void setVectorIdx(int idx, tigaVariant* value);
+    void condLe(tigaVariant* result, tigaVariant* other);
+    void condLs(tigaVariant* result, tigaVariant* other);
+    void condGe(tigaVariant* result, tigaVariant* other);
+    void condGt(tigaVariant* result, tigaVariant* other);
+    void condNot(tigaVariant* result, tigaVariant* other);
+    void condEqu(tigaVariant* result, tigaVariant* other);
+    void mod(tigaVariant* result, tigaVariant* other);
+    void div(tigaVariant* result, tigaVariant* other);
+    void mul(tigaVariant* result, tigaVariant* other);
+    void sub(tigaVariant* result, tigaVariant* other);
+    void add(tigaVariant* result, tigaVariant* other);
 };
 class TigaThread {
 public:
@@ -263,7 +320,8 @@ public:
     int mLength;
     unsigned int mCursor;
     bool mOmitStateData;
-    u8 mUnknown[7];
+    u16 mArrayIndex;
+    u8 mUnknownAfterArrayIndex[4];
     tigaVariant mValues[1];
 
     tigaVariant* get(int);
