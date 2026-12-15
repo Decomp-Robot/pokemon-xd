@@ -45,8 +45,8 @@ DeckTrainer *fightTrainerDataBiosGetPtr(u16 trainerDataId);
 
 u32 fightTrainerKindDataBiosGetBgmSndId(void *kindData);
 u32 fightTrainerKindDataBiosGetPrefixName(void *kindData);
-u16 fightTrainerKindDataBiosGetSyoukinBairitu(void *kindData);
-void *fightTrainerKindDataBiosGetPtr(u16 kindId);
+u16 fightTrainerKindDataBiosGetSyoukinBairitu(FIGHT_TRAINER_KIND_DATA *kindData);
+FIGHT_TRAINER_KIND_DATA *fightTrainerKindDataBiosGetPtr(u16 kindId);
 
 void fightTrainerEnemyPokemonBiosSetFightEntryeId(FightTrainerEnemyPokemon *pokemon,
                                                  s16 fightEntryeId);

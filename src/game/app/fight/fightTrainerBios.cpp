@@ -24,18 +24,16 @@ u32 fightTrainerKindDataBiosGetPrefixName(void *kindData) {
 }
 
 // Prize-money multiplier of the trainer kind.
-u16 fightTrainerKindDataBiosGetSyoukinBairitu(void *kindData) {
-    FIGHT_TRAINER_KIND_DATA *kindDataRecord = static_cast<FIGHT_TRAINER_KIND_DATA *>(kindData);
-
-    if (kindDataRecord == 0) {
+u16 fightTrainerKindDataBiosGetSyoukinBairitu(FIGHT_TRAINER_KIND_DATA *kindData) {
+    if (kindData == 0) {
         return 0;
     }
-    return kindDataRecord->mSyoukinBairitu;
+    return kindData->mSyoukinBairitu;
 }
 
 // Record of the given trainer kind; null when the loaded table holds no record
 // for that kind.
-void *fightTrainerKindDataBiosGetPtr(u16 kindId) {
+FIGHT_TRAINER_KIND_DATA *fightTrainerKindDataBiosGetPtr(u16 kindId) {
     if (kindId >= *fight_trainer_kind_data_number) {
         return 0;
     }

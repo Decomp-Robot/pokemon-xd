@@ -384,8 +384,8 @@ s32 _dbgMenuFightFightPokemonSelectSub(FightPokemon *fightPokemon)
     Pokemon *pokemon;
     s32 result;
     FightOutPokemon *outPokemon;
-    void *oldSequence;
-    void *newSequence;
+    struct NullSequence *oldSequence;
+    struct NullSequence *newSequence;
     u16 species;
     u16 fightType;
     u8 appearanceChanged = 0;
@@ -410,7 +410,7 @@ s32 _dbgMenuFightFightPokemonSelectSub(FightPokemon *fightPokemon)
         if (result == 1) {
             species = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_SPECIES, 0);
             if (outPokemon != 0) {
-                oldSequence = (void *)pokemonGetStatus(outPokemon, 0, POKEMON_QUERY_FIGHT_SEQUENCE, 0);
+                oldSequence = (struct NullSequence *)pokemonGetStatus(outPokemon, 0, POKEMON_QUERY_FIGHT_SEQUENCE, 0);
                 if (oldSequence != 0) {
                     menuFaceLoad(pokemon, 0, 0);
                     while (menuFaceSearchEnable(menuFaceGetID(pokemon)) == 0) GSthreadSwitch();

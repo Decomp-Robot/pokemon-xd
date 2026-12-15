@@ -36,7 +36,7 @@ struct FIGHT_TRAINER {
     u16 mDataId;                                  // data ID of the trainer.
     u16 mReserved;
     Hero mHero;                                   // hero record the fight is fought with.
-    FightPokemon mFightPokemon[6];                // party slots, one pokemon per slot.
+    FightPokemon mFightPokemon[HERO_PARTY_POKEMON_COUNT]; // party slots, one pokemon per slot.
     FightOutPokemon mFightoutPokemon[FIGHT_TRAINER_FIGHTOUT_POKEMON_COUNT];          // the pokemon out on the field.
     FightOutPokemon mFightoutPokemonBuff;         // working copy of the one that is out.
     u8 mOkaneBai;                                 // prize money multiplier of the trainer.
@@ -55,7 +55,7 @@ struct FIGHT_TRAINER {
     u16 mDataId;                                  // data ID of the trainer.
     u16 mReserved;
     Hero mHero;                                   // hero record the fight is fought with.
-    FightPokemon mFightPokemon[6];                // party slots, one pokemon per slot.
+    FightPokemon mFightPokemon[HERO_PARTY_POKEMON_COUNT]; // party slots, one pokemon per slot.
     FightOutPokemon mFightoutPokemon[FIGHT_TRAINER_FIGHTOUT_POKEMON_COUNT];          // the pokemon out on the field.
     FightOutPokemon mFightoutPokemonBuff;         // working copy of the one that is out.
     u8 mOkaneBai;                                 // prize money multiplier of the trainer.
@@ -233,6 +233,7 @@ struct NullSequence *fightTrainer_GetSequencePtr(FIGHT_TRAINER *trainer);
 FIGHT_ACTION *fightTrainer_GetFightActionBuffPtr(FIGHT_TRAINER *trainer);
 Hero *fightTrainer_GetHeroPtr(FIGHT_TRAINER *trainer);
 FightPokemon *fightTrainer_GetFightPokemonPtr(FIGHT_TRAINER *trainer, u16 slot);
+void fightTrainerBallThrowEffect(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 phase);
 FightOutPokemon *fightTrainer_GetFightoutPokemonPtr(FIGHT_TRAINER *trainer, u16 slot);
 FightOutPokemon *fightTrainer_GetFightoutPokemonBuffPtr(FIGHT_TRAINER *trainer);
 FightTrainerEnemyPokemon *fightTrainer_GetFightTrainerEnemyPokemonAryPtr(FIGHT_TRAINER *trainer,

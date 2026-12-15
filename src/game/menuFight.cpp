@@ -3209,7 +3209,7 @@ s32 getKane(void)
     FIGHT_TRAINER *trainer;
     u8 maxLevel;
     u8 okaneBai;
-    void *kindData;
+    FIGHT_TRAINER_KIND_DATA *kindData;
     FIGHT_TRAINER *targetTrainer;
     FightPokemon *pokemon;
     u32 playerNum;

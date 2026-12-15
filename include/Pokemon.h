@@ -90,6 +90,7 @@ static const s8 POKEMON_WAZA_SLOT_NONE = -1;
 #define POKEMON_NAME_CAPACITY 11
 
 struct FightPokemon;
+struct NullSequence;
 struct Pokemon {
     u16 mPokemonDataId; // 0x00: species data ID.
     u16 mItemDataId; // 0x02: held item data ID.
@@ -554,6 +555,13 @@ void pokemonSetDp(Pokemon *pokemon, f32 dp);
 u8 pokemonBiosGetLevel(Pokemon *pokemon);
 // Next move learned at this level; advances the learnset index.
 u16 pokemonGetOboeWazaDataId(Pokemon *pokemon, u8 level, u8 *outIndex);
+enum PokemonWazaLearnResult {
+    POKEMON_WAZA_LEARN_NO_MORE_MOVES = -3,
+    POKEMON_WAZA_LEARN_SKIPPED,
+    POKEMON_WAZA_LEARN_NO_FREE_SLOT
+};
+
+u8 pokemonGetOboeWazaDataBanme(Pokemon *pokemon, u8 level);
 s8 pokemonOboeWaza(Pokemon *pokemon, u8 level, u8 replace, u8 *index);
 // Gender and nickname of a Pokemon. Nicknames are UTF-16 strings of at most
 // ten characters; the name entry mode, the message layer and the link
@@ -577,7 +585,7 @@ enum POKEMON_RARE_FIT {
 
 u32 pokemonCreateRnd(void);
 u32 pokemonCreateRndFit(Pokemon *pokemon, s8 sex, s8 nature, s8 rare, u32 trainerRnd);
-void *pokemonCreateSequence(struct FightPokemon *pokemon);
+struct NullSequence *pokemonCreateSequence(struct FightPokemon *pokemon);
 void pokemonSetSequenceStatus(Pokemon *pokemon, void *sequence);
 
 u8 pokemonWazaCheckValid(Pokemon *pokemon, u16 slot);

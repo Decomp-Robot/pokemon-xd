@@ -32,16 +32,17 @@ enum FightSeqFightEffect {
     FIGHT_SEQ_FIGHT_EFFECT_SPEED_DOWN,
     FIGHT_SEQ_FIGHT_EFFECT_ACCURACY_UP,
     FIGHT_SEQ_FIGHT_EFFECT_UNK45,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK46,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK47,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK48,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK49,
-    FIGHT_SEQ_FIGHT_EFFECT_DRAIN_RECOVERY,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK51,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK52,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK53,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK54,
-    FIGHT_SEQ_FIGHT_EFFECT_UNK55,
+    FIGHT_SEQ_FIGHT_EFFECT_SLEEP,
+    FIGHT_SEQ_FIGHT_EFFECT_PARALYSIS,
+    FIGHT_SEQ_FIGHT_EFFECT_FREEZE,
+    FIGHT_SEQ_FIGHT_EFFECT_BURN,
+    FIGHT_SEQ_FIGHT_EFFECT_POISON,
+    FIGHT_SEQ_FIGHT_EFFECT_DRAIN_RECOVERY = FIGHT_SEQ_FIGHT_EFFECT_POISON,
+    FIGHT_SEQ_FIGHT_EFFECT_BAD_POISON,
+    FIGHT_SEQ_FIGHT_EFFECT_CONFUSION,
+    FIGHT_SEQ_FIGHT_EFFECT_CURSE,
+    FIGHT_SEQ_FIGHT_EFFECT_NIGHTMARE,
+    FIGHT_SEQ_FIGHT_EFFECT_INFATUATION,
     FIGHT_SEQ_FIGHT_EFFECT_UNK56,
     FIGHT_SEQ_FIGHT_EFFECT_UNK57,
     FIGHT_SEQ_FIGHT_EFFECT_UNK58,
@@ -149,6 +150,7 @@ enum FightTargetId {
 };
 enum FightSeqServerFlag {
     FIGHT_SEQ_FLAG_FAINT_PENDING = 0x40,
+    FIGHT_SEQ_FLAG_SKIP_HIT_BLINK = 0x100,
     FIGHT_SEQ_FLAG_ATTACKER_DEFENDER_SWAPPED = 0x1000,
     FIGHT_SEQ_FLAG_SYNCHRONIZE_PENDING = 0x4000,
     FIGHT_SEQ_FLAG_SKIP_DAMAGE_ACCOUNTING = 0x00100000,
@@ -481,6 +483,13 @@ extern u8 *_wazaSeqAdrs;
 extern u32 ServerStatusFlag;
 extern u8 fightSeqJibakuIndex;
 extern u8 fightSeqJibakuCount;
+extern u16 OboeWazaNo;
+extern u8 OboeWazaBanme;
+extern FightPokemon *get_exp_fight_pokemon_ptr;
+extern struct MENU_LVUP_STATUS old_menu_lvup_status;
+extern u8 seqMakibisiDamageAtk[];
+extern u8 seqMakibisiDamageDef[];
+extern u8 seqMakibisiDamageKizetu[];
 s32 fightSeqWazaDamageCalc(FightOutPokemon *attacker, FightOutPokemon *defender,
                            FIGHT_SIDE *defenderSide, u16 wazaDataId, u16 iryoku, s32 zokusei);
 void fightSeqPressurePpdecCheckHorobinouta(FightOutPokemon *attacker);
@@ -573,6 +582,16 @@ void fightSeqFightOutPokemonTokuseiCheckSinkuroDef(FightOutPokemon *attacker, Fi
 u8 fightSeqFightOutPokemonTokuseiCheckWazaHit(FightOutPokemon *attacker, FightOutPokemon *defender, u16 wazaDataId);
 u8 fightSeqFightOutPokemonTokuseiCheckWazaHitBefore(FightOutPokemon *attacker, FightOutPokemon *defender);
 void fightSeqFightOutPokemonTokuseiCheckTrace(void);
+void fightSeqFightOutPokemonTokuseiCheckAppear(FightOutPokemon *pokemon);
+void fightSeqFightOutPokemonDarkCheckAppear(FightOutPokemon *pokemon, u8 skipOpponentReveal);
+u8 fightSeqPokemonSoubiItemCheckAppear(FightOutPokemon *pokemon);
+enum FightSeqAppearMode {
+    FIGHT_SEQ_APPEAR_MODE_NORMAL,
+    FIGHT_SEQ_APPEAR_MODE_BATON_PASS,
+    FIGHT_SEQ_APPEAR_MODE_SKIP_BALL
+};
+
+void fightSeqIrekaeInit(FightOutPokemon *pokemon, FightOutPokemon *previousBattler, u8 appearMode);
 enum FightSeqIkakuMode {
     FIGHT_SEQ_IKAKU_MODE_ATTACK_DOWN = 0,
     FIGHT_SEQ_IKAKU_MODE_MESSAGE = 1
@@ -655,6 +674,8 @@ void fightSeqLoopInitAct(FIGHT_WAZA *waza);
 void WS_CRITICAL_CHECK(void);
 void WS_DAMAGE_CALC(void);
 void WS_TYPE_CHECK(void);
+void fightSeqDamageLoss(u8 capNonlethalMoveDamage, u8 randomizeDamage);
+u8 EscapeNGCheck(FightOutPokemon *pokemon);
 void WS_DAMAGE_LOSS(void);
 void WS_ZUKAN_CHECK(void);
 void WS_ZUKAN(void);

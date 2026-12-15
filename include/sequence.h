@@ -18,6 +18,12 @@ enum MODEL_SIZE_CLASS {
     MODEL_SIZE_CLASS_LARGEST = 3
 };
 
+enum ModelSequenceStatus {
+    MODEL_SEQUENCE_STATUS_SLEEP = 1,
+    MODEL_SEQUENCE_STATUS_FREEZE,
+    MODEL_SEQUENCE_STATUS_VANISH
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -14,6 +14,12 @@ extern "C" {
 #endif
 void fightMsgctrlSetValue(u32 selector, unsigned long value);
 void fightMenuCloseMsg(void);
+void fightMenuOpenLevelUpStatusMenu(struct MENU_LVUP_STATUS *status, u8 showPlus);
+void fightMenuSubMenuLvupStatus(struct MENU_LVUP_STATUS *currentStatus, struct MENU_LVUP_STATUS *previousStatus,
+                               struct MENU_LVUP_STATUS *difference);
+void fightMenuCloseLevelUpStatusMenu(void);
+s32 fightMenuWazaWasure(Pokemon *pokemon, u16 wazaDataId);
+u8 fightMenuYesNo(void);
 void fightMenuOpenInfoMenu(s8 menu);
 void fightMenuCloseInfoMenu(u8 menu);
 void fightMenuAllFightTrainerCloseStatusMenu(u8 waitForClose);

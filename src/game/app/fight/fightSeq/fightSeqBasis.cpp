@@ -44,8 +44,6 @@ enum FightSeqAfterMoveMode {
 };
 enum { FIGHT_SEQ_AFTER_MOVE_TERMINAL = FIGHT_SEQ_AFTER_MOVE_FINISH };
 
-enum { MODEL_SEQUENCE_STATUS_FLYING = 3 };
-
 static const u32 FIGHT_SEQ_USER_WORK_ADDRESS_TAG_MASK = 0xFF000000;
 static const u32 FIGHT_SEQ_USER_WORK_ADDRESS_TAG = 0xFF000000;
 static const u32 FIGHT_SEQ_USER_WORK_ADDRESS_OFFSET_MASK = 0x00FFFFFF;
@@ -239,7 +237,7 @@ extern "C" void WS_WKC_ACT(void)
                     if (kie != JOUTAI_FLYING)
                         fightOutPokemonSetVisibility(atk, 0);
                     else
-                        Sequence_SetStatus(fightOutPokemon_GetSequencePtr(atk), MODEL_SEQUENCE_STATUS_FLYING);
+                        Sequence_SetStatus(fightOutPokemon_GetSequencePtr(atk), MODEL_SEQUENCE_STATUS_VANISH);
                 }
             }
             fightSeqWkcActStep++;

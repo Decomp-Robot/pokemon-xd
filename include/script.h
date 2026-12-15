@@ -22,6 +22,7 @@ int scriptGetEventColID(void);
 int scriptSetEventColID(int colID);
 void scriptSetEventCol(bool);
 int scriptEncount(u16, bool, int);
+u32 scriptAddPremium(u32 amount);
 int scriptPokemonRememberWaza(struct Pokemon*, int);
 int scriptPokemonTeachWazaIndex(int);
 void scriptWaitTime(float);

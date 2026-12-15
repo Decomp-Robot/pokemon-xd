@@ -5064,6 +5064,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/fight/fightSeq/fightSeqSpAction.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/fight/fightSeq/fightSeqStatus.cpp"
 completed = true
 

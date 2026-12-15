@@ -18,6 +18,7 @@ struct FIGHT_TRAINER;
 struct _GSmodel;
 struct NullSequence;
 struct MENU_POKEMON_STATUS;
+struct MENU_LVUP_STATUS;
 #ifdef __cplusplus
 class Hero;
 #else
@@ -76,6 +77,7 @@ s32 fightPokemonGetLevelToExp(FightPokemon *pokemon, u8 level);
 void figthPokemonSetExp(FightPokemon *pokemon, u32 exp);
 u32 figthPokemonGetExp(FightPokemon *pokemon);
 void fightPokemonGrowBasisStatus(FightPokemon *pokemon, u32 exp);
+void fightPokemonToMenuLvupStatus(FightPokemon *pokemon, struct MENU_LVUP_STATUS *status);
 u32 fightOutPokemonGetVoiceSndId(FightOutPokemon *pokemon);
 u16 *fightOutPokemonGetNamePtr(FightOutPokemon *pokemon);
 u16 *fightPokemonGetNamePtr(FightPokemon *pokemon);
