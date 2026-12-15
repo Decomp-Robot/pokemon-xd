@@ -4170,11 +4170,11 @@ name = "msgctrl"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+cflags_extra = ["-opt nopeephole", "-inline noauto,deferred", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/msgctrl/msgctrl.cpp"
-completed = false
+completed = true
 
 
 [[lib]]
