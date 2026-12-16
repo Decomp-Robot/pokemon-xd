@@ -5211,11 +5211,11 @@ name = "fightTimer"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-str reuse,readonly"]
+cflags_extra = ["-str reuse,readonly", "-inline auto,level=1"]
 
 [[lib.object]]
 name = "game/app/fight/fightTimer/fightTimer.cpp"
-completed = false
+completed = true
 
 
 [[lib]]

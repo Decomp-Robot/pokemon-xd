@@ -4,13 +4,6 @@
 #include <floorManager.h>
 #include <menuCBRule.h>
 
-// A time limit is given in seconds while the elapsed time accumulates in
-// 60 Hz render frames.
-static const f32 sTimerZero[] = { 0.0f };
-static const f32 sTimerFramesPerSecond[] = { 60.0f };
-
-// One countdown: the completion and disable flags, the elapsed and limit times
-// in seconds, and the worker that accumulates the elapsed time.
 struct FightTimer {
     u8 mIsOver;
     u8 mIsDisable;
@@ -66,6 +59,16 @@ void fightTimerCommandStart(void)
     fightTimerStart(&gCommandTimer);
 }
 
+static void fightTimerCountDown(FightTimer *timer)
+{
+    const f32 framesPerSecond = 60.0f;
+    timer->mElapsed = 0.0f;
+    while (timer->mElapsed < framesPerSecond * timer->mLimit) {
+        GSthreadSwitch();
+        timer->mElapsed += GSgfxVideoGetLastRenderTime();
+    }
+}
+
 void fightTimerCommandInit(void)
 {
     fightTimerInit(&gCommandTimer, (f32)menuCBRule_GetCommandTimeLimit());
@@ -118,7 +121,7 @@ f32 fightTimerGetNokoriTime(FightTimer *timer)
         return -3600.0f;
     }
     if (timer->mThread == NULL) {
-        return sTimerZero[0];
+        return 0.0f;
     }
     return timer->mLimit - timer->mElapsed / GSgfxVideoGetVsyncRate();
 }
@@ -150,14 +153,19 @@ void fightTimerStart(FightTimer *timer)
     }
 }
 
+static inline void fightTimerReset(FightTimer *timer)
+{
+    timer->mIsOver = 0;
+    timer->mElapsed = 0.0f;
+}
+
 void fightTimerTerminate(FightTimer *timer)
 {
     if (timer->mThread != NULL) {
         GSthreadTerminate(timer->mThread);
     }
-    timer->mIsOver = 0;
-    timer->mElapsed = sTimerZero[0];
-    timer->mLimit = sTimerZero[0];
+    fightTimerReset(timer);
+    timer->mLimit = 0.0f;
     timer->mThread = NULL;
     timer->mIsDisable = 0;
 }
@@ -167,9 +175,8 @@ void fightTimerInit(FightTimer *timer, f32 limit)
     if (timer->mThread != NULL) {
         fightTimerTerminate(timer);
     }
-    timer->mIsOver = 0;
-    timer->mElapsed = sTimerZero[0];
-    if (limit < sTimerZero[0]) {
+    fightTimerReset(timer);
+    if (limit < 0.0f) {
         timer->mIsDisable = 1;
         timer->mLimit = -3600.0f;
     }
@@ -182,11 +189,7 @@ void fightTimerInit(FightTimer *timer, f32 limit)
 
 void fightTimerThreadFunc(FightTimer *timer)
 {
-    timer->mElapsed = sTimerZero[0];
-    while (timer->mElapsed < sTimerFramesPerSecond[0] * timer->mLimit) {
-        GSthreadSwitch();
-        timer->mElapsed += GSgfxVideoGetLastRenderTime();
-    }
+    fightTimerCountDown(timer);
     timer->mIsOver = 1;
     while (1) {
         GSthreadSwitch();
