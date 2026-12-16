@@ -4263,7 +4263,7 @@ game/GSAPI/GSgfx/perfbar.cpp:
 	.sdata2     start:0x804EFA90 end:0x804EFB10
 
 game/GSAPI/GSgfx/token.cpp:
-	.text       start:0x802AD5E4 end:0x802AD7A0
+	.text       start:0x802AD330 end:0x802AD7A0
 	.bss        start:0x804E66D0 end:0x804E66F0
 	.sbss       start:0x804EBCF8 end:0x804EBD08
 

@@ -2,6 +2,7 @@
 #include <dolphin/gx/GXManage.h>
 
 enum { GSGFX_TOKEN_REGISTER_MAX = 4, GSGFX_TOKEN_FRAME_SIZE = 4096, GSGFX_TOKEN_MAXIMUM = 57344 };
+static const u16 GSGFX_TOKEN_NONE = 0;
 
 struct GSgfxTokenRegister {
     u16 mFirst;
@@ -17,6 +18,78 @@ u16 _tokenLastGPU;
 u16 _tokenMaximum;
 static u8 _tokenRegisterCount;
 void _tokenDrawSyncCallback(u16 token);
+
+static inline bool _tokenIsValid(u16 token)
+{
+    if (token == GSGFX_TOKEN_NONE || token >= _tokenMaximum) {
+        return false;
+    }
+    return true;
+}
+
+static inline bool _tokenNeedsWait(u16 token)
+{
+    if (token == GSGFX_TOKEN_NONE || token >= _tokenMaximum) {
+        return false;
+    }
+    if (_tokenFrameStart <= _tokenFrameEnd) {
+        if (token >= _tokenFrameStart && token <= _tokenFrameEnd) {
+            return false;
+        }
+    } else if (token >= _tokenFrameStart || token <= _tokenFrameEnd) {
+        return false;
+    }
+    return true;
+}
+
+static inline bool _tokenClearedBy(u16 token, u16 completed)
+{
+    if (_tokenFrameEnd > completed) {
+        if (token <= completed || token > _tokenFrameEnd) {
+            return true;
+        }
+    } else if (token > _tokenFrameEnd && token <= completed) {
+        return true;
+    }
+    return false;
+}
+
+static inline bool _tokenIsCleared(u16 token)
+{
+    if (_tokenClearedBy(token, _tokenLastGPU)) {
+        return true;
+    }
+    const u16 drawSync = GXReadDrawSync();
+    if (drawSync >= _tokenMaximum) {
+        return false;
+    }
+    if (_tokenClearedBy(token, drawSync)) {
+        return true;
+    }
+    return false;
+}
+
+extern "C" void GSgfxTokenWaitForClear(u16 token)
+{
+    GSgfxRenderWaitData wait;
+
+    if (!_tokenNeedsWait(token)) {
+        return;
+    }
+    GSgfxRenderWaitInit(&wait);
+    while (!_tokenIsCleared(token)) {
+        GSgfxRenderWaitTick(&wait);
+    }
+    GSgfxRenderWaitExit(&wait);
+}
+
+extern "C" bool GSgfxTokenCleared(u16 token)
+{
+    if (!_tokenIsValid(token)) {
+        return true;
+    }
+    return _tokenIsCleared(token);
+}
 
 u16 GSgfxTokenMark_Sub(void)
 {
@@ -57,7 +130,7 @@ void GSgfxTokenAbortFrame(void)
 
 void GSgfxTokenInit(void)
 {
-    _tokenLastGPU = 0;
+    _tokenLastGPU = GSGFX_TOKEN_NONE;
     _tokenCurrent = 1;
     _tokenMaximum = GSGFX_TOKEN_MAXIMUM;
     _tokenFrameStart = _tokenCurrent;
