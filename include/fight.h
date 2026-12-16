@@ -7,6 +7,11 @@
 #include <fightResource.h>
 #include <GSthread.h>
 
+enum FightMainCameraMode {
+    FIGHT_MAIN_CAMERA_MODE_FULL = 0,
+    FIGHT_MAIN_CAMERA_MODE_SIMPLE
+};
+
 #ifdef __cplusplus
 class Hero;
 struct FloorModuleInterface;

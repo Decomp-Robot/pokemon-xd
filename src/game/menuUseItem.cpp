@@ -621,7 +621,7 @@ extern "C" int menuUseItemBattleBall(unsigned long itemID, int *consumed)
     FightPokemon *fightPokemon;
     s32 i;
     u32 room = 0;
-    u8 stock = fightFloor_GetStockPokemonNum(0);
+    u32 stock = fightFloor_GetStockPokemonNum(0);
     s8 boxes;
     u8 battleType;
 

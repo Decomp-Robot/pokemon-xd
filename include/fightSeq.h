@@ -624,8 +624,11 @@ static const s32 FIGHT_WAZA_SEQ_BRANCH_SIZE = FIGHT_WAZA_SEQ_OPCODE_SIZE + sizeo
 
 void fightSeq_NextWazaSeq(s32 count);
 void fightSeq_JumpWazaSeq(u8 *sequence);
+u8 fightSeqOpenMsg(s32 msgId);
+void fightSeqKizetuInit(FightOutPokemon *pokemon);
 void fightSeqCheckSetHensinBuffToMotoPokemon(FightOutPokemon *pokemon, u32 field);
 void fightSeqCheckSetMotoPokemonToHensinBuff(FightOutPokemon *pokemon, u32 field);
+void fightSeqCheckSetHensinBuffToMotoFightPokemon(FightOutPokemon *pokemon, u32 field);
 void fightSeqTuikaAct(u8 action, u8 mode);
 bool fightSeqGetEffectAminFlag(void);
 void fightSeqSetEffectAminFlag(u8 enabled);
@@ -684,6 +687,7 @@ void WS_ITEM_HP_KAIFUKU(void);
 void WS_ITEM_CONDITION_RECOVER(void);
 void WS_GETEND(void);
 void WS_ITEMEND(void);
+void WS_ADD_POKE(void);
 void fightSeqVanishOff(FightOutPokemon *pokemon);
 void fightSeqEventKurein(u8 index);
 void fightSeq_ClearUserWork(void);
@@ -691,6 +695,8 @@ u8 fightSeqIsDoItemGetWaza(FightOutPokemon *pokemon);
 
 #ifdef __cplusplus
 }
+
+u8 fightSeqItemSeq_AddPoke(Pokemon *pokemon, u8 ballId, FIGHT_TRAINER *trainer, Hero *hero);
 #endif
 
 #endif

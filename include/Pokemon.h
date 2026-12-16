@@ -257,6 +257,7 @@ struct Pokemon {
 
 // Friendship changes selected by the event that caused them.
 enum POKEMON_FRIEND_FILTER_ID {
+    POKEMON_FRIEND_FILTER_ENTER_FIGHT = 3, // the pokemon joined the player's side of the fight.
     POKEMON_FRIEND_FILTER_LEARN_MOVE = 4
 };
 
@@ -371,6 +372,7 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_FIGHT_TRAINER_INDEX = 201, // fight trainer slot that owns the pokemon.
     POKEMON_STATUS_FIELD_FIGHT_JOUTAI = 205, // status-effect record of the party pokemon.
     POKEMON_STATUS_FIELD_LEVEL_UP_FLAG = 208, // fight record: set once the pokemon has gained a level.
+    POKEMON_STATUS_FIELD_FIGHT_HOKAKU_FLAG = 210, // fight record: set once the pokemon has been captured.
     POKEMON_STATUS_FIELD_IS_HIT = 224, // result of the current Pokemon's move hit check.
     POKEMON_STATUS_FIELD_ATTACK_STAGE = 230,
     POKEMON_STATUS_FIELD_DEFENSE_STAGE = 231,
@@ -497,6 +499,7 @@ u16 battlePokemonStatusGetCurrentHp(Pokemon *pokemon);
 s32 pokemonGetStatus(void *record, u16 speciesId, u16 field, u16 elementIndex);
 void pokemonSetStatus(void *record, u16 speciesId, u16 fieldID, u16 index, unsigned long value);
 void pokemonSetOnZukanFlag(Pokemon *pokemon, u8 flag);
+void pokemonSetOnDarkPokemonFlag(Pokemon *pokemon, u8 snagged);
 void pokemon_SetCatchTrainerRnd(Pokemon *pokemon, u32 rnd);
 void pokemon_SetRnd(Pokemon *pokemon, u32 rnd);
 bool pokemonIsDarkPokemon(Pokemon *pokemon);
@@ -540,8 +543,8 @@ void pokemonAllKaihuku(Pokemon *pokemon);
 void pokemonResetBasisStatus(Pokemon *pokemon);
 // Stores the total experience, then recomputes the basis status for the level it gives.
 void pokemonGrowBasisStatus(Pokemon *pokemon, u32 exp);
-void pokemonSetCatchStatus(Pokemon *pokemon, u16 catchFloorId, u8 catchLevel, u8 catchBallId,
-                          u8 sexDataId, unsigned int trainerId, const u16 *name);
+void pokemonSetCatchStatus(Pokemon *pokemon, u32 catchFloorId, u8 catchLevel, u32 catchBallId,
+                          u8 sexDataId, u32 trainerId, const u16 *name);
 void pokemonBiosCopy(Pokemon *pokemon, const Pokemon *src);
 void pokemonInitAry(Pokemon* pokemon, u16 count);
 void pokemonInit(Pokemon *pokemon);

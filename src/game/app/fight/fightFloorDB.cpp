@@ -81,7 +81,7 @@ void fightFloor_SetStockPokemonNum(FIGHT_FLOOR *floor, u8 count)
     floor->mStockPokemonNum = count;
 }
 
-s32 fightFloor_GetStockPokemonNum(FIGHT_FLOOR *floor)
+u8 fightFloor_GetStockPokemonNum(FIGHT_FLOOR *floor)
 {
     if (floor == 0) {
         floor = fightFloorBiosGetFightFloorPtr();

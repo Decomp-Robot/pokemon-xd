@@ -28,11 +28,6 @@ namespace {
 const int HERO_PARTY_SIZE = 6;
 const int HERO_ITEM_STOCK_MAX = 999;
 
-enum HeroPokemonGetResult {
-    HERO_POKEMON_TO_BOX = -1,
-    HERO_POKEMON_PARTY_FULL = -2
-};
-
 const unsigned char HERO_MODULE_PRIORITY = 25;
 const long HERO_MOTION_STAND = 3;
 const u16 HERO_HIZUKI_NAME_MSG = 1;
@@ -349,7 +344,7 @@ s16 heroGetPokemon(Hero* hero, const Pokemon* pokemon, bool usePcbox)
     return slot;
 }
 
-s16 heroCatchPokemon(Hero* hero, const Pokemon* pokemon, u16 catchFloorID, u8 catchBallID,
+s16 heroCatchPokemon(Hero* hero, const Pokemon* pokemon, u32 catchFloorID, u32 catchBallID,
     bool usePcbox)
 {
     Pokemon temp;

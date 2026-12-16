@@ -12,7 +12,6 @@
 void menuDbgItemCreate(void);
 void heroAddPokecoupon(Hero *hero, u32 coupon);
 void heroAddPokedoru(Hero *hero, u32 pokedoru);
-s16 heroCatchPokemon(Hero *hero, const Pokemon *pokemon, u16 catchFloorID, u8 catchBallID, bool allowStorageFallback);
 
 /* Pokemon being built by the add entry. It is initialized the first
  * time the entry runs and then kept between runs. */

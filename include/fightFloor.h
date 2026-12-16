@@ -412,7 +412,7 @@ u8 fightFloor_GetStockPokemonBallID(FIGHT_FLOOR *floor, u8 slot);
 void fightFloor_SetStockPokemonPtr(FIGHT_FLOOR *floor, u8 slot, Pokemon *pokemon);
 Pokemon *fightFloor_GetStockPokemonPtr(FIGHT_FLOOR *floor, u8 slot);
 void fightFloor_SetStockPokemonNum(FIGHT_FLOOR *floor, u8 count);
-s32 fightFloor_GetStockPokemonNum(FIGHT_FLOOR *floor);
+u8 fightFloor_GetStockPokemonNum(FIGHT_FLOOR *floor);
 void fightFloor_SetfightoutPokemonPtrAryPtr(FIGHT_FLOOR *floor, FightOutPokemon **pokemonAry);
 void fightFloor_SetfightPokemonEntryCnt(FIGHT_FLOOR *floor, s16 count);
 u32 fightFloor_GetFightKind(void *floor);

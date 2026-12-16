@@ -15,6 +15,12 @@ typedef s32 MENU_SUB_ANSWER;
 typedef s32 MENU_SUB_CLOSE_ON_EXIT;
 #endif
 
+enum MenuSubYesNoResult {
+    MENU_SUB_YES_NO_CANCEL = -1,
+    MENU_SUB_YES_NO_YES,
+    MENU_SUB_YES_NO_NO
+};
+
 enum MenuSubNumberInputMode {
     MENU_SUB_NUMBER_SIGNED_DECIMAL = 0,
     MENU_SUB_NUMBER_UNSIGNED_DECIMAL = 1,

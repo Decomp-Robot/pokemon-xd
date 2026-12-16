@@ -12,6 +12,12 @@ enum HeroStyle {
     HERO_STYLE_VISOR,
     HERO_STYLE_SNATCH
 };
+
+enum HeroPokemonGetResult {
+    HERO_POKEMON_TO_BOX = -1,
+    HERO_POKEMON_PARTY_FULL = -2
+};
+
 #include <Pokemon.h>
 #include <item.h>
 
@@ -267,9 +273,9 @@ void heroSetFollower(u32 groupID, u32 resourceID, u32 objectID);
 
 #ifdef __cplusplus
 bool heroIsPlayerPeople(u32 groupID, u32 resourceID);
-s16 heroGetPokemon(Hero *hero, const Pokemon *pokemon, bool usePcbox);
-s16 heroCatchPokemon(Hero *hero, const Pokemon *pokemon, u16 catchFloorID, u8 catchBallID, bool usePcbox);
 #endif
+s16 heroGetPokemon(Hero *hero, const Pokemon *pokemon, bool usePcbox);
+s16 heroCatchPokemon(Hero *hero, const Pokemon *pokemon, u32 catchFloorID, u32 catchBallID, bool usePcbox);
 ItemSlot *heroItemGetItemKindToItemAryPtr(Hero *hero, u8 kind, u16 *count, u16 *maxQuantity, u8 *sortMode, u8 *insertionMode);
 ItemSlot *heroItemGetItemDataIdToItemAryPtr(Hero *hero, u16 itemID, u16 *num, u16 *max, u8 *sortMode, u8 *insertionMode);
 
