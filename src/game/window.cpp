@@ -14,7 +14,6 @@
 #include <stdarg.h>
 
 const u32 WINDOW_COLOR_WHITE = (0xFFu << 24) | (0xFFu << 16) | (0xFFu << 8) | 0xFFu;
-const s32 WINDOW_RESULT_CANCELLED = -1;
 
 const s32 WINDOW_OPEN_PRIORITY_MAX = 100;
 const s32 WINDOW_ARG_COUNT_MAX = 8;

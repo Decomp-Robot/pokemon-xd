@@ -3259,7 +3259,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuPokemonChange.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

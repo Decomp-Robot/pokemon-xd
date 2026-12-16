@@ -24,6 +24,8 @@ struct WINDOW_SYS_WORK {
 extern WINDOW_SYS_WORK winSysWork;
 extern WINDOW_SYS_WORK winSysWork2;
 
+static const s32 WINDOW_RESULT_CANCELLED = -1;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
