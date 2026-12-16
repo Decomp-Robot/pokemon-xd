@@ -20,7 +20,6 @@ enum {
     TALK_RESTORE_FACING = 0x40,
     TALK_HERO_GROUP = 0,
     TALK_HERO_ID = 100,
-    TALK_START_DISABLED = 3,
     PEOPLE_NO_INTERACTION = 1,
     HERO_PARTNER_MEMBER = 1
 };
@@ -197,7 +196,9 @@ tagPeopleWork* peopleTalkCheck(u32 group, u32 id, float, float angle) {
         if (!target->state.visible) continue;
         if (peopleBiosCheckFlag(target, PEOPLE_NO_INTERACTION)) continue;
         character = floorCharacterBiosFindByResID(target->state.group, target->state.id);
-        if (character && floorCharacterBiosGetTalkStartType(character) == TALK_START_DISABLED) continue;
+        if (character && floorCharacterBiosGetTalkStartType(character) == FLOOR_CHARACTER_TALK_START_NOT_PLAYER_TARGET) {
+            continue;
+        }
         targetInfo = peopleInfoBiosGetPtr(target->state.infoId);
         if (!targetInfo) continue;
         peopleGetNeckPos(target->state.group, target->state.id, &targetPos);

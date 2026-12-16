@@ -3884,7 +3884,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/floor/floorCharacterBios.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

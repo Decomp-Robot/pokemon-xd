@@ -29,10 +29,6 @@ enum GlobalCharacterPeopleInfoID {
     GLOBAL_CHARACTER_PEOPLE_INFO_GIRL = 45
 };
 
-enum FloorCharacterMoveType {
-    FLOOR_CHARACTER_MOVE_TYPE_DEFAULT = 0
-};
-
 static FloorCharacter _globalCharacter[GLOBAL_CHARACTER_COUNT];
 
 void floorCharacterBiosSetVisibility(FloorCharacter *character, u32 visible) {
@@ -146,8 +142,8 @@ void floorCharacterBiosInitGlobalCharacter() {
     character.talkWallThrough = 1;
     character.animBlend = 1;
     character.moveType = FLOOR_CHARACTER_MOVE_TYPE_DEFAULT;
-    character.talkStartType = FLOOR_CHARACTER_TALK_START_TURN_TO_HERO;
-    character.talkEndType = FLOOR_CHARACTER_TALK_END_KEEP_FACING;
+    character.talkStartType = FLOOR_CHARACTER_TALK_START_FACE_BODY;
+    character.talkEndType = FLOOR_CHARACTER_TALK_END_KEEP_BODY_FACING;
     character.unknownByte1 = 0;
     character.initialAnimIndex = 0;
     character.rotation = 0;
