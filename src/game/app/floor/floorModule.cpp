@@ -1,4 +1,5 @@
 #include <app/floor/floorModule.h>
+#include <app/floor/floorScript.h>
 #include <floor.h>
 #include <GSscript.h>
 #include <GSmem.h>
@@ -187,3 +188,350 @@ unsigned long FloorModuleList::registerModule(unsigned char priority, unsigned l
     entry->setHandle(getNewHandle());
     return entry->getHandle();
 }
+void FloorModuleList::removeFuncFromList(FloorModuleEntry* entry)
+{
+    if (entry->getPrev()) {
+        FloorModuleEntry* prevEntry = entry->getPrev();
+        prevEntry->setNext(entry->getNext());
+    }
+    if (entry->getNext()) {
+        FloorModuleEntry* nextEntry = entry->getNext();
+        nextEntry->setPrev(entry->getPrev());
+    }
+    if (mHead == entry) {
+        mHead = entry->getNext();
+    }
+    entry->setPrev(0);
+    entry->setNext(0);
+}
+
+void FloorModuleList::insertFuncIntoList(FloorModuleEntry* entry)
+{
+    FloorModuleEntry* current;
+
+    if (!mHead) {
+        mHead = entry;
+        return;
+    }
+    current = mHead;
+    while (current->getNext()) {
+        if (current->getPriority() >= entry->getPriority()) {
+            break;
+        }
+        current = current->getNext();
+    }
+    if (!current->getNext() && current->getPriority() < entry->getPriority()) {
+        entry->setPrev(current);
+        entry->setNext(0);
+        current->setNext(entry);
+        return;
+    }
+    if (current->getPrev()) {
+        current->getPrev()->setNext(entry);
+    }
+    entry->setPrev(current->getPrev());
+    entry->setNext(current);
+    current->setPrev(entry);
+    if (mHead == current) {
+        mHead = entry;
+    }
+}
+
+FloorModuleEntry* FloorModuleList::findHandle(unsigned long moduleHandle)
+{
+    FloorModuleEntry* entry;
+
+    for (entry = mEntries; entry != mEntries + mEntryCount; entry++) {
+        if (!entry->isEmpty() && entry->getHandle() == moduleHandle) {
+            return entry;
+        }
+    }
+    return 0;
+}
+
+FloorModuleEntry* FloorModuleList::findFree()
+{
+    FloorModuleEntry* entry;
+
+    if (!mEntries) {
+        return 0;
+    }
+    for (entry = mEntries; entry != mEntries + mEntryCount; entry++) {
+        if (entry->isEmpty()) {
+            return entry;
+        }
+    }
+    return 0;
+}
+
+FloorModuleEntry* FloorModuleList::getFMEEnd()
+{
+    FloorModuleEntry* entry;
+    FloorModuleEntry* endEntry;
+
+    endEntry = 0;
+    for (entry = mHead; entry; entry = entry->getNext()) {
+        endEntry = entry;
+    }
+    return endEntry;
+}
+
+FloorModuleList::~FloorModuleList()
+{
+    delete[] mEntries;
+}
+
+FloorModuleList::FloorModuleList(unsigned long entryCount)
+{
+    mEntryCount = entryCount;
+    mHead = 0;
+    mEntries = new FloorModuleEntry[entryCount];
+    if (!mEntries) {
+        return;
+    }
+    mNextHandle = 1;
+}
+
+bool FloorModuleEntry::isScriptRunning(FloorState state)
+{
+    switch (mModuleType) {
+    case FLOOR_MODULE_TYPE_TPC:
+        return mScriptModule.isRunning(state);
+    case FLOOR_MODULE_TYPE_SINGLE_TPC:
+        if (state == mScriptState) {
+            return mScriptNode.isRunning();
+        }
+        return false;
+    default:
+        return false;
+    }
+}
+
+void FloorModuleEntry::exec(FloorState state, unsigned int floorID, FloorEnterMode enterMode)
+{
+    GSfloor_dd_* floor;
+    unsigned long groupID;
+
+    floor = floorDataBiosGetPtr(floorID);
+    if (!floor) {
+        return;
+    }
+    groupID = mapGetGroupID(floor);
+    switch (mModuleType) {
+    case FLOOR_MODULE_TYPE_FUNC:
+        if (FloorModuleInterface_exec(&mInterface, state, floorID, enterMode, !mUpdateThreadDispatched)) {
+            mUpdateThreadDispatched = 1;
+        }
+        break;
+    case FLOOR_MODULE_TYPE_TPC:
+        mScriptModule.exec(state, mPriority, groupID, enterMode);
+        break;
+    case FLOOR_MODULE_TYPE_SINGLE_TPC:
+        if (state == mScriptState) {
+            mScriptNode.exec(mPriority, groupID, enterMode);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+void FloorModuleEntry::terminate()
+{
+    switch (mModuleType) {
+    case FLOOR_MODULE_TYPE_TPC:
+        mScriptModule.terminate();
+        break;
+    case FLOOR_MODULE_TYPE_SINGLE_TPC:
+        mScriptNode.terminate();
+        break;
+    default:
+        break;
+    }
+}
+
+void FloorModuleEntry::kill()
+{
+    if (isTpcScript()) {
+        mScriptModule.kill();
+    }
+}
+
+void FloorModuleEntry::unblock()
+{
+    mBlocked = 0;
+    switch (mModuleType) {
+    case FLOOR_MODULE_TYPE_TPC:
+        mScriptModule.unblock();
+        break;
+    case FLOOR_MODULE_TYPE_SINGLE_TPC:
+        mScriptNode.unblock();
+        break;
+    default:
+        break;
+    }
+}
+
+void FloorModuleEntry::block()
+{
+    mBlocked = 1;
+    switch (mModuleType) {
+    case FLOOR_MODULE_TYPE_TPC:
+        mScriptModule.block();
+        break;
+    case FLOOR_MODULE_TYPE_SINGLE_TPC:
+        mScriptNode.block();
+        break;
+    default:
+        break;
+    }
+}
+
+void FloorModuleEntry::setScriptModule(unsigned char priority, unsigned long groupID,
+    unsigned long preID, unsigned long updateID, unsigned long postID)
+{
+    init();
+    mModuleType = FLOOR_MODULE_TYPE_TPC;
+    mGroupID = groupID;
+    mPriority = priority;
+    mScriptModule.setIDs(preID, updateID, postID);
+}
+
+void FloorModuleEntry::setModule(unsigned char priority, unsigned long groupID, FloorModuleInterface* interface)
+{
+    init();
+    mModuleType = FLOOR_MODULE_TYPE_FUNC;
+    mGroupID = groupID;
+    mPriority = priority;
+    mInterface = *interface;
+}
+
+void FloorModuleEntry::init()
+{
+    mPrev = 0;
+    mNext = 0;
+    mBlocked = 0;
+    mUpdateThreadDispatched = 0;
+    mHandle = 0;
+    mGroupID = 0;
+    mPriority = 0;
+}
+
+FloorModuleEntry::FloorModuleEntry()
+{
+    init();
+}
+
+bool FloorScriptModule::isRunning(FloorState state)
+{
+    ScriptTpcNode* node;
+
+    node = stateToNode(state);
+    if (node) {
+        return node->isRunning();
+    }
+    return false;
+}
+
+void FloorScriptModule::kill()
+{
+    mPreNode.terminate();
+    mNormalNode.terminate();
+    mPostNode.terminate();
+}
+
+void FloorScriptModule::terminate()
+{
+    mPreNode.terminate();
+    mNormalNode.terminate();
+    mPostNode.terminate();
+}
+
+void FloorScriptModule::unblock()
+{
+    mPreNode.unblock();
+    mNormalNode.unblock();
+    mPostNode.unblock();
+}
+
+void FloorScriptModule::block()
+{
+    mPreNode.block();
+    mNormalNode.block();
+    mPostNode.block();
+}
+
+void FloorScriptModule::exec(FloorState state, unsigned char priority, unsigned long groupID, FloorEnterMode enterMode)
+{
+    ScriptTpcNode* node;
+
+    node = stateToNode(state);
+    if (node) {
+        node->exec(priority, groupID, enterMode);
+    }
+}
+
+ScriptTpcNode* FloorScriptModule::stateToNode(FloorState state)
+{
+    switch (state) {
+    case FloorStatePre:
+        return &mPreNode;
+    case FloorStateNormal:
+        return &mNormalNode;
+    case FloorStatePost:
+        return &mPostNode;
+    default:
+        return 0;
+    }
+}
+
+bool ScriptTpcNode::isRunning()
+{
+    if (!getScript()->isRunningThread(mThreadHandle)) {
+        mThreadHandle = 0;
+        return false;
+    }
+    return true;
+}
+
+void ScriptTpcNode::exec(unsigned char priority, unsigned long groupID, FloorEnterMode enterMode)
+{
+    const int ParameterCount = 4;
+    GSscript::tigaVariant parameters[ParameterCount];
+
+    parameters[0].setInteger(enterMode);
+    parameters[1].setInteger(0);
+    parameters[2].setInteger(0);
+    parameters[3].setInteger(0);
+    mThreadHandle = getScript()->runParams(mScriptID, parameters, ParameterCount, true);
+}
+
+void ScriptTpcNode::terminate()
+{
+    getScript()->deleteThread(mThreadHandle);
+}
+
+void ScriptTpcNode::unblock()
+{
+    getScript()->unblockThread(mThreadHandle);
+}
+
+void ScriptTpcNode::block()
+{
+    getScript()->blockThread(mThreadHandle);
+}
+
+GSscript::Tiga* ScriptTpcNode::getScript()
+{
+    if ((mScriptID & ScriptGroupMask) == (CommonScriptGroupID << ScriptGroupShift)) {
+        return floorGetCommonScript();
+    }
+    return floorGetCurentScript();
+}
+
+void ScriptTpcNode::setID(unsigned long scriptID)
+{
+    mScriptID = scriptID;
+    mThreadHandle = 0;
+}
+

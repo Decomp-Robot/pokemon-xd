@@ -219,7 +219,7 @@ void FloorStack::clear()
     mPushState = NULL;
     mPushFlag = false;
     mPopFlag = false;
-    mType = FLOOR_MODULE_TYPE_NONE;
+    mType = FLOOR_MODULE_TYPE_FUNC;
     mUpdateState = FloorStateUnused;
     mThread = NULL;
     memset(mResources, 0, sizeof(mResources));

@@ -1,3 +1,4 @@
+#include <app/floor/floorScript.h>
 #include <floor.h>
 #include <GSscript.h>
 
@@ -10,8 +11,6 @@ enum ScriptMode {
     ScriptModeModule = 3
 };
 const int CurrentScriptModule = 1;
-const unsigned long ScriptGroupMask = 0xffff0000;
-const unsigned long CommonScriptGroupID = 1430;
 }
 
 long floorExecScriptIntegerByNameThread(const char* name, int parameter1, int parameter2, int parameter3, int parameter4)
@@ -145,7 +144,7 @@ void floorUnblockScriptThread(long threadHandle)
 
 int floorGetScriptMode(int scriptID)
 {
-    if ((scriptID & ScriptGroupMask) == (CommonScriptGroupID << 16))
+    if ((scriptID & ScriptGroupMask) == (CommonScriptGroupID << ScriptGroupShift))
         return ScriptModeCommon;
     if (floorGetCurentScriptMode() == CurrentScriptModule)
         return ScriptModeModule;
