@@ -35,6 +35,14 @@ enum MenuStatusFlags {
 s32 menuSetStatus(s32 menuID, u8 status);
 void menuSetPosition(s32 menuID, s16 x, s16 y);
 void menuPlaySe(s32 menuID, u8 soundEvent);
+
+enum FieldMenuMode {
+    FIELD_MENU_MODE_NORMAL = 0,
+    FIELD_MENU_MODE_DIRECT_ITEM = 1,
+    FIELD_MENU_MODE_UNUSED_2 = 2,
+    FIELD_MENU_MODE_UNUSED_3 = 3,
+};
+
 s32 menuFieldMain(u8 mode);
 u8 menuFieldIsOpen(void);
 void menuPdaOpen(void);

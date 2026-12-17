@@ -47,7 +47,7 @@ static s32 _coutineSave(void)
     return 0;
 }
 
-long scriptBattleMountainEnd(void)
+long scriptBattleMountainEnd(int)
 {
     GSfloorChange(FLOOR_ID_VS_LOBBY);
     return 0;

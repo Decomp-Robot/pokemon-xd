@@ -6,6 +6,8 @@
 #include <GSsnd.h>
 #include <soundIds.h>
 
+static const u32 SND_ID_NONE = 0xFFFFFFFFUL;
+
 enum {
     SOUND_VOLUME_MAX = 255
 };

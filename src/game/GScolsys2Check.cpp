@@ -38,7 +38,7 @@ bool getMdlEventList(GSvec* start, GSvec* end, GSvec* direction, CCD_CHECKMDL_HE
         for (vertexIndex = 0; vertexIndex < 3; vertexIndex++) {
             PSMTXMultVec((MtxPtr)mtx, (const Vec *)&model->mTri.mPoint[vertexIndex], (Vec *)&worldPoints[vertexIndex]);
         }
-        if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, &worldNormal, &worldPoints[0], start, end)) {
+        if (!(u8)GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, &worldNormal, &worldPoints[0], start, end)) {
             crossed = false;
         } else if (parameter < 0.0f || parameter > 1.0f) {
             crossed = false;

@@ -5,9 +5,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void scriptLightSetMotion(int, int, int, int);
-void scriptLightStopMotion(int);
-int scriptLighgtWaitMotion(int, int);
+void scriptLightSetMotion(unsigned long lightID, int motion, int frame, int loop);
+void scriptLightStopMotion(unsigned long lightID);
+int scriptLighgtWaitMotion(unsigned long lightID, int wait);
 GSlight* lightGetLight(int);
 int lightGetLightSize(void);
 void lightInit(void);

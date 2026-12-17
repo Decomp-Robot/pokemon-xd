@@ -162,8 +162,6 @@ enum PeopleTalkFacing {
 
 extern "C" {
 long floorReadCharacter(unsigned long group, unsigned long id, long character);
-long scriptGetItem(long itemId, long count);
-long scriptPeopleInsideCheck(GSvec* point, GSvec* points, float radius, GSvec* normal);
 }
 
 struct RareColEntry {
@@ -830,7 +828,7 @@ int AppScript::cmpPeople(int methodId, GSscript::tigaVariant* args, GSscript::ti
 
         case PEOPLE_COMMAND_INSIDE_CHECK:
             peopleGetPos(people->groupId, people->resourceId, &Vector);
-            result->setInteger((u8)scriptPeopleInsideCheck(&Vector, args[1].getVector(), args[2].getSingle(), args[3].getVector()));
+            result->setInteger(scriptPeopleInsideCheck(&Vector, args[1].getVector(), args[2].getSingle(), args[3].getVector()));
             break;
 
         case PEOPLE_COMMAND_MODEL_PART_TRANSFORM: {

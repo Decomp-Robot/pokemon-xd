@@ -8,6 +8,7 @@
 #include <deck.h>
 #include <recovery.h>
 #include <floor.h>
+#include <app/floor/floorScript.h>
 #include <people.h>
 #include <mailMain.h>
 #include <GSflag.h>
@@ -19,10 +20,6 @@
 
 FIGHT_ENCOUNT _fightEncount;
 
-static const u32 COMMON_SCRIPT_GROUP_ID = 1430;
-static const u32 COMMON_SCRIPT_FADE_IN_FUNCTION = 8;
-static const s32 COMMON_SCRIPT_FADE_IN =
-    (COMMON_SCRIPT_GROUP_ID << 16) | COMMON_SCRIPT_FADE_IN_FUNCTION;
 static const s32 FIGHT_ENCOUNT_SOUND_FADE_TIME = 1000;
 static const u8 FIGHT_ENCOUNT_RETURN_VOLUME = 127;
 

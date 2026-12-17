@@ -13,7 +13,7 @@ GScolsys2SunHitResult getCpSegPolyArray(bool* hits, GSvec* start, GSvec* ends, u
     GSvec crossing;
     f32 parameter;
     f32 distance;
-    bool crossed;
+    u8 crossed;
     u8 inside;
     u32 ray;
     bool anyHit;
@@ -132,7 +132,7 @@ inline bool getCpSegPoly(GSvec* start, GSvec* end, GSvec* points, GSvec* normal)
 {
     GSvec crossing;
     f32 parameter;
-    if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, points, start, end)) {
+    if (!(u8)GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, points, start, end)) {
         return false;
     }
     if (parameter < 0.0f || parameter > 1.0f) {

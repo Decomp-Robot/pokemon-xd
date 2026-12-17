@@ -2,8 +2,6 @@
 #include <peopleInfoBios.h>
 #include <hero.h>
 
-extern "C" float peopleViewerGetPlaySpeedRate(tagPeopleWork* people);
-
 u8 tagPeopleWork::getMoveType()
 {
     return state.moveType;

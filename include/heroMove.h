@@ -107,6 +107,7 @@ unsigned long heroGetFollower(void);
 u8 heroMoveIsSmoothFloorLink(void);
 u8 heroMoveDismissMember(s32 member);
 u8 heroMoveJoinMember(s32 member);
+u8 heroMoveChkHinderClear(s32 member);
 void heroMoveMoveParty(void);
 
 #ifdef __cplusplus

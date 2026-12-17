@@ -28,7 +28,7 @@ struct FloorOffscreenResources {
 };
 
 static FloorOffscreenData _userOffData;
-static s32 _lastOffIdx = -1;
+static s32 _lastOffIdx = OFFSCREEN_INDEX_NONE;
 static FloorOffscreenData *_offRootDataPtr;
 static u32 _offRootDataCnt;
 static FloorOffscreenData *_offData;
@@ -161,7 +161,7 @@ static void _floorFreeOffscreenData(void)
         }
         _offCam = 0;
         _offData = 0;
-        _lastOffIdx = -1;
+        _lastOffIdx = OFFSCREEN_INDEX_NONE;
     }
 }
 

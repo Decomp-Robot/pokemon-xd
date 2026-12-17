@@ -199,15 +199,6 @@ enum MENU_POKEMON_STATUS_RIBBON_ITEM {
     MENU_POKEMON_STATUS_ITEM_RIBBON_COUNT = 0x25B,       // ribbon count.
 };
 
-// Trainer identities the origin checks recognize. Each pair is the trainer id
-// recorded on the pokemon and the trainer-name message it is compared with.
-enum MENU_POKEMON_STATUS_TRAINER_IDENTITY {
-    MENU_POKEMON_STATUS_DANNY_TRAINER_ID = 0xA1B8,       // trainer id of Danny.
-    MENU_POKEMON_STATUS_DANNY_TRAINER_NAME_MSG = 0x1828, // trainer-name message of Danny.
-    MENU_POKEMON_STATUS_GINZARU_TRAINER_ID = 0x911D,     // trainer id of Ginzaru.
-    MENU_POKEMON_STATUS_GINZARU_TRAINER_NAME_MSG = 0x17B9, // trainer-name message of Ginzaru.
-};
-
 // Status menu modes passed to menuPokemonStatusOpen.
 enum {
     MENU_POKEMON_STATUS_FIGHT_MENU = 0x58,

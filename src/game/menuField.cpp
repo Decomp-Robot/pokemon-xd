@@ -296,13 +296,6 @@ enum FieldMenuWindowState {
     FIELD_MENU_WINDOW_STATE_CLOSING = WINDOW_STATE_CLOSING,
 };
 
-enum FieldMenuMode {
-    FIELD_MENU_MODE_NORMAL = 0,
-    FIELD_MENU_MODE_DIRECT_ITEM = 1,
-    FIELD_MENU_MODE_UNUSED_2 = 2,
-    FIELD_MENU_MODE_UNUSED_3 = 3,
-};
-
 enum FloorEventScriptKind {
     FLOOR_EVENT_SCRIPT_KIND_PRE_MENU = 4,
 };

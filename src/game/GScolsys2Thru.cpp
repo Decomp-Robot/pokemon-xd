@@ -35,7 +35,7 @@ inline bool checkThruPass(GSvec* start, GSvec* end, GSvec* normal, GSvec* triang
 {
     GSvec crossing;
     f32 parameter;
-    if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, triangle, start, end)) return false;
+    if (!(u8)GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, normal, triangle, start, end)) return false;
     if (parameter < 0.0f || parameter > 1.0f) return false;
     if (!(u8)GScolsy2UtilChkInTri((f32*)&crossing, (f32*)triangle, normal)) return false;
     return true;
@@ -140,7 +140,7 @@ s32 getMdlEventListPass(GSvec* start, GSvec* end, CCD_THRUMDL_HEAD* head,
         for (vertexIndex = 0; vertexIndex < 3; vertexIndex++) {
             PSMTXMultVec((MtxPtr)mtx, (const Vec *)&model->mTri.mPoint[vertexIndex], (Vec *)&worldPoints[vertexIndex]);
         }
-        if (!GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, &worldNormal, &worldPoints[0], start, end)) {
+        if (!(u8)GScolsys2UtilGetCpPlaneLine(&crossing, &parameter, &worldNormal, &worldPoints[0], start, end)) {
             crossed = false;
         } else if (parameter < 0.0f || parameter > 1.0f) {
             crossed = false;

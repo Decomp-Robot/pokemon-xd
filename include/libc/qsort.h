@@ -1,5 +1,5 @@
-#ifndef __QSORT_H__
-#define __QSORT_H__
+#ifndef LIBC_QSORT_H
+#define LIBC_QSORT_H
 
 #include <libc/stddef.h>
 

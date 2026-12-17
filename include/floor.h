@@ -79,6 +79,7 @@ struct GStexture *floorGetActiveOffscreenTexture(void);
 struct _GSmodel *floorOpenModel(u32 groupID, u32 resourceID);
 s32 floorMoviePlay(u32 movieID, s32 flags, s32 loop, u32 targetModelResourceID, u16 width, u16 height);
 void floorOffscreenPlayWait(void);
+#define OFFSCREEN_INDEX_NONE (-1)
 s32 floorSetOffscreenIndex(s32 index);
 void floorReleaseOffscreen(void);
 void floorUpdateOffscreen(void);

@@ -5,7 +5,7 @@
  * through org with the given normal. The crossing point goes to out, the
  * parameter along the line to t. Returns 0 when the line is parallel to the
  * plane, leaving the outputs untouched. */
-extern "C" bool GScolsys2UtilGetCpPlaneLine(GSvec* out, f32* t, GSvec* normal,
+extern "C" s32 GScolsys2UtilGetCpPlaneLine(GSvec* out, f32* t, GSvec* normal,
                                           GSvec* org, GSvec* start, GSvec* end)
 {
     GSvec dir;

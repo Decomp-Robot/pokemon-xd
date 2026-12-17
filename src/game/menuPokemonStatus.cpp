@@ -1,4 +1,5 @@
 #include <PokemonData.h>
+#include <PokemonStatus.h>
 #include <menuOffScreen.h>
 #include <hero.h>
 #include <heroBios.h>
@@ -15,6 +16,7 @@
 #include <winSprite.h>
 #include <menu.h>
 #include <menuFace.h>
+#include <messageIds.h>
 #include <window.h>
 #include <gamedata.h>
 #include <savedata.h>
@@ -1127,10 +1129,10 @@ void menuPokemonStatusDispSummary(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
 // Non-zero when the pokemon was met by the player of the other game.
 u8 _menuPokemonStatusCheckDanny(Pokemon *pokemon)
 {
-    if ((int)(u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_ID, 0)
-        == (int)MENU_POKEMON_STATUS_DANNY_TRAINER_ID) {
+    int trainerID = (u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_ID, 0);
+    if (trainerID == POKEMON_ORIGINAL_TRAINER_ID_DANNY) {
         if (GScharCmp((u16 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_NAME, 0),
-                      GSmsgGetStringPtr(MENU_POKEMON_STATUS_DANNY_TRAINER_NAME_MSG)) == 0)
+                      GSmsgGetStringPtr(MSG_NPC_NAME_DANNY)) == 0)
             return 1;
     }
     return 0;
@@ -1139,10 +1141,10 @@ u8 _menuPokemonStatusCheckDanny(Pokemon *pokemon)
 // Non-zero when the pokemon was met by "Ginzaru".
 u8 _menuPokemonStatusCheckGinzaru(Pokemon *pokemon)
 {
-    if ((int)(u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_ID, 0)
-        == (int)MENU_POKEMON_STATUS_GINZARU_TRAINER_ID) {
+    int trainerID = (u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_ID, 0);
+    if (trainerID == POKEMON_ORIGINAL_TRAINER_ID_GINZARU) {
         if (GScharCmp((u16 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_NAME, 0),
-                      GSmsgGetStringPtr(MENU_POKEMON_STATUS_GINZARU_TRAINER_NAME_MSG)) == 0)
+                      GSmsgGetStringPtr(MSG_NPC_NAME_GINZARU)) == 0)
             return 1;
     }
     return 0;

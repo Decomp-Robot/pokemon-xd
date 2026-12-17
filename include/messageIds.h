@@ -155,6 +155,8 @@ enum SystemMessageId {
 
 enum MessageId {
     MSG_NPC_NAME_UNKNOWN = 6002,
+    MSG_NPC_NAME_GINZARU = 6073,
+    MSG_NPC_NAME_DANNY = 6184,
     MSG_ITEM_NAME_UNKNOWN = 15058,
 
     MSG_CONFIRM_YES = 17004,

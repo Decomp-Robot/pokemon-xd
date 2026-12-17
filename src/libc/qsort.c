@@ -1,4 +1,4 @@
-#include "qsort.h"
+#include <libc/qsort.h>
 
 #define SWAP_BYTES(firstElement, secondElement, elementSize) \
     do { \

@@ -1091,14 +1091,14 @@ int AppScript::cmpCol(int cmd, GSscript::tigaVariant* args, GSscript::tigaVarian
     case SetCollision: {
         long collision = args[1].getInteger();
         long enabled = args[2].getInteger();
-        scriptSetCol(collision, enabled);
+        scriptSetCol(collision, enabled != 0);
         break;
     }
     case LoadWarpIndex:
         scriptGetEventColID();
         break;
     case SetWarpCollision:
-        scriptSetEventCol(args[1].getInteger());
+        scriptSetEventCol(args[1].getInteger() != 0);
         break;
     }
     return 0;
@@ -1137,8 +1137,8 @@ int AppScript::cmpSound(int cmd, GSscript::tigaVariant* args, GSscript::tigaVari
         result->setInteger((u8)soundSetVolume(args[1].getInteger(), args[2].getInteger()));
         break;
     case ScriptOpenPlayME:
-        result->setInteger(scriptSoundOpenPlayME(args[1].getInteger(), args[2].getInteger(),
-                                                 (u8)args[3].getInteger()));
+        result->setInteger((u8)scriptSoundOpenPlayME(args[1].getInteger(), args[2].getInteger(),
+                                                     (u8)args[3].getInteger()));
         break;
     case SetOriginalVolume:
         result->setInteger((u8)soundSetVolumeID(args[1].getInteger(), args[2].getInteger(),
@@ -1241,7 +1241,7 @@ int AppScript::cmpMail(int cmd, GSscript::tigaVariant* args, GSscript::tigaVaria
         break;
     }
     case ClearMemoFlag: {
-        result->setInteger(scriptSetMemoFlag());
+        result->setInteger((u8)scriptSetMemoFlag());
         break;
     }
     case Receive: {

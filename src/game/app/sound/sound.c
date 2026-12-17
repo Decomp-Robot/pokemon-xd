@@ -25,10 +25,6 @@ extern u8 GSgfxVideoGetVsyncRate(void);
 extern f32 GSgfxVideoGetLastRenderTime(void);
 
 
-/* No stream: the two "currently playing" slots are cleared to 0, and this is
-   the value the tests below compare them against. */
-#define SND_ID_NONE 0xFFFFFFFF
-
 /* Normalises the engine's non-zero handles to 0/1. */
 #define SND_BOOL(v) ((u32)((v) | -(v)) >> 31)
 

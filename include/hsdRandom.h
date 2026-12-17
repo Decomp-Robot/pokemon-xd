@@ -3,6 +3,8 @@
 
 #include <types.h>
 
+#define HSD_RAND_RESULT_BITS 16
+
 #ifdef __cplusplus
 extern "C" {
 #endif

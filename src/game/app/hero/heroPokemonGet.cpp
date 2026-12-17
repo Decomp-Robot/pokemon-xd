@@ -3,6 +3,7 @@
 #include <GSmsg.h>
 #include <gamedata.h>
 #include <hero.h>
+#include <heroPokemonGet.h>
 #include <memo.h>
 
 namespace {
@@ -30,11 +31,6 @@ enum {
     TRAINER_ID_PIKACHU = 0x7991,
     TRAINER_ID_HOUOU = 0x2740,
     TRAINER_ID_PRASLE = 0x911D,
-};
-
-enum {
-    CATCH_FLOOR_GIFT = 0xFF,
-    CATCH_FLOOR_FIELD = 0x259,
 };
 
 enum {
@@ -74,7 +70,7 @@ enum {
 // Gift encounters and the two starting party pokemon.
 extern "C" {
 
-void heroPokemonGetCelebi(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetCelebi(Hero *hero, u16 catchFloorID)
 {
     GamedataAttest attest;
     Pokemon pokemon;
@@ -90,10 +86,10 @@ void heroPokemonGetCelebi(Hero *hero, u16 catchFloorID)
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_PID, 0, pid);
     pokemonResetBasisStatus(&pokemon);
     memoDataSet(0, &pokemon);
-    heroGetPokemon(hero, &pokemon, true);
+    return heroGetPokemon(hero, &pokemon, true);
 }
 
-void heroPokemonGetPikachu(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetPikachu(Hero *hero, u16 catchFloorID)
 {
     GamedataAttest attest;
     Pokemon pokemon;
@@ -110,10 +106,10 @@ void heroPokemonGetPikachu(Hero *hero, u16 catchFloorID)
     pokemonDoItemSoubi(&pokemon, ITEM_PIKACHU_GIFT, 1);
     pokemonResetBasisStatus(&pokemon);
     memoDataSet(0, &pokemon);
-    heroGetPokemon(hero, &pokemon, true);
+    return heroGetPokemon(hero, &pokemon, true);
 }
 
-void heroPokemonGetHouou(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetHouou(Hero *hero, u16 catchFloorID)
 {
     GamedataAttest attest;
     Pokemon pokemon;
@@ -129,10 +125,10 @@ void heroPokemonGetHouou(Hero *hero, u16 catchFloorID)
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_PID, 0, pid);
     pokemonResetBasisStatus(&pokemon);
     memoDataSet(0, &pokemon);
-    heroGetPokemon(hero, &pokemon, true);
+    return heroGetPokemon(hero, &pokemon, true);
 }
 
-void heroPokemonGetPrasle(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetPrasle(Hero *hero, u16 catchFloorID)
 {
     Pokemon pokemon;
 
@@ -144,10 +140,10 @@ void heroPokemonGetPrasle(Hero *hero, u16 catchFloorID)
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_PID, 0, pid);
     pokemonResetBasisStatus(&pokemon);
     memoDataSet(0, &pokemon);
-    heroGetPokemon(hero, &pokemon, true);
+    return heroGetPokemon(hero, &pokemon, true);
 }
 
-void heroPokemonGetEifie(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetEifie(Hero *hero, u16 catchFloorID)
 {
     u32 trainerId = heroGetStatus(hero, HERO_STATUS_TRAINER_RND, 0);
     Pokemon pokemon;
@@ -163,10 +159,10 @@ void heroPokemonGetEifie(Hero *hero, u16 catchFloorID)
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0, VAPOREON_EXP);
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_FRIEND_LEVEL, 0, FRIEND_LEVEL_PARTY);
     pokemonResetBasisStatus(&pokemon);
-    heroCatchPokemon(hero, &pokemon, CATCH_FLOOR_FIELD, CATCH_BALL_ENCOUNTER, 0);
+    return heroCatchPokemon(hero, &pokemon, CATCH_FLOOR_FIELD, CATCH_BALL_ENCOUNTER, 0);
 }
 
-void heroPokemonGetBlacky(Hero *hero, u16 catchFloorID)
+s16 heroPokemonGetBlacky(Hero *hero, u16 catchFloorID)
 {
     u32 trainerId = heroGetStatus(hero, HERO_STATUS_TRAINER_RND, 0);
     Pokemon pokemon;
@@ -182,7 +178,7 @@ void heroPokemonGetBlacky(Hero *hero, u16 catchFloorID)
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0, JOLTEON_EXP);
     pokemonSetStatus(&pokemon, 0, POKEMON_STATUS_FIELD_FRIEND_LEVEL, 0, FRIEND_LEVEL_PARTY);
     pokemonResetBasisStatus(&pokemon);
-    heroCatchPokemon(hero, &pokemon, CATCH_FLOOR_FIELD, CATCH_BALL_ENCOUNTER, 0);
+    return heroCatchPokemon(hero, &pokemon, CATCH_FLOOR_FIELD, CATCH_BALL_ENCOUNTER, 0);
 }
 
 } // extern "C"

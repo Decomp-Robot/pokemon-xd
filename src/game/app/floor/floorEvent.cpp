@@ -11,6 +11,7 @@
 #include <GSvec.h>
 #include <floor.h>
 #include <floorBios.h>
+#include <floorEvent.h>
 #include <floorManager.h>
 #include <hero.h>
 #include <heroMove.h>
@@ -27,26 +28,6 @@ void _floorEventWaitMotion(_GSmodel* model);
 void _floorEventSetMotion(_GSmodel* model, s16 anim, f32 frame);
 void _floorEventWaitME();
 s32 _floorEventPlayMEThread(GSthread* thread);
-
-struct FloorDoorEntry {
-    s8 openMotion;
-    s8 closeMotion;
-    s8 middleMotion;
-    s8 alternateMotion;
-    u8 reserved04;
-    s8 enterMotion;
-    s8 exitMotion;
-    u8 soundKind;
-    u8 modelPart;
-    u8 reserved09;
-    s16 collisionIndex;
-    u8 reserved0C;
-    u8 reserved0D;
-    u16 openFlag;
-    u16 closeFlag;
-    u16 reserved12;
-    u32 modelResourceID;
-};
 
 struct FloorScriptEntry {
     u8 kind;
@@ -65,8 +46,6 @@ extern u32* floor_tresure_list_number;
 extern FloorTreasure* floor_tresure_list;
 extern u32* floor_event_list_number;
 extern FloorScriptEntry* floor_event_list;
-extern u32* floor_door_list_number;
-extern FloorDoorEntry* floor_door_list;
 }
 
 static const char floorEventRangeOver[] = "[%s] Range Over!!\n";
@@ -84,12 +63,6 @@ PlayMEParam _playMEParam;
 enum TreasureID {
     TREASURE_ID_PREFIX = 0x7fff0000,
     TREASURE_ID_INDEX_MASK = 0x1ff
-};
-
-enum TreasureKind {
-    TREASURE_KIND_ITEM = 1,
-    TREASURE_KIND_MONEY = 2,
-    TREASURE_KIND_ITEM_VARIANT = 4
 };
 
 enum TreasureMode {
@@ -136,20 +109,6 @@ enum DoorMode {
     DOOR_MODE_OPEN = 1,
     DOOR_MODE_CONDITIONAL_CLOSE = 2,
     DOOR_MODE_CLOSE = 3
-};
-
-enum ElevatorMode {
-    ELEVATOR_MODE_MOVE = 0x01,
-    ELEVATOR_MODE_MOVE_REVERSE = 0x02,
-    ELEVATOR_MODE_ENTER = 0x04,
-    ELEVATOR_MODE_EXIT = 0x08,
-    ELEVATOR_MODE_FINAL_FRAME = 0x10,
-    ELEVATOR_MODE_ATTACH = 0x20,
-    ELEVATOR_MODE_WAIT = 0x40,
-    ELEVATOR_MODE_SOUND = 0x80,
-    ELEVATOR_MODE_OPEN = 0x81,
-    ELEVATOR_MODE_CLOSE = 0x82,
-    ELEVATOR_MODE_STOP = 0xc0
 };
 
 enum FloorEventSound {
@@ -428,17 +387,17 @@ s32 floorEventCtrlElevator(u32 floor, u32 index, u16 mode, u32 group, u32 id) {
     if (!model) return -1;
     mapGroup = mapGetGroupID(floorDataBiosGetPtr(floor));
     switch (mode) {
-    case ELEVATOR_MODE_MOVE:
-    case ELEVATOR_MODE_MOVE_REVERSE:
-    case ELEVATOR_MODE_OPEN:
-    case ELEVATOR_MODE_CLOSE: {
+    case ELEVATOR_MODE_BOARD:
+    case ELEVATOR_MODE_DISEMBARK:
+    case ELEVATOR_MODE_BOARD_WITH_SOUND:
+    case ELEVATOR_MODE_DISEMBARK_WITH_SOUND: {
         if (elevator->openMotion >= 0) _floorEventSetMotion(model, elevator->openMotion, frame);
         if (mode & ELEVATOR_MODE_SOUND) GSsndPlayNow(FLOOR_EVENT_SOUND_DOOR_OPEN);
         _floorEventWaitMotion(model);
         part = GSmodelGetPart(model, elevator->modelPart);
         GSpartGetTransform(part, &pos, 0, 0);
         GSpartFree(part);
-        if (mode & ELEVATOR_MODE_MOVE) {
+        if (mode & ELEVATOR_MODE_BOARD) {
             peopleWalkTo(group, id, 1, &pos);
             peopleMoveCheck(group, id, 1);
             peopleRotateToAngle(group, id, 0.0f, 0.5f);

@@ -230,7 +230,7 @@ s32 GScolsys2WalkGetHeight(GSvec* pos, GSCOLSYS2_WALK_HEIGHT* out);
 s32 GScolsys2HitNpcCollision(GSvec* a, GSvec* b, f32 radius, GSvec* out);
 s32 GScolsys2HitCollision(GSvec* a, GSvec* b, f32 radius, GSvec* out);
 
-bool GScolsys2UtilGetCpPlaneLine(GSvec* out, f32* t, GSvec* normal,
+s32 GScolsys2UtilGetCpPlaneLine(GSvec* out, f32* t, GSvec* normal,
                                GSvec* org, GSvec* start, GSvec* end);
 f32 GScolsys2UtilGetCpLinePoint(GSvec* out, GSvec* a, GSvec* b, GSvec* p);
 void GScolsy2UtilGetPointExtentionLine(GSvec* out, GSvec* start, f32 len, GSvec* end);

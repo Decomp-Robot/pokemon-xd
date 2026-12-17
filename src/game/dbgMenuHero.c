@@ -10,7 +10,6 @@
 
 
 void menuDbgItemCreate(void);
-void heroAddPokecoupon(Hero *hero, u32 coupon);
 void heroAddPokedoru(Hero *hero, u32 pokedoru);
 
 /* Pokemon being built by the add entry. It is initialized the first

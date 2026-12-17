@@ -204,6 +204,7 @@ extern "C" {
 tagPeopleWork* peopleGet(unsigned long group, unsigned long id);
 void peopleViewerThread(void);
 void peopleViewerSetPlaySpeedRate(float rate);
+float peopleViewerGetPlaySpeedRate(tagPeopleWork *people);
 void peopleViewerSetHeroPos(s32 index);
 void peopleViewerDisplayDaemonInfo(tagPeopleWork* people);
 unsigned long peopleGetHumanID(unsigned long group, unsigned long id);

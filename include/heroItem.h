@@ -11,8 +11,9 @@ extern "C" {
 typedef struct Hero Hero;
 #endif
 
+#define ITEM_POSITION_BY_ID (-1)
+
 // Inventory operations return -1 if the item has no inventory array.
-// An item position of -1 selects the slot by item ID.
 s32 heroItemCheckAddItemDataId(Hero *hero, u16 itemID);
 s32 heroItemAddItemDataId(Hero *hero, u16 itemID, u16 count, s16 itemPosition);
 s32 heroItemDecItemDataId(Hero *hero, u16 itemID, u16 count, s16 itemPosition);

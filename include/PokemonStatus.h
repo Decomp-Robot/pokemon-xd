@@ -17,6 +17,11 @@ enum PokemonStatusSelector {
     POKEMON_STATUS_SPEED = 0x8C
 };
 
+enum PokemonOriginalTrainerId {
+    POKEMON_ORIGINAL_TRAINER_ID_GINZARU = 37149,
+    POKEMON_ORIGINAL_TRAINER_ID_DANNY = 41400
+};
+
 extern "C" {
 u16 pokemonGetSoubiItemDataId(Pokemon* pokemon);
 }
