@@ -13,6 +13,15 @@ enum FloorKind {
     FLOOR_KIND_MENU = 7
 };
 
+typedef enum RoomResourceLanguageIndex {
+    ROOM_RESOURCE_LANGUAGE_ENGLISH,
+    ROOM_RESOURCE_LANGUAGE_GERMAN,
+    ROOM_RESOURCE_LANGUAGE_FRENCH,
+    ROOM_RESOURCE_LANGUAGE_ITALIAN,
+    ROOM_RESOURCE_LANGUAGE_SPANISH,
+    ROOM_RESOURCE_LANGUAGE_COUNT
+} RoomResourceLanguageIndex;
+
 typedef struct FloorMapResourceData {
     u32 sunResID;
     u32 shadowLightID;
@@ -70,7 +79,7 @@ typedef struct GSfloor_dd_ {
     FloorRoomCallback postFunc;
     struct FloorOffscreenResources **offscreen;
     /* File system group IDs holding the room's resources, one per language. */
-    u32 fsysGid[5];
+    u32 fsysGid[ROOM_RESOURCE_LANGUAGE_COUNT];
 } GSfloor_dd_;
 
 typedef GSfloor_dd_ RoomData;

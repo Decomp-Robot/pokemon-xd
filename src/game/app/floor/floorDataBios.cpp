@@ -306,7 +306,7 @@ u16 floorDataBiosGetFloorID(RoomData *floor) {
 }
 
 u32 roomDataGetFsysGidForLanguage(GSfloor_dd_ *floor) {
-    u32 languageIndex = roomDataGetLanguageIndex();
+    RoomResourceLanguageIndex languageIndex = roomDataGetLanguageIndex();
 
     if (floor == 0) {
         return 0;
@@ -315,7 +315,7 @@ u32 roomDataGetFsysGidForLanguage(GSfloor_dd_ *floor) {
 }
 
 u32 mapGetGroupID(GSfloor_dd_ *floor) {
-    u32 languageIndex = roomDataGetLanguageIndex();
+    RoomResourceLanguageIndex languageIndex = roomDataGetLanguageIndex();
 
     if (floor == 0) {
         return 0;
@@ -368,4 +368,15 @@ RoomData *floorDataBiosGetPtr(u32 floorID) {
         count--;
     }
     return 0;
+}
+
+RoomResourceLanguageIndex roomDataGetLanguageIndex(void) {
+    switch (pokecoloGetLanguage()) {
+    case POKECOLO_LANGUAGE_ENGLISH: return ROOM_RESOURCE_LANGUAGE_ENGLISH;
+    case POKECOLO_LANGUAGE_GERMAN: return ROOM_RESOURCE_LANGUAGE_GERMAN;
+    case POKECOLO_LANGUAGE_FRENCH: return ROOM_RESOURCE_LANGUAGE_FRENCH;
+    case POKECOLO_LANGUAGE_ITALIAN: return ROOM_RESOURCE_LANGUAGE_ITALIAN;
+    case POKECOLO_LANGUAGE_SPANISH: return ROOM_RESOURCE_LANGUAGE_SPANISH;
+    default: return ROOM_RESOURCE_LANGUAGE_ENGLISH;
+    }
 }

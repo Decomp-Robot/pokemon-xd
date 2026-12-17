@@ -18,7 +18,7 @@ u8 floorDataBiosGetFloorKind(RoomData *floor);
 u16 floorDataBiosGetFloorID(RoomData *floor);
 u32 floorDataBiosGetMapResID(RoomData *floor);
 void floorDataBiosSetMapResID(RoomData *floor, u32 resID);
-u32 roomDataGetLanguageIndex(void);
+RoomResourceLanguageIndex roomDataGetLanguageIndex(void);
 u32 floorDataBiosGetPlaceName(RoomData *floor);
 FloorRoomCallback floorDataBiosGetPreFunc(RoomData *floor);
 FloorUpdateCallback floorDataBiosGetMainFunc(RoomData *floor);
