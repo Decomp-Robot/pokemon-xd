@@ -34,8 +34,8 @@ static inline void modelLayerViewport(GSgfxLayer *layer, f32 viewportLeft, f32 v
     layer->mRenderState.mProjectionState.mViewportCentreX = halfWidth;
     layer->mRenderState.mProjectionState.mViewportCentreY = halfHeight;
     for (s32 i = 0; i < 2; ++i) {
-        layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
-        layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+        layer->mPassState[i].mRasterFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
+        layer->mPassState[i].mFlags |= GS_GFX_DIRTY_RASTER;
     }
 }
 
@@ -61,8 +61,8 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
                              &layer->mRenderState.mProjectionState.mScissorHeight);
         for (s32 i = 0; i < 2; ++i) {
-            layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-            layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+            layer->mPassState[i].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+            layer->mPassState[i].mFlags |= GS_GFX_DIRTY_RASTER;
         }
         layer->FlushState();
     } else {
@@ -77,7 +77,7 @@ void _modelRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         HSD_InitColorSwapTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
         HSD_InitColorSwapTable(GX_TEV_SWAP2, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
         HSD_InitColorSwapTable(GX_TEV_SWAP3, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-        fog = layer->mFog != 0;
+        fog = layer->mRenderState.mFog != 0;
         for (model = _modelTopPtr; model != 0; model = model->mNext) {
             GSgfxTokenIfClearedReset(&model->mRenderToken);
             if (model->mFlags & MODEL_FLAG_FRAME_VISIBLE) {
@@ -105,7 +105,7 @@ void GSmodelDrawModel(_GSmodel *model, GSgfxLayer *layer, GSgfxLayerPass pass)
     bool oldFog;
 
     if (model != 0 && (model->mFlags & MODEL_FLAG_RENDER_ENABLED) != 0) {
-        oldFog = layer->mFog != 0;
+        oldFog = layer->mRenderState.mFog != 0;
         if (layer->mLayerType == GS_GFX_LAYER_DISTORTION)
             HSD_InitColorSwapTable(GX_TEV_SWAP0, GX_CH_BLUE, GX_CH_BLUE, GX_CH_BLUE, GX_CH_ALPHA);
         else
@@ -124,7 +124,7 @@ void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
 {
     _GScamera *camera;
     modelUpdateTransform(model);
-    bool oldFog = layer->mFog != 0;
+    bool oldFog = layer->mRenderState.mFog != 0;
     if (layer->mLayerType != GS_GFX_LAYER_NORMAL) return;
     switch (pass) {
     case GSGFX_LAYER_PASS_OPAQUE: {
@@ -145,8 +145,8 @@ void _modelRenderModelSub(GSgfxLayer *layer, GSgfxLayerPass pass,
         GScameraLoadProjection(camera, layer);
         layer->mRenderState.mClipMode = GSGFX_CLIP_ENABLED;
         for (s32 i = 0; i < 2; ++i) {
-            layer->mPassState[i].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CLIP;
-            layer->mPassState[i].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+            layer->mPassState[i].mRasterFlags |= GS_GFX_RASTER_DIRTY_CLIP;
+            layer->mPassState[i].mFlags |= GS_GFX_DIRTY_RASTER;
         }
         layer->FlushState();
         HSD_StateInvalidate(0xFFFFFFFF);

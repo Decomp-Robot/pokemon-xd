@@ -1,4 +1,5 @@
 #include <GSgfx.h>
+#include <GSgfxGCWrite.h>
 #include <GSgfxVideo.h>
 #include <GStexture.h>
 #include <dolphin/base/PPCArch.h>
@@ -25,15 +26,6 @@ u32 _foo;
 static const int GSGFX_RASTER_ORIGIN = 342;
 
 static const int GSGFX_TEV_BIAS_COMPARE = GX_MAX_TEVBIAS;
-static const int GSGFX_TEV_RASTER_CHANNEL_MASK = 15;
-
-enum GSgfxRasterChannel {
-    GSGFX_TEV_ORDER_RAS_COLOR0A0,
-    GSGFX_TEV_ORDER_RAS_COLOR1A1,
-    GSGFX_TEV_ORDER_RAS_ALPHA_BUMP = 5,
-    GSGFX_TEV_ORDER_RAS_ALPHA_BUMPN,
-    GSGFX_TEV_ORDER_RAS_ZERO
-};
 
 static inline GScolor DefaultUntexturedColor()
 {
@@ -69,43 +61,6 @@ static inline void GSgfx_GCWriteTevIndirect(GXTevStageID stage, u8 ind, u8 fmt, 
     gsgfxState->gx.bpTevIndirect[stage].addPrev = addPrev;
     gsgfxState->gx.tevIndirectDirty |= 1UL << stage;
     gsgfxState->gx.tevIndirectMode[stage] = GSGFX_TEV_MODE_INDIRECT;
-}
-
-extern "C" inline void GSgfx_GCWriteTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXChannelID color)
-{
-    static u8 c2r[16] = {
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* GX_COLOR0 */
-        GSGFX_TEV_ORDER_RAS_COLOR1A1,    /* GX_COLOR1 */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* GX_ALPHA0 */
-        GSGFX_TEV_ORDER_RAS_COLOR1A1,    /* GX_ALPHA1 */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* GX_COLOR0A0 */
-        GSGFX_TEV_ORDER_RAS_COLOR1A1,    /* GX_COLOR1A1 */
-        GSGFX_TEV_ORDER_RAS_ZERO,        /* GX_COLOR_ZERO */
-        GSGFX_TEV_ORDER_RAS_ALPHA_BUMP,  /* GX_ALPHA_BUMP */
-        GSGFX_TEV_ORDER_RAS_ALPHA_BUMPN, /* GX_ALPHA_BUMPN */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 9 (reserved) */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 10 (reserved) */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 11 (reserved) */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 12 (reserved) */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 13 (reserved) */
-        GSGFX_TEV_ORDER_RAS_COLOR0A0,    /* 14 (reserved) */
-        GSGFX_TEV_ORDER_RAS_ZERO         /* GX_COLOR_NULL */
-    };
-    const int pair = int(stage) >> 1;
-    if (stage & 1) {
-        gsgfxState->gx.bpTevOrder[pair].oddMap = map & ~GX_TEX_DISABLE;
-        gsgfxState->gx.bpTevOrder[pair].oddCoord = coord;
-        gsgfxState->gx.bpTevOrder[pair].oddEnable = GXBool(map != GX_TEXMAP_NULL && !(map & GX_TEX_DISABLE));
-        gsgfxState->gx.bpTevOrder[pair].oddColor = c2r[color & GSGFX_TEV_RASTER_CHANNEL_MASK];
-    } else {
-        gsgfxState->gx.bpTevOrder[pair].evenMap = map & ~GX_TEX_DISABLE;
-        gsgfxState->gx.bpTevOrder[pair].evenCoord = coord;
-        gsgfxState->gx.bpTevOrder[pair].evenEnable = map != GX_TEXMAP_NULL && !(map & GX_TEX_DISABLE);
-        gsgfxState->gx.bpTevOrder[pair].evenColor = c2r[color & GSGFX_TEV_RASTER_CHANNEL_MASK];
-    }
-    gsgfxState->gx.tevOrderDirty |= 1UL << pair;
-    if (coord != GX_TEXCOORD_NULL)
-        gsgfxState->gx.texCoordDirty |= 1UL << coord;
 }
 
 namespace {
@@ -152,7 +107,7 @@ static inline void LoadPassLights(GSgfxLayer *layer)
 {
     GSgfxRenderState &state = layer->mRenderState;
     GSgfxPassState &pass = layer->mPassState[layer->mCurrentPass];
-    if ((pass.mFlags & GSGFX_PASS_FLAG_LIGHT) && (pass.mLightFlags & GSGFX_LIGHT_STATE_LIGHTS)) {
+    if ((pass.mFlags & GS_GFX_DIRTY_CHANNELS) && (pass.mLightFlags & GSGFX_LIGHT_STATE_LIGHTS)) {
         const u8 count = state.mLightCount;
         for (u8 i = 0; i < count; ++i)
             state.mLights[i]->Load(i);
@@ -182,8 +137,665 @@ static inline void LoadPassTextures(GSgfxLayer *layer)
     }
 }
 
-
 } // namespace
+
+static inline void UploadFogColor(GScolor color)
+{
+    if (reinterpret_cast<const u32 &>(gsgfxState->gx.fogColor) != color.rgba || gsgfxState->gx.fogColorDirty == 1) {
+        GScolor fog = color;
+        gsgfxState->gx.bpFogColor.red = fog.channels.r;
+        gsgfxState->gx.bpFogColor.green = fog.channels.g;
+        gsgfxState->gx.bpFogColor.blue = fog.channels.b;
+        gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_FOG_COLOR;
+        *(u32 *)&gsgfxState->gx.fogColor = fog.rgba;
+        gsgfxState->gx.fogColorDirty = 0;
+    }
+}
+
+static const u32 TevSignedColorMask = (1U << 11) - 1;
+
+static inline void UploadRegColor(const GSgfxTunitColor *regColor, GXTevRegID reg)
+{
+    const u32 regMask = 1U << reg;
+    if (regColor->signedFormat == 0) {
+        GScolor color = regColor->value.color;
+        gsgfxState->gx.bpRegColorRA[reg].low = color.channels.r;
+        gsgfxState->gx.bpRegColorRA[reg].high = color.channels.a;
+        gsgfxState->gx.bpRegColorBG[reg].low = color.channels.b;
+        gsgfxState->gx.bpRegColorBG[reg].high = color.channels.g;
+        gsgfxState->gx.regColorDirty |= regMask;
+    } else {
+        GXColorS10 signedColor = regColor->value.signedColor;
+        gsgfxState->gx.bpRegColorRA[reg].low = signedColor.r;
+        gsgfxState->gx.bpRegColorRA[reg].high = signedColor.a & TevSignedColorMask;
+        gsgfxState->gx.bpRegColorBG[reg].low = signedColor.b & TevSignedColorMask;
+        gsgfxState->gx.bpRegColorBG[reg].high = signedColor.g & TevSignedColorMask;
+        gsgfxState->gx.regColorDirty |= regMask;
+    }
+}
+
+static inline void UploadZMode(GSgfxRenderState *renderState, GXCompare depthCompareFunction, u8 depthCompareEnabled)
+{
+    u8 depthUpdateEnabled = renderState->mDepthUpdateEnabled;
+
+    if (gsgfxState->gx.depthCompareEnabled != depthCompareEnabled ||
+        gsgfxState->gx.depthCompareFunction != depthCompareFunction ||
+        gsgfxState->gx.depthUpdateEnabled != depthUpdateEnabled) {
+        gsgfxState->gx.bpZMode.compareEnable = depthCompareEnabled;
+        gsgfxState->gx.bpZMode.compareFunc = depthCompareFunction;
+        gsgfxState->gx.bpZMode.updateEnable = depthUpdateEnabled;
+        gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_Z_MODE;
+        gsgfxState->gx.depthCompareEnabled = depthCompareEnabled;
+        gsgfxState->gx.depthCompareFunction = depthCompareFunction;
+        gsgfxState->gx.depthUpdateEnabled = depthUpdateEnabled;
+    }
+}
+
+static inline void UploadTexCoordOffsets(u32 coord, u8 lineOffset, u8 pointOffset)
+{
+    if (gsgfxState->gx.texCoordOffsets[coord].lineOffset != lineOffset ||
+        gsgfxState->gx.texCoordOffsets[coord].pointOffset != pointOffset) {
+        gsgfxState->gx.bpTexCoordScaleS[coord].lineOffset = lineOffset;
+        gsgfxState->gx.bpTexCoordScaleS[coord].pointOffset = pointOffset;
+        gsgfxState->gx.texCoordDirty |= 1UL << coord;
+        gsgfxState->gx.texCoordOffsets[coord].lineOffset = lineOffset;
+        gsgfxState->gx.texCoordOffsets[coord].pointOffset = pointOffset;
+    }
+}
+
+static inline s32 GetTunitKColorSel(const GSgfxRenderState* state, int stage)
+{
+    return state->mTunitKColorSel[stage];
+}
+
+static inline bool IsCachedKColorSel(const GSgfxGXState& gx, u32 stage, s32 select)
+{
+    return gx.kColorSel[stage] == select;
+}
+
+static inline void SetCachedKColorSel(GSgfxGXState& gx, u32 stage, s32 select)
+{
+    gx.kColorSel[stage] = select;
+}
+
+static inline bool IsCachedKAlphaSel(const GSgfxGXState& gx, u32 stage, s32 select)
+{
+    return gx.kAlphaSel[stage] == select;
+}
+
+static inline void SetCachedKAlphaSel(GSgfxGXState& gx, u32 stage, s32 select)
+{
+    gx.kAlphaSel[stage] = select;
+}
+
+static inline void UploadSwapMode(GXTevStageID stage, GXTevSwapSel raster, GXTevSwapSel texture)
+{
+    if (gsgfxState->gx.swapMode[stage].raster != raster || gsgfxState->gx.swapMode[stage].texture != texture) {
+        gsgfxState->gx.bpTevAlpha[stage].rasterSwap = raster;
+        gsgfxState->gx.bpTevAlpha[stage].textureSwap = texture;
+        gsgfxState->gx.tevAlphaDirty |= 1UL << stage;
+        gsgfxState->gx.swapMode[stage].raster = raster;
+        gsgfxState->gx.swapMode[stage].texture = texture;
+    }
+}
+
+void GSgfxLayer::SetupGPUState(void)
+{
+    GSgfxRenderState *renderState;
+    GSgfxPassState *pass = &mPassState[mCurrentPass];
+    int i;
+
+    if (pass->mFlags == 0)
+        return;
+
+    renderState = &mRenderState;
+    if (pass->mFlags & GS_GFX_DIRTY_GEOMETRY) {
+        if (pass->mGeometryFlags & GSGFX_GEOMETRY_TEXGEN_COUNT) {
+            u8 texGenCount = renderState->mTexGenCount;
+            if (gsgfxState->gx.texGenCount != texGenCount) {
+                gsgfxState->gx.bpGenMode.texGenCount = texGenCount;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_TEXGEN_COUNT | GSGFX_BP_DIRTY_GEN_MODE;
+                gsgfxState->gx.texGenCount = texGenCount;
+            }
+        }
+
+        if (pass->mTexGenFlags != 0) {
+            for (int j = 0; j < renderState->mTexGenCount; ++j) {
+                if (pass->mTexGenFlags & (1 << j)) {
+                    GSgfxTexGenState *gen = &renderState->mTexGen[j];
+                    if (gen->mLight != 0)
+                        gen->mFunction =
+                            (GSgfxTgenFunc)(gen->mLight->mSlot + GS_GFX_TGEN_BUMP0);
+                    u32 postMatrix = gen->mPostMatrix;
+                    bool normalize = gen->mNormalize;
+                    u32 matrix = gen->mMatrix;
+                    GXTexGenSrc source = (GXTexGenSrc)gen->mSource;
+                    GXTexGenType function = (GXTexGenType)gen->mFunction;
+
+                    const u32 coord = j;
+                    if (gsgfxState->gx.texGen[coord].function != function ||
+                        gsgfxState->gx.texGen[coord].source != source ||
+                        gsgfxState->gx.texGen[coord].matrix != matrix ||
+                        gsgfxState->gx.texGen[coord].normalize != normalize ||
+                        gsgfxState->gx.texGen[coord].postMatrix != postMatrix) {
+                        GSgfx_GCWriteTexCoordGen((GXTexCoordID)j, function, source, matrix, normalize, postMatrix);
+                    }
+                }
+            }
+            pass->mTexGenFlags = 0;
+        }
+
+        if (pass->mGeometryFlags & GSGFX_GEOMETRY_LINE_WIDTH) {
+            u8 lineWidth = renderState->mLineWidth;
+            GXTexOffset lineOffset = renderState->mLineWidthTexOffset;
+            if (gsgfxState->gx.lineWidth != lineWidth || gsgfxState->gx.lineWidthTexOffset != lineOffset) {
+                gsgfxState->gx.bpLinePointSize.lineWidth = lineWidth;
+                gsgfxState->gx.bpLinePointSize.lineOffset = lineOffset;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_LINE_POINT_SIZE;
+                gsgfxState->gx.lineWidth = lineWidth;
+                gsgfxState->gx.lineWidthTexOffset = lineOffset;
+            }
+        }
+
+        if (pass->mGeometryFlags & GSGFX_GEOMETRY_POINT_SIZE) {
+            u8 pointSize = renderState->mPointSize;
+            GXTexOffset pointOffset = renderState->mPointSizeTexOffset;
+            if (gsgfxState->gx.pointSize != pointSize || gsgfxState->gx.pointSizeTexOffset != pointOffset) {
+                gsgfxState->gx.bpLinePointSize.pointSize = pointSize;
+                gsgfxState->gx.bpLinePointSize.pointOffset = pointOffset;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_LINE_POINT_SIZE;
+                gsgfxState->gx.pointSize = pointSize;
+                gsgfxState->gx.pointSizeTexOffset = pointOffset;
+            }
+        }
+
+        if (pass->mTexCoordOffsetFlags != 0) {
+            for (int i = 0; i < renderState->mTexGenCount; ++i) {
+                if (pass->mTexCoordOffsetFlags & (1 << i)) {
+                    UploadTexCoordOffsets(i, renderState->mTexCoordOffsets[i].lineOffset,
+                                          renderState->mTexCoordOffsets[i].pointOffset);
+                }
+            }
+            pass->mTexCoordOffsetFlags = 0;
+        }
+
+        if (pass->mGeometryFlags & GSGFX_GEOMETRY_PROJECTION) {
+            GSgfx_GCSetProjection((GXProjectionType)renderState->mProjectionState.mType,
+                                  renderState->mProjectionState.mParameters);
+        }
+        pass->mGeometryFlags = 0;
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_RASTER) {
+        if (pass->mRasterFlags & GS_GFX_RASTER_DIRTY_COPLANAR) {
+            u8 coplanarEnabled = renderState->mCoplanarEnabled;
+            if (gsgfxState->gx.coplanarEnabled != coplanarEnabled) {
+                gsgfxState->gx.bpGenMode.coplanar = coplanarEnabled;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_GEN_MODE;
+                gsgfxState->gx.coplanarEnabled = coplanarEnabled;
+            }
+        }
+
+        if (pass->mRasterFlags & GS_GFX_RASTER_DIRTY_CULL) {
+            if (gsgfxState->gx.cullMode != renderState->mCullMode)
+                GSgfx_GCWriteCullMode(renderState->mCullMode);
+        }
+
+        if (pass->mRasterFlags & GS_GFX_RASTER_DIRTY_CLIP) {
+            GSgfxClipMode clipMode = renderState->mClipMode;
+            if (gsgfxState->gx.clipModeShadow != clipMode) {
+                gsgfxState->gx.clipMode = clipMode;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_CLIP_MODE;
+                gsgfxState->gx.clipModeShadow = clipMode;
+            }
+        }
+
+        if (pass->mRasterFlags & GS_GFX_RASTER_DIRTY_SCISSOR) {
+            GSgfx_GCSetScissor(renderState->mProjectionState.mScissorLeft,
+                               renderState->mProjectionState.mScissorTop,
+                               renderState->mProjectionState.mScissorWidth,
+                               renderState->mProjectionState.mScissorHeight, 0, 0);
+        }
+
+        if (pass->mRasterFlags & GS_GFX_RASTER_DIRTY_VIEWPORT) {
+            GSgfxVideoSetViewport(renderState->mProjectionState.mViewportLeft,
+                                  renderState->mProjectionState.mViewportTop,
+                                  renderState->mProjectionState.mViewportCentreX,
+                                  renderState->mProjectionState.mViewportCentreY, false);
+        }
+        pass->mRasterFlags = 0;
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_CHANNELS) {
+        if (pass->mLightFlags & GSGFX_LIGHT_STATE_CHANNEL_COUNT) {
+            u8 chanCount = renderState->mCunitCount;
+            if (gsgfxState->gx.chanCount != chanCount) {
+                gsgfxState->gx.bpGenMode.channelCount = chanCount;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_CHANNEL_COUNT | GSGFX_BP_DIRTY_GEN_MODE;
+                gsgfxState->gx.chanCount = chanCount;
+            }
+        }
+
+        if (pass->mChannelFlags != 0) {
+            const int channelCount = sizeof(renderState->mChannels) / sizeof(renderState->mChannels[0]);
+            for (i = 0; i < channelCount; ++i) {
+                if (pass->mChannelFlags & (1 << i)) {
+                    GSgfxChannelState *channel = &renderState->mChannels[i];
+                    if (channel->mLightingEnabled != 0) {
+                        u8 j;
+                        GSgfxLight **lights;
+                        u32 lightMask;
+                        GSgfxLightType lightType = channel->mLightType;
+                        lights = channel->mLights;
+                        lightMask = 0;
+                        while (*lights != 0) {
+                            GSgfxLight *light = *lights;
+                            for (j = 0; j < sizeof(channel->mLights) / sizeof(channel->mLights[0]); ++j) {
+                                if (lightType == light->mType ||
+                                    (lightType == GSGFX_LIGHT_DIFFUSE && light->mType == GSGFX_LIGHT_SPOT))
+                                    lightMask |= GX_LIGHT0 << light->mSlot;
+                            }
+                            ++lights;
+                        }
+                        channel->mLightMask = lightMask;
+                    } else {
+                        channel->mLightMask = 0;
+                    }
+                    GSgfx_GCSetChanCtrl((GXChannelID)i, channel->mLightingEnabled,
+                                        (GXColorSrc)channel->mAmbientSource,
+                                        (GXColorSrc)channel->mMaterialSource,
+                                        channel->mLightMask,
+                                        (GXDiffuseFn)channel->mDiffuseFunction,
+                                        (GXAttnFn)channel->mLightType);
+                }
+            }
+            pass->mChannelFlags = 0;
+        }
+
+        if (pass->mAmbientFlags != 0) {
+            for (i = 0; i < renderState->mCunitCount; ++i) {
+                if (pass->mAmbientFlags & (1 << i)) {
+                    GSgfx_GCSetAmbColor((GXChannelID)(i + GX_COLOR0A0), renderState->mAmbientColor[i].channels);
+                }
+            }
+            pass->mAmbientFlags = 0;
+        }
+
+        if (pass->mMaterialFlags != 0) {
+            for (i = 0; i < renderState->mCunitCount; ++i) {
+                if (pass->mMaterialFlags & (1 << i)) {
+                    GSgfx_GCSetMatColor((GXChannelID)(i + GX_COLOR0A0), renderState->mMaterialColor[i].channels);
+                }
+            }
+            pass->mMaterialFlags = 0;
+        }
+        pass->mLightFlags = 0;
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_TEV) {
+        if (pass->mTunitCountFlags & GSGFX_TUNIT_COUNT_DIRTY) {
+            if (gsgfxState->gx.tevStageCount != renderState->mTunitCount) {
+                u8 tevStageCount = renderState->mTunitCount;
+                gsgfxState->gx.bpGenMode.tevStageCount = tevStageCount - 1;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_GEN_MODE;
+                gsgfxState->gx.tevStageCount = tevStageCount;
+            }
+        }
+
+        if (pass->mTunitOrderFlags != 0) {
+            for (i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mTunitOrderFlags & (1 << i)) {
+                    GSgfx_GCSetTevOrder((GXTevStageID)i, renderState->mTunitOrder[i].texCoord,
+                                        renderState->mTunitOrder[i].texMap, renderState->mTunitOrder[i].channel);
+                }
+            }
+            pass->mTunitOrderFlags = 0;
+        }
+
+        if (pass->mColorInputFlags != 0) {
+            for (i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mColorInputFlags & (1 << i)) {
+                    GSgfx_GCSetTevColorIn((GXTevStageID)i, (GXTevColorArg)renderState->mTunitColorInputs[i].a,
+                                          (GXTevColorArg)renderState->mTunitColorInputs[i].b, (GXTevColorArg)renderState->mTunitColorInputs[i].c,
+                                          (GXTevColorArg)renderState->mTunitColorInputs[i].d);
+                }
+            }
+            pass->mColorInputFlags = 0;
+        }
+
+        if (pass->mAlphaInputFlags != 0) {
+            for (i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mAlphaInputFlags & (1 << i)) {
+                    GSgfx_GCSetTevAlphaIn((GXTevStageID)i, (GXTevAlphaArg)renderState->mTunitAlphaInputs[i].a,
+                                          (GXTevAlphaArg)renderState->mTunitAlphaInputs[i].b, (GXTevAlphaArg)renderState->mTunitAlphaInputs[i].c,
+                                          (GXTevAlphaArg)renderState->mTunitAlphaInputs[i].d);
+                }
+            }
+            pass->mAlphaInputFlags = 0;
+        }
+
+        if (pass->mColorOpFlags != 0) {
+            for (i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mColorOpFlags & (1 << i)) {
+                    GSgfx_GCSetTevColorOp((GXTevStageID)i, (GXTevOp)renderState->mTunitColorOp[i].operation,
+                                          (GXTevBias)renderState->mTunitColorOp[i].bias, (GXTevScale)renderState->mTunitColorOp[i].scale,
+                                          renderState->mTunitColorOp[i].clamp, (GXTevRegID)renderState->mTunitColorOp[i].output);
+                }
+            }
+            pass->mColorOpFlags = 0;
+        }
+
+        if (pass->mAlphaOpFlags != 0) {
+            for (i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mAlphaOpFlags & (1 << i)) {
+                    GSgfx_GCSetTevAlphaOp((GXTevStageID)i, (GXTevOp)renderState->mTunitAlphaOp[i].operation,
+                                          (GXTevBias)renderState->mTunitAlphaOp[i].bias, (GXTevScale)renderState->mTunitAlphaOp[i].scale,
+                                          renderState->mTunitAlphaOp[i].clamp, (GXTevRegID)renderState->mTunitAlphaOp[i].output);
+                }
+            }
+            pass->mAlphaOpFlags = 0;
+        }
+
+        if (pass->mRegColorFlags != 0) {
+            for (int i = 0; i < GX_MAX_TEVREG; ++i) {
+                if (pass->mRegColorFlags & (1 << i)) {
+                    const GSgfxTunitColor *regColor = &renderState->mTunitRegColor[i];
+                    UploadRegColor(regColor, (GXTevRegID)i);
+                }
+            }
+            pass->mRegColorFlags = 0;
+        }
+
+        if (pass->mIndirectOperationFlags != 0) {
+            const int operationCount = sizeof(renderState->mTevIndirectOps) / sizeof(renderState->mTevIndirectOps[0]);
+            for (i = 0; i < operationCount; ++i) {
+                if (pass->mIndirectOperationFlags & (1 << i)) {
+                    GSgfxIndOperation *operation = &renderState->mTevIndirectOps[i];
+                    switch (operation->mKind) {
+                    case GSGFX_INDIRECT_DIRECT:
+                        GSgfx_GCSetTevDirect((GXTevStageID)i);
+                        break;
+                    case GSGFX_INDIRECT_INDIRECT:
+                        GSgfx_GCSetTevIndirect((GXTevStageID)i, (GXIndTexStageID)operation->args.indirect.stage,
+                                               operation->args.indirect.format, operation->args.indirect.bias,
+                                               operation->args.indirect.matrix, operation->args.indirect.wrapS,
+                                               operation->args.indirect.wrapT, (GXBool)operation->args.indirect.addPrevious,
+                                               operation->args.indirect.useOriginalLOD, operation->args.indirect.alpha);
+                        break;
+                    case GSGFX_INDIRECT_WARP:
+                        GSgfx_GCSetTevIndWarp((GXTevStageID)i, operation->args.warp.stage,
+                                              (GXBool)operation->args.warp.signedOffset,
+                                              (GXBool)operation->args.warp.replaceMode, operation->args.warp.matrix);
+                        break;
+                    case GSGFX_INDIRECT_TILE:
+                        GSgfx_GCWriteTevIndTile((GXTevStageID)i, (GXIndTexStageID)operation->args.tile.stage,
+                                                operation->args.tile.sizeS, operation->args.tile.sizeT,
+                                                operation->args.tile.spacingS, operation->args.tile.spacingT,
+                                                operation->args.tile.format, operation->args.tile.matrix,
+                                                operation->args.tile.bias, operation->args.tile.alpha);
+                        break;
+                    case GSGFX_INDIRECT_BUMP_ST:
+                        GSgfx_GCWriteTevIndBumpST((GXTevStageID)i, (GXIndTexStageID)operation->args.bump.stage,
+                                                  operation->args.bump.matrix);
+                        break;
+                    case GSGFX_INDIRECT_BUMP_XYZ:
+                        GSgfx_GCSetTevIndBumpXYZ((GXTevStageID)i, (GXIndTexStageID)operation->args.bump.stage,
+                                                 operation->args.bump.matrix);
+                        break;
+                    case GSGFX_INDIRECT_REPEAT:
+                        GSgfx_GCSetTevIndRepeat((GXTevStageID)i);
+                        break;
+                    }
+                }
+            }
+            pass->mIndirectOperationFlags = 0;
+        }
+        pass->mTunitCountFlags = 0;
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_INDIRECT) {
+        if (pass->mIndirectStageFlags & GS_GFX_INDIRECT_DIRTY_COUNT) {
+            u8 indStageCount = renderState->mIndirectStageCount;
+            if (gsgfxState->gx.indStageCount != indStageCount) {
+                gsgfxState->gx.bpGenMode.indStageCount = indStageCount;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_GEN_MODE;
+                gsgfxState->gx.indStageCount = indStageCount;
+            }
+        }
+
+        if (pass->mIndirectOrderFlags != 0) {
+            for (i = 0; i < GX_MAX_INDTEXSTAGE; ++i) {
+                if (pass->mIndirectOrderFlags & (1 << i)) {
+                    GSgfx_GCSetIndTexOrder((GXIndTexStageID)i, renderState->mIndirectOrder[i].coord,
+                                           renderState->mIndirectOrder[i].map);
+                }
+            }
+            pass->mIndirectOrderFlags = 0;
+        }
+
+        if (pass->mIndirectScaleFlags != 0) {
+            for (i = 0; i < GX_MAX_INDTEXSTAGE; ++i) {
+                if (pass->mIndirectScaleFlags & (1 << i)) {
+                    GSgfx_GCSetIndTexCoordScale((GXIndTexStageID)i, renderState->mIndirectCoordScale[i].scaleS,
+                                                renderState->mIndirectCoordScale[i].scaleT);
+                }
+            }
+            pass->mIndirectScaleFlags = 0;
+        }
+        pass->mIndirectStageFlags = 0;
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_TEV_KONST) {
+        if (pass->mKColorFlags != 0) {
+            for (i = 0; i < GX_MAX_KCOLOR; ++i) {
+                if (pass->mKColorFlags & (1 << i)) {
+                    GSgfx_GCSetTevKColor((GXTevKColorID)i, renderState->mTunitKColor[i].channels);
+                }
+            }
+            pass->mKColorFlags = 0;
+        }
+
+        if (pass->mKColorSelFlags != 0) {
+            for (int i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mKColorSelFlags & (1 << i)) {
+                    s32 kColorSel = GetTunitKColorSel(renderState, i);
+                    if (IsCachedKColorSel(gsgfxState->gx, i, kColorSel))
+                        continue;
+                    int pair = i >> 1;
+                    if ((i & 1) != 0)
+                        gsgfxState->gx.bpKSel[pair].colorOdd = kColorSel;
+                    else
+                        gsgfxState->gx.bpKSel[pair].colorEven = kColorSel;
+                    gsgfxState->gx.kselDirty |= 1 << pair;
+                    SetCachedKColorSel(gsgfxState->gx, i, kColorSel);
+                }
+            }
+            pass->mKColorSelFlags = 0;
+        }
+
+        if (pass->mKAlphaSelFlags != 0) {
+            for (int i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mKAlphaSelFlags & (1 << i)) {
+                    s32 kAlphaSel = renderState->mTunitKAlphaSel[i];
+                    if (IsCachedKAlphaSel(gsgfxState->gx, i, kAlphaSel))
+                        continue;
+                    int pair = i >> 1;
+                    if ((i & 1) != 0)
+                        gsgfxState->gx.bpKSel[pair].alphaOdd = kAlphaSel;
+                    else
+                        gsgfxState->gx.bpKSel[pair].alphaEven = kAlphaSel;
+                    gsgfxState->gx.kselDirty |= 1 << pair;
+                    SetCachedKAlphaSel(gsgfxState->gx, i, kAlphaSel);
+                }
+            }
+            pass->mKAlphaSelFlags = 0;
+        }
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_TEV_SWAP) {
+        if (pass->mSwapModeFlags != 0) {
+            for (int i = 0; i < renderState->mTunitCount; ++i) {
+                if (pass->mSwapModeFlags & (1 << i)) {
+                    UploadSwapMode((GXTevStageID)i, renderState->mTunitSwapMode[i].raster,
+                                   renderState->mTunitSwapMode[i].texture);
+                }
+            }
+            pass->mSwapModeFlags = 0;
+        }
+
+        if (pass->mSwapTableFlags != 0) {
+            for (i = 0; i < GX_MAX_TEVSWAP; ++i) {
+                if (pass->mSwapTableFlags & (1 << i)) {
+                    GSgfx_GCSetTevSwapModeTable((GXTevSwapSel)i, renderState->mTunitSwapTable[i].red,
+                                                renderState->mTunitSwapTable[i].green,
+                                                renderState->mTunitSwapTable[i].blue,
+                                                renderState->mTunitSwapTable[i].alpha);
+                }
+            }
+            pass->mSwapTableFlags = 0;
+        }
+    }
+
+    if (pass->mFlags & GS_GFX_DIRTY_PIXEL) {
+        bool depthCompareEnabled = renderState->mDepthCompareEnabled;
+        GXCompare depthCompareFunction = (GXCompare)renderState->mDepthCompareFunction;
+
+        if (renderState->mDepthUpdateEnabled == 1 && !depthCompareEnabled) {
+            depthCompareEnabled = true;
+            depthCompareFunction = GX_ALWAYS;
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_BLEND) {
+            GSgfx_GCSetBlendMode((GXBlendMode)renderState->mBlendType, (GXBlendFactor)renderState->mBlendSrc, (GXBlendFactor)renderState->mBlendDst,
+                                 (GXLogicOp)renderState->mBlendLogic);
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_DESTINATION_ALPHA) {
+            u8 destinationAlphaEnabled = renderState->mDestinationAlphaEnabled;
+            u8 destinationAlpha = renderState->mDestinationAlpha;
+
+            if (gsgfxState->gx.destinationAlphaEnabled != destinationAlphaEnabled ||
+                gsgfxState->gx.destinationAlpha != destinationAlpha) {
+                gsgfxState->gx.bpDestinationAlpha.enable = destinationAlphaEnabled;
+                gsgfxState->gx.bpDestinationAlpha.alpha = destinationAlpha;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_DEST_ALPHA;
+                gsgfxState->gx.destinationAlphaEnabled = destinationAlphaEnabled;
+                gsgfxState->gx.destinationAlpha = destinationAlpha;
+            }
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_WRITE_ENABLES) {
+            u8 colorUpdateEnabled = renderState->mColorUpdateEnabled;
+
+            if (gsgfxState->gx.colorUpdateEnabled != colorUpdateEnabled) {
+                gsgfxState->gx.bpBlend.colorUpdate = colorUpdateEnabled;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_BLEND;
+                gsgfxState->gx.colorUpdateEnabled = colorUpdateEnabled;
+            }
+
+            u8 alphaUpdateEnabled = renderState->mAlphaUpdateEnabled;
+
+            if (gsgfxState->gx.alphaUpdateEnabled != alphaUpdateEnabled) {
+                gsgfxState->gx.bpBlend.alphaUpdate = alphaUpdateEnabled;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_BLEND;
+                gsgfxState->gx.alphaUpdateEnabled = alphaUpdateEnabled;
+            }
+
+            UploadZMode(renderState, depthCompareFunction, depthCompareEnabled);
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_DEPTH_COMPARE) {
+            UploadZMode(renderState, depthCompareFunction, depthCompareEnabled);
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_ALPHA_COMPARE) {
+            GSgfx_GCSetAlphaCompare((GXCompare)renderState->mAlphaCompareFunction0, renderState->mAlphaCompareReference0,
+                                    (GXAlphaOp)renderState->mAlphaCompareOperation, (GXCompare)renderState->mAlphaCompareFunction1,
+                                    renderState->mAlphaCompareReference1);
+            u8 zCompareBeforeTexture = renderState->mDepthCompareBeforeTexture;
+
+            if (gsgfxState->gx.zCompareBeforeTexture != zCompareBeforeTexture) {
+                gsgfxState->gx.bpPEControl.zCompBeforeTexture = zCompareBeforeTexture;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_PE_CONTROL;
+                gsgfxState->gx.zCompareBeforeTexture = zCompareBeforeTexture;
+            }
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_DITHER) {
+            u8 ditherEnabled = renderState->mDitherEnabled;
+            if (gsgfxState->gx.ditherEnabled != ditherEnabled) {
+                gsgfxState->gx.bpBlend.dither = ditherEnabled;
+                gsgfxState->gx.bpDirty |= GSGFX_BP_DIRTY_BLEND;
+                gsgfxState->gx.ditherEnabled = ditherEnabled;
+            }
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_FOG) {
+            GXFogType fogType;
+            if (renderState->mFog == 1) {
+                fogType = (GXFogType)renderState->mFogType;
+                if (fogType == GX_FOG_NONE)
+                    renderState->mFog = 0;
+            } else {
+                fogType = GX_FOG_NONE;
+            }
+            f32 fogFarZ = renderState->mProjectionFar;
+            f32 fogNearZ = renderState->mProjectionNear;
+            f32 fogEndZ = renderState->mFogEndZ;
+            f32 fogStartZ = renderState->mFogStartZ;
+            if (gsgfxState->gx.fogType != fogType || gsgfxState->gx.fogStartZ != fogStartZ ||
+                gsgfxState->gx.fogEndZ != fogEndZ || gsgfxState->gx.fogNearZ != fogNearZ ||
+                gsgfxState->gx.fogFarZ != fogFarZ) {
+                GSgfx_GCWriteFog(fogType, fogStartZ, fogEndZ, fogNearZ, fogFarZ);
+            }
+            if (fogType != GX_FOG_NONE) {
+                UploadFogColor(renderState->mFogColor);
+            }
+        } else if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_FOG_COLOR) {
+            UploadFogColor(renderState->mFogColor);
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_FOG_RANGE_TABLE) {
+            Mtx44 matrix = {};
+            f32 *viewport = GSgfxVideoGetViewport();
+
+            if (renderState->mProjectionState.mType == GS_PROJECTION_PERSPECTIVE) {
+                matrix[0][0] = renderState->mProjectionState.mParameters[0];
+                matrix[0][2] = renderState->mProjectionState.mParameters[1];
+                matrix[0][3] = 0.0f;
+                matrix[1][1] = renderState->mProjectionState.mParameters[2];
+                matrix[1][2] = renderState->mProjectionState.mParameters[3];
+                matrix[1][3] = 0.0f;
+                matrix[2][2] = renderState->mProjectionState.mParameters[4];
+                matrix[2][3] = renderState->mProjectionState.mParameters[5];
+                matrix[3][2] = -1.0f;
+                matrix[3][3] = 0.0f;
+            } else {
+                matrix[0][0] = renderState->mProjectionState.mParameters[0];
+                matrix[0][2] = 0.0f;
+                matrix[0][3] = renderState->mProjectionState.mParameters[1];
+                matrix[1][1] = renderState->mProjectionState.mParameters[2];
+                matrix[1][2] = 0.0f;
+                matrix[1][3] = renderState->mProjectionState.mParameters[3];
+                matrix[2][2] = renderState->mProjectionState.mParameters[4];
+                matrix[2][3] = renderState->mProjectionState.mParameters[5];
+                matrix[3][2] = -1.0f;
+                matrix[3][3] = 0.0f;
+            }
+
+            u16 width;
+            OSf32tou16(&viewport[GSGFX_VIEWPORT_WIDTH_INDEX], &width);
+            GXInitFogAdjTable(&renderState->mFogRangeTable, width, matrix);
+        }
+
+        if (pass->mGpuFlags & GS_GFX_PIXEL_DIRTY_FOG_RANGE_UPLOAD) {
+            GSgfx_GCSetFogRangeAdj(renderState->mFogRangeAdj, renderState->mFogRangeCenter, &renderState->mFogRangeTable);
+        }
+        pass->mGpuFlags = 0;
+    }
+
+    pass->mFlags = 0;
+}
 
 extern "C" void GSgfx_GCSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable* table)
 {
@@ -729,11 +1341,11 @@ void GSgfxLayer::renderState_NL_VC_T(u8 textureCount)
         tgenFunc(i, GS_GFX_TGEN_MTX2X4, GSgfxTgenSrc(GS_GFX_TGEN_SRC_TEX0 + i), 0, false, 0);
 
     for (u8 i = 0; i < textureCount; ++i) {
-        mTevIndirectOps[i].mKind = GSGFX_INDIRECT_DIRECT;
+        mRenderState.mTevIndirectOps[i].mKind = GSGFX_INDIRECT_DIRECT;
         mPassState[0].mIndirectOperationFlags |= 1U << i;
-        mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+        mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
         mPassState[1].mIndirectOperationFlags |= 1U << i;
-        mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+        mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
         tunitMapping(i, i, i, 0);
         if (i == 0)
             tunitFunc(i, GS_GFX_TUNIT_MODULATE);
@@ -755,12 +1367,12 @@ void GSgfxLayer::renderState_NL_NVC_T(u8 textureCount)
         tgenFunc(i, GS_GFX_TGEN_MTX2X4, GSgfxTgenSrc(GS_GFX_TGEN_SRC_TEX0 + i), 0, false, 0);
 
     for (i = 0; i < textureCount; ++i) {
-        mTevIndirectOps[i].mKind = GSGFX_INDIRECT_DIRECT;
+        mRenderState.mTevIndirectOps[i].mKind = GSGFX_INDIRECT_DIRECT;
         mPassState[0].mIndirectOperationFlags |= 1U << i;
-        mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+        mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
         mPassState[1].mIndirectOperationFlags |= 1U << i;
-        mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
-        tunitMapping(i, i, i, GSGFX_TUNIT_NO_TEXTURE);
+        mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
+        tunitMapping(i, i, i, GX_COLOR_NULL);
         if (i == 0)
             tunitFunc(i, GS_GFX_TUNIT_TEXTURE_REPLACE);
         else
@@ -781,7 +1393,7 @@ void GSgfxLayer::renderState_NL_NVC_NT()
     cunitColor(0, color, color);
     cunitChannelGen(0, GSGFX_CUNIT_COLOR_AND_ALPHA, GSGFX_CUNIT_REGISTER,
                     GSGFX_CUNIT_REGISTER, 0, 0, GSGFX_LIGHT_DIFFUSE, GSGFX_DIFFUSE_NONE);
-    tunitMapping(0, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE, 0);
+    tunitMapping(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GSGFX_TUNIT_CHANNEL_COLOR0A);
     tunitFunc(0, GS_GFX_TUNIT_COLOR_REPLACE);
     tunitSwapMode(0, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }

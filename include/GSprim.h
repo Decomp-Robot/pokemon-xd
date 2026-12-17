@@ -65,15 +65,15 @@ static inline void GSprimLayerPointSize(GSgfxLayer *layer, u8 size)
 
 static inline void GSprimLayerClipRect(GSgfxLayer *layer, GSrectS rect)
 {
-    layer->mTunitRegColor[GSGFX_TUNIT_REG0].signedFormat = 1;
-    layer->mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.r = GSmin(GSmax(rect.left, -1024), 1023);
-    layer->mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.g = GSmin(GSmax(rect.top, -1024), 1023);
-    layer->mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.b = GSmin(GSmax(rect.right, -1024), 1023);
-    layer->mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.a = GSmin(GSmax(rect.bottom, -1024), 1023);
+    layer->mRenderState.mTunitRegColor[GSGFX_TUNIT_REG0].signedFormat = 1;
+    layer->mRenderState.mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.r = GSmin(GSmax(rect.left, GSGFX_TEV_CHANNEL_MIN), GSGFX_TEV_CHANNEL_MAX);
+    layer->mRenderState.mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.g = GSmin(GSmax(rect.top, GSGFX_TEV_CHANNEL_MIN), GSGFX_TEV_CHANNEL_MAX);
+    layer->mRenderState.mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.b = GSmin(GSmax(rect.right, GSGFX_TEV_CHANNEL_MIN), GSGFX_TEV_CHANNEL_MAX);
+    layer->mRenderState.mTunitRegColor[GSGFX_TUNIT_REG0].value.signedColor.a = GSmin(GSmax(rect.bottom, GSGFX_TEV_CHANNEL_MIN), GSGFX_TEV_CHANNEL_MAX);
     layer->mPassState[0].mRegColorFlags |= 1 << GSGFX_TUNIT_REG0;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    layer->mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
     layer->mPassState[1].mRegColorFlags |= 1 << GSGFX_TUNIT_REG0;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    layer->mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
 }
 
 // Shared state of the immediate-mode primitive renderer.

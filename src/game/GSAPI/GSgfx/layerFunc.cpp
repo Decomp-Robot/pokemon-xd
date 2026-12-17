@@ -46,7 +46,7 @@ void GSgfxLayer::tgenFunc(u8 texGen, GSgfxTgenFunc func, GSgfxTgenSrc src,
     mRenderState.mTexGen[texGen].mFunction = func;
     mRenderState.mTexGen[texGen].mSource = src;
     mRenderState.mTexGen[texGen].mNormalize = normalize;
-    mRenderState.mTexGen[texGen].mFlags = 0;
+    mRenderState.mTexGen[texGen].mLight = 0;
     u8 loadMatrix = 0;
     if (textureMatrix == 0) {
         mRenderState.mTexGen[texGen].mMatrix = GX_IDENTITY;
@@ -88,9 +88,9 @@ void GSgfxLayer::tgenFunc(u8 texGen, GSgfxTgenFunc func, GSgfxTgenSrc src,
         }
     }
     mPassState[0].mTexGenFlags |= 1 << texGen;
-    mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
+    mPassState[0].mFlags |= GS_GFX_DIRTY_GEOMETRY;
     mPassState[1].mTexGenFlags |= 1 << texGen;
-    mPassState[1].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
+    mPassState[1].mFlags |= GS_GFX_DIRTY_GEOMETRY;
 }
 
 void GSgfxLayer::tunitFunc(u8 stage, GSgfxTunitFunc func)
@@ -198,43 +198,43 @@ void GSgfxLayer::cunitChannelGen(u8 channel, GSgfxCunitAlpha alpha,
         diffuse = GSGFX_DIFFUSE_NONE;
     }
     if (alpha == GSGFX_CUNIT_COLOR || alpha == GSGFX_CUNIT_COLOR_AND_ALPHA) {
-        mChannels[colorChannel].mLightingEnabled = enabled;
-        mChannels[colorChannel].mAmbientSource = ambient;
-        mChannels[colorChannel].mMaterialSource = material;
-        mChannels[colorChannel].mLightMask = 0;
-        mChannels[colorChannel].mDiffuseFunction = diffuse;
-        mChannels[colorChannel].mLightType = type;
+        mRenderState.mChannels[colorChannel].mLightingEnabled = enabled;
+        mRenderState.mChannels[colorChannel].mAmbientSource = ambient;
+        mRenderState.mChannels[colorChannel].mMaterialSource = material;
+        mRenderState.mChannels[colorChannel].mLightMask = 0;
+        mRenderState.mChannels[colorChannel].mDiffuseFunction = diffuse;
+        mRenderState.mChannels[colorChannel].mLightType = type;
         if (enabled) {
             for (i = 0; i < 8; i++) {
-                if (i < lightCount) mChannels[colorChannel].mLights[i] = lights[i];
-                else mChannels[colorChannel].mLights[i] = 0;
+                if (i < lightCount) mRenderState.mChannels[colorChannel].mLights[i] = lights[i];
+                else mRenderState.mChannels[colorChannel].mLights[i] = 0;
             }
         } else {
-            memset(mChannels[colorChannel].mLights, 0, sizeof(mChannels[colorChannel].mLights));
+            memset(mRenderState.mChannels[colorChannel].mLights, 0, sizeof(mRenderState.mChannels[colorChannel].mLights));
         }
         mPassState[0].mChannelFlags |= 1 << colorChannel;
         mPassState[1].mChannelFlags |= 1 << colorChannel;
     }
     if (alpha == GSGFX_CUNIT_ALPHA || alpha == GSGFX_CUNIT_COLOR_AND_ALPHA) {
-        mChannels[alphaChannel].mLightingEnabled = enabled;
-        mChannels[alphaChannel].mAmbientSource = ambient;
-        mChannels[alphaChannel].mMaterialSource = material;
-        mChannels[alphaChannel].mLightMask = 0;
-        mChannels[alphaChannel].mDiffuseFunction = diffuse;
-        mChannels[alphaChannel].mLightType = type;
+        mRenderState.mChannels[alphaChannel].mLightingEnabled = enabled;
+        mRenderState.mChannels[alphaChannel].mAmbientSource = ambient;
+        mRenderState.mChannels[alphaChannel].mMaterialSource = material;
+        mRenderState.mChannels[alphaChannel].mLightMask = 0;
+        mRenderState.mChannels[alphaChannel].mDiffuseFunction = diffuse;
+        mRenderState.mChannels[alphaChannel].mLightType = type;
         if (enabled) {
             for (i = 0; i < 8; i++) {
-                if (i < lightCount) mChannels[colorChannel].mLights[i] = lights[i];
-                else mChannels[colorChannel].mLights[i] = 0;
+                if (i < lightCount) mRenderState.mChannels[colorChannel].mLights[i] = lights[i];
+                else mRenderState.mChannels[colorChannel].mLights[i] = 0;
             }
         } else {
-            memset(mChannels[colorChannel].mLights, 0, sizeof(mChannels[colorChannel].mLights));
+            memset(mRenderState.mChannels[colorChannel].mLights, 0, sizeof(mRenderState.mChannels[colorChannel].mLights));
         }
         mPassState[0].mChannelFlags |= 1 << alphaChannel;
         mPassState[1].mChannelFlags |= 1 << alphaChannel;
     }
-    mPassState[0].mFlags |= GSGFX_PASS_FLAG_LIGHT;
-    mPassState[1].mFlags |= GSGFX_PASS_FLAG_LIGHT;
+    mPassState[0].mFlags |= GS_GFX_DIRTY_CHANNELS;
+    mPassState[1].mFlags |= GS_GFX_DIRTY_CHANNELS;
 }
 
 void GSgfxLayer::drawSphere(u8 slices)

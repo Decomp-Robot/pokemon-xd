@@ -53,6 +53,8 @@ u8 GSgfxVideoGetLockFrameActive(void);
 void GSgfxVideoSetLockFrameActive(bool active);
 void GSgfxVideoGetClearColor(GScolor *color);
 void GSgfxVideoSetClearColor(const GScolor *color);
+
+#define GSGFX_VIEWPORT_WIDTH_INDEX 2
 f32 *GSgfxVideoGetViewport(void);
 #ifdef __cplusplus
 }
@@ -60,7 +62,8 @@ void GSgfxVideoInit(u8 xfbCount, u16 efbHeight, GSgfxVideoMode mode);
 void GSgfxVideoSecondInit(void);
 void GSgfxVideoShutdown(void);
 GXRenderModeObj *GSgfxVideoGetRenderMode(void);
-void GSgfxVideoResetViewport(bool enable);
+void GSgfxVideoResetViewport(bool ignoreScreenshotOffset);
+void GSgfxVideoSetViewport(f32 left, f32 top, f32 centerX, f32 centerY, bool ignoreScreenshotOffset);
 void GSgfxVideoSetupNextFrame(void);
 void *GSgfxVideoCopyEFBToXFB(void);
 u32 GSgfxVideoBuildEFB2XFBCopy(void *commands, void *xfb);

@@ -293,7 +293,7 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
     _GScamera *camera = GScameraGetActiveCamera();
     u32 group = GS_PARTICLE_DISP_GROUP_0;
 
-    fog = layer->mFog != 0;
+    fog = layer->mRenderState.mFog != 0;
 
     if (camera == 0 || !GScameraIsValid(camera)) return;
 
@@ -317,11 +317,11 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
         if (pass == GSGFX_LAYER_PASS_XLU && psDispHasRenderData(group) == 1) {
             bool rendered = false;
 
-            layer->mRenderState.mClipMode = GS_GFX_CLIP_ENABLED;
-            layer->mPassState[0].mGroupBFlags |= GSGFX_PASS_GROUP_B_PARTICLES;
-            layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-            layer->mPassState[1].mGroupBFlags |= GSGFX_PASS_GROUP_B_PARTICLES;
-            layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+            layer->mRenderState.mClipMode = GSGFX_CLIP_ENABLED;
+            layer->mPassState[0].mRasterFlags |= GS_GFX_RASTER_DIRTY_CLIP;
+            layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
+            layer->mPassState[1].mRasterFlags |= GS_GFX_RASTER_DIRTY_CLIP;
+            layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
             GScameraLoadProjection(camera, layer);
             layer->FlushState();
             psDispSetProjection(&layer->mRenderState.mProjectionState.mType);
@@ -342,12 +342,12 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
                 psDispParticles(group, GS_PARTICLE_DISP_MODE_PLAIN, cam);
                 layer->InvalidateState();
             }
-            layer->mRenderState.mTexCoordLineOffset0 = 0;
-            layer->mRenderState.mTexCoordPointOffset0 = 0;
-            layer->mPassState[0].mGroupAFlags |= GSGFX_PASS_GROUP_A_PARTICLES;
-            layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
-            layer->mPassState[1].mGroupAFlags |= GSGFX_PASS_GROUP_A_PARTICLES;
-            layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GEOMETRY;
+            layer->mRenderState.mTexCoordOffsets[0].lineOffset = 0;
+            layer->mRenderState.mTexCoordOffsets[0].pointOffset = 0;
+            layer->mPassState[0].mTexCoordOffsetFlags |= GS_GFX_TEXCOORD_ZERO_MASK;
+            layer->mPassState[0].mFlags |= GS_GFX_DIRTY_GEOMETRY;
+            layer->mPassState[1].mTexCoordOffsetFlags |= GS_GFX_TEXCOORD_ZERO_MASK;
+            layer->mPassState[1].mFlags |= GS_GFX_DIRTY_GEOMETRY;
             if (rendered) GScameraLoadActiveCameraMatrix(layer->mLayerID);
         }
         /* Every layer of the set ends the pass in the engine's layer call. */

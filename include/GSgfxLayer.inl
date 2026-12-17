@@ -10,23 +10,23 @@ inline void GSgfxLayer::blendMode(GSgfxBlendType type, GSgfxBlendFactor src,
         if (selectPass == true) {
             SetRenderPass(GSGFX_LAYER_PASS_OPAQUE);
         }
-        mBlendType = GSGFX_BLEND_NONE;
-        mBlendSrc = GSGFX_BLEND_ONE;
-        mBlendDst = GSGFX_BLEND_ONE;
-        mBlendLogic = GSGFX_LOGIC_NOOP;
+        mRenderState.mBlendType = GSGFX_BLEND_NONE;
+        mRenderState.mBlendSrc = GSGFX_BLEND_ONE;
+        mRenderState.mBlendDst = GSGFX_BLEND_ONE;
+        mRenderState.mBlendLogic = GSGFX_LOGIC_NOOP;
     } else {
         if (selectPass == true) {
             SetRenderPass(GSGFX_LAYER_PASS_XLU);
         }
-        mBlendType = type;
-        mBlendSrc = src;
-        mBlendDst = dst;
-        mBlendLogic = GSGFX_LOGIC_NOOP;
+        mRenderState.mBlendType = type;
+        mRenderState.mBlendSrc = src;
+        mRenderState.mBlendDst = dst;
+        mRenderState.mBlendLogic = GSGFX_LOGIC_NOOP;
     }
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_BLEND;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_BLEND;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_BLEND;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_BLEND;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 inline void GSgfxLayer::blendMode(GSgfxBlendType type, GSgfxBlendFactor src,
@@ -36,23 +36,23 @@ inline void GSgfxLayer::blendMode(GSgfxBlendType type, GSgfxBlendFactor src,
         if (selectPass == true) {
             SetRenderPass(GSGFX_LAYER_PASS_OPAQUE);
         }
-        mBlendType = GSGFX_BLEND_NONE;
-        mBlendSrc = GSGFX_BLEND_ONE;
-        mBlendDst = GSGFX_BLEND_ONE;
-        mBlendLogic = logic;
+        mRenderState.mBlendType = GSGFX_BLEND_NONE;
+        mRenderState.mBlendSrc = GSGFX_BLEND_ONE;
+        mRenderState.mBlendDst = GSGFX_BLEND_ONE;
+        mRenderState.mBlendLogic = logic;
     } else {
         if (selectPass == true) {
             SetRenderPass(GSGFX_LAYER_PASS_XLU);
         }
-        mBlendType = type;
-        mBlendSrc = src;
-        mBlendDst = dst;
-        mBlendLogic = logic;
+        mRenderState.mBlendType = type;
+        mRenderState.mBlendSrc = src;
+        mRenderState.mBlendDst = dst;
+        mRenderState.mBlendLogic = logic;
     }
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_BLEND;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_BLEND;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_BLEND;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_BLEND;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 inline void GSgfxLayer::SetRenderPass(GSgfxLayerPass pass)
@@ -66,71 +66,71 @@ inline void GSgfxLayer::SetRenderPass(GSgfxLayerPass pass)
 inline void GSgfxLayer::cullMode(GSgfxCullType mode)
 {
     mRenderState.mCullMode = mode;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CULL;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGroupBFlags |= GS_GFX_RASTER_DIRTY_CULL;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mRasterFlags |= GS_GFX_RASTER_DIRTY_CULL;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_RASTER;
+    mPassState[GSGFX_LAYER_PASS_XLU].mRasterFlags |= GS_GFX_RASTER_DIRTY_CULL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_RASTER;
 }
 
 inline void GSgfxLayer::alphaCompare(bool enable, GSgfxACmpFunc compare0, u8 reference0,
                                      GSgfxAlphaOp operation, GSgfxACmpFunc compare1, u8 reference1)
 {
     if (enable == true) {
-        mAlphaCompareFunction0 = compare0;
-        mAlphaCompareReference0 = reference0;
-        mAlphaCompareOperation = operation;
-        mAlphaCompareFunction1 = compare1;
-        mAlphaCompareReference1 = reference1;
-        mDepthCompareBeforeTexture = false;
+        mRenderState.mAlphaCompareFunction0 = compare0;
+        mRenderState.mAlphaCompareReference0 = reference0;
+        mRenderState.mAlphaCompareOperation = operation;
+        mRenderState.mAlphaCompareFunction1 = compare1;
+        mRenderState.mAlphaCompareReference1 = reference1;
+        mRenderState.mDepthCompareBeforeTexture = false;
     } else {
-        mAlphaCompareFunction0 = GSGFX_A_COMPARE_ALWAYS;
-        mAlphaCompareReference0 = 0;
-        mAlphaCompareOperation = GSGFX_ALPHA_AND;
-        mAlphaCompareFunction1 = GSGFX_A_COMPARE_ALWAYS;
-        mAlphaCompareReference1 = 0;
-        mDepthCompareBeforeTexture = true;
+        mRenderState.mAlphaCompareFunction0 = GSGFX_A_COMPARE_ALWAYS;
+        mRenderState.mAlphaCompareReference0 = 0;
+        mRenderState.mAlphaCompareOperation = GSGFX_ALPHA_AND;
+        mRenderState.mAlphaCompareFunction1 = GSGFX_A_COMPARE_ALWAYS;
+        mRenderState.mAlphaCompareReference1 = 0;
+        mRenderState.mDepthCompareBeforeTexture = true;
     }
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_ALPHA_COMPARE;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_ALPHA_COMPARE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_ALPHA_COMPARE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_ALPHA_COMPARE;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 inline void GSgfxLayer::zCompare(bool enable, GSgfxZCmpFunc function)
 {
     if (enable == true) {
-        mDepthCompareEnabled = true;
+        mRenderState.mDepthCompareEnabled = true;
     } else {
-        mDepthCompareEnabled = false;
+        mRenderState.mDepthCompareEnabled = false;
     }
-    mDepthCompareFunction = function;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mRenderState.mDepthCompareFunction = function;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_DEPTH_COMPARE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_DEPTH_COMPARE;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 inline void GSgfxLayer::pixelMode(bool colorUpdate, bool alphaUpdate, bool depthUpdate)
 {
     if (colorUpdate == true) {
-        mColorUpdateEnabled = true;
+        mRenderState.mColorUpdateEnabled = true;
     } else {
-        mColorUpdateEnabled = false;
+        mRenderState.mColorUpdateEnabled = false;
     }
     if (alphaUpdate == true) {
-        mAlphaUpdateEnabled = true;
+        mRenderState.mAlphaUpdateEnabled = true;
     } else {
-        mAlphaUpdateEnabled = false;
+        mRenderState.mAlphaUpdateEnabled = false;
     }
     if (depthUpdate == true) {
-        mDepthUpdateEnabled = true;
+        mRenderState.mDepthUpdateEnabled = true;
     } else {
-        mDepthUpdateEnabled = false;
+        mRenderState.mDepthUpdateEnabled = false;
     }
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 #endif

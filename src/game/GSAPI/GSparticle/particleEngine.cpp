@@ -96,11 +96,11 @@ void particleEngineSetupTevStages(u8 forceUpdate, bool extended, bool modulate)
     g_current_layer->tgenFunc(0, GS_GFX_TGEN_MTX2X4, GS_GFX_TGEN_SRC_TEX0, NULL, false, NULL);
     g_current_layer->indTexCount(0);
     GSgfxLayer *layer = g_current_layer;
-    layer->mTevIndirectOps[0].mKind = GSGFX_INDIRECT_DIRECT;
+    layer->mRenderState.mTevIndirectOps[0].mKind = GSGFX_INDIRECT_DIRECT;
     layer->mPassState[0].mIndirectOperationFlags |= 1;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    layer->mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
     layer->mPassState[1].mIndirectOperationFlags |= 1;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    layer->mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
     g_current_layer->channelCount(1);
     g_current_layer->cunitChannelGen(0, GSGFX_CUNIT_COLOR_AND_ALPHA, GSGFX_CUNIT_VERTEX_COLOR,
                            GSGFX_CUNIT_VERTEX_COLOR, 0, NULL, GSGFX_LIGHT_DIFFUSE,
@@ -131,7 +131,7 @@ void particleEngineSetupTevStages(u8 forceUpdate, bool extended, bool modulate)
                              GSGFX_TUNIT_A_ZERO);
 
         g_current_layer->tunitSwapMode(2, GX_TEV_SWAP0, GX_TEV_SWAP0);
-        g_current_layer->tunitMapping(2, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE);
+        g_current_layer->tunitMapping(2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
         g_current_layer->tunitColorOp(2, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE,
                             true, GSGFX_TUNIT_REG_PREV);
         g_current_layer->tunitAlphaOp(2, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE,

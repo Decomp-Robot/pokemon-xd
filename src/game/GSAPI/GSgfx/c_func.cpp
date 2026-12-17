@@ -99,43 +99,12 @@ void GSgfxAlphaCompare(u8 enable, s32 compare0, u8 reference0, s32 operation,
 
 void GSgfxZCompare(u8 enable, s32 comparison)
 {
-    GSgfxLayer *layer = gsgfxState->activeLayer;
-
-    if (enable == 1) {
-        layer->mDepthCompareEnabled = true;
-    } else {
-        layer->mDepthCompareEnabled = false;
-    }
-    layer->mDepthCompareFunction = (GSgfxZCmpFunc)comparison;
-    layer->mPassState[0].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    layer->mPassState[1].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    gsgfxState->activeLayer->zCompare(enable == 1, (GSgfxZCmpFunc)comparison);
 }
 
 void GSgfxPixelMode(u8 colorUpdate, u8 alphaUpdate, u8 depthUpdate)
 {
-    GSgfxLayer *layer = gsgfxState->activeLayer;
-
-    if (colorUpdate == 1) {
-        layer->mColorUpdateEnabled = true;
-    } else {
-        layer->mColorUpdateEnabled = false;
-    }
-    if (alphaUpdate == 1) {
-        layer->mAlphaUpdateEnabled = true;
-    } else {
-        layer->mAlphaUpdateEnabled = false;
-    }
-    if (depthUpdate == 1) {
-        layer->mDepthUpdateEnabled = true;
-    } else {
-        layer->mDepthUpdateEnabled = false;
-    }
-    layer->mPassState[0].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    layer->mPassState[1].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    gsgfxState->activeLayer->pixelMode(colorUpdate == 1, alphaUpdate == 1, depthUpdate == 1);
 }
 
 void GSgfxBlendMode(s32 mode, s32 sourceFactor, s32 destinationFactor)

@@ -68,28 +68,28 @@ void GSgfxLayer::EffectTextureCopy(GStexture *texture, bool enableCopy, u8 *copy
     clear = clearColor || clearAlpha || clearDepth;
 
     if (clear == true) {
-        savedColor = mColorUpdateEnabled != 0;
-        savedAlpha = mAlphaUpdateEnabled != 0;
-        savedDepth = mDepthUpdateEnabled != 0;
-        savedDepthCompare = mDepthCompareEnabled != 0;
-        savedDepthFunc = mDepthCompareFunction;
+        savedColor = mRenderState.mColorUpdateEnabled != 0;
+        savedAlpha = mRenderState.mAlphaUpdateEnabled != 0;
+        savedDepth = mRenderState.mDepthUpdateEnabled != 0;
+        savedDepthCompare = mRenderState.mDepthCompareEnabled != 0;
+        savedDepthFunc = mRenderState.mDepthCompareFunction;
 
         if (clearColor == true)
-            mColorUpdateEnabled = true;
+            mRenderState.mColorUpdateEnabled = true;
         else
-            mColorUpdateEnabled = false;
+            mRenderState.mColorUpdateEnabled = false;
         if (clearAlpha == true)
-            mAlphaUpdateEnabled = true;
+            mRenderState.mAlphaUpdateEnabled = true;
         else
-            mAlphaUpdateEnabled = false;
+            mRenderState.mAlphaUpdateEnabled = false;
         if (clearDepth == true)
-            mDepthUpdateEnabled = true;
+            mRenderState.mDepthUpdateEnabled = true;
         else
-            mDepthUpdateEnabled = false;
-        mPassState[0].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-        mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-        mPassState[1].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-        mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+            mRenderState.mDepthUpdateEnabled = false;
+        mPassState[0].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+        mPassState[0].mFlags |= GS_GFX_DIRTY_PIXEL;
+        mPassState[1].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+        mPassState[1].mFlags |= GS_GFX_DIRTY_PIXEL;
         zCompare(true, GSGFX_Z_COMPARE_ALWAYS);
     }
 
@@ -120,30 +120,30 @@ void GSgfxLayer::EffectTextureCopy(GStexture *texture, bool enableCopy, u8 *copy
 
     if (clear == true) {
         if (savedColor == true)
-            mColorUpdateEnabled = true;
+            mRenderState.mColorUpdateEnabled = true;
         else
-            mColorUpdateEnabled = false;
+            mRenderState.mColorUpdateEnabled = false;
         if (savedAlpha == true)
-            mAlphaUpdateEnabled = true;
+            mRenderState.mAlphaUpdateEnabled = true;
         else
-            mAlphaUpdateEnabled = false;
+            mRenderState.mAlphaUpdateEnabled = false;
         if (savedDepth == true)
-            mDepthUpdateEnabled = true;
+            mRenderState.mDepthUpdateEnabled = true;
         else
-            mDepthUpdateEnabled = false;
-        mPassState[0].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-        mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-        mPassState[1].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-        mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+            mRenderState.mDepthUpdateEnabled = false;
+        mPassState[0].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+        mPassState[0].mFlags |= GS_GFX_DIRTY_PIXEL;
+        mPassState[1].mGpuFlags |= GS_GFX_PIXEL_DIRTY_WRITE_ENABLES;
+        mPassState[1].mFlags |= GS_GFX_DIRTY_PIXEL;
         if (savedDepthCompare == true)
-            mDepthCompareEnabled = true;
+            mRenderState.mDepthCompareEnabled = true;
         else
-            mDepthCompareEnabled = false;
-        mDepthCompareFunction = savedDepthFunc;
-        mPassState[0].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-        mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-        mPassState[1].mGpuFlags |= GSGFX_GPU_Z_COMPARE;
-        mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+            mRenderState.mDepthCompareEnabled = false;
+        mRenderState.mDepthCompareFunction = savedDepthFunc;
+        mPassState[0].mGpuFlags |= GS_GFX_PIXEL_DIRTY_DEPTH_COMPARE;
+        mPassState[0].mFlags |= GS_GFX_DIRTY_PIXEL;
+        mPassState[1].mGpuFlags |= GS_GFX_PIXEL_DIRTY_DEPTH_COMPARE;
+        mPassState[1].mFlags |= GS_GFX_DIRTY_PIXEL;
     }
     mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_TEXTURE_CACHE | GSGFX_RENDER_FLAG_REFRESH_PE_CONTROL;
 }
@@ -155,23 +155,7 @@ void GSgfxLayer::EffectScreenClear(bool color, bool alpha, bool depth)
     if (!color && !alpha && !depth)
         return;
 
-    if (color == true)
-        mColorUpdateEnabled = true;
-    else
-        mColorUpdateEnabled = false;
-    if (alpha == true)
-        mAlphaUpdateEnabled = true;
-    else
-        mAlphaUpdateEnabled = false;
-    if (depth == true)
-        mDepthUpdateEnabled = true;
-    else
-        mDepthUpdateEnabled = false;
-
-    mPassState[0].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    mPassState[0].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[1].mGpuFlags |= GSGFX_GPU_PIXEL_MODE;
-    mPassState[1].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    pixelMode(color, alpha, depth);
 
     GSmtx44Ortho(projection, 0.0f, 480.0f, 0.0f, 640.0f, 0.0f, -30000.0f);
     orthographicProjection(projection);
@@ -207,7 +191,7 @@ void GSgfxLayer::EffectDistortion()
 {
     f32 projection[4][4];
 
-    if (mFog)
+    if (mRenderState.mFog)
         fog(false);
     SetRenderPass(GSGFX_LAYER_PASS_XLU);
     EffectTextureCopy(distTexPtr, true, NULL, false, false, false);
@@ -229,8 +213,17 @@ void GSgfxLayer::EffectDistortion()
     indTexOrder(0, 0, 1);
     indTexCoordScale(0, 0, 0);
     tunitIndTexMtx(GS_GFX_IND_MTX0, mDistortionMatrix, mDistortionScale);
-    tunitIndirect(0, GSGFX_INDIRECT_WARP, 0, 0, 0, GS_GFX_IND_MTX0);
-    tunitMapping(0, 0, 0, GSGFX_TUNIT_NO_TEXTURE);
+    GSgfxIndOperation& operation = mRenderState.mTevIndirectOps[GX_TEVSTAGE0];
+    operation.mKind = GSGFX_INDIRECT_WARP;
+    operation.args.warp.stage = GX_INDTEXSTAGE0;
+    operation.args.warp.signedOffset = false;
+    operation.args.warp.replaceMode = false;
+    operation.args.warp.matrix = GX_ITM_0;
+    mPassState[0].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
+    mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
+    mPassState[1].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
+    mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
+    tunitMapping(0, 0, 0, GX_COLOR_NULL);
     tunitColorOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO,
                  GSGFX_TUNIT_SCALE_ONE, false, GSGFX_TUNIT_REG_PREV);
     tunitAlphaOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO,
@@ -260,11 +253,11 @@ void GSgfxLayer::EffectDistortion()
     endSurface();
 
     indTexCount(0);
-    mTevIndirectOps[0].mKind = GSGFX_INDIRECT_DIRECT;
+    operation.mKind = GSGFX_INDIRECT_DIRECT;
     mPassState[0].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
-    mPassState[0].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    mPassState[0].mFlags |= GS_GFX_DIRTY_TEV;
     mPassState[1].mIndirectOperationFlags |= GS_GFX_STAGE_ZERO_MASK;
-    mPassState[1].mFlags |= GSGFX_PASS_FLAG_TUNIT;
+    mPassState[1].mFlags |= GS_GFX_DIRTY_TEV;
     FlushState();
     GScolor savedClearColor = mSavedClearColor;
     GSgfxVideoSetClearColor(&savedClearColor);

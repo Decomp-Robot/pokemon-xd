@@ -639,18 +639,18 @@ static inline void cameraLayerViewport(GSgfxLayer *layer, f32 left, f32 top,
     layer->mRenderState.mProjectionState.mViewportTop = top;
     layer->mRenderState.mProjectionState.mViewportCentreX = centreX;
     layer->mRenderState.mProjectionState.mViewportCentreY = centreY;
-    layer->mPassState[0].mGroupBFlags |= 0x10;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-    layer->mPassState[1].mGroupBFlags |= 0x10;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+    layer->mPassState[0].mRasterFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
+    layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
+    layer->mPassState[1].mRasterFlags |= GS_GFX_RASTER_DIRTY_VIEWPORT;
+    layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
 }
 
 static inline void cameraLayerScissorDirty(GSgfxLayer *layer)
 {
-    layer->mPassState[0].mGroupBFlags |= 1;
-    layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-    layer->mPassState[1].mGroupBFlags |= 1;
-    layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+    layer->mPassState[0].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+    layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
+    layer->mPassState[1].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+    layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
 }
 
 static inline void cameraLayerScissor(GSgfxLayer *layer, u16 left, u16 top,

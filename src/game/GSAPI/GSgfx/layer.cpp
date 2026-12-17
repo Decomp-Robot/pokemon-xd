@@ -1,5 +1,7 @@
 #include <GSgfx.h>
 #include <GSgfxC.h>
+#include <GSgfxGCWrite.h>
+#include <GSgfxGCPixel.h>
 #include <GSgfxPerf.h>
 #include <GSlog.h>
 #include <GSmem.h>
@@ -1018,20 +1020,20 @@ void GSgfxLayer::MarkAndInvalidate(void)
     mDrawPasses[GSGFX_LAYER_PASS_XLU].wrapCount = 0;
     mDrawPasses[GSGFX_LAYER_PASS_XLU].overflowFlag = 0;
     InvalidateState();
-    u8 fog = (mLayerType != GS_GFX_LAYER_DISTORTION) ? (mFog != 0) : 0;
-    mFog = fog;
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_FOG;
-    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_FOG;
+    u8 fog = (mLayerType != GS_GFX_LAYER_DISTORTION) ? (mRenderState.mFog != 0) : 0;
+    mRenderState.mFog = fog;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG;
+    mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG;
     if (fog != 0) {
-        mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_FOG_RANGE_ADJ;
-        mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_FOG_RANGE_ADJ;
-        if (mFogRangeAdj != 0) {
-            mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GSGFX_GPU_FOG_ADJ_TABLE;
-            mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GSGFX_GPU_FOG_ADJ_TABLE;
+        mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG_RANGE_UPLOAD;
+        mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG_RANGE_UPLOAD;
+        if (mRenderState.mFogRangeAdj != 0) {
+            mPassState[GSGFX_LAYER_PASS_OPAQUE].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG_RANGE_TABLE;
+            mPassState[GSGFX_LAYER_PASS_XLU].mGpuFlags |= GS_GFX_PIXEL_DIRTY_FOG_RANGE_TABLE;
         }
     }
-    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
-    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GSGFX_PASS_FLAG_GPU_STATE;
+    mPassState[GSGFX_LAYER_PASS_OPAQUE].mFlags |= GS_GFX_DIRTY_PIXEL;
+    mPassState[GSGFX_LAYER_PASS_XLU].mFlags |= GS_GFX_DIRTY_PIXEL;
 }
 
 extern "C" GSgfxLayerID GSgfxLayerGetActive(void)

@@ -317,7 +317,7 @@ void peShapeContainer::Render()
                     lights[1] = specular;
                     g_current_layer->tunitCount(2);
                     lightCount = 2;
-                    g_current_layer->tunitMapping(1, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_NO_TEXTURE, GSGFX_TUNIT_CHANNEL_COLOR1A);
+                    g_current_layer->tunitMapping(1, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GSGFX_TUNIT_CHANNEL_COLOR1A);
                     g_current_layer->tunitColorOp(1, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
                     g_current_layer->tunitAlphaOp(1, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, false, GSGFX_TUNIT_REG_PREV);
                     g_current_layer->tunitColorArg(1, GSGFX_TUNIT_C_ZERO, GSGFX_TUNIT_C_RASC,
@@ -345,7 +345,7 @@ void peShapeContainer::Render()
             } else {
                 g_current_layer->cunitCount(0);
                 g_current_layer->tunitCount(1);
-                g_current_layer->tunitMapping(0, 0, 0, GSGFX_TUNIT_NO_TEXTURE);
+                g_current_layer->tunitMapping(0, 0, 0, GX_COLOR_NULL);
                 g_current_layer->tunitColorOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
                 g_current_layer->tunitAlphaOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true, GSGFX_TUNIT_REG_PREV);
                 g_current_layer->tunitKRegSel(0, GSGFX_KREG0);

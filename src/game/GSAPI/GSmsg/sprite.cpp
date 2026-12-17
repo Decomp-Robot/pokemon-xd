@@ -34,10 +34,10 @@ void spriteClearScissor(s32 layerID)
         layer->mRenderState.mProjectionState.mScissorTop = 0;
         GSgfxVideoGetEFBSize(&layer->mRenderState.mProjectionState.mScissorWidth,
                              &layer->mRenderState.mProjectionState.mScissorHeight);
-        layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-        layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+        layer->mPassState[0].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+        layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
+        layer->mPassState[1].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+        layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
     }
 }
 
@@ -65,10 +65,10 @@ void spriteSetScissor(s32 layerID, s32 x, s32 y, s32 width, s32 height)
         layer->mRenderState.mProjectionState.mScissorTop = y;
         layer->mRenderState.mProjectionState.mScissorWidth = width;
         layer->mRenderState.mProjectionState.mScissorHeight = height;
-        layer->mPassState[0].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[0].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
-        layer->mPassState[1].mGroupBFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
-        layer->mPassState[1].mFlags |= GSGFX_PASS_FLAG_GROUP_B;
+        layer->mPassState[0].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+        layer->mPassState[0].mFlags |= GS_GFX_DIRTY_RASTER;
+        layer->mPassState[1].mRasterFlags |= GS_GFX_RASTER_DIRTY_SCISSOR;
+        layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
     }
 }
 
