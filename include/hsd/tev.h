@@ -28,7 +28,6 @@ typedef struct _HSD_TevDesc {
     GXTexMapID map;
     GXChannelID color;
     union {
-        GXTevMode tevop;
         struct {
             GXTevOp color_op;
             GXTevColorArg color_a, color_b, color_c, color_d;
@@ -43,6 +42,7 @@ typedef struct _HSD_TevDesc {
             GXBool alpha_clamp;
             GXTevRegID alpha_reg;
         } tevconf;
+        GXTevMode tevop;
     } u;
     u32 unknown_60;
     GXTevSwapSel ras_swap;

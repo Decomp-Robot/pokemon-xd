@@ -4035,6 +4035,13 @@ game/GSAPI/GSsysdolphin_baselib/baselib/texpopt.c:
 	.data       start:0x804196C0 end:0x80419700
 	.sdata      start:0x804E8620 end:0x804E8628
 
+game/GSAPI/GSsysdolphin_baselib/baselib/tobj.c:
+	.text       start:0x802694E0 end:0x8026CA60
+	.rodata     start:0x802FA810 end:0x802FA8D0
+	.data       start:0x80419700 end:0x80419AA8
+	.sbss       start:0x804EBB10 end:0x804EBB18
+	.sdata2     start:0x804EF308 end:0x804EF378
+
 game/GSAPI/GSsysdolphin_baselib/baselib/util.c:
 	.text       start:0x8026CA60 end:0x8026CC2C
 	.data       start:0x80419AA8 end:0x80419AD0
