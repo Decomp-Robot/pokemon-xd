@@ -67,7 +67,7 @@ struct MenuPocket2Work {
     f32 mRollPhase; // 0x24: scroll-arrow animation phase.
     u32 mExplanationMsgID; // 0x28: message shown under the item list.
     s32 mResult; // 0x2C: result of the pocket loop, stored by menuPocketMain.
-    s32 mMsgWindowID; // 0x30: window the shop messages are printed into.
+    int mShopID;
     s32 mNumInputValue; // 0x34: value the number menu returned.
     s32 mExchangeSlot; // 0x38: slot being exchanged; -1 while no exchange is active.
     u8 mListActive; // 0x3C: non-zero while selecting an item.
@@ -106,7 +106,7 @@ extern "C" {
 void menuPocket2GetTemochiPokemon(u32 slot, Pokemon **pokemon, FightPokemon **fightPokemon);
 void menuPocket2ClosePokemonMenu(s32 slot);
 u32 menuPocket2OpenPokemonMenu(u32 item, s32 wait);
-u16 menuPocket2Call(s32 mode, u32 messageWindow, Hero *hero);
+u16 menuPocket2Call(s32 mode, int shopID, Hero *hero);
 u16 menuPocket2Open(s32 mode, s32 *slot, void *context);
 void menuPocketMain(void);
 void menuPocket2GetHero(Hero **hero, FIGHT_TRAINER **trainer);

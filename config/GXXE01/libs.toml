@@ -2943,11 +2943,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/menuShopMax.cpp"
-completed = true
-
-
-[[lib.object]]
 name = "game/menuPdaMemoWaveXDWaveData.cpp"
 completed = true
 

@@ -475,13 +475,13 @@ game/menuReliveMeter.cpp:
 	.sdata2     start:0x804EC578 end:0x804EC588
 
 game/menuShop.cpp:
-	.text       start:0x800605B8 end:0x80061538
+	.text       start:0x800605B8 end:0x80063560
 	.rodata     start:0x802EB320 end:0x802EB330
-	.sbss       start:0x804EA910 end:0x804EA91C
-	.sdata2     start:0x804EC588 end:0x804EC598
-
-game/menuShopMax.cpp:
-	.text       start:0x80062568 end:0x80062618
+	.data       start:0x803C2598 end:0x803C25E0
+	.sdata      start:0x804E7FB8 end:0x804E7FC0
+	.sbss       start:0x804EA8F8 end:0x804EA928
+	.sdata2     start:0x804EC588 end:0x804EC5C0
+	.sbss2      start:0x804EFCC0 end:0x804EFCC8
 
 game/menuPocketCologne.cpp:
 	.text       start:0x80063560 end:0x80063D1C

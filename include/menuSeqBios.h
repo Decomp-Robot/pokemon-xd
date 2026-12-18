@@ -15,6 +15,8 @@ typedef struct MenuSeqData {
 } MenuSeqData;
 
 enum MenuSequenceId {
+    MENU_SEQ_SHOP_OPEN = 120,
+    MENU_SEQ_SHOP_CLOSE = 124,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_OUT = 413,
     MENU_SEQ_FIGHT_STATUS_UP_RIGHT_OUT = 417,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN = 421,

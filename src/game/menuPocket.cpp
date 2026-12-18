@@ -658,19 +658,19 @@ int _execDeposit(int tab, u16 itemID, int menuPos)
 // Sells the chosen number of the item.
 int _execSell(int tab, u16 itemID, int menuPos)
 {
-    int window = Data.mMsgWindowID;
+    int shopID = Data.mShopID;
     int price = _getItemPrice(itemID);
     u8 se;
 
     if (price <= 0) {
         menuPtPlaySe(0x13);
-        int msg = menuShopGetMsgID(&se, window, MENU_SHOP_MSG_CANNOT_SELL, 0x2D, itemID, -1);
+        int msg = menuShopGetMsgID(&se, shopID, MENU_SHOP_MSG_CANNOT_SELL, MSGCTRL_VALUE_ITEM_ID, itemID, -1);
         winMsgOpenWithSE(2, msg, 1, 0, se);
         winMsgClose(1);
         return 0;
     }
 
-    _setExplanationMsgID(menuShopGetMsgID(&se, window, MENU_SHOP_MSG_SELL_QUANTITY, 0x2D, itemID, -1));
+    _setExplanationMsgID(menuShopGetMsgID(&se, shopID, MENU_SHOP_MSG_SELL_QUANTITY, MSGCTRL_VALUE_ITEM_ID, itemID, -1));
 
     int digitCount;
 
@@ -690,7 +690,7 @@ int _execSell(int tab, u16 itemID, int menuPos)
 
     int total = unitPrice * num;
 
-    int msg = menuShopGetMsgID(&se, window, MENU_SHOP_MSG_SELL_TOTAL, 0x4B, total, -1);
+    int msg = menuShopGetMsgID(&se, shopID, MENU_SHOP_MSG_SELL_TOTAL, MSGCTRL_VALUE_MONEY, total, -1);
     winMsgOpenWithSE(2, msg, 1, 0, se);
 
     s8 answer = (s8)menuSubOpenYesNo(0, -1, -1, 0);
@@ -703,7 +703,8 @@ int _execSell(int tab, u16 itemID, int menuPos)
     _decItem(itemID, lPocketTabData[Data.mTab].mItemKind, menuPos, num);
     GSsndPlay(0x1A, 0, 0);
     heroAddPokedoru(Data.mHero, total);
-    msg = menuShopGetMsgID(&se, window, MENU_SHOP_MSG_SELL_COMPLETE, 0x2D, itemID, 0x4B, total, -1);
+    msg = menuShopGetMsgID(&se, shopID, MENU_SHOP_MSG_SELL_COMPLETE,
+                           MSGCTRL_VALUE_ITEM_ID, itemID, MSGCTRL_VALUE_MONEY, total, -1);
     _infoOnly(msg);
     return 1;
 }
@@ -2427,12 +2428,12 @@ extern "C" void menuPocketMain(void)
     Data.mResult = _menuPocketLoop();
 }
 
-extern "C" u16 menuPocket2Call(s32 mode, u32 messageWindowID, Hero *hero)
+extern "C" u16 menuPocket2Call(s32 mode, int shopID, Hero *hero)
 {
     memset(&Data, 0, POCKET_INITIAL_WORK_SIZE);
     Data.mMode = mode;
     Data.mHero = hero;
-    Data.mMsgWindowID = messageWindowID;
+    Data.mShopID = shopID;
     return _menuPocketLoop();
 }
 extern "C" u16 menuPocket2Open(s32 mode, s32 *slotID, void *actor)
