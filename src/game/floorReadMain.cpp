@@ -100,7 +100,7 @@ static void _fsysLoadCallbak(long requestType, void *context, long callbackArgum
 
 // floorRegisterCamera(u32, u32): registers the camera of a stage out of the
 // scene description its archive carries.
-extern "C" void *floorRegisterCamera(u32 group, u32 res)
+extern "C" _HSD_SceneDesc *floorRegisterCamera(u32 group, u32 res)
 {
     HSD_Archive *archive;
     _HSD_SceneDesc *scene;
@@ -119,7 +119,7 @@ extern "C" void *floorRegisterCamera(u32 group, u32 res)
 
 // floorRegisterLight(u32, u32): registers every light the scene description of a
 // stage lists, one resource id per light.
-extern "C" void *floorRegisterLight(u32 group, u32 res)
+extern "C" _HSD_SceneDesc *floorRegisterLight(u32 group, u32 res)
 {
     HSD_Archive *archive;
     _HSD_SceneDesc *scene;

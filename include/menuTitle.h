@@ -12,6 +12,7 @@ void menuTitleBattleSelectFree(void);
 void menuTitleUnloadMapModels(void);
 void menuTitleCursorAnime(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuTitleCursorAnimeMain(void);
+void menuTitleMainSub(void);
 
 #ifdef __cplusplus
 }

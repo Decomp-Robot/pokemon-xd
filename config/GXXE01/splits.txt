@@ -3395,6 +3395,12 @@ game/app/script/objCamera.cpp:
 	.data       start:0x8040BCD0 end:0x8040BD90
 	.sdata2     start:0x804EE700 end:0x804EE708
 
+game/app/script/objFloor.cpp:
+	.text       start:0x801C057C end:0x801C1930
+	.rodata     start:0x802F4C68 end:0x802F4C80
+	.data       start:0x8040BD90 end:0x8040BE60
+	.sdata2     start:0x804EE708 end:0x804EE710
+
 game/app/script/objMenu.cpp:
 	.text       start:0x801C2928 end:0x801C3EA8
 	.rodata     start:0x802F4CA8 end:0x802F4CC0

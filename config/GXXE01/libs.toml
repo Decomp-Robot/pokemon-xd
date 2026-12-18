@@ -4599,6 +4599,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/script/objFloor.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/script/objMenu.cpp"
 completed = true
 

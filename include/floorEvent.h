@@ -49,6 +49,10 @@ extern u32* floor_door_list_number;
 extern FloorDoorEntry* floor_door_list;
 
 s32 floorEventGetTresure(u8 kind, u32 item, s32 count);
+void floorEventSetTresureDisp(u32 index, bool disp);
+s32 floorEventChangeTresure(u32 index, u16 value, u8 count);
+s32 floorEventCtrlDoor(u32 floor, u32 index, u8 mode);
+s32 floorEventCtrlElevator(u32 floor, u32 index, u16 mode, u32 group, u32 id);
 }
 
 #endif

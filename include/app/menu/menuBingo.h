@@ -137,7 +137,13 @@ inline u8 cBingo::getEpoint()
 
 extern cBingo gBingo;
 
+extern "C" void menuBattleDeBingo(void);
+extern "C" u8 menuBattleDeBingoGetMode(void);
+extern "C" u8 menuBattleDeBingoGetMball(void);
 extern "C" u8 menuBattleDeBingoGetEpoint(void);
+extern "C" u8 menuBattleDeBingoGetNum(void);
+extern "C" u8 menuBattleDeBingoGetLine(void);
+extern "C" u8 menuBattleDeBingoGetResult(void);
 extern "C" s32 menuBingoPokemonDraw(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite);
 
 #endif

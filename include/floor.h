@@ -18,6 +18,7 @@ enum FloorMapResourceKind {
 
 struct GSfloor_dd_;
 struct _GSmodel;
+struct _HSD_SceneDesc;
 
 #ifdef __cplusplus
 extern "C" {
@@ -39,6 +40,7 @@ void floorExecSoundScript(void);
 s32 floorEventExecScript(s8 kind, s32 scriptID);
 
 GSgfxLayerID floorGetMenuLayerID(void);
+s32 floorGetNextPosIndex(void);
 s32 floorGetNextFloorID(void);
 s32 floorGetPrevFloorID(void);
 u32 floorGetCurrentGroupID(void);
@@ -77,10 +79,12 @@ u8 floorIsDispScriptInfo(void);
 s32 floorGetLocalHeapHandle(void);
 struct GStexture *floorGetActiveOffscreenTexture(void);
 struct _GSmodel *floorOpenModel(u32 groupID, u32 resourceID);
+struct _HSD_SceneDesc *floorRegisterLight(u32 groupID, u32 resourceID);
+struct _HSD_SceneDesc *floorRegisterCamera(u32 groupID, u32 resourceID);
 s32 floorMoviePlay(u32 movieID, s32 flags, s32 loop, u32 targetModelResourceID, u16 width, u16 height);
 void floorOffscreenPlayWait(void);
 #define OFFSCREEN_INDEX_NONE (-1)
-s32 floorSetOffscreenIndex(s32 index);
+u8 floorSetOffscreenIndex(s32 index);
 void floorReleaseOffscreen(void);
 void floorUpdateOffscreen(void);
 void floorInitOffscreen(struct GSfloor_dd_ *floor);

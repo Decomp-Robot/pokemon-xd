@@ -307,6 +307,7 @@ private:
 };
 
 extern "C" void menuWorldMapMXDebug(void);
+extern "C" void menuWorldMapMXMain(void);
 
 _GScamera* _cameraPlayAnime(unsigned long cameraRes, long startFrame, bool loop);
 

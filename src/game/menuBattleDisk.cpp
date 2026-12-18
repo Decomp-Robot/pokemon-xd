@@ -1616,12 +1616,12 @@ long menuBattleDiskOpenDocPush(u8 disk)
     return gBDisk.mDocumentChoice;
 }
 
-u16 menuBattleDiskGetResult(void)
+long menuBattleDiskGetResult(void)
 {
     return gBDisk.mBattleResult;
 }
 
-u8 menuBattleDiskGetSelectID(void)
+long menuBattleDiskGetSelectID(void)
 {
     return gBDisk.mBattleDiskID;
 }

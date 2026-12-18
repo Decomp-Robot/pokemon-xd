@@ -157,7 +157,6 @@ void menuTitleCursorShowSelected(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 void menuTitleFunc(void);
 void menuTitleButton(tagWINDOW_WORK *window);
 void menuTitleHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-void menuTitleMainSub(void);
 void menuTitleBattlePreReadCheck(void);
 void menuTitleSetStartStatus(s32 entry);
 

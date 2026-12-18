@@ -75,7 +75,7 @@ GStexture *floorGetActiveOffscreenTexture(void)
     return _offTex;
 }
 
-s32 floorSetOffscreenIndex(s32 index)
+u8 floorSetOffscreenIndex(s32 index)
 {
     if (_lastOffIdx == index) {
         return 1;
