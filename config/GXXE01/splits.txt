@@ -2289,6 +2289,9 @@ game/app/kaisuu/kaisuu.cpp:
 game/app/kaisuu/kaisuuBios.cpp:
 	.text       start:0x8010C390 end:0x8010C3E4
 
+game/app/menu/winSprite.cpp:
+	.text       start:0x8010E678 end:0x8010E714
+
 game/app/menu/menu.cpp:
 	.text       start:0x8010E8C0 end:0x80110A04
 	.rodata     start:0x802F2EA8 end:0x802F2F00
