@@ -3547,7 +3547,7 @@ game/GSAPI/GSmovie/THPDraw.cpp:
 	.sdata2     start:0x804EE9B8 end:0x804EE9E0
 
 game/GSAPI/GSmovie/THPDec.c:
-	.text       start:0x801E51CC end:0x801E61FC
+	.text       start:0x801E51CC end:0x801E6308
 	.rodata     start:0x802F88D0 end:0x802F8960
 	.data       start:0x80413030 end:0x80413078
 	.bss        start:0x804A15A0 end:0x804A16D0

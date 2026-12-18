@@ -44,6 +44,15 @@ static const u16 THP_HUFFMAN_SIZE_TABLE_CAPACITY = 256 + 1;
 static const s32 THP_HUFFMAN_MAX_CODE_SENTINEL = 0x000FFFFFL;
 static const u8 THP_HUFFMAN_QUICK_MISS = 255;
 
+#define THP_MCU_LUMA_SIZE 16
+
+enum THPColorPlane {
+    THP_PLANE_Y,
+    THP_PLANE_U,
+    THP_PLANE_V,
+    THP_PLANE_COUNT
+};
+
 enum THPSamplingFactor {
     THP_SAMPLING_LUMA = (2 << 4) | 2,
     THP_SAMPLING_CHROMA = (1 << 4) | 1
@@ -81,7 +90,7 @@ typedef struct THPFileInfo {
     u8 RST;
     u16 nMCU;
     u16 currMCU;
-    u8* dLC[3];
+    THPSample* dLC[THP_PLANE_COUNT];
 } THPFileInfo;
 
 const u8 THPZigzagOrder[80] = {
@@ -142,7 +151,7 @@ void __THPDecompressiMCURow512x448(void);
 void __THPDecompressiMCURow640x480(void);
 void __THPDecompressiMCURowNxN(void);
 
-void __THPDecompressYUV(void* y, void* u, void* v);
+void __THPDecompressYUV(THPSample* y, THPSample* u, THPSample* v);
 void __THPHuffDecodeDCTCompY(THPFileInfo* info, THPCoeff* coef);
 void __THPHuffDecodeDCTCompU(THPFileInfo* info, THPCoeff* coef);
 void __THPHuffDecodeDCTCompV(THPFileInfo* info, THPCoeff* coef);
@@ -328,7 +337,7 @@ u8 __THPReadScaneHeader(void)
     }
 
     __THPInfo->c += 3;
-    __THPInfo->MCUsPerRow = (__THPInfo->xPixelSize + 15) / 16;
+    __THPInfo->MCUsPerRow = (__THPInfo->xPixelSize + THP_MCU_LUMA_SIZE - 1) / THP_MCU_LUMA_SIZE;
     __THPInfo->components[0].predDC = 0;
     __THPInfo->components[1].predDC = 0;
     __THPInfo->components[2].predDC = 0;
@@ -517,6 +526,86 @@ void __THPPrepBitStream(void)
     Yachuff = &__THPInfo->huffmanTabs[YacTab];
     Uachuff = &__THPInfo->huffmanTabs[UacTab];
     Vachuff = &__THPInfo->huffmanTabs[VacTab];
+}
+
+#define THP_GQR_SCALE_SHIFT 8
+#define THP_IDCT_OUTPUT_SCALE (-3)
+#define THP_IDCT_GQR_MODE \
+    (OS_GQR_TYPE_U8 | ((THP_IDCT_OUTPUT_SCALE & (GQR_STORE_SCALE_MASK >> THP_GQR_SCALE_SHIFT)) << THP_GQR_SCALE_SHIFT))
+
+static inline void __THPSetGQR5Val(register u32 val)
+{
+    asm {
+        mtspr GQR5, val
+    }
+}
+
+static inline void __THPSetGQR6Val(register u32 val)
+{
+    asm {
+        mtspr GQR6, val
+    }
+}
+
+static inline void __THPSetGQR5S16(void)
+{
+    asm {
+        li r3, OS_GQR_TYPE_S16
+        oris r3, r3, OS_GQR_TYPE_S16
+        mtspr GQR5, r3
+    }
+}
+
+static inline void __THPSetGQR6U8(void)
+{
+    asm {
+        li r3, THP_IDCT_GQR_MODE
+        oris r3, r3, THP_IDCT_GQR_MODE
+        mtspr GQR6, r3
+    }
+}
+
+void __THPDecompressYUV(THPSample* y, THPSample* u, THPSample* v)
+{
+    register u32 oldGQR6;
+    register u32 oldGQR5;
+    u16 decompressedY;
+    u16 yPixelSize;
+
+    __THPInfo->dLC[THP_PLANE_Y] = y;
+    __THPInfo->dLC[THP_PLANE_U] = u;
+    __THPInfo->dLC[THP_PLANE_V] = v;
+    decompressedY = __THPInfo->decompressedY;
+    yPixelSize = __THPInfo->yPixelSize;
+    asm {
+        mfspr oldGQR5, GQR5
+        mfspr oldGQR6, GQR6
+    }
+    __THPOldGQR5 = oldGQR5;
+    __THPOldGQR6 = oldGQR6;
+    __THPSetGQR5S16();
+    __THPSetGQR6U8();
+    __THPPrepBitStream();
+    if (__THPInfo->xPixelSize == 512 && yPixelSize == 448) {
+        while (decompressedY < yPixelSize) {
+            __THPDecompressiMCURow512x448();
+            decompressedY += THP_MCU_LUMA_SIZE;
+        }
+    } else if (__THPInfo->xPixelSize == 640 && yPixelSize == 480) {
+        while (decompressedY < yPixelSize) {
+            __THPDecompressiMCURow640x480();
+            decompressedY += THP_MCU_LUMA_SIZE;
+        }
+    } else {
+        while (decompressedY < yPixelSize) {
+            __THPDecompressiMCURowNxN();
+            decompressedY += THP_MCU_LUMA_SIZE;
+        }
+    }
+    oldGQR5 = __THPOldGQR5;
+    oldGQR6 = __THPOldGQR6;
+    __THPSetGQR5Val(oldGQR5);
+    __THPSetGQR6Val(oldGQR6);
 }
 
 THPCoeff* __THPMCUBuffer[6];
