@@ -446,13 +446,13 @@ int AppScript::cmpPeople(int methodId, GSscript::tigaVariant* args, GSscript::ti
             break;
 
         case PEOPLE_COMMAND_RECOVERY_EVENT: {
-            long itemIds[6];
-            for (u16 i = 0; i < 6; i++)
-                itemIds[i] = args[2].getArray()->get(i)->getInteger();
-            long partyIds[7];
-            for (u16 i = 0; i < 7; i++)
-                partyIds[i] = args[3].getArray()->get(i)->getInteger();
-            recoveryEventPC(people->groupId, people->resourceId, args[1].getInteger(), itemIds, partyIds);
+            long ballParts[HERO_PARTY_POKEMON_COUNT];
+            for (u16 i = 0; i < HERO_PARTY_POKEMON_COUNT; i++)
+                ballParts[i] = args[2].getArray()->get(i)->getInteger();
+            long motions[RECOVERY_MOTION_COUNT];
+            for (u16 i = 0; i < RECOVERY_MOTION_COUNT; i++)
+                motions[i] = args[3].getArray()->get(i)->getInteger();
+            recoveryEventPC(people->groupId, people->resourceId, args[1].getInteger(), ballParts, motions);
             break;
         }
 

@@ -33,8 +33,6 @@ unsigned long _recoveryTestBallTable[] = {
     0x02E90400, 0
 };
 
-static const long RECOVERY_FINISH_MOTION = 6;
-
 extern "C" void recoveryEventCommon(long steps)
 {
     recoveryPokemon();

@@ -1509,12 +1509,12 @@ int scriptGetDarkPointZeroPokemonNum(void)
     return count;
 }
 
-u16 scriptGetDarkPokemonNum(void)
+int scriptGetDarkPokemonNum(void)
 {
     Hero *hero;
     Pokemon *pokemon;
     u16 slot;
-    u32 count;
+    u16 count;
 
     count = 0;
     hero = (Hero *)savedataGetStatus(0, SAVE_DATA_HERO);
@@ -1527,7 +1527,7 @@ u16 scriptGetDarkPokemonNum(void)
     return count;
 }
 
-u16 scriptGetPokemonNum(void)
+int scriptGetPokemonNum(void)
 {
     Hero *hero;
     u16 slot;
@@ -1538,7 +1538,7 @@ u16 scriptGetPokemonNum(void)
             count++;
         }
     }
-    return (u16)count;
+    return count;
 }
 
 int scriptFloorCharSetPos(unsigned long index, float x, float y, float z)

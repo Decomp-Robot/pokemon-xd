@@ -259,6 +259,8 @@ void heroMoveTermEvent(void);
 void heroMoveSetLockFrame(s32 frames);
 void heroAddPokedoru(Hero* hero, u32 amount);
 u32 heroGetPokeomCount(Hero* hero);
+long heroGetLivingPokemonCount(Hero* hero);
+s32 heroGetEmptySlot(Hero* hero);
 void heroDecPokedoru(Hero *hero, u32 amount);
 u32 heroGetStatus(Hero* hero, u16 statusID, u16 slot);
 bool heroIsMinePokemon(Hero* hero, Pokemon* pokemon);

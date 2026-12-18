@@ -93,11 +93,11 @@ s32 heroGetEmptySlot(Hero* hero)
     return -1;
 }
 
-u16 heroGetLivingPokemonCount(Hero* hero)
+long heroGetLivingPokemonCount(Hero* hero)
 {
     s32 i;
     Pokemon* pokemon;
-    u16 count = 0;
+    long count = 0;
 
     for (i = 0; i < HERO_PARTY_SIZE; i++) {
         pokemon = heroBiosGetPokemonPtr(hero, i);

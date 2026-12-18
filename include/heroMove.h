@@ -90,6 +90,11 @@ extern "C" {
 #endif
 
 void heroMoveAllInit(void);
+long heroMoveInit(GSvec* position, GSvec* rotation);
+long heroMoveMain(void);
+void heroMoveSlowStop(void);
+void heroMoveSetSmoothFloorLink(bool enabled);
+u8 heroMoveSetNeckMode(long member, long neckMode);
 void heroMoveInitEvent(void);
 long heroMoveCheckEvent(HeroMoveEventList eventList);
 void heroMoveAddAutoEvent(s32 scriptID, s32 scriptArgument1, s32 scriptArgument2, s32 scriptArgument3, s32 scriptArgument4);
