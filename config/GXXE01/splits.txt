@@ -3500,9 +3500,10 @@ game/app/wazaSequence/nullSequence.cpp:
 	.sdata2     start:0x804EE890 end:0x804EE898
 
 game/app/wazaSequence/wazaSequenceEntry.cpp:
-	.text       start:0x801DA3CC end:0x801DA5C0
+	.text       start:0x801DA3CC end:0x801DA8A8
 	.sbss       start:0x804EB728 end:0x804EB72C
 	.sbss       start:0x804EB72C end:0x804EB730 skip
+	.sdata2     start:0x804EE898 end:0x804EE8C8
 
 game/app/wazaSequence/pachiru.cpp:
 	.text       start:0x801DE268 end:0x801DE698
