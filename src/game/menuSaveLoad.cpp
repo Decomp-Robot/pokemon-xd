@@ -22,10 +22,10 @@
 // values the report is showing.
 
 // Report object of the running save flow; 0 when no report is open.
-extern menuSaveload *_saveload;
+menuSaveload *_saveload;
 
 // Play-time override used when no save report is open.
-extern unsigned long _PrevPlayTime;
+unsigned long _PrevPlayTime;
 
 // Save data used to check whether the scooter has been unlocked.
 #include <gameSetup.h>

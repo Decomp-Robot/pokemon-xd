@@ -3034,7 +3034,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuSaveLoad.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
