@@ -67,6 +67,7 @@ public:
     virtual void SetVisibility(bool visible);
 
     void DoModelAnimation(int animation);
+    void DoDefaultAnimation(GSmodelAnimType animationType, bool resetStatus);
     void Talk();
     void CopyState(ModelSequence *other);
     void SetFlags(u8 flags);

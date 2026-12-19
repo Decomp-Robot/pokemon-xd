@@ -61,7 +61,10 @@ public:
     SequenceEntry *GetEntryFromID(u8 id);
     bool IsImpactPoint(u8 impactPoint);
     bool Update(f32 delta);
+    void ApplyStop();
     void SetRenderCamera(_GScamera *camera);
+
+    static int GetNumVariations(u16 sequence, u16 category);
 
     static bool Load(u8 *data, u32 group, u32 res);
     static void Unload(u8 *data);
@@ -100,9 +103,6 @@ struct WazaResourceData {
 extern struct WazaResourceData waza_resource_data[];
 
 extern "C" {
-__declspec(section ".sdata2") extern const f32 wazaSequenceUnitScale;
-__declspec(section ".sdata2") extern const f32 wazaSequenceZeroTransform;
-
 ModelSequence *Sequence_LoadPokemon(u16 pkxDataId, u32 rnd, bool shiny);
 ModelSequence *Sequence_LoadTrainer(u16 trainerDataId);
 u16 Sequence_GetID(NullSequence *sequence);

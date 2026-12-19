@@ -4719,11 +4719,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/app/wazaSequence/wazaSequenceSysMoves.cpp"
-completed = true
-
-
-[[lib.object]]
 name = "game/app/wazaSequence/pachiru.cpp"
 completed = true
 

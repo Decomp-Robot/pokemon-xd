@@ -2,6 +2,18 @@
 #include <NullSequence.h>
 #include <sequence.h>
 #include <wazaSequence.h>
+#include <dolphin/os/OSFastCast.h>
+#include <GSmodel.h>
+#include <GSsnd.h>
+#include <GSres.h>
+#include <GSparticle.h>
+#include <GSAPI/GSfsys/GSfsys.h>
+#include <GSlog.h>
+#include <GScamera.h>
+#include <GSgfxVideo.h>
+#include <GSthread.h>
+#include <app/floor/floorDataBios.h>
+#include <string.h>
 
 // Default scale and placement for stages that are not on the active list.
 // Every sequence stage that is in use is linked into g_Sequences. The
@@ -12,6 +24,18 @@
 NullSequence *g_Sequences;
 // Move that was started most recently, read back by the impact-point check.
 WazaSequence *g_LastStartedWaza;
+
+GSmodel *gCameraShakeModels[9] = { NULL };
+void *_modelShadowList[16];
+_GSparticleBank *g_IceParticle;
+_GSparticleBank *g_SleepParticle;
+u32 _resource_id_count;
+u32 _modelShadowCount;
+GSlight *_modelShadowLight;
+GSsndListener *g_SoundListener;
+GSmodel *gCameraShakeModel;
+bool wazaLayerChangeEnabled;
+
 
 static inline bool isStageOnList(NullSequence *sequence)
 {
@@ -49,12 +73,12 @@ void Sequence_SetLookTarget(NullSequence *sequence, NullSequence *target)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL || model->useExtendedWazaCameraShots) {
         return;
     }
     if (isStageOnList(target) && target != NULL) {
-        targetModel = (target->isModel == 1) ? (ModelSequence *)target : NULL;
+        targetModel = (target->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)target : NULL;
     } else {
         targetModel = NULL;
     }
@@ -72,7 +96,7 @@ void Sequence_GetScale(NullSequence *sequence, GSvec *scale)
         return;
     }
     if (!isStageOnList(sequence)) {
-        scale->x = scale->y = scale->z = wazaSequenceUnitScale;
+        scale->x = scale->y = scale->z = 1.0f;
     } else {
         sequence->GetScale(scale);
     }
@@ -84,9 +108,9 @@ void Sequence_GetRotation(NullSequence *sequence, GSvec *rotation)
         return;
     }
     if (!isStageOnList(sequence)) {
-        rotation->x = wazaSequenceZeroTransform;
-        rotation->y = wazaSequenceZeroTransform;
-        rotation->z = wazaSequenceZeroTransform;
+        rotation->x = 0.0f;
+        rotation->y = 0.0f;
+        rotation->z = 0.0f;
     } else {
         sequence->GetRotation(rotation);
     }
@@ -98,9 +122,9 @@ void Sequence_GetPosition(NullSequence *sequence, GSvec *position)
         return;
     }
     if (!isStageOnList(sequence)) {
-        position->x = wazaSequenceZeroTransform;
-        position->y = wazaSequenceZeroTransform;
-        position->z = wazaSequenceZeroTransform;
+        position->x = 0.0f;
+        position->y = 0.0f;
+        position->z = 0.0f;
     } else {
         sequence->GetPosition(position);
     }
@@ -146,7 +170,7 @@ u32 Sequence_GetPokemonRndVal(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return 0;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return 0;
     }
@@ -163,7 +187,7 @@ bool Sequence_IsFlipped(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return false;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return false;
     }
@@ -180,7 +204,7 @@ void Sequence_SetFlipped(NullSequence *sequence, bool flipped)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -197,7 +221,7 @@ bool Sequence_IsRare(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return false;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return false;
     }
@@ -214,7 +238,7 @@ u8 Sequence_GetFlags(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return 0;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return 0;
     }
@@ -242,7 +266,7 @@ _GSmodel *Sequence_GetGSmodel(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return NULL;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return NULL;
     }
@@ -259,7 +283,7 @@ enum MODEL_SIZE_CLASS Sequence_GetModelSize(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return MODEL_SIZE_CLASS_MEDIUM;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return MODEL_SIZE_CLASS_MEDIUM;
     }
@@ -276,7 +300,7 @@ void Sequence_SetDownFlag(NullSequence *sequence, bool downFlag)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -331,7 +355,7 @@ void Sequence_DoAnimation(NullSequence *sequence, int animation)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -348,7 +372,7 @@ void Sequence_Talk(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -366,14 +390,14 @@ void Sequence_CopyState(NullSequence *destination, NullSequence *source)
     if (!isStageOnList(destination)) {
         return;
     }
-    model = (destination->isModel == 1) ? (ModelSequence *)destination : NULL;
+    model = (destination->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)destination : NULL;
     if (model == NULL) {
         return;
     }
     if (!isStageOnList(source)) {
         sourceModel = NULL;
     } else {
-        sourceModel = (source->isModel == 1) ? (ModelSequence *)source : NULL;
+        sourceModel = (source->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)source : NULL;
     }
     model->CopyState(sourceModel);
 }
@@ -388,7 +412,7 @@ void Sequence_SetFlags(NullSequence *sequence, u8 flags)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -405,7 +429,7 @@ void Sequence_SetDefaultFlags(NullSequence *sequence)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -422,7 +446,7 @@ void Sequence_ResetStatus(NullSequence *sequence, u8 status)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -439,7 +463,7 @@ void Sequence_SetStatus(NullSequence *sequence, u8 status)
     if (!isStageOnList(sequence)) {
         return;
     }
-    model = (sequence->isModel == 1) ? (ModelSequence *)sequence : NULL;
+    model = (sequence->isModel == MODEL_SEQUENCE_TAG) ? (ModelSequence *)sequence : NULL;
     if (model == NULL) {
         return;
     }
@@ -472,7 +496,777 @@ NullSequence *Sequence_CreateNull(void)
     return New_NullSequence();
 }
 
+// Resource group the camera-shake models are read into and released from.
+#define CAMERA_SHAKE_RESOURCE_GROUP 1588
+
+// Resource group holding the ice and sleep status particles.
+#define STATUS_PARTICLE_RESOURCE_GROUP 1783
+
+
+// Per-sequence move resources: one entry per sequence and move.
+struct PokemonWazaResourceEntry {
+    /* 0x00 */ u8 variation;
+    u8 _01;
+    /* 0x02 */ u16 sequenceID;
+    /* 0x04 */ u16 moveID;
+    /* 0x06 */ u16 resourceID;
+};
+
+// Move resources selected by variation: the resource of every camera category
+// for one (move, variation) pair.
+struct GenericWazaResourceEntry {
+    /* 0x00 */ u8 variation;
+    u8 _01;
+    /* 0x02 */ u16 moveID;
+    /* 0x04 */ u16 resourceIDs[3];
+};
+
+extern u16 wazaCameraResourceTable[][3];
+extern u16 wazaCategory4ResourceTable[];
+extern PokemonWazaResourceEntry pokemon_waza_wzx_data[];
+extern GenericWazaResourceEntry wazaVariationResourceData[];
+extern u32 wazaCameraResourceCount;
+extern u32 wazaCategory4ResourceCount;
+extern u32 wazaVariationResourceCount;
+
+void _wazaSequenceSysCameraShakeInit(void);
+
+extern "C" u32 wazaSequenceSysGetWazaGroupID(u16 moveID, u16 category)
+{
+    u16 resourceID = wazaSequenceSysGetResourceID(NULL, moveID, category, 0);
+    return resourceID != 0 ? waza_resource_data[resourceID].groupID : 0;
+}
+
+u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 moveID, u16 category, u8 variation)
+{
+    u16 start;
+    u16 index;
+    PokemonWazaResourceEntry *entry;
+
+    if (category == 0 || category > 4) {
+        return 0;
+    }
+
+    if (sequence != NULL && sequence->useExtendedWazaCameraShots != 0) {
+        int sequenceID = sequence->modelID;
+        int end;
+        if (variation != 0 && variation < WazaSequence::GetNumVariations(moveID, category)) {
+            switch (category) {
+            case 1:
+                start = 828;
+                end = 857;
+                break;
+            case 2:
+                start = 859;
+                end = 859;
+                break;
+            case 3:
+                start = 861;
+                end = 865;
+                break;
+            case 4:
+                start = 826;
+                end = 826;
+                variation = 0;
+                break;
+            }
+        } else {
+            switch (category) {
+            case 1:
+                start = 1;
+                end = 566;
+                break;
+            case 2:
+                start = 568;
+                end = 683;
+                break;
+            case 3:
+                start = 685;
+                end = 824;
+                break;
+            case 4:
+                start = 826;
+                end = 826;
+                break;
+            }
+        }
+
+        index = start;
+        entry = &pokemon_waza_wzx_data[start];
+        for (; index < (u16)end; index++, entry++) {
+            if (entry->sequenceID == sequenceID && entry->moveID == moveID && entry->variation == variation) {
+                return entry->resourceID;
+            }
+        }
+    }
+
+    if (category == 4) {
+        if (moveID == 0 || moveID >= wazaCategory4ResourceCount) {
+            return 0;
+        }
+        return wazaCategory4ResourceTable[moveID];
+    }
+
+    u16 categoryIndex = category - 1;
+    if (moveID == 0 || moveID >= wazaCameraResourceCount) {
+        return 0;
+    }
+
+    u16 resourceID = wazaCameraResourceTable[moveID][categoryIndex];
+    if (variation != 0) {
+        u16 index = 0;
+        GenericWazaResourceEntry *entry = &wazaVariationResourceData[0];
+        for (; index < wazaVariationResourceCount; index++, entry++) {
+            if (entry->moveID == moveID && entry->variation == variation) {
+                u16 specificID = entry->resourceIDs[categoryIndex];
+                if (specificID != 0) {
+                    return specificID;
+                }
+                return resourceID;
+            }
+        }
+    }
+    return resourceID;
+}
+
+static inline f32 Unsigned16ToFloat(u16 value)
+{
+    f32 result;
+    OSu16tof32(&value, &result);
+    return result;
+}
+
+static inline GSmodel *_wazaSequenceSysLoadModel(void *resource)
+{
+    GSmodel *loadedModel;
+    if (resource == NULL) {
+        loadedModel = NULL;
+    } else {
+        loadedModel = GSmodelLoad((_HSD_SceneModelSet *)resource, NULL);
+        if (loadedModel == NULL) {
+            GSlogWrite("%s: couldn't load model", __FUNCTION__);
+        } else {
+            GSmodelSetVisibility(loadedModel, true);
+            if (GSmodelCanAnimate(loadedModel) != 0) {
+                GSmodelSetAnimIndex(loadedModel, 0);
+                GSmodelSetAnimRate(loadedModel, 0.5f);
+                GSmodelStartAnimation(loadedModel);
+            }
+            if (GSmodelCanTexAnimate(loadedModel) != 0) {
+                GSmodelSetTexAnimIndex(loadedModel, 0);
+                GSmodelSetTexAnimRate(loadedModel, 0.5f);
+                GSmodelStartTexAnimation(loadedModel);
+            }
+        }
+    }
+    return loadedModel;
+}
+
+f32 wazaSequenceSysNullGetWazaTime(WazaSequence *waza, u8 type)
+{
+    u16 phaseCount;
+    switch (waza->motionType) {
+    case MODEL_MOTION_UNK1:
+    case MODEL_MOTION_UNK2:
+    case MODEL_MOTION_UNK3:
+    case MODEL_MOTION_TRAINER_DAMAGE_REACTION:
+    case MODEL_MOTION_UNK5:
+    case MODEL_MOTION_UNK6:
+    case MODEL_MOTION_UNK7:
+    case MODEL_MOTION_UNK12:
+    case MODEL_MOTION_UNK13:
+    case MODEL_MOTION_UNK14:
+    case MODEL_MOTION_UNK15:
+        phaseCount = 4;
+        break;
+    case MODEL_MOTION_DEFENSE_FIRST:
+    case MODEL_MOTION_DOWN:
+        phaseCount = 3;
+        break;
+    case MODEL_MOTION_DEFENSE_SECOND:
+        phaseCount = 5;
+        break;
+    case MODEL_MOTION_DEFAULT:
+    case MODEL_MOTION_UNK11:
+    case MODEL_MOTION_ALTERNATE_IDLE:
+    default:
+        phaseCount = 2;
+        break;
+    }
+
+    f32 startTime = waza->startTime;
+    if (type == -1) {
+        return 0.0f;
+    }
+    if (type == 0) {
+        return startTime;
+    }
+    if (type == 3 || type == 4) {
+        return startTime + Unsigned16ToFloat(phaseCount - 1);
+    }
+    if (type == 1) {
+        return 1.0f + startTime;
+    }
+    if (type == 2) {
+        if (phaseCount > 2) {
+            return startTime + Unsigned16ToFloat(phaseCount - 2);
+        }
+        return startTime + Unsigned16ToFloat(phaseCount - 1);
+    }
+    return 0.0f;
+}
+
+f32 wazaSequenceSysGetWazaTime(ModelSequence *sequence, WazaSequence *waza, u8 type)
+{
+    TemplateExpFileHeader *header = &sequence->templates[waza->motionType];
+    f32 startTime = waza->startTime;
+
+    if (type == -1) {
+        return 0.0f;
+    }
+    if (type == 0) {
+        return startTime;
+    }
+    if (type == 3 || type == 4) {
+        return startTime + header->times[header->phaseCount - 1];
+    }
+    if (type == 1) {
+        return startTime + header->times[1];
+    }
+    if (type == 2) {
+        if (header->phaseCount > 2) {
+            return startTime + header->times[header->phaseCount - 2];
+        }
+        return startTime + header->times[header->phaseCount - 1];
+    }
+    return 0.0f;
+}
+
+// Part animation command block: a kind selector, then the part and texture
+// indices it addresses.
+struct PartAnimData {
+    u8 kind;
+    u8 count;
+    u8 partIndices[8];
+    u8 textureIndices[8];
+    u8 animIndex;
+};
+
+void wazaSequenceSysPartAnimationStart(GSmodel *model, PartAnimData *data)
+{
+    switch (data->kind) {
+    case 1:
+        GSmodelLinkTexAnimToAnim(model, 0);
+        GSmodelSetTexAnimIndex(model, data->animIndex);
+        GSmodelSetTexAnimRate(model, 0.5f);
+        GSmodelSetTexAnimType(model, GS_MODEL_ANIM_ONCE);
+        GSmodelSetTexAnimFrame(model, 0.0f);
+        GSmodelStartTexAnimation(model);
+        break;
+    case 2: {
+        u8 i;
+        u8 count = data->count;
+        u8 *partIndices = data->partIndices;
+        u8 *textureIndices = data->textureIndices;
+        for (i = 0; i < count; i++, partIndices++, textureIndices++) {
+            u8 partIndex = *partIndices;
+            if (partIndex == 0xFF) {
+                continue;
+            }
+            u8 textureIndex = *textureIndices;
+            if (textureIndex == 0xFF) {
+                GSmodelSetPartAnimIndex(model, partIndex, data->animIndex, 0, 0.0f);
+            } else {
+                GSmodelSetPartTexAnimIndex(model, partIndex, textureIndex, data->animIndex, 0, 0.0f);
+            }
+        }
+        break;
+    }
+    }
+}
+
+_GSparticleBank *wazaSequenceSysGetSleepParticle(void)
+{
+    return g_SleepParticle;
+}
+
+_GSparticleBank *wazaSequenceSysGetIceParticle(void)
+{
+    return g_IceParticle;
+}
+
 extern "C" {
-const f32 wazaSequenceUnitScale = 1.0f;
-const f32 wazaSequenceZeroTransform = 0.0f;
+
+void wazaSequenceSysSetVisibilityAll(bool visible)
+{
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        stage->SetVisibility(visible);
+        stage = stage->next;
+    }
+}
+
+u16 wazaSequenceSysGetActiveWazaNum(void)
+{
+    u16 count = 0;
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        WazaSequence *waza = stage->waza;
+        while (waza != NULL) {
+            bool active = waza->playing && !waza->stopRequested;
+            if (active) {
+                count++;
+            }
+            waza = waza->next;
+        }
+        stage = stage->next;
+    }
+    return count;
+}
+
+bool wazaSequenceSysLastWazaIsImpactPoint(u8 impactPoint)
+{
+    return g_LastStartedWaza != NULL ? g_LastStartedWaza->IsImpactPoint(impactPoint) : true;
+}
+
+void wazaSequenceSysFreeAllWazaExcept(NullSequence *stage, WazaSequence *keep)
+{
+    if (isStageOnList(stage)) {
+        WazaSequence *waza = stage->waza;
+        while (waza != NULL) {
+            WazaSequence *next = waza->next;
+            if (waza != keep) {
+                delete waza;
+            }
+            waza = next;
+        }
+    }
+}
+
+void wazaSequenceSysFreeAllWaza(void)
+{
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        stage->FreeAllWaza();
+        stage = stage->next;
+    }
+}
+
+static inline void _wazaSequenceSysCameraShakeRelease(void)
+{
+    for (int i = 0; i < 9; i++) {
+        if (gCameraShakeModels[i] != NULL) {
+            GSmodelFree(gCameraShakeModels[i]);
+            gCameraShakeModels[i] = NULL;
+        }
+    }
+
+    gCameraShakeModel = NULL;
+    GSresFreeGroup(CAMERA_SHAKE_RESOURCE_GROUP);
+    GSfsysFree(CAMERA_SHAKE_RESOURCE_GROUP);
+}
+
+void wazaSequenceSysRelease(void)
+{
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        NullSequence *next = stage->next;
+        delete stage;
+        stage = next;
+    }
+    g_Sequences = NULL;
+
+    if (g_IceParticle != NULL || g_SleepParticle != NULL) {
+        GSresFreeGroup(STATUS_PARTICLE_RESOURCE_GROUP);
+        GSfsysFree(STATUS_PARTICLE_RESOURCE_GROUP);
+        g_IceParticle = NULL;
+        g_SleepParticle = NULL;
+    }
+
+    _wazaSequenceSysCameraShakeRelease();
+
+    _modelShadowCount = 0;
+    _modelShadowLight = NULL;
+    memset(_modelShadowList, 0, _modelShadowCount * sizeof(void *));
+
+    if (g_SoundListener != NULL) {
+        GSsndFreeListener(g_SoundListener);
+        g_SoundListener = NULL;
+    }
+}
+
+bool wazaSequenceSysIsValidSequence(NullSequence *sequence)
+{
+    return isStageOnList(sequence);
+}
+
+bool wazaSequenceSysIsValidWaza(WazaSequence *sequence)
+{
+    NullSequence *stage = g_Sequences;
+    if (sequence == NULL) {
+        return false;
+    }
+    while (stage != NULL) {
+        WazaSequence *waza = stage->waza;
+        while (waza != NULL) {
+            if (waza == sequence) {
+                return true;
+            }
+            waza = waza->next;
+        }
+        stage = stage->next;
+    }
+    return false;
+}
+
+void wazaSequenceSysEnableLayerChange(void)
+{
+    wazaLayerChangeEnabled = true;
+}
+
+} // extern "C"
+
+extern "C" void wazaSequenceSysInit(void)
+{
+    NullSequence *stage;
+    void *resource;
+    u32 group;
+    RoomData *floor;
+    u32 j;
+    u32 lightID;
+    _GScamera *camera = GScameraGetActiveCamera();
+    stage = g_Sequences;
+    while (stage != NULL) {
+        NullSequence *next = stage->next;
+        delete stage;
+        stage = next;
+    }
+    g_Sequences = NULL;
+
+    if (g_IceParticle != NULL || g_SleepParticle != NULL) {
+        GSresFreeGroup(STATUS_PARTICLE_RESOURCE_GROUP);
+        GSfsysFree(STATUS_PARTICLE_RESOURCE_GROUP);
+        g_IceParticle = NULL;
+        g_SleepParticle = NULL;
+    }
+
+    _wazaSequenceSysCameraShakeRelease();
+
+    _modelShadowCount = 0;
+    _modelShadowLight = NULL;
+    memset(_modelShadowList, 0, _modelShadowCount * sizeof(void *));
+
+    if (g_SoundListener != NULL) {
+        GSsndFreeListener(g_SoundListener);
+        g_SoundListener = NULL;
+    }
+
+    if (camera != NULL) {
+        GSvec position;
+        GSvec interest;
+        GSvec up;
+        GScameraGetPosition(camera, &position);
+        GScameraGetLookAt(camera, &up, &interest);
+        PSVECSubtract(&interest, &position, &interest);
+        PSVECNormalize(&interest, &interest);
+        g_SoundListener = GSsndCreateListenerParam((GSsndVec3 *)&position, (GSsndVec3 *)&zeroVector, (GSsndVec3 *)&interest, (GSsndVec3 *)&up, 250.0f, 250.0f, 360.0f, 0x7F);
+    }
+
+    floor = floorDataBiosGetCurrentPtr();
+    group = mapGetGroupID(floor);
+    switch (floorDataBiosGetFloorKind(floor)) {
+    case FLOOR_KIND_FIGHT:
+    case FLOOR_KIND_FIGHT_ALT:
+        wazaLayerChangeEnabled = true;
+        break;
+    default:
+        wazaLayerChangeEnabled = false;
+        break;
+    }
+
+    u32 shadowCount = floorDataBiosGetShadowReciveNum(floor);
+    if (shadowCount > 16) {
+        shadowCount = 16;
+    }
+    _modelShadowCount = 0;
+    for (j = 0; j < shadowCount; j++) {
+        resource = GSresGetResource(group, floorDataBiosGetShadowReciveID(floor, j));
+        if (resource != NULL) {
+            _modelShadowList[_modelShadowCount++] = resource;
+        }
+    }
+
+    lightID = floorDataBiosGetShadowLightID(floor);
+    if (lightID != 0) {
+        _modelShadowLight = (GSlight *)GSresGetResource(group, lightID);
+    }
+}
+
+static inline void *_wazaSequenceSysGetResourceWithRetry(unsigned long group, unsigned long resourceID)
+{
+    void *resource = GSresGetResource(group, resourceID);
+    if (resource != NULL) {
+        return resource;
+    }
+    GSfsysReadWait(group);
+    return GSresGetResource(group, resourceID);
+}
+
+extern "C" void wazaSequenceSysInitExtras(void)
+{
+    g_IceParticle = (_GSparticleBank *)_wazaSequenceSysGetResourceWithRetry(STATUS_PARTICLE_RESOURCE_GROUP, 0x205D2400);
+    g_SleepParticle = (_GSparticleBank *)_wazaSequenceSysGetResourceWithRetry(STATUS_PARTICLE_RESOURCE_GROUP, 0x11052400);
+
+    _wazaSequenceSysCameraShakeInit();
+}
+
+void _wazaSequenceSysCameraShakeInit(void)
+{
+    GSmodel **model = gCameraShakeModels;
+    GSmodel *loadedModel;
+    void *resource;
+
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x102E1000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x102B1000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x10271000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x102C1000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x10281000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x10251000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x102D1000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x10291000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+    resource = _wazaSequenceSysGetResourceWithRetry(CAMERA_SHAKE_RESOURCE_GROUP, 0x10261000);
+    if (resource != NULL) {
+        loadedModel = _wazaSequenceSysLoadModel(resource);
+        *model = loadedModel;
+        if (*model != NULL) {
+            GSmodelSetVisibility(*model, false);
+        }
+        model++;
+    }
+}
+
+extern "C" u32 wazaSequenceSysGetResID(void)
+{
+    if (_resource_id_count == 0xFFFFFFFF) {
+        _resource_id_count = 0;
+    }
+    return ++_resource_id_count;
+}
+
+extern "C" void wazaSequenceSysUpdate(void)
+{
+    f32 delta = GSgfxVideoGetLastRenderTime() / (f32)GSgfxVideoGetVsyncRate();
+
+    WazaSequence *waza;
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        waza = stage->waza;
+        while (waza != NULL) {
+            bool stop = waza->playing && waza->stopRequested;
+            if (stop) {
+                waza->ApplyStop();
+            }
+            waza = waza->next;
+        }
+        stage = stage->next;
+    }
+
+    NullSequence *sequence = g_Sequences;
+    while (sequence != NULL) {
+        sequence->Update(delta);
+        sequence = sequence->next;
+    }
+
+    _GScamera *camera = GScameraGetActiveCamera();
+    if (camera == NULL) {
+        return;
+    }
+    GScameraLoadActiveCameraMatrix(GSGFX_LAYER_INVALID);
+
+    GSvec position;
+    GSvec interest;
+    GSvec up;
+    GScameraGetPosition(camera, &position);
+    GScameraGetLookAt(camera, &up, &interest);
+    PSVECSubtract(&interest, &position, &interest);
+    PSVECNormalize(&interest, &interest);
+
+    if (g_SoundListener != NULL) {
+        GSsndUpdateListenerParam(g_SoundListener, (GSsndVec3 *)&position, (GSsndVec3 *)&interest, (GSsndVec3 *)&up);
+    } else {
+        g_SoundListener = GSsndCreateListenerParam((GSsndVec3 *)&position, (GSsndVec3 *)&zeroVector, (GSsndVec3 *)&interest, (GSsndVec3 *)&up, 250.0f, 250.0f, 360.0f, 0x7F);
+    }
+}
+
+void wazaSequenceSysApplyStop(void)
+{
+    NullSequence *stage = g_Sequences;
+    while (stage != NULL) {
+        WazaSequence *waza = stage->waza;
+        while (waza != NULL) {
+            bool stop = waza->playing && waza->stopRequested;
+            if (stop) {
+                waza->ApplyStop();
+            }
+            waza = waza->next;
+        }
+        stage = stage->next;
+    }
+}
+
+void wazaSequenceSysFreeSequenceResource(ModelSequence *sequence)
+{
+    if (sequence->resourceKey == 0) {
+        return;
+    }
+    u16 group = sequence->resourceKey;
+
+    NullSequence *stage = g_Sequences;
+    int count = 0;
+    while (stage != NULL) {
+        ModelSequence *model = stage->isModel == MODEL_SEQUENCE_TAG ? (ModelSequence *)stage : NULL;
+        if (model != NULL && group == model->resourceKey) {
+            count++;
+        }
+        stage = stage->next;
+    }
+
+    if (count == 1) {
+        while (GSfsysGetStatus(group) == 1) {
+            GSthreadSwitch();
+        }
+        GSresFreeGroup(group);
+        GSfsysFree(group);
+    }
+}
+
+void wazaSequenceSysFreeWazaResource(WazaSequence *waza)
+{
+    if (waza->resourceID == 0) {
+        return;
+    }
+    u16 group = waza->resourceID;
+
+    NullSequence *stage = g_Sequences;
+    WazaSequence *other;
+    int count = 0;
+    while (stage != NULL) {
+        other = stage->waza;
+        while (other != NULL) {
+            if (group == other->resourceID) {
+                count++;
+            }
+            other = other->next;
+        }
+        stage = stage->next;
+    }
+
+    if (count == 1) {
+        while (GSfsysGetStatus(group) == 1) {
+            GSthreadSwitch();
+        }
+        GSresFreeGroup(group);
+        GSfsysFree(group);
+    }
+}
+
+GSlight *wazaSequenceSysGetModelShadowLight(void)
+{
+    return _modelShadowLight;
+}
+
+u32 wazaSequenceSysGetModelShadowCount(void)
+{
+    return _modelShadowCount;
+}
+
+void **wazaSequenceSysGetModelShadowList(void)
+{
+    return &_modelShadowList[0];
+}
+
+void wazaSequenceSysResetAnimationExcept(ModelSequence *keep)
+{
+    NullSequence *stage = g_Sequences;
+
+    if (keep == NULL) {
+        return;
+    }
+
+    while (stage != NULL) {
+        ModelSequence *model = stage->isModel == MODEL_SEQUENCE_TAG ? (ModelSequence *)stage : NULL;
+        if (keep != model && model->useExtendedWazaCameraShots != 0) {
+            model->DoDefaultAnimation(GS_MODEL_ANIM_LOOP, false);
+        }
+        stage = stage->next;
+    }
+}
+
+void *wazaSequenceSysLoadResource(unsigned long group, unsigned long resourceID)
+{
+    return _wazaSequenceSysGetResourceWithRetry(group, resourceID);
 }
