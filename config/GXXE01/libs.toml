@@ -4406,6 +4406,11 @@ completed = false
 
 
 [[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisp.c"
+completed = true
+
+
+[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c"
 completed = true
 

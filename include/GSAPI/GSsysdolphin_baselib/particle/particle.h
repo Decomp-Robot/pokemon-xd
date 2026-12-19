@@ -356,6 +356,14 @@ void psInterpretParticles(u32 listGroupMask);
 void psExecGenerator(u32 listGroupMask);
 void psDispBeginFrame(void);
 s32 psDispHasRenderData(u32 group);
+void setupTevReg(_psParticle *particle);
+void setupChanReg(_psParticle *particle);
+extern GXColor prevColorMat;
+extern GXColor prevColorEnv;
+extern GXColor prevColorPrim;
+extern GXColor prevChanAmb;
+extern GXColor prevChanMat;
+extern u8 psDispFrameCounter;
 
 enum GSParticleDispGroup {
     GS_PARTICLE_DISP_GROUP_0 = 1,
