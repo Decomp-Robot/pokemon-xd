@@ -432,7 +432,6 @@ void FlashMenu::InitDataPointer()
     }
 }
 
-static const s32 FLASH_TWIPS_PER_PIXEL = 20;
 static const f32 FLASH_GLYPH_SCALE_ONE = 1024.0f;
 
 enum EditTextHeight {

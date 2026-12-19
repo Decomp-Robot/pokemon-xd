@@ -1,10 +1,9 @@
 #include <flashcalc.h>
+#include <limits.h>
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-static const int CXFORM_MULTIPLIER_FRACTION_BITS = 8;
 static const s16 CXFORM_MULTIPLIER_SCALE = 1 << CXFORM_MULTIPLIER_FRACTION_BITS;
-static const s32 FLASH_MATRIX_FIXED_ONE = 65536;
 
 static void SetIdentity(FLASHMATRIXF* matrix)
 {
@@ -40,12 +39,12 @@ extern "C" void flcalcConvFlashMatrix(FLASHMATRIXF* matrix, FLASHMATRIX* flashMa
     f32 tx = ToReal(flashMatrix->tx);
     f32 ty = ToReal(flashMatrix->ty);
 
-    matrix->m00 = m00 / 65536.0f;
-    matrix->m01 = m01 / 65536.0f;
-    matrix->m10 = m10 / 65536.0f;
-    matrix->m11 = m11 / 65536.0f;
-    matrix->tx = tx / 20.0f;
-    matrix->ty = ty / 20.0f;
+    matrix->m00 = m00 / FLASH_MATRIX_FIXED_ONE;
+    matrix->m01 = m01 / FLASH_MATRIX_FIXED_ONE;
+    matrix->m10 = m10 / FLASH_MATRIX_FIXED_ONE;
+    matrix->m11 = m11 / FLASH_MATRIX_FIXED_ONE;
+    matrix->tx = tx / FLASH_TWIPS_PER_PIXEL;
+    matrix->ty = ty / FLASH_TWIPS_PER_PIXEL;
 }
 
 static f32 blend(f32 first, f32 second, f32 t)
@@ -98,10 +97,10 @@ extern "C" u32 flcalcMultiTransformColor(const FLASHCXFORM* transform, u32 color
     u32 green = (color >> 16) & 0xff;
     u32 blue = (color >> 8) & 0xff;
     u32 alpha = color & 0xff;
-    red = MIN(((red * transform->redMultiplier) >> 8) + transform->redAddend, 255);
-    green = MIN(((green * transform->greenMultiplier) >> 8) + transform->greenAddend, 255);
-    blue = MIN(((blue * transform->blueMultiplier) >> 8) + transform->blueAddend, 255);
-    alpha = MIN(((alpha * transform->alphaMultiplier) >> 8) + transform->alphaAddend, 255);
+    red = MIN(((red * transform->redMultiplier) >> CXFORM_MULTIPLIER_FRACTION_BITS) + transform->redAddend, UCHAR_MAX);
+    green = MIN(((green * transform->greenMultiplier) >> CXFORM_MULTIPLIER_FRACTION_BITS) + transform->greenAddend, UCHAR_MAX);
+    blue = MIN(((blue * transform->blueMultiplier) >> CXFORM_MULTIPLIER_FRACTION_BITS) + transform->blueAddend, UCHAR_MAX);
+    alpha = MIN(((alpha * transform->alphaMultiplier) >> CXFORM_MULTIPLIER_FRACTION_BITS) + transform->alphaAddend, UCHAR_MAX);
     return alpha | (red << 24) | (green << 16) | (blue << 8);
 }
 

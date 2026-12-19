@@ -7,9 +7,9 @@
 #include <GSgfx.h>
 
 extern "C" {
-void vectorGraph(u32 characterId, _FILLSTYLEARRAY* fills, _LINESTYLEARRAY* lines,
-                 _SHAPERECORD* records, FLASHMATRIXF* objectMatrix,
-                 FLASHMATRIXF* parentMatrix, FLASHCXFORM* colorTransform, u8 flags);
+void vectorGraph(u32 resourceId, _FILLSTYLEARRAY* fills, _LINESTYLEARRAY* lines,
+                 _SHAPERECORD* records, FLASHMATRIXF* parentMatrix,
+                 FLASHMATRIXF* objectMatrix, FLASHCXFORM* colorTransform, u8 flags);
 void vectroGraphSetBlendMode(GSgfxBlendFactor source, GSgfxBlendFactor destination);
 }
 

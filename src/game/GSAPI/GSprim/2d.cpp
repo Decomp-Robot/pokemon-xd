@@ -55,11 +55,11 @@ static inline void primDrawTexCoord(f32 x, f32 y)
 }
 
 void GSprimDraw2DTexQuad4VCA(GSvec2 *vertices, GSvec2 *texCoords, GStexture *texture,
-                             const GSgfxColAu8 *color, GSrectS *clipArea)
+                             GSgfxColAu8 color, GXColorS10 colorAddends)
 {
     primData.layer->setRenderStateAndSelect(GSgfxVFGetPredef(GSGFX_VF_PREDEFINED_XY_F32_COLOR_TEXCOORD));
     primData.layer->texSelect(0, texture);
-    GSprimLayerClipRect(primData.layer, *clipArea);
+    primData.layer->tunitRegColor(GSGFX_TUNIT_REG0, colorAddends);
     primData.layer->tunitColorOp(0, GSGFX_TUNIT_OP_ADD, GSGFX_TUNIT_BIAS_ZERO, GSGFX_TUNIT_SCALE_ONE, true,
                         GSGFX_TUNIT_REG_PREV);
     primData.layer->tunitColorArg(0, GSGFX_TUNIT_C_ZERO, GSGFX_TUNIT_C_RASC, GSGFX_TUNIT_C_TEXC, GSGFX_TUNIT_C_C0);
@@ -69,13 +69,13 @@ void GSprimDraw2DTexQuad4VCA(GSvec2 *vertices, GSvec2 *texCoords, GStexture *tex
     primData.layer->mPrimitiveType = primData.primitiveType;
     primData.layer->beginSurface(4);
 
-    primEmitVertex(vertices[0], *color);
+    primEmitVertex(vertices[0], color);
     primDrawTexCoord(texCoords[0].x, texCoords[0].y);
-    primEmitVertex(vertices[1], *color);
+    primEmitVertex(vertices[1], color);
     primDrawTexCoord(texCoords[1].x, texCoords[1].y);
-    primEmitVertex(vertices[2], *color);
+    primEmitVertex(vertices[2], color);
     primDrawTexCoord(texCoords[2].x, texCoords[2].y);
-    primEmitVertex(vertices[3], *color);
+    primEmitVertex(vertices[3], color);
     primDrawTexCoord(texCoords[3].x, texCoords[3].y);
     primData.layer->endSurface();
 }

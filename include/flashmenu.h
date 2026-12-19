@@ -85,6 +85,7 @@ struct _FILLGRADIENT {
 enum FillStyleFlag {
     FILL_STYLE_SOLID = 0,
     FILL_STYLE_HAS_GRADIENT = 0x10,
+    FILL_STYLE_HAS_BITMAP = 0x40,
 };
 
 struct _FILLSTYLE {
@@ -259,6 +260,9 @@ enum ShapeRecordKind {
 
 enum ShapeStyleChangeFlag {
     SHAPE_STYLE_MOVE_TO = 0x01,
+    SHAPE_STYLE_FILL_STYLE0 = 0x02,
+    SHAPE_STYLE_FILL_STYLE1 = 0x04,
+    SHAPE_STYLE_LINE_STYLE = 0x08,
     SHAPE_STYLE_NEW_STYLES = 0x10,
 };
 

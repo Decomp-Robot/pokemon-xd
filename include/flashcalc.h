@@ -4,6 +4,10 @@
 #include <types.h>
 #include <GSmathTypes.h>
 
+static const s32 FLASH_TWIPS_PER_PIXEL = 20;
+static const s32 FLASH_MATRIX_FIXED_ONE = 65536;
+static const int CXFORM_MULTIPLIER_FRACTION_BITS = 8;
+
 typedef struct FLASHCXFORM {
     s16 alphaMultiplier;
     s16 alphaAddend;
