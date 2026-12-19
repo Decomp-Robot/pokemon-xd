@@ -5460,6 +5460,18 @@ completed = true
 
 
 [[lib]]
+name = "hsdbase_gs_texp_deferred"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-inline auto,deferred"]
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/baselib/texp.c"
+completed = true
+
+
+[[lib]]
 name = "flashmenu"
 mw_version = "GC/2.6"
 cflags_preset = "game"
