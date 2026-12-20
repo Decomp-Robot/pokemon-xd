@@ -4412,7 +4412,7 @@ game/app/fight/fightTrainerAiIrekae.cpp:
 	.rodata     start:0x802FBEC8 end:0x802FBEE0
 
 game/app/fight/fightTrainerAiComboFunc.cpp:
-	.text       start:0x802D6C68 end:0x802D8AA8
+	.text       start:0x802D58FC end:0x802D8AA8
 
 game/app/fight/fightTrainerAiWazaDamage.cpp:
 	.text       start:0x802DA554 end:0x802DC20C

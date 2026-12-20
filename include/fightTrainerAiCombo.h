@@ -46,10 +46,27 @@ typedef struct FightAiComboData {
 
 extern FightAiComboData comboid[];
 
+u8 fightAiCombo_Haradaiko_Zikoanzi_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Zisin_Mamoru_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Tedasuke_Iryoku_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Daibakuhatu_Koraeru_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Nemurase_Yumekui_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
 u8 fightAiCombo_Kinokonohousi_Kiaipanti_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
     u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
     AI_ALLWAZA_VALID_TBL *output, u8 activation);
 s16 fightAiCombo_GetValidValue(FightOutPokemon **allies, u16 allyCount, FightOutPokemon **enemies, u16 enemyCount);
+s16 fightAiCombo_GetAllWazaValueTable(AI_ALLWAZA_VALID_TBL *record, s16 value, FIGHT_TRAINER *trainer,
+    FightOutPokemon **allies, FightOutPokemon **enemies, s8 weatherDataId);
 s16 fightAiCombo_GetAllWazaMaxValueTable(AI_ALLWAZA_VALID_TBL *records, u8 count, s16 value,
     FIGHT_TRAINER *trainer, FightOutPokemon **allies, FightOutPokemon **enemies,
     AI_ALLWAZA_VALID_TBL *output, s8 weatherDataId);

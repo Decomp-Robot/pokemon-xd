@@ -999,6 +999,12 @@ enum AI_ADDSUB_ID {
     AI_ADDSUB_DECISION,
 };
 
+enum FightAiDefenseSelection {
+    FIGHT_AI_DEFENSE_FIRST_OPPONENT,
+    FIGHT_AI_DEFENSE_SECOND_OPPONENT,
+    FIGHT_AI_DEFENSE_BOTH_OPPONENTS
+};
+
 typedef struct AI_ALLWAZA_VALID_TBL {
     FightOutPokemon *mAttacker[2];
     FightOutPokemon *mTarget[2];
@@ -1028,6 +1034,12 @@ enum FIGHT_AI_TOKUSEI_HAVE_FLAG {
     FIGHT_AI_TOKUSEI_KNOWN = 2
 };
 
+enum FIGHT_AI_WAZA_HAVE_FLAG {
+    FIGHT_AI_WAZA_ABSENT = 0,
+    FIGHT_AI_WAZA_POSSIBLE = 1,
+    FIGHT_AI_WAZA_KNOWN = 2
+};
+
 typedef struct AI_ALLWAZA_VALID_WORK {
     u8 mPokemonCount;
     u8 _01[3];
@@ -1043,10 +1055,12 @@ u16 fightAi_GetWazaDataIDFromFixActWaza(FIGHT_TRAINER *trainer, FightOutPokemon 
 void fightAi_FixedAct(FIGHT_TRAINER *trainer);
 void fightAi_InitAllWazaValidSub(AI_ALLWAZA_VALID_TBL *record);
 u8 fightAi_GetTokuseiHaveFlag(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 tokuseiDataId);
+u8 fightAi_GetWazaHaveFlag(FIGHT_TRAINER *trainer, FightPokemon *pokemon, u16 wazaDataId);
 void fightAi_AllWazaValid_AddComboList(FIGHT_TRAINER *trainer, AI_ALLWAZA_VALID_TBL *records, u8 *count,
     u8 firstKind, s32 firstValue, u8 secondKind, s32 secondValue);
 void fightAi_AllWazaValid_DelComboList(FIGHT_TRAINER *trainer, AI_ALLWAZA_VALID_TBL *records, u8 *count,
     u8 firstKind, s32 firstValue, u8 secondKind, s32 secondValue, u8 keepMatches);
+u8 fightAi_CopyAllWazaValidTable(AI_ALLWAZA_VALID_TBL *destination, AI_ALLWAZA_VALID_TBL *source);
 void fightAi_AllWazaValid_DelListFromSpeed(FIGHT_TRAINER *trainer, AI_ALLWAZA_VALID_TBL *records,
     u8 *count, u16 wazaDataId, u8 requireMoveFirst);
 u8 fightTrainerAiGetWazaAvg(FIGHT_TRAINER *trainer, u16 wazaDataId);
@@ -1068,11 +1082,13 @@ static const u16 JOUTAI_IZYOU_WAZA_COUNT = 18;
 static const u8 KONRAN_WAZA_COUNT = 5;
 static const u8 PINCH_POWER_TOKUSEI_COUNT = 4;
 static const u8 PINCH_BERRY_SOUBI_COUNT = 7;
+static const u8 NEMURASE_WAZA_COUNT = 6;
 
 extern const u16 joutaiIzyouWazaTbl[];
 extern const u16 konranWazaTbl[];
 extern const u16 pinchPowerTokuseiDataIdTbl[];
 extern const u16 pinchBerrySoubiDataIdTbl[];
+extern const u16 NemuraseWazaTbl[];
 
 static const u16 FIGHT_AI_WAZA_LIST_CAPACITY = 8;
 u16 fightTrainerAiGetFightOutPokemonWazaDataIdAry(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,
