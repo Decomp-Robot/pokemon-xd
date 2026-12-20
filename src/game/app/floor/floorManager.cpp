@@ -231,7 +231,7 @@ void floorMappingScript(void* data)
     }
 }
 
-u8 floorIsCurentScriptMode(void)
+s32 floorIsCurentScriptMode(void)
 {
     GSscript::Tiga* script = _floorManager->getCurrentScript();
     if (script != 0) {

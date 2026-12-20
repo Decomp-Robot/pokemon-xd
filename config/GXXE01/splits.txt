@@ -4223,10 +4223,11 @@ game/app/people/peopleBios.cpp:
 	.sbss       start:0x804EBBB8 end:0x804EBBC0
 
 game/app/people/people.cpp:
-	.text       start:0x802979AC end:0x80299008
+	.text       start:0x802979AC end:0x80299840
+	.rodata     start:0x802FAED8 end:0x802FAEE8
 	.sdata      start:0x804E86B0 end:0x804E86B8
 	.sbss       start:0x804EBBC0 end:0x804EBC18
-	.sdata2     start:0x804EF7A8 end:0x804EF800
+	.sdata2     start:0x804EF7A8 end:0x804EF804
 
 game/app/people/peoplePartAnimation.cpp:
 	.text       start:0x802A1644 end:0x802A1A74

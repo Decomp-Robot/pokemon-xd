@@ -108,7 +108,7 @@ bool tagPeopleWork::isWalkStartMotion() const
     s32 index;
     s32 blendIndex;
     GSmodelGetAnimIndex(model, reinterpret_cast<u32*>(&index), reinterpret_cast<u32*>(&blendIndex));
-    if (blendIndex != -1)
+    if (blendIndex != GS_MODEL_NO_BLEND_INDEX)
         return false;
 
     if (index == waitMotionIndex || index == walkStartMotionIndex || index == runStartMotionIndex)

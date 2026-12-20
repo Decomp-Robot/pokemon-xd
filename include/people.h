@@ -47,26 +47,34 @@ struct PeopleState {
     float walkSpeed;
     float runSpeed;
     float moveSpeed;
-    u8 unknown2C[0x14];
+    u8 unknown2C[4];
+    float walkStartFrameCount;
+    float walkFrameCount;
+    float runStartFrameCount;
+    float runFrameCount;
     float yaw;
     float rotateSpeed;
     s32 motion;
-    u8 unknown4C[4];
+    u16 scriptThreadId;
+    u8 unknown4E[2];
     s32 collisionIndex;
     u8 moveType;
     u8 moveState;
     u8 rotating;
     u8 savedMoveType;
-    float moveSpeedRate;
+    float selectedMoveSpeed;
     GSvec sidestepReferencePosition;
     GSvec targetPos;
     u16 walkListCapacity;
     u16 walkListIndex;
     GSvec* walkList;
     u8 strictWalkList;
-    u8 unknown7D[19];
+    u8 unknown7D[3];
+    GSvec walkCenter;
+    float walkRadius;
     float randomWaitTimer;
-    u8 unknown94[8];
+    float randomWaitCenter;
+    float randomWaitRange;
     u32 motionType;
     u8 savedFacing;
     u8 neckHold;
@@ -103,8 +111,9 @@ struct PeopleState {
     u8 speaking;
     u8 unknown14E[6];
     u8 animBlendEnabled;
-    u8 unknown155[7];
-    bool walkRunMotion;
+    u8 manualAnimation;
+    u8 unknown156[6];
+    bool runSelected;
     u8 unknown15D[3];
 };
 struct tagPeopleWork {
@@ -171,6 +180,7 @@ enum PeopleBiosStateFlags {
 };
 enum PeopleBehaviourFlags {
     PEOPLE_FLAG_NO_INTERACTION = 0x1,
+    PEOPLE_FLAG_MOVING = 0x8,
     PEOPLE_FLAG_HIT_COLLISION = 0x100,
     PEOPLE_FLAG_HUMAN_COLLISION = 0x400,
     PEOPLE_FLAG_DISABLE_SHADOW = 0x2000,
@@ -196,6 +206,11 @@ enum PeopleGroupID {
     PEOPLE_GROUP_VIEWER = 4001
 };
 
+enum PeopleAttachMode {
+    PEOPLE_ATTACH_TRANSFORM,
+    PEOPLE_ATTACH_MATRIX
+};
+
 struct MotionTable {
     long motions[5];
 };
@@ -209,15 +224,24 @@ void peopleViewerSetHeroPos(s32 index);
 void peopleViewerDisplayDaemonInfo(tagPeopleWork* people);
 unsigned long peopleGetHumanID(unsigned long group, unsigned long id);
 tagPeopleWork* peopleSearchID(unsigned long humanID);
+u8 peopleUnblockMoveScript(unsigned long humanID);
+u8 peopleBlockMoveScript(unsigned long humanID);
+u8 peopleExecMoveScript(unsigned long group, unsigned long id, u32 scriptID, u32, u32);
+u32 peopleGetMoveSctID(unsigned long group, unsigned long id);
+u32 peopleGetTalkSctID(unsigned long group, unsigned long id);
+u8 peopleStartRotRandom(unsigned long group, unsigned long id, float center, float range);
+u8 peopleStartWalkRandom(unsigned long group, unsigned long id, float radius);
 _GSmodel* peopleBiosGetModelPtr(tagPeopleWork* people);
-void peopleAttach(unsigned long group, unsigned long id, unsigned long parentGroup, unsigned long parentID, long partIndex);
+void peopleAttach(unsigned long group, unsigned long id, unsigned long parentGroup, unsigned long parentId,
+                  long partIndex);
+void peopleDoAttach(_GSmodel* childModel, unsigned long parentGroup, unsigned long parentId, long partIndex, u8 mode);
 void peopleWalkTo(unsigned long group, unsigned long id, bool useAngle, GSvec* destination);
 u8 peopleMoveCheck(unsigned long group, unsigned long id, u8 wait);
 void peopleSetPos(u32 group, u32 id, GSvec* pos);
 void peopleSetPosXYZ(unsigned long group, unsigned long id, float x, float y, float z);
 u8 peopleSetMotion(unsigned long group, unsigned long id, long motion, long frame, bool loop);
 void peopleSetFlags(unsigned long group, unsigned long id, unsigned long flags);
-void peopleDetach(unsigned long group, unsigned long id, bool keepTransform);
+void peopleDetach(unsigned long group, unsigned long id, u8 keepTransform);
 bool peopleWaitSyncMotion(unsigned long group, unsigned long id, bool wait);
 void peopleStopMotion(unsigned long group, unsigned long id);
 void peopleSetMotionForce(unsigned long group, unsigned long id, long motion, long frame, bool loop);
@@ -311,8 +335,9 @@ void peopleSetMotionType(tagPeopleWork* people, u32 motionType);
 void peopleUpdateAnimation(tagPeopleWork* people, bool enabled);
 void peopleAutoAnimation(u32 group, u32 id);
 void peopleManualAnimation(u32 group, u32 id);
-void peopleSetWalkSpeed(u32 group, u32 id, float speed, long animation);
-void peopleAttachWithMode(u32 group, u32 id, u32 parentGroup, long partIndex, long mode, u8 keepTransform);
+void peopleSetWalkSpeed(u32 group, u32 id, float cycleDistance, u32 gait);
+void peopleAttachWithMode(unsigned long group, unsigned long id, unsigned long parentGroup, unsigned long parentId,
+                          long partIndex, u8 mode);
 void peopleSetWaitAnimation(u32 group, u32 id);
 void peopleUnsetWaitAnimation(u32 group, u32 id);
 }

@@ -18,10 +18,6 @@ enum PeopleMoveState {
     PEOPLE_MOVE_STATE_START = 1
 };
 
-enum PeopleFlags {
-    PEOPLE_FLAG_MOVING = 8
-};
-
 extern "C" {
 void _peopleSetMoveAnimation(tagPeopleWork* people);
 

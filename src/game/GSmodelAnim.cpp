@@ -264,15 +264,14 @@ extern "C" f32 GSmodelGetAnimRate(_GSmodel *model)
     return modelGetEffectiveAnimationRate(model);
 }
 
-extern "C" void GSmodelGetAnimIndex(_GSmodel *model, unsigned long *index,
-                                    unsigned long *blendIndex)
+extern "C" void GSmodelGetAnimIndex(_GSmodel *model, u32 *index, u32 *blendIndex)
 {
     if (!(model->mFlags & MODEL_FLAG_BLEND_ACTIVE)) {
         if (index != 0) {
             *index = model->mAnim.mIndex;
         }
         if (blendIndex != 0) {
-            *blendIndex = -1;
+            *blendIndex = GS_MODEL_NO_BLEND_INDEX;
         }
     } else {
         if (index != 0) {

@@ -32,7 +32,6 @@ struct PeopleBiosSavedWork {
 
 extern "C" {
 void peopleOpenSub(tagPeopleWork* people, unsigned long group, unsigned long id, unsigned long resourceId);
-void peopleDoAttach(_GSmodel* model, unsigned long group, unsigned long id, s32 partIndex, bool reset);
 void _peopleDoNeckUpdate(tagPeopleWork* people);
 void _peopleRegisterAnimMix(tagPeopleWork* people);
 }
@@ -146,7 +145,8 @@ void peopleBiosPopData(void* data, unsigned long bufferSize)
         peopleSetMotionType(people, people->state.motionType);
         GSmodelPopState(model, &saved->modelState);
         if (people->state.attachGroup != -1 && people->state.attachId != -1) {
-            peopleDoAttach(model, people->state.attachGroup, people->state.attachId, people->state.attachPartIndex, false);
+            peopleDoAttach(model, people->state.attachGroup, people->state.attachId, people->state.attachPartIndex,
+                           PEOPLE_ATTACH_TRANSFORM);
             *GSmodelGetPositionPtr(model) = saved->modelPosition;
             *GSmodelGetRotationPtr(model) = saved->modelRotation;
             GSmodelSetPosition(model, &saved->attachedPosition);

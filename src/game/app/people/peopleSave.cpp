@@ -15,7 +15,7 @@ struct PeopleSaveFlags {
     u8 moveScriptEnabled : 1;
     u8 visible : 1;
     u8 rotateToAngleActive : 1;
-    u8 walkRunMotion : 1;
+    u8 runSelected : 1;
     u8 collisionEnabled : 1;
     u8 rotating : 1;
     u8 : 2;
@@ -103,7 +103,7 @@ void _peopleRestoreAnywaySaveData(GSBinReadStream* stream) {
         work->moveScriptEnabled = flags.moveScriptEnabled;
         work->visible = flags.visible;
         work->rotateToAngleActive = flags.rotateToAngleActive;
-        work->walkRunMotion = flags.walkRunMotion;
+        work->runSelected = flags.runSelected;
         work->collisionEnabled = flags.collisionEnabled;
         work->rotating = flags.rotating;
         work->moveType = flags.moveType;
@@ -119,9 +119,9 @@ void _peopleRestoreAnywaySaveData(GSBinReadStream* stream) {
                         work->id, oldObjectID, work->infoId);
             work->infoId = oldObjectID;
         }
-        work->moveSpeedRate = stream->readFloat();
+        work->selectedMoveSpeed = stream->readFloat();
         work->savedMoveType = stream->readU8();
-        work->moveSpeedRate = stream->readFloat();
+        work->selectedMoveSpeed = stream->readFloat();
         stream->read(&work->sidestepReferencePosition, sizeof(GSvec));
         stream->read(&work->targetPos, sizeof(GSvec));
         work->walkListCapacity = stream->readU8();
@@ -197,7 +197,7 @@ void _makeAnywaySaveData(GSBinWriteStream* stream) {
         flags.moveScriptEnabled = work->moveScriptEnabled;
         flags.visible = work->visible;
         flags.rotateToAngleActive = work->rotateToAngleActive;
-        flags.walkRunMotion = work->walkRunMotion;
+        flags.runSelected = work->runSelected;
         flags.collisionEnabled = work->collisionEnabled;
         flags.rotating = work->rotating;
         flags.moveType = work->moveType;
@@ -209,9 +209,9 @@ void _makeAnywaySaveData(GSBinWriteStream* stream) {
         stream->writeU32(work->group);
         stream->writeU32(work->id);
         stream->writeU32(work->infoId);
-        stream->writeFloat(work->moveSpeedRate);
+        stream->writeFloat(work->selectedMoveSpeed);
         stream->writeU8(work->savedMoveType);
-        stream->writeFloat(work->moveSpeedRate);
+        stream->writeFloat(work->selectedMoveSpeed);
         stream->write(&work->sidestepReferencePosition, sizeof(GSvec));
         stream->write(&work->targetPos, sizeof(GSvec));
         stream->writeU8(work->walkListCapacity);

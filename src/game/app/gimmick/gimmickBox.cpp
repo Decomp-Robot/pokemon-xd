@@ -721,8 +721,8 @@ void _gimmickBoxJump() {
         f32 c = std::cosf(ang);
         peopleBiosGetPos(pd.mWork, &pd.mKenPos);
         frontPos = pd.mKenPos;
-        frontPos.x += s * pd.mWork->state.moveSpeedRate;
-        frontPos.z += c * pd.mWork->state.moveSpeedRate;
+        frontPos.x += s * pd.mWork->state.selectedMoveSpeed;
+        frontPos.z += c * pd.mWork->state.selectedMoveSpeed;
 
         GSvec prevPos(*peopleBiosGetPrevPosPtr(pd.mWork));
         checkPos = frontPos;
@@ -914,7 +914,8 @@ u8 _gimmickBoxJumpMotion() {
         s32 anim;
         s32 blendAnim;
         GSmodelGetAnimIndex(pd.mWork->model, (u32*)&anim, (u32*)&blendAnim);
-        if (anim == GIMMICK_BOX_ANIM_JUMP && blendAnim == -1 && GSmodelHasAnimationEnded(pd.mWork->model)) {
+        if (anim == GIMMICK_BOX_ANIM_JUMP && blendAnim == GS_MODEL_NO_BLEND_INDEX &&
+            GSmodelHasAnimationEnded(pd.mWork->model)) {
             pd.mJumpFrame = pd.mJumpFrameCount;
             return 1;
         }

@@ -17,6 +17,8 @@ enum GSmodelAnimType {
 };
 
 
+static const s32 GS_MODEL_NO_BLEND_INDEX = -1;
+
 struct _HSD_AObj;
 struct _HSD_AnimJoint;
 struct _HSD_JObj;

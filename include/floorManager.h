@@ -42,7 +42,7 @@ u32 GSfloorGetCurrentFloorGroupID(void);
 u8 GSfloorIsPop(void);
 u8 GSfloorIsFloorPushed(void);
 u8 GSfloorIsPush(void);
-u8 floorIsCurentScriptMode(void);
+s32 floorIsCurentScriptMode(void);
 u8 floorIsPush(void);
 void floorUnmappingScript(void *data);
 void floorMappingScript(void *data);

@@ -6,6 +6,7 @@
 #include <GSmodel.h>
 #include <GSres.h>
 #include <GSpart.h>
+#include <GSscript.h>
 #include <GSsndPlayback.h>
 #include <GSvec.h>
 #include <dbgMenu.h>
@@ -25,11 +26,13 @@
 #include <sound.h>
 #include <time.h>
 
+#include <app/floor/floorCharacterBios.h>
 #include <app/floor/floorDataBios.h>
 #include <app/floor/floorModule.h>
 #include <math.h>
 
 bool _peopleIsMoving(tagPeopleWork* people);
+u8 _peopleBlockMoveScript(tagPeopleWork* people);
 void _peopleUpdateNeck(tagPeopleWork* people, float distance);
 void _peopleCloseSub(tagPeopleWork* people, bool fade, bool remove);
 void _peopleExecAnimEndCallBack(tagPeopleWork* people);
@@ -60,10 +63,12 @@ static const f32 PEOPLE_SPECIAL_IDLE_RANGE_SEC = 4.0f;
 static const f32 PEOPLE_NECK_UPDATE_DISTANCE = 75.0f;
 static const f32 PEOPLE_REFERENCE_FRAME_RATE = 30.0f;
 static const s32 PEOPLE_FALL_SOUND_FADE_TIME = 0;
-static const f32 PEOPLE_DISTANCE_EPSILON = 0.00001f;
+static const f32 PEOPLE_NEAR_ZERO_EPSILON = 0.00001f;
+static const f32 PEOPLE_RUN_SPEED_THRESHOLD = 1.5f;
+static const u32 PEOPLE_SPEED_PRESET_WALK = 1;
 
-#define PEOPLE_IS_ZERO_DISTANCE(distance) \
-    ((distance) < PEOPLE_DISTANCE_EPSILON && (distance) > -PEOPLE_DISTANCE_EPSILON)
+#define PEOPLE_IS_NEAR_ZERO(value) \
+    ((value) < PEOPLE_NEAR_ZERO_EPSILON && (value) > -PEOPLE_NEAR_ZERO_EPSILON)
 
 struct PeopleMarkContext {
     unsigned long group;
@@ -324,7 +329,7 @@ bool _peopleSideStepCheck(void)
         if (!sidestepOk) {
             g_pMana->state.sidestepState = PEOPLE_SIDESTEP_NONE;
             distance = PSVECDistance(asSDKVector(&heroPos), asSDKVector(&followerPos));
-            if (!PEOPLE_IS_ZERO_DISTANCE(distance) && distance <= radiusSum) {
+            if (!PEOPLE_IS_NEAR_ZERO(distance) && distance <= radiusSum) {
                 scaled = followerPos - heroPos;
                 PSVECNormalize(&scaled, &scaled);
                 PSVECScale(&scaled, &scaled, distance);
@@ -581,7 +586,7 @@ void peopleDaemon(unsigned long, unsigned long)
             _peopleExecAnimEndCallBack(people);
         }
         peoplePartAnimationBlink(people);
-        people->state.moveSpeed = people->state.moveSpeedRate;
+        people->state.moveSpeed = people->state.selectedMoveSpeed;
         people->moveSpeed = 0.0f;
 
         if (_peopleIsMoving(people) && people->state.rotating == 0) {
@@ -605,7 +610,7 @@ void peopleDaemon(unsigned long, unsigned long)
         }
 
         if (speedTime == 0.0f ||
-            PEOPLE_IS_ZERO_DISTANCE(_distanceXZ(peopleBiosGetPosPtr(people), peopleBiosGetPrevPosPtr(people)))) {
+            PEOPLE_IS_NEAR_ZERO(_distanceXZ(peopleBiosGetPosPtr(people), peopleBiosGetPrevPosPtr(people)))) {
             people->state.moveSpeed = 0.0f;
         } else {
             people->state.moveSpeed =
@@ -628,7 +633,7 @@ void peopleDaemon(unsigned long, unsigned long)
         s32 animIndex2;
         s32 blendIndex2;
         GSmodelGetAnimIndex(people->model, (u32*)&animIndex2, (u32*)&blendIndex2);
-        if (!people->state.animBlendEnabled && blendIndex2 != -1) {
+        if (!people->state.animBlendEnabled && blendIndex2 != GS_MODEL_NO_BLEND_INDEX) {
             people->setAnimIndex(blendIndex2);
         }
         if (animIndex != animIndex2 || blendIndex != blendIndex2 || (people->state.flags & PEOPLE_FLAG_ANIM_RESTART) != 0) {
@@ -748,4 +753,233 @@ void peopleInitEvent(u32 group, u32 id)
     peopleSetFlagOff(group, id, PEOPLE_FLAG_HIT_COLLISION);
     peopleSetFlagOff(group, id, PEOPLE_FLAG_HUMAN_COLLISION);
     peopleSetFlagOn(group, id, PEOPLE_FLAG_DISABLE_MOTION_RESET);
+}
+
+u8 peopleUnblockMoveScript(unsigned long humanID)
+{
+    tagPeopleWork* people = peopleSearchID(humanID);
+    if (people == NULL) {
+        return 0;
+    }
+    people->state.moveScriptEnabled = true;
+    if (floorIsCurentScriptMode()) {
+        floorUnblockScriptThread(people->state.scriptThreadId);
+    }
+    return 1;
+}
+
+u8 peopleBlockMoveScript(unsigned long humanID)
+{
+    return _peopleBlockMoveScript(peopleSearchID(humanID));
+}
+
+u8 peopleExecMoveScript(unsigned long group, unsigned long id, u32 scriptID, u32, u32)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL) {
+        return 0;
+    }
+    if (scriptID == 0) {
+        return 0;
+    }
+    people->state.scriptThreadId = floorExecScriptResThread(scriptID, group, id);
+    return 1;
+}
+
+u32 peopleGetMoveSctID(unsigned long group, unsigned long id)
+{
+    return floorCharacterBiosGetMoveSctID(floorCharacterBiosFindByResID(group, id));
+}
+
+u32 peopleGetTalkSctID(unsigned long group, unsigned long id)
+{
+    if (id == HERO_RESOURCE_MANA || id == HERO_RESOURCE_GIRL || id == HERO_RESOURCE_KLEIN) {
+        return floorGetCurentScript()->getNameToFuncId("talk_follower");
+    }
+
+    FloorCharacter* character = floorCharacterBiosFindByResID(group, id);
+    if (character != NULL) {
+        return floorCharacterBiosGetTalkSctID(character);
+    }
+    return 0;
+}
+
+u8 peopleStartRotRandom(unsigned long group, unsigned long id, float center, float range)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL) {
+        return 0;
+    }
+    people->state.moveType = PEOPLE_MOVE_RANDOM_ROT;
+    people->state.moveState = PEOPLE_MOVE_STATE_IDLE;
+    peopleSetFlagOn(group, id, PEOPLE_FLAG_MOVING);
+    peopleBiosGetPos(people, &people->state.walkCenter);
+    people->state.randomWaitTimer = people->state.randomWaitRange * (2.0f * HSD_Randf() - 1.0f) +
+                                    people->state.randomWaitCenter;
+    people->state.randomWaitCenter = center;
+    people->state.randomWaitRange = range;
+    people->state.moveSpeed = people->state.walkSpeed;
+    return 1;
+}
+
+u8 peopleStartWalkRandom(unsigned long group, unsigned long id, float radius)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL) {
+        return 0;
+    }
+    people->state.moveType = PEOPLE_MOVE_RANDOM_WALK;
+    people->state.moveState = PEOPLE_MOVE_STATE_IDLE;
+    peopleSetFlagOn(group, id, PEOPLE_FLAG_MOVING);
+    peopleBiosGetPos(people, &people->state.walkCenter);
+    people->state.walkRadius = radius;
+    people->state.randomWaitTimer = 0.0f;
+    people->state.randomWaitCenter = 5.0f;
+    people->state.randomWaitRange = 3.0f;
+    people->state.moveSpeed = people->state.walkSpeed;
+    if (people->isAlwayBlendChara()) {
+        _GSmodel* model = people->model;
+        u32 animIndex;
+        u32 blendIndex;
+        GSmodelGetAnimIndex(model, &animIndex, &blendIndex);
+        float frameCount;
+        float blendFrameCount;
+        GSmodelGetFrameCount(model, &frameCount, &blendFrameCount);
+        float frame = GSmodelGetAnimFrame(model);
+        float frameFraction = frameCount > 0.0f ? frame / frameCount : 0.0f;
+        float blendFrameFraction = blendFrameCount > 0.0f ? frame / blendFrameCount : 0.0f;
+        if (static_cast<s32>(animIndex) != people->waitMotionIndex ||
+            static_cast<s32>(blendIndex) != GS_MODEL_NO_BLEND_INDEX) {
+            people->setAnimIndex(people->waitMotionIndex);
+            float waitFrameCount;
+            float waitBlendFrameCount;
+            GSmodelGetFrameCount(model, &waitFrameCount, &waitBlendFrameCount);
+            people->setAnimFrame(waitFrameCount * (static_cast<s32>(blendIndex) != GS_MODEL_NO_BLEND_INDEX
+                                                  ? frameFraction
+                                                  : blendFrameFraction));
+            people->setAnimType(GS_MODEL_ANIM_LOOP);
+            people->setAnimRate(0.5f, true);
+            GSmodelStartAnimation(people->model);
+        }
+    }
+    return 1;
+}
+
+void peopleTaskSwich(u32 group, u32 id)
+{
+    GSthreadSwitch();
+}
+
+void peopleDetach(unsigned long group, unsigned long id, u8 keepTransform)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL) {
+        return;
+    }
+    _GSmodel* resource = (_GSmodel*)GSresGetResource(group, id);
+    if (resource == NULL) {
+        return;
+    }
+    if (people->state.attachPartIndex < 0) {
+        return;
+    }
+    people->state.attachGroup = -1;
+    people->state.attachId = -1;
+    people->state.attachPartIndex = -1;
+    GSmodelDetachFromGSpart(resource, keepTransform);
+    _peopleClearTargetIfFollower(group, id);
+}
+
+void peopleAttach(unsigned long group, unsigned long id, unsigned long parentGroup, unsigned long parentId,
+                  long partIndex)
+{
+    peopleAttachWithMode(group, id, parentGroup, parentId, partIndex, PEOPLE_ATTACH_TRANSFORM);
+}
+
+void peopleAttachWithMode(unsigned long group, unsigned long id, unsigned long parentGroup, unsigned long parentId,
+                          long partIndex, u8 mode)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL) {
+        return;
+    }
+    _GSmodel* resource = (_GSmodel*)GSresGetResource(group, id);
+    if (resource == NULL) {
+        return;
+    }
+    peopleDetach(group, id, 1);
+    people->state.attachGroup = parentGroup;
+    people->state.attachId = parentId;
+    people->state.attachPartIndex = partIndex;
+    peopleDoAttach(resource, parentGroup, parentId, partIndex, mode);
+    people->state.rotateToAngleActive = false;
+    GSvec rotation;
+    peopleBiosGetRot(people, &rotation);
+    people->state.yaw = rotation.y;
+}
+
+void peopleDoAttach(_GSmodel* childModel, unsigned long parentGroup, unsigned long parentId, long partIndex, u8 mode)
+{
+    _GSmodel* parent = (_GSmodel*)GSresGetResource(parentGroup, parentId);
+    if (parent == NULL) {
+        return;
+    }
+    GSattachMode attachMode = mode == PEOPLE_ATTACH_MATRIX ? GS_ATTACH_MATRIX : GS_ATTACH_TRANSFORM;
+    GSpart* part = GSmodelGetPart(parent, partIndex);
+    if (part == NULL) {
+        return;
+    }
+    GSmodelAttachToGSpart(childModel, part, attachMode, 0, s_markAttachFlag);
+    GSpartFree(part);
+}
+
+void peopleSetWalkSpeed(u32 group, u32 id, float cycleDistance, u32 gait)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL || people->model == NULL) {
+        return;
+    }
+    if (gait == PEOPLE_SPEED_PRESET_WALK) {
+        people->state.walkSpeed = cycleDistance / people->state.walkFrameCount;
+    } else {
+        people->state.runSpeed = cycleDistance / people->state.runFrameCount;
+    }
+}
+
+void peopleSetSpeedRate(u32 group, u32 id, float rate)
+{
+    tagPeopleWork* people = peopleGet(group, id);
+    if (people == NULL || people->model == NULL) {
+        return;
+    }
+    u32 animIndex;
+    u32 blendIndex;
+    GSmodelGetAnimIndex(people->model, &animIndex, &blendIndex);
+
+    if (PEOPLE_IS_NEAR_ZERO(rate)) {
+        people->state.selectedMoveSpeed = 0.0f;
+        if (!people->state.manualAnimation) {
+            peopleSetMotion(people->state.group, people->state.id, people->waitMotionIndex, 0, true);
+        }
+    } else if (rate < PEOPLE_RUN_SPEED_THRESHOLD) {
+        people->state.selectedMoveSpeed = people->state.walkSpeed;
+        if (people->state.runSelected) {
+            people->state.runSelected = false;
+            if ((static_cast<s32>(animIndex) == people->walkMotionIndex ||
+                 static_cast<s32>(animIndex) == people->runMotionIndex) &&
+                !people->isAlwayBlendChara() && !people->state.manualAnimation) {
+                peopleSetMotion(people->state.group, people->state.id, people->walkMotionIndex, 0, true);
+            }
+        }
+    } else {
+        people->state.selectedMoveSpeed = people->state.runSpeed;
+        if (!people->state.runSelected) {
+            people->state.runSelected = true;
+            if ((static_cast<s32>(animIndex) == people->walkMotionIndex ||
+                 static_cast<s32>(animIndex) == people->runMotionIndex) &&
+                !people->isAlwayBlendChara() && !people->state.manualAnimation) {
+                peopleSetMotion(people->state.group, people->state.id, people->runMotionIndex, 0, true);
+            }
+        }
+    }
 }
