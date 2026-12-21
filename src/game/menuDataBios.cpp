@@ -24,18 +24,6 @@ extern "C" s32 menuBiosGetCursorSize(tagWINDOW_WORK *window) {
     return size;
 }
 
-// mItemTable selects which of the item tables linked into the menu system
-// holds the rows of a menu.
-enum {
-    MENU_ITEM_TABLE_ITEM = 0,
-    MENU_ITEM_TABLE_MX = 1,
-    MENU_ITEM_TABLE_TOOL = 2,
-    MENU_ITEM_TABLE_DEBUG = 3,
-    MENU_ITEM_TABLE_PDA = 4,
-    MENU_ITEM_TABLE_BT = 5,
-    MENU_ITEM_TABLE_XD = 6,
-};
-
 extern "C" {
 extern u32 _menu_seq_number;
 extern MenuSeqData _menu_seq[];

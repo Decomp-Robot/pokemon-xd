@@ -2885,7 +2885,7 @@ enum ToolSpriteID {
     TOOL_SPRITE_KAIWA_CURSOR,
     TOOL_SPRITE_CURSOR_BACK_CAP,
     TOOL_SPRITE_CURSOR_BACK_MIDDLE,
-    TOOL_SPRITE_UNK_189,
+    TOOL_SPRITE_CURSOR_BACK_PRIMITIVE,
     TOOL_SPRITE_UNK_190,
     TOOL_SPRITE_CURSOR_BACK_VARIANT_CAP,
     TOOL_SPRITE_CURSOR_BACK_VARIANT_MIDDLE,
@@ -3722,7 +3722,7 @@ typedef struct MENU_ITEM_dd_ tagMENU_ITEM_DATA;
 struct MENU_ITEM_dd_ {
     u8 mShownFlag : 1;    // The row is shown in the menu.
     u8 mChainEndFlag : 1; // Last row of the item chain.
-    u8 mAlphaMode : 2;
+    u8 mAlphaMode : 2; // MenuSpriteAlphaMode.
     u8 mLayer : 4;
     u8 mAlignMode : 2;
     u8 mReservedFlags : 6;

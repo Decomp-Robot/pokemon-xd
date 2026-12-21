@@ -2,6 +2,7 @@
 #include <menuDataBios.h>
 #include <menuItemBios.h>
 #include <menuSpriteBios.h>
+#include <menuSeqBios.h>
 #include <menuSeBios.h>
 #include <menu.h>
 #include <floor.h>
@@ -13,12 +14,9 @@
 #include <string.h>
 #include <stdarg.h>
 
-const u32 WINDOW_COLOR_WHITE = (0xFFu << 24) | (0xFFu << 16) | (0xFFu << 8) | 0xFFu;
-
 const s32 WINDOW_OPEN_PRIORITY_MAX = 100;
 const s32 WINDOW_ARG_COUNT_MAX = 8;
 const s8 WINDOW_STATE_FLAGS_INITIAL = WINDOW_STATE_FLAG_INUSE | WINDOW_STATE_FLAG_DISP | WINDOW_RUN_UPDATE;
-const s32 WINDOW_CURSOR_FOLLOW_SEQUENCE = 321;
 const s32 WINDOW_VIEW_WIDTH = 640;
 const s32 WINDOW_VIEW_HEIGHT = 480;
 
@@ -419,7 +417,7 @@ void windowCreateCursorSprite(tagWINDOW_WORK *window)
             winSetSequence(&sprite->mSeq, data->mSequenceID);
         }
         if (spriteIndex) {
-            winSetSequence(&sprite->mSeq, WINDOW_CURSOR_FOLLOW_SEQUENCE);
+            winSetSequence(&sprite->mSeq, MENU_SEQ_CURSOR_FOLLOW);
         }
         if (data->mChainEndFlag) {
             break;

@@ -7,9 +7,9 @@
 extern "C" {
 #endif
 
-void winSeqSetMenu(long menuID, s32 seq);
-u8 winSeqCheckMove(s32 id);
-u8 winSeqIsCheck(long menuID, s32 sequenceID);
+void winSeqSetMenu(s32 menuID, s32 sequenceID);
+u8 winSeqCheckMove(s32 menuID);
+u8 winSeqIsCheck(s32 menuID, s32 sequenceID);
 
 #ifdef __cplusplus
 }

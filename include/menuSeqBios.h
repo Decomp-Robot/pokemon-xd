@@ -3,11 +3,44 @@
 
 #include <types.h>
 
+// Command codes stored in MenuSeqData::mCommand.
+enum MenuSeqCommand {
+    MENU_SEQ_CMD_END = 0,
+    MENU_SEQ_CMD_WAIT = 1,
+    MENU_SEQ_CMD_DISP = 2,
+    MENU_SEQ_CMD_MOVE = 3,
+    MENU_SEQ_CMD_UNK_4 = 4,
+    MENU_SEQ_CMD_UNK_5 = 5,
+    MENU_SEQ_CMD_SCALE = 6,
+    MENU_SEQ_CMD_COLOR = 7,
+    MENU_SEQ_CMD_TEXTURE = 8,
+    MENU_SEQ_CMD_MOVE_ITEM = 9,
+    MENU_SEQ_CMD_LOOP = 10,
+    MENU_SEQ_CMD_LOOP_FLAG = 11
+};
+
+enum MenuSeqMoveCurve {
+    MENU_SEQ_MOVE_CURVE_LINEAR = 0,
+    MENU_SEQ_MOVE_CURVE_QUADRATIC,
+    MENU_SEQ_MOVE_CURVE_SQRT,
+    MENU_SEQ_MOVE_CURVE_LINEAR_ALIAS
+};
+
+// Axis bits stored in MenuSeqData::mAxisHold: the held axis keeps its current
+// value instead of moving to the command's target.
+enum MenuSeqAxisHold {
+    MENU_SEQ_AXIS_HOLD_X = 1,
+    MENU_SEQ_AXIS_HOLD_Y = 2
+};
+
 // One command of a menu window sequence. The sequence player walks the records
 // by index, so each record is a command header followed by its two operands.
 typedef struct MenuSeqData {
-    u8 mFlags;         // Bit flags tested when the command is played.
-    u8 mCommand;       // Command code, 0-11.
+    u8 mCommandOption : 1; // MOVE: relative coordinates. LOOP: do not decrement the repeat count.
+    u8 mMoveCurve : 2;     // MOVE and MOVE_ITEM: MenuSeqMoveCurve.
+    u8 mAxisHold : 2;  // Commands 3 and 9: bits from MenuSeqAxisHold.
+    u8 mReserved : 3;
+    u8 mCommand;       // Command code, see MenuSeqCommand.
     s16 mCount;        // Command-dependent count: frames to wait or
                        // interpolate over, or the repeat count of a command
                        // that loops back to the index in mOperands[0].
@@ -17,6 +50,7 @@ typedef struct MenuSeqData {
 enum MenuSequenceId {
     MENU_SEQ_SHOP_OPEN = 120,
     MENU_SEQ_SHOP_CLOSE = 124,
+    MENU_SEQ_CURSOR_FOLLOW = 321,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_OUT = 413,
     MENU_SEQ_FIGHT_STATUS_UP_RIGHT_OUT = 417,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN = 421,

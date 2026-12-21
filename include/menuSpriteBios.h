@@ -3,12 +3,30 @@
 
 #include <types.h>
 
+enum SpriteDrawId {
+    SPRITE_DRAW_TRIANGLE = 65536,
+    SPRITE_DRAW_SIMPLE_WINDOW,
+    SPRITE_DRAW_TRIANGLE_STRIP,
+    SPRITE_DRAW_LINES,
+    SPRITE_DRAW_NORMAL_WINDOW,
+    SPRITE_DRAW_MESSAGE_WINDOW,
+    SPRITE_DRAW_CURSOR_BACK,
+    SPRITE_DRAW_CURSOR_BACK_ALT,
+    SPRITE_DRAW_LINE_STRIP
+};
+
+enum MenuSpriteAlphaMode {
+    MENU_SPRITE_ALPHA_BLEND = 0,
+    MENU_SPRITE_ALPHA_TEST,
+    MENU_SPRITE_ALPHA_ADDITIVE
+};
+
 struct MenuSpriteValue {
     s16 mX;
     s16 mY;
     s16 mWidth;
     s16 mHeight;
-    u32 mDrawValue;
+    u32 mDrawValue; // SpriteDrawId for primitives; otherwise a texture or Flash value.
 };
 
 enum MenuSpriteValueType {

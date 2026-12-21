@@ -3,7 +3,9 @@
 
 #include <types.h>
 #include <cursorBios.h>
+#include <menuSeqBios.h>
 #include <GSgfxTypes.h>
+#include <winSeq.h>
 
 // Usable from C as well as C++.
 typedef struct tagSPRITE_WORK tagSPRITE_WORK;
@@ -35,13 +37,75 @@ enum WindowStateFlag {
 
 static const u16 WINDOW_SEQUENCE_NONE = 0;
 
-// Sequence record the menu windows and the menu sprites play back: the
-// record winSetSequence fills in, and the record the sequence mover advances.
-typedef struct WINDOW_SEQUENCE {
-    void *mData;        // sequence data the record plays back.
-    u16 mSequenceID;    // id of the sequence, 0 clears the record.
-    u8 _06[54];
-} WINDOW_SEQUENCE;
+#define RGBA8_CHANNEL_MAX 255
+static const u32 WINDOW_COLOR_WHITE = ((u32)RGBA8_CHANNEL_MAX << 24) |
+    ((u32)RGBA8_CHANNEL_MAX << 16) | ((u32)RGBA8_CHANNEL_MAX << 8) | RGBA8_CHANNEL_MAX;
+
+// Window or sprite values updated by the sequence player, plus the move anchor
+// supplied by the menu or item.
+typedef struct SEQ_WORK_COMMON {
+    s16 mX;                 // Position the record is drawn at.
+    s16 mY;
+    union {
+        u32 mColor;         // RGBA colour of the record.
+        struct {
+            u8 mRed;
+            u8 mGreen;
+            u8 mBlue;
+            u8 mAlpha;
+        } mRgba;
+    };
+    s16 mAnchorX;
+    s16 mAnchorY;
+    f32 mScaleX;            // Scale the record is drawn at.
+    f32 mScaleY;
+    u32 mValue;             // Sprite value the record is drawn with.
+    s16 mTextureX;          // Sub-rectangle of the sprite texture.
+    s16 mTextureY;
+    s16 mTextureWidth;
+    s16 mTextureHeight;
+    s8 mFlags;              // Flags the sequence commands set and clear.
+} SEQ_WORK_COMMON;
+
+enum SeqInterpolationMode {
+    SEQ_INTERPOLATION_INACTIVE = 0,
+    SEQ_INTERPOLATION_LINEAR,
+    SEQ_INTERPOLATION_QUADRATIC,
+    SEQ_INTERPOLATION_SQRT
+};
+
+// Playback state of one menu sequence: winSetSequence loads the command table
+// and the sequence mover advances the command index and interpolates the
+// values of the command being played.
+typedef struct tagSEQ_WORK {
+    MenuSeqData *mData;     // Command table being played, NULL when idle.
+    s16 mCommand;           // Index of the command being played.
+    s16 mDelay;             // Frames to wait before the next command starts.
+    u8 mMoveMode;           // Position interpolation (SeqInterpolationMode).
+    u8 mColorMode;          // Colour interpolation (SeqInterpolationMode).
+    u8 mScaleMode;          // Scale interpolation (SeqInterpolationMode).
+    u8 mLoopInit;           // Command 10 has taken its repeat count.
+    s16 mMoveStartX;
+    s16 mMoveStartY;
+    s16 mMoveEndX;
+    s16 mMoveEndY;
+    s16 mMoveCounter;
+    s16 mMoveDuration;
+    u8 mColorStart[4];      // RGBA the colour interpolation starts from.
+    u8 mColorEnd[4];        // RGBA the colour interpolation ends at.
+    s16 mColorCounter;
+    s16 mColorDuration;
+    f32 mScaleStartX;
+    f32 mScaleStartY;
+    f32 mScaleEndX;
+    f32 mScaleEndY;
+    s16 mScaleCounter;
+    s16 mScaleDuration;
+    s16 mLoopCount;         // Repeats left of command 10.
+    u8 mLoopFlag;           // Exclude this sprite sequence from winSeqCheckMove.
+} tagSEQ_WORK;
+
+typedef tagSEQ_WORK WINDOW_SEQUENCE;
 
 typedef struct WINDOW_FREE_WORK WINDOW_FREE_WORK;
 struct WINDOW_FREE_WORK {
@@ -118,6 +182,14 @@ enum SpriteType {
     SPRITE_TYPE_FLASH = 0x10
 };
 
+// Alignment of the sprite texture inside the sprite rectangle.
+enum SpriteAlignMode {
+    SPRITE_ALIGN_MODE_TOP_LEFT = 0,
+    SPRITE_ALIGN_MODE_CENTER = 1,
+    SPRITE_ALIGN_MODE_BOTTOM_LEFT = 2,
+    SPRITE_ALIGN_MODE_BOTTOM_RIGHT = 3
+};
+
 // Sprite work node used by menu entries.
 struct tagSPRITE_WORK {
     tagSPRITE_WORK *mNext; // next node in the list.
@@ -150,8 +222,8 @@ struct tagSPRITE_WORK {
     f32 mScaleY;            // vertical scale.
     f32 mYaw;               // rotation about the Y axis, in radians.
     u8 mUseFloorMenuLayer;
-    u8 mAlphaMode;
-    u8 mAlignMode;
+    u8 mAlphaMode;          // MenuSpriteAlphaMode.
+    u8 mAlignMode;          // alignment, see SpriteAlignMode.
 };
 
 enum WindowPortMask {
@@ -210,7 +282,7 @@ struct MENU_ITEM_dd_* windowGetCursorToItem(tagWINDOW_WORK* window);
 void winSpriteDrawTexture(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void winSpriteDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void winAnimeCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-void winSetSequence(WINDOW_SEQUENCE *sequence, u16 sequenceID);
+void winSetSequence(WINDOW_SEQUENCE *sequence, s32 sequenceID);
 void winSeqMoveMenu(tagWINDOW_WORK *window);
 
 // Key state of the window, also read directly by the debug menus.
@@ -229,9 +301,6 @@ void winSpriteSetDisp(tagSPRITE_WORK* sprite, bool visible);
 void spriteClearScissor(s32 layer);
 void spriteSetOffset(s32 layer, s16 x, s16 y);
 void spriteSetEnv(s32 layer);
-void winSeqSetMenu(long menuID, s32 seq);
-
-u8 winSeqCheckMove(s32 menuID);
 void windowDrawSpriteCursor(s16 x, s16 y, u32 color, tagWINDOW_WORK *window, u16 spriteID, u32 flags,
                             s32 layer, f32 *offset, u32 followingColor);
 
