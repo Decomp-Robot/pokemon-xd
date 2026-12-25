@@ -356,6 +356,7 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_CLEVER_MEDAL = 179,
     POKEMON_STATUS_FIELD_STRONG_MEDAL = 180,
     POKEMON_STATUS_FIELD_POKERUS = 181, // pokerus of the pokemon.
+    POKEMON_STATUS_FIELD_TAMAGO_FLAG = 182, // egg flag of the pokemon.
     POKEMON_STATUS_FIELD_ABILITY_SLOT = 183, // which of the species abilities the pokemon uses.
     POKEMON_STATUS_FIELD_SEX = 186, // sex of the pokemon.
     POKEMON_STATUS_FIELD_MARKINGS = 187, // markings the pokemon wears.
@@ -373,6 +374,7 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_FIGHT_JOUTAI = 205, // status-effect record of the party pokemon.
     POKEMON_STATUS_FIELD_LEVEL_UP_FLAG = 208, // fight record: set once the pokemon has gained a level.
     POKEMON_STATUS_FIELD_FIGHT_HOKAKU_FLAG = 210, // fight record: set once the pokemon has been captured.
+    POKEMON_STATUS_FIELD_FIGHTOUT_JOUTAI = 216, // status-effect record of the fight-out pokemon.
     POKEMON_STATUS_FIELD_IS_HIT = 224, // result of the current Pokemon's move hit check.
     POKEMON_STATUS_FIELD_ATTACK_STAGE = 230,
     POKEMON_STATUS_FIELD_DEFENSE_STAGE = 231,
@@ -385,6 +387,17 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_DAMAGE_ATK_TARGET_ID = 259,
     POKEMON_STATUS_FIELD_DAMAGE_SPE_VALUE = 260,
     POKEMON_STATUS_FIELD_DAMAGE_SPE_TARGET_ID = 261,
+    POKEMON_STATUS_FIELD_MAHI_NO_ATTACK_FLAG = 262,
+    POKEMON_STATUS_FIELD_KONRAN_MYSELF_ATTACK_FLAG = 263,
+    POKEMON_STATUS_FIELD_OUT_WAZA_KOUKANAI_FLAG = 264,
+    POKEMON_STATUS_FIELD_TAME_WAZA_FLAG = 265,
+    POKEMON_STATUS_FIELD_ITEM_NIGERU_FLAG = 266,
+    POKEMON_STATUS_FIELD_HUUN_NO_ATTACK_FLAG = 267,
+    POKEMON_STATUS_FIELD_MERO_MERO_NO_ATTACK_FLAG = 268,
+    POKEMON_STATUS_FIELD_KANASHIBARI_NO_ATTACK_FLAG = 269,
+    POKEMON_STATUS_FIELD_CHOUHATSU_NO_ATTACK_FLAG = 270,
+    POKEMON_STATUS_FIELD_ICHAMON_NO_ATTACK_FLAG = 271,
+    POKEMON_STATUS_FIELD_HIRUMU_NO_ATTACK_FLAG = 272,
 };
 
 // Fields read out of the species table with pokemonGetStatus(NULL, speciesId, field, index).
@@ -570,6 +583,8 @@ s8 pokemonOboeWaza(Pokemon *pokemon, u8 level, u8 replace, u8 *index);
 // ten characters; the name entry mode, the message layer and the link
 // exchange each copy them into their own name buffers.
 u8 pokemonGetSex(Pokemon *pokemon);
+s8 pokemonGetTasteLike(Pokemon *pokemon, u16 taste);
+u8 pokemonIsHpMantan(Pokemon *pokemon);
 u8 pokemonGetDeoxysSel(u8 controllerId);
 u8 pokemonGetFightPokemonDeoxysSel(struct FightPokemon *pokemon);
 u8 pokemonGetAnnonKatati(u32 rnd);

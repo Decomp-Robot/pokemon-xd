@@ -19,6 +19,7 @@ struct _GSmodel;
 struct NullSequence;
 struct MENU_POKEMON_STATUS;
 struct MENU_LVUP_STATUS;
+struct MENU_WAZA_STATUS;
 #ifdef __cplusplus
 class Hero;
 #else
@@ -78,6 +79,7 @@ void figthPokemonSetExp(FightPokemon *pokemon, u32 exp);
 u32 figthPokemonGetExp(FightPokemon *pokemon);
 void fightPokemonGrowBasisStatus(FightPokemon *pokemon, u32 exp);
 void fightPokemonToMenuLvupStatus(FightPokemon *pokemon, struct MENU_LVUP_STATUS *status);
+void fightPokemonToMenuWazaStatus(FightPokemon *pokemon, struct MENU_WAZA_STATUS *status);
 u32 fightOutPokemonGetVoiceSndId(FightOutPokemon *pokemon);
 u16 *fightOutPokemonGetNamePtr(FightOutPokemon *pokemon);
 u16 *fightPokemonGetNamePtr(FightPokemon *pokemon);
@@ -101,6 +103,8 @@ enum FightWazaCheckMode {
 u8 fightOutPokemonCheckCanOutOkWazaBanme(FightOutPokemon *pokemon, u16 wazaIndex,
                                        u8 resetJoutaiKeep, u16 *forcedWazaId);
 u8 fightOutPokemonCheckFightActionWazaSelect(FightOutPokemon *pokemon, u8 checkFlag);
+u8 fightOutPokemonCheckWaruagaki(FightOutPokemon *pokemon);
+u8 fightOutPokemonGetOutOkWazaBanmeAry(FightOutPokemon *pokemon, s16 *wazaBanmeAry);
 void fightOutPokemonGetRndStatus(FightOutPokemon *pokemon, u32 *random1, u32 *random2);
 u16 fightOutPokemonMaxHpWaruValue(FightOutPokemon *pokemon, u16 divisor);
 u16 fightOutPokemonNowHpWaruValue(FightOutPokemon *pokemon, u16 divisor);
@@ -147,7 +151,7 @@ u8 fightOutPokemonIsJoutaiNormal(FightOutPokemon *pokemon);
 void fightOutPokemonResetSeqStatus(FightOutPokemon *pokemon, u16 status);
 u8 fightOutPokemonIsNokoriHpFollowing(FightOutPokemon *pokemon, u16 divisor);
 s8 fightOutPokemonGetTasteLike(FightOutPokemon *pokemon, u16 taste);
-void fightOutPokemonSetKaisuuJoutaiDataId(FightOutPokemon *pokemon, u16 status, u32 count);
+void fightOutPokemonSetKaisuuJoutaiDataId(FightOutPokemon *pokemon, u16 status, s8 count);
 void fightOutPokemonLoadWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category, u8 variation);
 void fightOutPokemonWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category, bool wait, s32 statusMenuSelector);
 void fightOutPokemonFreeWazaEffect(FightOutPokemon *pokemon, u16 wazaId, u16 category);
@@ -198,12 +202,28 @@ void fightPokemonSetNonTrainerPokemonIsActiveFlag(u8 flag);
 u8 fightPokemonGetNonTrainerPokemonIsActiveFlag(void);
 
 void fightOutPokemon_SetStockItemDataId(FightOutPokemon *pokemon, u16 item);
+u16 fightOutPokemonGetAllAbiCnt(FightOutPokemon *pokemon);
+void fightOutPokemonCopyStatus(FightOutPokemon *destination, FightOutPokemon *source, u16 status);
+void fightOutPokemonCopyJoutaiDataId(FightOutPokemon *destination, FightOutPokemon *source, u16 dataId);
+s8 fightPokemonGetTasteLike(FightPokemon *pokemon, u16 taste);
+u16 fightPokemonDoItemSoubi(FightPokemon *pokemon, u16 item, u8 equip);
+u8 fightPokemonGetSex(FightPokemon *pokemon);
+u8 fightPokemonIsHpMantan(FightPokemon *pokemon);
 u16 fightOutPokemonDoItemSoubi(FightOutPokemon *pokemon, u16 item, u8 equip, u8 recordUsedItem);
 void fightOutPokemonCopyAllAbiCnt(FightOutPokemon *copy, FightOutPokemon *source);
 void fightOutPokemonSetBuffJoutaiDataId(FightOutPokemon *pokemon, u16 dataId, u32 buff);
 u16 fightOutPokemonGetUserFightTargetIdJoutaiDataId(FightOutPokemon *pokemon, u16 status);
 void fightOutPokemonToMenuPokemonStatus(FightOutPokemon *pokemon,
                                         struct MENU_POKEMON_STATUS *status);
+void fightOutPokemonToMenuWazaStatus(FightOutPokemon *pokemon,
+                                    struct MENU_WAZA_STATUS *status);
+void fightOutPokemonSetHensinStatusAfterLevelUp(FightOutPokemon *pokemon);
+void fightOutPokemonSetHensinFightPokemonStatusId(FightOutPokemon *pokemon, u16 statusId, u8 flag);
+void fightOutPokemonSetHensinPokemonStatusId(FightOutPokemon *pokemon, u16 statusId, u16 index, u8 flag);
+void fightOutPokemonCopyHensinStatus(FightOutPokemon *source, FightOutPokemon *destination);
+u8 fightOutPokemonUseHensinBuff(FightOutPokemon *pokemon);
+void fightOutPokemonAddFightOutPokemonEnemyDamage(FightOutPokemon *target,
+                                                  FightOutPokemon *attacker, u16 damage);
 
 void fightPokemonReplace(FightPokemon *pokemon, FightPokemon *replacePokemon);
 void fightPokemonInit(FightPokemon *pokemon);
