@@ -35,7 +35,6 @@ enum {
     CB_SOUND_RESULT = 1504
 };
 const u32 CB_FLASH = 0x20093000;
-const u32 CB_FLASH_VS = 0x21533000;
 const u32 CB_FLASH_WINLOSE = 0x21543000;
 
 void _menuCB_FlashEnd_WINLOSE(void)

@@ -554,13 +554,13 @@ tool/wazaconv.c:
 	.text       start:0x8006C320 end:0x8006C504
 
 game/menuCB_externDB.cpp:
-	.text       start:0x80075960 end:0x8007C870
-	.rodata     start:0x802EB670 end:0x802EB7AC align:4
-	.data       start:0x803C6750 end:0x803C7248
-	.bss        start:0x80435B60 end:0x80435B90
+	.text       start:0x8006C504 end:0x8007C870
+	.rodata     start:0x802EB670 end:0x802EB8B0 align:4
+	.data       start:0x803C5A70 end:0x803C7248
+	.bss        start:0x80435B60 end:0x80435C38
 	.sdata      start:0x804E7FE0 end:0x804E7FE8
 	.sbss       start:0x804EA9C0 end:0x804EA9C8
-	.sdata2     start:0x804EC6D0 end:0x804EC6EC
+	.sdata2     start:0x804EC6D0 end:0x804EC700
 
 game/menuDataBios.cpp:
 	.text       start:0x8007C870 end:0x8007CD64

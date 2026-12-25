@@ -452,9 +452,9 @@ void menuCB_RULE_INIT(_TOOL_SAVEDATA *rules)
         rules->mRule[4] = *d;
         d = menuCBRule_GetDefaultRuleData(2);
         rules->mRule[5] = *d;
-        rules->mRule[3].mPokemonCountMode = 0;
-        rules->mRule[4].mPokemonCountMode = 0;
-        rules->mRule[5].mPokemonCountMode = 0;
+        rules->mRule[3].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+        rules->mRule[4].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+        rules->mRule[5].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
         rules->mRule[3].mPokemonCount = 4;
         rules->mRule[4].mPokemonCount = 4;
         rules->mRule[5].mPokemonCount = 4;
@@ -540,9 +540,9 @@ void menuCBBios_InitContextAtFirst(_MENUCBWORK *w, _TOOL_SAVEDATA *set)
     d = menuCBRule_GetDefaultRuleData(2);
     dst = &w->mRulesetData[5];
     *dst = *d;
-    w->mRulesetData[3].mPokemonCountMode = 0;
-    w->mRulesetData[4].mPokemonCountMode = 0;
-    w->mRulesetData[5].mPokemonCountMode = 0;
+    w->mRulesetData[3].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+    w->mRulesetData[4].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+    w->mRulesetData[5].mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
     w->mRulesetData[3].mPokemonCount = 4;
     w->mRulesetData[4].mPokemonCount = 4;
     w->mRulesetData[5].mPokemonCount = 4;

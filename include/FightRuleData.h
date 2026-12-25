@@ -5,11 +5,23 @@
 
 typedef struct FightRuleData FightRuleData;
 
+static const u16 FIGHT_RULE_TIME_LIMIT_DISABLED = 0x8000;
+static const int FIGHT_RULE_REGULATION_ITEM_COUNT = 62;
+static const s16 FIGHT_RULE_BATTLE_TIME_MIN_MINUTES = 1;
+static const s16 FIGHT_RULE_BATTLE_TIME_MAX_MINUTES = 99;
+static const s16 FIGHT_RULE_COMMAND_TIME_MIN_UNITS = 10;
+static const s16 FIGHT_RULE_COMMAND_TIME_MAX_UNITS = 99;
+
 /* Held-item policy values stored in FightRuleData::mHeldItemMode. */
 enum HeldItemMode {
     HELD_ITEMS_ALLOWED = 0,
     HELD_ITEMS_FORBIDDEN = 1,
     HELD_ITEMS_RESTRICTED = 2,
+};
+
+enum FightRuleEntryCountMode {
+    FIGHT_RULE_ENTRY_COUNT_CONFIGURED = 0,
+    FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM = 1
 };
 
 // FightRuleData -- one battle regulation record: the entry fees, time limits
@@ -32,17 +44,17 @@ struct FightRuleData {
     u8 mProhibitionSuicide; // 0x11: menuCBRule_ProhibitionSuicide reads it.
     u8 mEnableSkillMichidure; // 0x12: menuCBRule_EnableSkill_Michidure reads it.
     u8 mEnableSkillSonicBoom; // 0x13: menuCBRule_EnableSkill_SonicBoom reads it.
-    s16 m14; // 0x14: battle time limit in minutes (readers multiply by 60).
-    s16 m16; // 0x16: command time limit.
+    s16 mBattleTimeLimitMinutes;
+    s16 mCommandTimeLimit;
     u8 mAllowLegendPokemon; // 0x18: lets legendary Pokemon be entered.
     u8 mDeoxysCamouflage; // 0x19: menuCBRule_DEOKISISUCamouflage reads it.
     s16 mPokemonCount; // 0x1A: normal number of Pokemon to enter.
-    s16 mPokemonCountMode; // 0x1C: zero uses mPokemonCount; one permits a single Pokemon.
+    s16 mPokemonCountMode; // FightRuleEntryCountMode policy for mPokemonCount.
     u16 mTitle[21]; // 0x1E: custom rule title.
     u32 m48[2];
     u16 mMsgId; // 0x50: message ID of the rule set; also marks initialized slots.
     /* One flag per item in the regulation list. */
-    u8 mRegulationItemFlags[62];
+    u8 mRegulationItemFlags[FIGHT_RULE_REGULATION_ITEM_COUNT];
 };
 
 extern "C" {

@@ -560,7 +560,7 @@ extern "C" bool menuCBRule_CheckTrainerRegulation(Hero *hero, FightRuleData *rul
             }
         }
 
-        if (rule->mPokemonCountMode == 1) {
+        if (rule->mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM) {
             return rule->mPokemonCountMode <= (u16)num;
         }
 
@@ -715,14 +715,14 @@ extern "C" u8 menuCBRule_DEOKISISUCamouflage(void)
 /* The command time limit of the rule set. */
 extern "C" s32 menuCBRule_GetCommandTimeLimit(void)
 {
-    return menuCBBios_CurrentRule()->m16;
+    return menuCBBios_CurrentRule()->mCommandTimeLimit;
 }
 
 /* The battle time limit of the rule set, in seconds. The record keeps it in
    minutes. */
 extern "C" s32 menuCBRule_GetBattleTimeLimit(void)
 {
-    return menuCBBios_CurrentRule()->m14 * 60;
+    return menuCBBios_CurrentRule()->mBattleTimeLimitMinutes * 60;
 }
 
 extern "C" bool menuCBRule_CheckValidItem(u16 itemID)
@@ -793,32 +793,32 @@ extern "C" u32 menuCBRule_ParticipationPokemonMax2(void)
 
     switch (_CB.ruleId) {
     case 0:
-        if (_CB.mRulesetData[0].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[0].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[0].mPokemonCount;
         }
         break;
     case 1:
-        if (_CB.mRulesetData[1].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[1].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[1].mPokemonCount;
         }
         break;
     case 2:
-        if (_CB.mRulesetData[2].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[2].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[2].mPokemonCount;
         }
         break;
     case 3:
-        if (_CB.mRulesetData[3].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[3].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[3].mPokemonCount;
         }
         break;
     case 4:
-        if (_CB.mRulesetData[4].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[4].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[4].mPokemonCount;
         }
         break;
     case 5:
-        if (_CB.mRulesetData[5].mPokemonCountMode == 0) {
+        if (_CB.mRulesetData[5].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
             maxPokemon = _CB.mRulesetData[5].mPokemonCount;
         }
         break;
@@ -861,7 +861,7 @@ extern "C" FightRuleData *menuCBRule_ConstantRule2(s32 ruleId)
     case 3:
     case 4:
     case 5:
-        ruleTempBuff.mPokemonCountMode = 0;
+        ruleTempBuff.mPokemonCountMode = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
         ruleTempBuff.mPokemonCount = 4;
         break;
     }

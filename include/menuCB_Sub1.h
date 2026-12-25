@@ -6,9 +6,59 @@
 #include <winSprite.h>
 #include <window.h>
 
-enum {
-    MENU_CB_HELD_ITEMS_FORBIDDEN = 1,
+enum MenuCBPokemonBank {
+    MENU_CB_POKEMON_BANK_LINK_TRAINER_1,
+    MENU_CB_POKEMON_BANK_LINK_TRAINER_2,
+    MENU_CB_POKEMON_BANK_LINK_TRAINER_3,
+    MENU_CB_POKEMON_BANK_LINK_TRAINER_4,
+    MENU_CB_POKEMON_BANK_TRAINER_PARTY,
+    MENU_CB_POKEMON_BANK_PC_BOX,
+    MENU_CB_POKEMON_BANK_RELIVE_HALL,
+    MENU_CB_POKEMON_BANK_SELECTED_PARTY
 };
+
+static const int MENU_CB_RELIVE_VISITOR_SLOT = 4;
+static const int MENU_CB_RELIVE_STAGE_SLOT_COUNT = MENU_CB_RELIVE_VISITOR_SLOT + 1;
+
+static const int MENU_CB_POKEMON_PAGE_SHIFT = 16;
+static const u32 MENU_CB_POKEMON_PAGE_MASK = 0xFFFF0000;
+static const u32 MENU_CB_POKEMON_SLOT_MASK = 0xFFFF;
+
+enum RuleNumberSelector {
+    RULE_NUMBER_LEVEL_MIN_HUNDREDS,
+    RULE_NUMBER_LEVEL_MIN_TENS,
+    RULE_NUMBER_LEVEL_MIN_ONES,
+    RULE_NUMBER_LEVEL_MAX_HUNDREDS,
+    RULE_NUMBER_LEVEL_MAX_TENS,
+    RULE_NUMBER_LEVEL_MAX_ONES,
+    RULE_NUMBER_LEVEL_TOTAL_HUNDREDS,
+    RULE_NUMBER_LEVEL_TOTAL_TENS,
+    RULE_NUMBER_LEVEL_TOTAL_ONES,
+    RULE_NUMBER_BATTLE_TIME_TENS,
+    RULE_NUMBER_BATTLE_TIME_ONES,
+    RULE_NUMBER_COMMAND_TIME_TENS,
+    RULE_NUMBER_COMMAND_TIME_ONES,
+    RULE_NUMBER_ENTRY_COUNT
+};
+
+enum MenuCBPokemonStatField {
+    MENU_CB_STAT_ATTACK,
+    MENU_CB_STAT_DEFENSE,
+    MENU_CB_STAT_SPECIAL_ATTACK,
+    MENU_CB_STAT_SPECIAL_DEFENSE,
+    MENU_CB_STAT_SPEED
+};
+
+enum MenuCBEffectSequence {
+    MENU_CB_EFFECT_OPEN = 393,
+    MENU_CB_EFFECT_CLOSE = 397,
+    MENU_CB_EFFECT_MASK_CLOSE = 401
+};
+
+static const int MENU_CB_POKEMON_CLIP_LEFT = 18;
+static const int MENU_CB_POKEMON_CLIP_TOP = 81;
+static const int MENU_CB_POKEMON_CLIP_WIDTH = 384;
+static const int MENU_CB_POKEMON_CLIP_HEIGHT = 320;
 
 enum ToolBattleTrainerFace {
     TOOLBATTLE_FACE_GAMECUBE,
@@ -54,7 +104,7 @@ void menuCB_SE_Stop(unsigned long seID);
 void menuCB_SE_Play(unsigned long seID);
 void menuCB_Cursol_Disp_AlphaSet(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, bool flag);
 void menuCB_AlphaGet(tagWINDOW_WORK *window);
-void menuCB_GCEntryCursolDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned char flag);
+void menuCB_GCEntryCursolDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, bool flag);
 void menuCB_GCPokemonHPandWAZA_MAX(void);
 void toolbattle_drawHeroID(tagWINDOW_WORK *window, s32 trainer);
 bool toolBattle_tunaideMenu02menuTempBuffGet(u32 mask);
@@ -68,11 +118,11 @@ void toobattle_drawHeroName(tagWINDOW_WORK *window, s32 trainer);
 void toobattle_drawHeroNames(tagWINDOW_WORK *window, s32 trainer);
 ToolBattleTrainerFaceIndex toolbattle_trainerFace(s32 trainer);
 void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer);
-void menuCB_RuleDispColorChenge_flag(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned char flag);
+void menuCB_RuleDispColorChenge_flag(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, bool flag);
 void menuCB_RuleDispColorChenge(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 value);
 void menuCB_RuleItemFlagDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuCB_RuleItemNameEntry(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 kind);
+void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, RuleNumberSelector kind);
 void menuCBMessageYCenterDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned long msgID);
 void menuCBMessageCenterDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned long msgID);
 void menuCBMsgDrawOnSprite(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigned long msgID);
@@ -98,7 +148,12 @@ void menuCBPokemonEntryBallDisp(tagSPRITE_WORK *sprite, s32 port, u32 slot);
 u8 menuCBPokemonEntryDispPokemonFace_AFTER(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 arg, s32 slot);
 u8 menuCBPokemonEntryDispPokemonFace_BEFORE(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 arg, s32 slot);
 void menuCB_BattleEntryPokemonSelectDisp(tagSPRITE_WORK *sprite, s32 bank, s32 index);
-s32 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode);
+enum GCStatusDisplayMode {
+    GC_STATUS_DISPLAY_MULTI = 0,
+    GC_STATUS_DISPLAY_NON_MULTI = 1
+};
+
+u8 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode);
 u8 menuCBPokemonEntryDisp(tagSPRITE_WORK *sprite);
 void menuCB2DPokemonSetSource(void);
 void menuCBGCDelPokemon(void);
@@ -113,7 +168,7 @@ void menuCBPokemonWazaNAME(tagWINDOW_WORK *window, unsigned long bank, unsigned 
 void menuCBPokemonWazaTYPE(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long moveSlot);
 void menuCBPokemonTYPE2(tagWINDOW_WORK *window, unsigned long bank, unsigned long index);
 void menuCBPokemonTYPE1(tagWINDOW_WORK *window, unsigned long bank, unsigned long index);
-void menuCBPokemonStatusDisp(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode, unsigned long stat);
+void menuCBPokemonStatusDisp(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode, MenuCBPokemonStatField stat);
 void menuCBPokemonTOKUSEI(tagWINDOW_WORK *window, unsigned long bank, unsigned long index);
 void menuCBPokemonHP(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode);
 void menuCBPokemonLevel(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode);

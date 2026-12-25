@@ -1,4 +1,5 @@
 #include <CAnt.h>
+#include <flashsystem.h>
 #include <GSmsg.h>
 #include <gbaCommand.h>
 #include <menu.h>
@@ -8,13 +9,19 @@
 #include <menuCBBios.h>
 #include <menuCBBattleStart.h>
 #include <menuCBPokemonEntry.h>
+#include <menuCBRule.h>
 #include <menuGBA.h>
 #include <menuIds.h>
 #include <menuItemBios.h>
 #include <menuSpriteBios.h>
 #include <menuSub.h>
 #include <messageIds.h>
+#include <msgctrl.h>
 #include <pause.h>
+#include <pokecolo.h>
+#include <relivehall.h>
+#include <soundIds.h>
+#include <sprite.h>
 #include <toolentry.h>
 #include <winSprite.h>
 #include <window.h>
@@ -289,10 +296,6 @@ enum RuleMenuItem {
     RULE_TRAINER_NAME_5 = 1004
 };
 
-enum {
-    MENU_ID_CB_ERROR01 = 167, // per-slot error detail window opened from error00
-};
-
 enum { ERROR00_CURSOR_OK = 6 };
 
 enum { ERROR01_COLUMN_ROWS = 7, ERROR01_ITEM_COUNT = 14 };
@@ -448,8 +451,6 @@ enum {
 
 enum { TUNAIDE02_BATTLE_MODE_MULTI = 2 };
 
-enum { TUNAIDE02_KEY_START = 0x800 };
-
 extern "C" const u32 tunaideSlotMarkSpriteIDs[] = {527, 526, 525, 524, 523};
 static const u32 trainerFaceSpriteIDs[] = {520, 521, 522, 528, 529, 530, 531};
 extern const u32 tunaide02_face_sprite[7] = {
@@ -462,15 +463,4645 @@ extern const u32 tunaide_gc_entry_sprite[8] = {
 extern const u32 field_sprite[7] = {
     679, 681, 680, 678, 677, 676, 727
 };
-extern "C" const s32 error01MenuItemIds[ERROR01_ITEM_COUNT];
 static const u32 tunaide02PlateSpriteIDs[] = {968, 969};
 extern "C" const u32 tunaideBattleTypeSummaryMessages[] = {MSG_CB_SINGLE_BATTLE_HELP, MSG_CB_DOUBLE_BATTLE_HELP};
 extern "C" const u32 tunaideBattleTypeMessages[] = {MSG_CB_SINGLE_BATTLE, MSG_CB_DOUBLE_BATTLE};
+struct TunaideControllerPorts {
+    u8 mask[4];
+
+    u16 keysPressed(s32 trainer) const
+    {
+        return windowGetPortKeyInfo(mask[toolentryTaisenGetControlerType(trainer) - 1])->mKeyTrg;
+    }
+};
+
+static inline TunaideControllerPorts tunaideControllerPorts()
+{
+    TunaideControllerPorts ports = {{ WINDOW_PORT_1, WINDOW_PORT_2, WINDOW_PORT_3, WINDOW_PORT_4 }};
+    return ports;
+}
+
 static s16 gbaIconShake[4] = {-1, 0, 1, 0};
+
+const u32 CB_FLASH_PORT = 0x214D3000;
 
 // Player slot (1-based) allowed to start once all players have confirmed.
 s32 tunaide02_last_kakunin_flag;
 s32 _ruleCursol2;
+
+FightRuleData _ruleTempBuff_DB;
+
+enum RuleCursorIndex {
+    RULE_CURSOR_LEVEL_RANGE = 0,
+    RULE_CURSOR_LEVEL_TOTAL,
+    RULE_CURSOR_BATTLE_TIME,
+    RULE_CURSOR_COMMAND_TIME,
+    RULE_CURSOR_ENTRY_COUNT,
+    RULE_CURSOR_COUNT
+};
+
+s32 _ruleCursol[RULE_CURSOR_COUNT];
+
+enum RuleLevelRangeDigit {
+    RULE_LEVEL_MIN_HUNDREDS,
+    RULE_LEVEL_MIN_TENS,
+    RULE_LEVEL_MIN_ONES,
+    RULE_LEVEL_MAX_HUNDREDS,
+    RULE_LEVEL_MAX_TENS,
+    RULE_LEVEL_MAX_ONES
+};
+
+enum RuleLevelTotalDigit {
+    RULE_LEVEL_TOTAL_HUNDREDS,
+    RULE_LEVEL_TOTAL_TENS,
+    RULE_LEVEL_TOTAL_ONES
+};
+
+enum RuleTimeLimitDigit {
+    RULE_TIME_TENS,
+    RULE_TIME_ONES,
+    RULE_TIME_UNLIMITED
+};
+
+static const int RULE_ITEM_LIST_LAST_ROW = 10;
+static const int RULE_ITEM_LIST_PAGE_STEP = 10;
+static const int RULE_ITEM_LIST_LAST_ORIGIN = FIGHT_RULE_REGULATION_ITEM_COUNT - RULE_ITEM_LIST_LAST_ROW;
+
+static const u8 RULE_COLOR_FULL = 255;
+static const u8 RULE_COLOR_DIM = RULE_COLOR_FULL / 2;
+static const int RULE_CURSOR_ALPHA_FULL = 255;
+static const int RULE_CURSOR_ALPHA_DIM = 15;
+static const int RULE_CURSOR_ALPHA_STEP = 16;
+
+void menuCB_RuleCustomMainCursolColorChenge(tagSPRITE_WORK *sprite);
+void _menuCB_Rule_Page_Chenge_Init(void);
+extern "C" int abs(int value);
+
+static const TunaideRule TUNAIDE_RULE_CUSTOM_FIRST = TUNAIDE_RULE_EDIT_1;
+
+static inline void _menuCB_imasugu00_disp_help(tagSPRITE_WORK *sprite)
+{
+    static const MessageId battleKindHelp[VS_BATTLE_KIND_COUNT] = {
+        MSG_CB_QUICK_BATTLE_CPU_HELP,
+        MSG_CB_QUICK_BATTLE_TWO_PLAYER_HELP,
+        MSG_CB_GO_BACK_HELP,
+    };
+
+    static const MessageId rankHelp[VS_RANK_COUNT] = {
+        MSG_CB_QUICK_BATTLE_RANK_ULTIMATE_HELP,
+        MSG_CB_QUICK_BATTLE_RANK_HARD_HELP,
+        MSG_CB_QUICK_BATTLE_RANK_NORMAL_HELP,
+        MSG_CB_QUICK_BATTLE_RANK_EASY_HELP,
+        MSG_CB_QUICK_BATTLE_RANK_CANCEL_HELP,
+    };
+
+    if (windowSearchID(MENU_ID_TOOL_IMASUGU01) != NULL) {
+        sprite->mMsgID = rankHelp[_CB.mVersus.mVsRank];
+    } else {
+        sprite->mMsgID = battleKindHelp[_CB.mVersus.mVsBattleKind];
+    }
+}
+
+static inline void _menuCB_tunaideBattleType_disp_help(tagSPRITE_WORK *sprite)
+{
+    static const MessageId pageHelp[TUNAIDE01_PAGE_COUNT] = {
+        MSG_CB_GROUP_BATTLE_OPPONENTS_HELP,
+        MSG_CB_GROUP_BATTLE_STYLE_HELP,
+        MSG_CB_GROUP_BATTLE_ARENA_HELP,
+        MSG_CB_GROUP_BATTLE_RULE_HELP,
+        MSG_CB_GO_BACK_HELP,
+        MSG_CB_GROUP_BATTLE_HELP,
+    };
+
+    static const MessageId opponentHelp[TUNAIDE_OPPONENTS_COUNT] = {
+        MSG_CB_OPPONENTS_GCN_VS_GBA_HELP,
+        MSG_CB_OPPONENTS_GBA_VS_GBA_HELP,
+        MSG_CB_OPPONENTS_GCN_GBA_VS_GBA_GBA_HELP,
+        MSG_CB_OPPONENTS_GBA_GBA_VS_GBA_GBA_HELP,
+    };
+
+    static const MessageId arenaHelp[TUNAIDE_ARENA_COUNT] = {
+        MSG_CB_ARENA_PYRITE_COLOSSEUM_HELP,
+        MSG_CB_ARENA_REALGAM_COLOSSEUM_HELP,
+        MSG_CB_ARENA_MT_BATTLE_COLOSSEUM_HELP,
+        MSG_CB_ARENA_ROCK_HELP,
+        MSG_CB_ARENA_OASIS_HELP,
+        MSG_CB_ARENA_CAVE_HELP,
+        MSG_CB_ARENA_RANDOM_HELP,
+    };
+
+    static const MessageId ruleHelp[TUNAIDE_RULE_COUNT] = {
+        MSG_CB_RULE_ANYTHING_GOES_HELP,
+        MSG_CB_RULE_MAX_LEVEL_50_HELP,
+        MSG_CB_RULE_MAX_LEVEL_100_HELP,
+        MSG_CB_RULE_CUSTOM_HELP,
+        MSG_CB_RULE_CUSTOM_HELP,
+        MSG_CB_RULE_CUSTOM_HELP,
+    };
+
+    if (_CB.mEntry.mRuleSelect == TUNAIDE_RULE_SELECT_ADOPT) {
+        sprite->mMsgID = pageHelp[_CB.mVersus.mEntryCursor];
+    } else {
+        switch (_CB.mVersus.mEntryCursor) {
+        case TUNAIDE01_OPPONENTS_PAGE:
+            sprite->mMsgID = opponentHelp[_CB.mVersus.mTunaideOpponents];
+            break;
+
+        case TUNAIDE01_BATTLE_STYLE_PAGE:
+            sprite->mMsgID = tunaideBattleTypeSummaryMessages[_CB.mVersus.mTunaideBattleStyle];
+            break;
+
+        case TUNAIDE01_FIELD_PAGE:
+            sprite->mMsgID =
+                arenaHelp[_CB.mVersus.mStageMode.tunaideSelect];
+            break;
+
+        case TUNAIDE01_RULE_PAGE:
+            sprite->mMsgID = ruleHelp[_CB.mVersus.mRuleNo];
+            break;
+
+        default:
+            break;
+        }
+    }
+}
+
+static inline MessageId tunaideOpponentMessage()
+{
+    static const MessageId opponentMessages[TUNAIDE_OPPONENTS_COUNT] = {
+        MSG_CB_OPPONENTS_GCN_VS_GBA,
+        MSG_CB_OPPONENTS_GBA_VS_GBA,
+        MSG_CB_OPPONENTS_GCN_GBA_VS_GBA_GBA,
+        MSG_CB_OPPONENTS_GBA_GBA_VS_GBA_GBA,
+    };
+
+    return opponentMessages[_CB.mVersus.mTunaideOpponents];
+}
+
+static inline MessageId tunaideArenaMessage()
+{
+    static const MessageId arenaMessages[TUNAIDE_ARENA_COUNT] = {
+        MSG_CB_ARENA_PYRITE_COLOSSEUM,
+        MSG_CB_ARENA_REALGAM_COLOSSEUM,
+        MSG_CB_ARENA_MT_BATTLE_COLOSSEUM,
+        MSG_CB_ARENA_ROCK,
+        MSG_CB_ARENA_OASIS,
+        MSG_CB_ARENA_CAVE,
+        MSG_CB_ARENA_RANDOM,
+    };
+
+    return arenaMessages[_CB.mVersus.mStageMode.tunaideSelect];
+}
+
+static inline MessageId tunaideRuleMessage()
+{
+    static const MessageId ruleMessages[TUNAIDE_RULE_CUSTOM_FIRST] = {
+        MSG_CB_RULE_ANYTHING_GOES,
+        MSG_CB_RULE_MAX_LEVEL_50,
+        MSG_CB_RULE_MAX_LEVEL_100,
+    };
+
+    return ruleMessages[_CB.mVersus.mRuleNo];
+}
+
+extern const s32 MENU_ITEM_TOOL_SANKA00_RELIVE_TITLE_Tbl[GC_ENTRY_RELIVE_STAGE_COUNT] = {
+    MSG_CB_PARTY_SET_1, MSG_CB_PARTY_SET_2, MSG_CB_PARTY_SET_3,
+    MSG_CB_PARTY_SET_4, MSG_CB_PARTY_SET_5, MSG_CB_PARTY_SET_6,
+    MSG_CB_PARTY_SET_7, MSG_CB_PARTY_SET_8, MSG_CB_PARTY_SET_9
+};
+
+extern const s32 error01MenuItemIds[ERROR01_ITEM_COUNT] = {
+    TOOL_ITEM_CB_ERROR01_09, TOOL_ITEM_CB_ERROR01_10, TOOL_ITEM_CB_ERROR01_11,
+    TOOL_ITEM_CB_ERROR01_12, TOOL_ITEM_CB_ERROR01_13, TOOL_ITEM_CB_ERROR01_14,
+    TOOL_ITEM_CB_ERROR01_15, TOOL_ITEM_CB_ERROR01_16, TOOL_ITEM_CB_ERROR01_17,
+    TOOL_ITEM_CB_ERROR01_18, TOOL_ITEM_CB_ERROR01_19, TOOL_ITEM_CB_ERROR01_20,
+    TOOL_ITEM_CB_ERROR01_21, TOOL_ITEM_CB_ERROR01_22
+};
+
+enum GCEntryDetailPosition {
+    GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_HIDDEN,
+    GC_ENTRY_DETAILS_NO_POKEMON
+};
+
+extern const s32 GCEntryStatusDispPosition[GC_ENTRY_POSITION_COUNT] = {
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER, GC_ENTRY_DETAILS_LOWER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER, GC_ENTRY_DETAILS_UPPER,
+    GC_ENTRY_DETAILS_HIDDEN, GC_ENTRY_DETAILS_HIDDEN
+};
+
+extern "C" void menuTool_tunaideGCEntry03_1_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.pageScrollVelocity != 0);
+    window->mScrollX = GC_ENTRY_PAGE_SLIDE_OFFSET;
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_TRAINER_PARTY) {
+        window->mScrollX = _CB.mEntry.outgoingPageScrollOffset;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry04_1_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.pageScrollVelocity != 0);
+    window->mScrollX = GC_ENTRY_PAGE_SLIDE_OFFSET;
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_RELIVE_HALL) {
+        window->mScrollX = _CB.mEntry.outgoingPageScrollOffset;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry02_1_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.pageScrollVelocity != 0);
+    window->mScrollX = GC_ENTRY_PAGE_SLIDE_OFFSET;
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_PC_BOX) {
+        window->mScrollX = _CB.mEntry.outgoingPageScrollOffset;
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry04_Disp_1(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 page;
+    s32 quantity;
+
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetEnv(window->mLayerID);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_RELIVE_HALL) {
+        page = _CB.mEntry.previousPage2DSub;
+        quantity = CReliveHall::getPointer()->getStage(page)->getDancerQuantity();
+        switch (sprite->mItemID) {
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_04:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_05:
+            if (quantity == 1)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_06:
+            if (quantity == 2)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_07:
+            if (quantity == 2)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_08:
+            if (quantity == 3)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_10:
+            if (quantity == 3)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_09:
+            if (quantity == 3)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_13:
+            if (quantity == 4)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GBA_CONNECT_G2_00:
+            if (quantity == 4)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_11:
+            if (quantity == 4)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_12:
+            if (quantity == 4)
+                menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 3);
+            else
+                winSpriteSetDisp(sprite, 0);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry03_Disp_1(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetEnv(window->mLayerID);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_TRAINER_PARTY) {
+        switch (sprite->mItemID) {
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_3_13:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_3_14:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 1);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_3_15:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 2);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_3_16:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 3);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_3_17:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 4);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_00:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 5);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry02_Disp_1(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetEnv(window->mLayerID);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.previousBattleMode2D == GC_ENTRY_PAGE_PC_BOX) {
+        s32 page = _CB.mEntry.previousPage2D;
+        switch (sprite->mItemID) {
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_01:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_02:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_03:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_04:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_05:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_06:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_07:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_08:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_09:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_10:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_11:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_12:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_13:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_14:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_15:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_16:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_17:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_18:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_19:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_20:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_21:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_22:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_23:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_24:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_25:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_26:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_27:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_28:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_29:
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_30:
+            menuCBSpriteSetData(sprite, menuSpriteBiosGetPtr(tunaide_gc_entry_sprite[page]));
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_31:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_32:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_33:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_34:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 3);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_35:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 4);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_36:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 5);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_37:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 6);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_38:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 7);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_39:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 8);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_40:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 9);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_41:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 10);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_42:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 11);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_43:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 12);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_44:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 13);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_45:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 14);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_46:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 15);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_47:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 16);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_48:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 17);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_49:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 18);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_50:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 19);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_51:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 20);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_52:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 21);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_53:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 22);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_54:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 23);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_55:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 24);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_56:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 25);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_57:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 26);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_58:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 27);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_1_59:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 28);
+            break;
+        case TOOL_ITEM_GC_ENTRY_BACKDROP_2_00:
+            menuCB2DPokemonDisp2(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 29);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+extern "C" void menuCB_Flash_WINLOSE_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_SPARE_G2_00:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.flashStartWinLose == 0);
+        if (_CB.mEntry.flashStartWinLose != 0)
+            _CB.mEntry.flashStartWinLose--;
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_Flash_VS_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    if (_CB.mEntry.flashEndVS != 0) {
+        FlashSystemSetPlayFrameLabel(CB_FLASH_VS, "end_keep", "end");
+        FlashSystemSetNowFrameLabel(CB_FLASH_VS, "end_keep");
+        _CB.mEntry.flashEndVS = 0;
+    }
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_PARTY_TWO_G4_00:
+    case TOOL_ITEM_PARTY_ONE_G4_00:
+    case TOOL_ITEM_RESULT_00:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.flashStartVS == 0);
+        if (_CB.mEntry.flashStartVS != 0)
+            _CB.mEntry.flashStartVS--;
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_Flash_gba_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    if (_CB.mEntry.gbaConnectMode == GBA_CONNECT_MODE_PORT_SETUP) {
+        switch (_CB.mEntry.gbaConnectPort) {
+        case 0:
+            FlashSystemSetPlayFrameLabel(CB_FLASH_PORT, "01", "01");
+            FlashSystemSetNowFrameLabel(CB_FLASH_PORT, "01");
+            _CB.mEntry.gbaConnectMode--;
+            break;
+        case 1:
+            FlashSystemSetPlayFrameLabel(CB_FLASH_PORT, "02", "02");
+            FlashSystemSetNowFrameLabel(CB_FLASH_PORT, "02");
+            _CB.mEntry.gbaConnectMode--;
+            break;
+        case 2:
+            FlashSystemSetPlayFrameLabel(CB_FLASH_PORT, "03", "03");
+            FlashSystemSetNowFrameLabel(CB_FLASH_PORT, "03");
+            _CB.mEntry.gbaConnectMode--;
+            break;
+        case 3:
+            FlashSystemSetPlayFrameLabel(CB_FLASH_PORT, "04", "04");
+            FlashSystemSetNowFrameLabel(CB_FLASH_PORT, "04");
+            _CB.mEntry.gbaConnectMode--;
+            break;
+        default:
+            winSpriteSetDisp(sprite, 0);
+            return;
+        }
+        FlashSystemSetLoopFlag(CB_FLASH_PORT, 1);
+    }
+    if (gbaConectGBA_Connect_WORK.mPhase[_CB.mEntry.gbaConnectPort] != GBA_PHASE_UPLOAD
+        && gbaConectGBA_Connect_WORK.mPhase[_CB.mEntry.gbaConnectPort] != GBA_PHASE_TRANSFER) {
+        winSpriteSetDisp(sprite, 0);
+    } else {
+        switch (sprite->mItemID) {
+        case TOOL_ITEM_WINLOSE_00:
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.gbaConnectMode == GBA_CONNECT_MODE_VISIBLE);
+            if (_CB.mEntry.gbaConnectMode != GBA_CONNECT_MODE_VISIBLE)
+                _CB.mEntry.gbaConnectMode--;
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+extern "C" void menuCB_Flash02_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_MENU_DATA_226_00:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.flashStart == 0);
+        if (_CB.mEntry.flashStart != 0)
+            _CB.mEntry.flashStart--;
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_Flash01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_FLASH_00:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mFlashSpriteFrames == 0);
+        if (_CB.mEntry.mFlashSpriteFrames != 0)
+            _CB.mEntry.mFlashSpriteFrames--;
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_FlashCtrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+}
+
+extern "C" void menuTool_MASK_Ctrl(tagWINDOW_WORK *window)
+{
+    switch (window->mState) {
+    case WINDOW_SEQUENCE_OPEN:
+        if (window->mFlag == 0) {
+            winSeqSetMenu(window->mMenuID, MENU_CB_EFFECT_OPEN);
+            window->mFlag = 1;
+        }
+        break;
+    case WINDOW_SEQUENCE_CLOSE:
+        if (window->mFlag == 0) {
+            winSeqSetMenu(window->mMenuID, MENU_CB_EFFECT_MASK_CLOSE);
+            window->mFlag = 1;
+            spriteClearScissor(window->mLayerID);
+        }
+        break;
+    }
+}
+
+extern "C" void menuCB_Rule06_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_5_13:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] != 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_14:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] != RULE_ITEM_LIST_LAST_ORIGIN);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_15:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_16:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_17:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 2);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_18:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 3);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_19:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 4);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_20:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 5);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_21:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 6);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_22:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 7);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_23:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 8);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_24:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == 9);
+        break;
+    case TOOL_ITEM_RULE_MAIN_00:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] == RULE_ITEM_LIST_LAST_ROW);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_G2_03:
+        menuCB_RuleItemFlagDisp(window, sprite);
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_00:
+        menuCB_RuleItemNameEntry(window, sprite);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_G2_04:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ITEM_RESTRICTIONS);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule06_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule06_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    if (_CB.mEntry.ruleListSlideStep != 0) {
+        _CB.mEntry.ruleListSlideX += _CB.mEntry.ruleListSlideStep;
+        if (_CB.mEntry.ruleListSlideX <= 0) {
+            _CB.mEntry.ruleListSlideX = 0;
+            _CB.mEntry.ruleListSlideStep = 0;
+        }
+        if (_CB.mEntry.ruleListSlideX >= RULE_ITEM_LIST_SLIDE_END) {
+            _CB.mEntry.ruleListSlideX = RULE_ITEM_LIST_SLIDE_END;
+            _CB.mEntry.ruleListSlideStep = 0;
+        }
+    }
+    window->mScrollX = _CB.mEntry.ruleListSlideX;
+}
+
+extern "C" void menuCB_Rule05_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_4_15:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_END);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_16:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_RESET_DEFAULT);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_17:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_RESET_SAVED);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_18:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_19:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_20:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_5_00:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_04:
+    case TOOL_ITEM_RULE_PANEL_4_05:
+    case TOOL_ITEM_RULE_PANEL_4_06:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_07:
+    case TOOL_ITEM_RULE_PANEL_4_08:
+    case TOOL_ITEM_RULE_PANEL_4_09:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_14:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 2);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_10:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_STANDARD_RULE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.standardRuleButton == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_11:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_STANDARD_RULE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.standardRuleButton == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_12:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAVED_RULE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.savedRuleButton == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_13:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAVED_RULE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.savedRuleButton == 1);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule05_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule05_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF_RULE(window, RULE_PAGE_ACTIONS);
+}
+
+extern "C" void menuCB_Rule04_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_3_25:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_SELF_KO_LOSES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_26:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_BAN_LAST_POKEMON_PERISH_SONG_DESTINY_BOND);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_27:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ALLOW_MULTIPLE_FREEZE);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_28:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_BAN_FIXED_DAMAGE_MOVES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_29:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_30:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_31:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_32:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_33:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_34:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DISALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_35:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_4_00:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_05:
+    case TOOL_ITEM_RULE_PANEL_3_06:
+    case TOOL_ITEM_RULE_PANEL_3_07:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_08:
+    case TOOL_ITEM_RULE_PANEL_3_09:
+    case TOOL_ITEM_RULE_PANEL_3_10:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_11:
+    case TOOL_ITEM_RULE_PANEL_3_12:
+    case TOOL_ITEM_RULE_PANEL_3_13:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 2);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_14:
+    case TOOL_ITEM_RULE_PANEL_3_15:
+    case TOOL_ITEM_RULE_PANEL_3_16:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 3);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_17:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SELF_KO_LOSES);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mProhibitionSuicide == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_18:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SELF_KO_LOSES);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mProhibitionSuicide != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_19:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_DESTINY_BOND);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillMichidure != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_20:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_DESTINY_BOND);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillMichidure == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_21:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_FREEZE_CLAUSE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSbToIceed == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_22:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_FREEZE_CLAUSE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSbToIceed != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_23:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_FIXED_DAMAGE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillSonicBoom != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_24:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_FIXED_DAMAGE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillSonicBoom == 1);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule04_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule04_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF_RULE(window, RULE_PAGE_BATTLE);
+}
+
+extern "C" void menuCB_Rule03_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_2_19:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_REVEAL_DEOXYS);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_20:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ALLOW_MULTIPLE_SLEEP);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_21:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_BAN_SKILL_SWAP);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_22:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_REVEAL);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_23:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DONT_REVEAL);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_24:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_25:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DISALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_26:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_YES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_3_00:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_NO);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_04:
+    case TOOL_ITEM_RULE_PANEL_2_05:
+    case TOOL_ITEM_RULE_PANEL_2_06:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2] == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_07:
+    case TOOL_ITEM_RULE_PANEL_2_08:
+    case TOOL_ITEM_RULE_PANEL_2_09:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2] == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_10:
+    case TOOL_ITEM_RULE_PANEL_2_11:
+    case TOOL_ITEM_RULE_PANEL_2_12:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2] == 2);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_13:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_REVEAL_DEOXYS);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mDeoxysCamouflage == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_14:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_REVEAL_DEOXYS);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mDeoxysCamouflage != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_15:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SLEEP_CLAUSE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSbToSleep == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_16:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SLEEP_CLAUSE);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSbToSleep != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_17:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SKILL_SWAP);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillSwap != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_18:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SKILL_SWAP);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mEnableSkillSwap == 1);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule03_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule03_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF_RULE(window, RULE_PAGE_SPECIAL);
+}
+
+extern "C" void menuCB_Rule02_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_1_20:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ALLOW_DUPLICATE_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_21:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ALLOW_HELD_ITEMS);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_22:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ALLOW_DUPLICATE_HELD_ITEMS);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_23:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_24:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DISALLOW_SPECIES);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_25:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            winSpriteSetDisp(sprite, 1);
+            menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ALLOW_ITEMS);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_26:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            winSpriteSetDisp(sprite, 1);
+            menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DISALLOW_ITEMS);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_27:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            winSpriteSetDisp(sprite, 1);
+            menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_LIMIT_RESTRICTED);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_G2_01:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 1);
+            menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_LIMIT_RESTRICTED);
+        } else {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+    case TOOL_ITEM_ROOT_BACKDROP_G2_00:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 1);
+            menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_RESTRICTED_ITEMS_BACKDROP);
+        } else {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_28:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_ALLOW_ITEMS);
+        break;
+    case TOOL_ITEM_RULE_PANEL_2_00:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_DISALLOW_ITEMS);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_04:
+    case TOOL_ITEM_RULE_PANEL_1_05:
+    case TOOL_ITEM_RULE_PANEL_1_06:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1] == 0);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_07:
+    case TOOL_ITEM_RULE_PANEL_1_08:
+    case TOOL_ITEM_RULE_PANEL_1_09:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1] == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_10:
+    case TOOL_ITEM_RULE_PANEL_1_11:
+    case TOOL_ITEM_RULE_PANEL_1_12:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1] == 2);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_13:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAME_SPECIES);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mAllowSameSpecies == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_14:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAME_SPECIES);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mAllowSameSpecies != 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_15:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mHeldItemMode == HELD_ITEMS_ALLOWED);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_16:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mHeldItemMode == HELD_ITEMS_FORBIDDEN);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_17:
+        if (_CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            winSpriteSetDisp(sprite, 0);
+        } else {
+            menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_HELD_ITEM_MODE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mHeldItemMode == HELD_ITEMS_RESTRICTED);
+        }
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_18:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAME_HELD_ITEM);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mAllowSameItem == 1);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_19:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_SAME_HELD_ITEM);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mAllowSameItem != 1);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule02_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule02_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF_RULE(window, RULE_PAGE_POKEMON);
+}
+
+extern "C" void menuCB_Rule01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_HELP_G4_05:
+    case TOOL_ITEM_RULE_HELP_G4_06:
+        sprite->mMsgID = MSG_CB_LARGE_LEVEL_LABEL;
+        break;
+    case TOOL_ITEM_RULE_HELP_46:
+        sprite->mMsgID = MSG_CB_RULE_MAXIMUM;
+        break;
+    case TOOL_ITEM_RULE_HELP_49:
+        sprite->mMsgID = MSG_CB_RULE_MINUTES;
+        break;
+    case TOOL_ITEM_RULE_HELP_50:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_LIMIT_NONE);
+        break;
+    case TOOL_ITEM_RULE_HELP_53:
+        sprite->mMsgID = MSG_CB_RULE_SECONDS;
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_01:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_RULE_LIMIT_NONE);
+        break;
+    case TOOL_ITEM_RULE_HELP_54:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_POKEMON_LEVEL);
+        break;
+    case TOOL_ITEM_RULE_HELP_55:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_TEAM_LEVEL_TOTAL);
+        break;
+    case TOOL_ITEM_RULE_HELP_56:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_BATTLE_TIME_LIMIT);
+        break;
+    case TOOL_ITEM_RULE_PANEL_1_00:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_MOVE_TIME_LIMIT);
+        break;
+    case TOOL_ITEM_RULE_HELP_57:
+        menuCBMessageYCenterDisp(window, sprite, MSG_CB_RULE_ENTRY_COUNT);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_06:
+        menuCBMsgDrawOnSprite(window, sprite, MSG_CB_ENTRY_OPEN);
+        break;
+    case TOOL_ITEM_DUEL_HELP_00:
+        sprite->mMsgID = MSG_CB_ENTRY_BLANK;
+        break;
+    case TOOL_ITEM_RULE_HELP_37:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MIN_HUNDREDS);
+        break;
+    case TOOL_ITEM_RULE_HELP_38:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MIN_TENS);
+        break;
+    case TOOL_ITEM_RULE_HELP_39:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MIN_ONES);
+        break;
+    case TOOL_ITEM_RULE_HELP_40:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MAX_HUNDREDS);
+        break;
+    case TOOL_ITEM_RULE_HELP_41:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MAX_TENS);
+        break;
+    case TOOL_ITEM_RULE_HELP_42:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_MAX_ONES);
+        break;
+    case TOOL_ITEM_RULE_HELP_43:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_TOTAL_HUNDREDS);
+        break;
+    case TOOL_ITEM_RULE_HELP_44:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_TOTAL_TENS);
+        break;
+    case TOOL_ITEM_RULE_HELP_45:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_LEVEL_TOTAL_ONES);
+        break;
+    case TOOL_ITEM_RULE_HELP_47:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_BATTLE_TIME_TENS);
+        break;
+    case TOOL_ITEM_RULE_HELP_48:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_BATTLE_TIME_ONES);
+        break;
+    case TOOL_ITEM_RULE_HELP_51:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_COMMAND_TIME_TENS);
+        break;
+    case TOOL_ITEM_RULE_HELP_52:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_COMMAND_TIME_ONES);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_07:
+        menuCBRuleNumberDisp(window, sprite, RULE_NUMBER_ENTRY_COUNT);
+        break;
+    case TOOL_ITEM_RULE_HELP_11:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 0
+            && _CB.mEntryRule->mPokemonLevelMin != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_12:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 0
+            && _CB.mEntryRule->mPokemonLevelMin != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_13:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 1
+            && _CB.mEntryRule->mPokemonLevelMin != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_14:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 1
+            && _CB.mEntryRule->mPokemonLevelMin != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_15:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 2
+            && _CB.mEntryRule->mPokemonLevelMin != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_16:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == 2
+            && _CB.mEntryRule->mPokemonLevelMin != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_17:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_HUNDREDS
+            && _CB.mEntryRule->mPokemonLevelMax != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_18:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_HUNDREDS
+            && _CB.mEntryRule->mPokemonLevelMax != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_19:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_TENS
+            && _CB.mEntryRule->mPokemonLevelMax != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_20:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_TENS
+            && _CB.mEntryRule->mPokemonLevelMax != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_21:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_ONES
+            && _CB.mEntryRule->mPokemonLevelMax != 100);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_22:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_RANGE && _ruleCursol[RULE_CURSOR_LEVEL_RANGE] == RULE_LEVEL_MAX_ONES
+            && _CB.mEntryRule->mPokemonLevelMax != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_23:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_HUNDREDS
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_24:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_HUNDREDS
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_25:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_TENS
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_26:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_TENS
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_27:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_ONES
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_28:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_LEVEL_TOTAL && _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] == RULE_LEVEL_TOTAL_ONES
+            && _CB.mEntryRule->mPokemonLevelSumMax != _CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_29:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_BATTLE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_TENS
+            && _CB.mEntryRule->mBattleTimeLimitMinutes != FIGHT_RULE_BATTLE_TIME_MAX_MINUTES);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_30:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_BATTLE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_TENS
+            && _CB.mEntryRule->mBattleTimeLimitMinutes != FIGHT_RULE_BATTLE_TIME_MIN_MINUTES);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_31:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_BATTLE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_ONES
+            && _CB.mEntryRule->mBattleTimeLimitMinutes != FIGHT_RULE_BATTLE_TIME_MAX_MINUTES);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_32:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_BATTLE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_ONES
+            && _CB.mEntryRule->mBattleTimeLimitMinutes != FIGHT_RULE_BATTLE_TIME_MIN_MINUTES);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_09:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_BATTLE_TIME_LIMIT);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mBattleTimeLimitMinutes & FIGHT_RULE_TIME_LIMIT_DISABLED);
+        break;
+    case TOOL_ITEM_RULE_HELP_33:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_MOVE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_TENS
+            && _CB.mEntryRule->mCommandTimeLimit != FIGHT_RULE_COMMAND_TIME_MAX_UNITS);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_34:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_MOVE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_TENS
+            && _CB.mEntryRule->mCommandTimeLimit != FIGHT_RULE_COMMAND_TIME_MIN_UNITS);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_35:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_MOVE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_ONES
+            && _CB.mEntryRule->mCommandTimeLimit != FIGHT_RULE_COMMAND_TIME_MAX_UNITS);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_36:
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_MOVE_TIME_LIMIT && _ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_ONES
+            && _CB.mEntryRule->mCommandTimeLimit != FIGHT_RULE_COMMAND_TIME_MIN_UNITS);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_10:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_MOVE_TIME_LIMIT);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mCommandTimeLimit & FIGHT_RULE_TIME_LIMIT_DISABLED);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_03:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_ENTRY_COUNT);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntryRule->mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_04:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_ENTRY_COUNT);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_ENTRY_COUNT
+            && _CB.mEntryRule->mPokemonCountMode != FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM && _ruleCursol[RULE_CURSOR_ENTRY_COUNT] == FIGHT_RULE_ENTRY_COUNT_CONFIGURED
+            && _CB.mEntryRule->mPokemonCount != HERO_PARTY_POKEMON_COUNT);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_05:
+        menuCB_RuleDispColorChenge(window, sprite, RULE_SELECT_ENTRY_COUNT);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.selectedValue == RULE_SELECT_ENTRY_COUNT
+            && _CB.mEntryRule->mPokemonCountMode != FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM && _ruleCursol[RULE_CURSOR_ENTRY_COUNT] == FIGHT_RULE_ENTRY_COUNT_CONFIGURED
+            && _CB.mEntryRule->mPokemonCount != 1);
+        menuCB_RuleDispColorChenge_flag(window, sprite, 1);
+        break;
+    case TOOL_ITEM_RULE_HELP_G3_01:
+    case TOOL_ITEM_RULE_HELP_G3_02:
+    case TOOL_ITEM_RULE_HELP_G3_03:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_LEVEL_RANGE);
+        break;
+    case TOOL_ITEM_RULE_HELP_G3_04:
+    case TOOL_ITEM_RULE_HELP_G3_05:
+    case TOOL_ITEM_RULE_HELP_G3_06:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_LEVEL_TOTAL);
+        break;
+    case TOOL_ITEM_RULE_HELP_G3_07:
+    case TOOL_ITEM_RULE_HELP_G3_08:
+    case TOOL_ITEM_RULE_HELP_G3_09:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_BATTLE_TIME);
+        break;
+    case TOOL_ITEM_RULE_HELP_G3_10:
+    case TOOL_ITEM_RULE_HELP_G3_11:
+    case TOOL_ITEM_RULE_HELP_G3_12:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_COMMAND_TIME);
+        break;
+    case TOOL_ITEM_RULE_HELP_G3_13:
+    case TOOL_ITEM_RULE_HELP_G3_14:
+    case TOOL_ITEM_RULE_PANEL_1_G2_00:
+        menuCB_RuleCustomMainCursolColorChenge(sprite);
+        menuCB_SpriteDispCheckONorOFF(sprite, _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_ENTRY_COUNT);
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule01_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule01_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF_RULE(window, RULE_PAGE_ENTRY);
+}
+
+void menuCB_RuleCustomMainCursolColorChenge(tagSPRITE_WORK *sprite)
+{
+    if (_CB.mEntry.selectedValue != RULE_SELECT_NONE) {
+        sprite->mRgba.mBlue = RULE_COLOR_DIM;
+        sprite->mRgba.mGreen = RULE_COLOR_DIM;
+        sprite->mRgba.mRed = RULE_COLOR_DIM;
+    } else {
+        sprite->mRgba.mBlue = RULE_COLOR_FULL;
+        sprite->mRgba.mGreen = RULE_COLOR_FULL;
+        sprite->mRgba.mRed = RULE_COLOR_FULL;
+    }
+}
+
+void _menuCB_Rule_Page_Chenge_Init(void)
+{
+    _CB.mEntry.mRuleCursorPrev = _CB.mEntry.mRuleCursor;
+    _CB.mEntry.mRuleCursorPrevColor = RULE_CURSOR_ALPHA_FULL;
+    _CB.mEntry.mRuleCursorColor = RULE_CURSOR_ALPHA_DIM;
+}
+
+extern "C" void menuCB_Rule00_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_RULE_PANEL_5_G2_00:
+        sprite->mMsgID = 0;
+        menuCBRULE_EditNameDispLarge(window, _CB.mVersus.mRuleNo);
+        break;
+    case TOOL_ITEM_RULE_HELP_G2_00:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite, _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mRuleCursor == RULE_PAGE_ENTRY);
+        }
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_01:
+    case TOOL_ITEM_MENU_DATA_198_00:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite,
+                _CB.mEntry.mRuleCursor == RULE_PAGE_POKEMON && _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite,
+                _CB.mEntry.mRuleCursor == RULE_PAGE_POKEMON || _CB.mEntry.mRuleCursor == RULE_PAGE_RESTRICTED_ITEMS);
+        }
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_03:
+    case TOOL_ITEM_RULE_MAIN_G2_04:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite, _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mRuleCursor == RULE_PAGE_SPECIAL);
+        }
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_05:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite, _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mRuleCursor == RULE_PAGE_BATTLE);
+        }
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_02:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite, _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mRuleCursor == RULE_PAGE_BATTLE
+                && _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] != -1);
+        }
+        break;
+    case TOOL_ITEM_RULE_MAIN_G2_06:
+        if (_CB.mEntry.mRuleCursorPrev != -1) {
+            winSpriteSetDisp(sprite, false);
+        } else {
+            menuCB_RuleDispColorChenge_flag(window, sprite, _CB.mEntry.selectedValue == RULE_SELECT_NONE);
+            menuCB_SpriteDispCheckONorOFF(sprite, _CB.mEntry.mRuleCursor == RULE_PAGE_ACTIONS);
+        }
+        break;
+    }
+}
+
+extern "C" void menuTool_Rule00_Button(tagWINDOW_WORK *)
+{
+}
+
+extern "C" void menuTool_Rule00_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    if (pauseIsPause() != 0) {
+        return;
+    }
+    menuCB_AlphaGet(window);
+
+    _CB.mEntry.ruleControlTicks++;
+
+    if (_CB.mEntry.mRuleCursorPrev != -1) {
+        _CB.mEntry.mRuleCursorPrevColor -= RULE_CURSOR_ALPHA_STEP;
+        _CB.mEntry.mRuleCursorColor += RULE_CURSOR_ALPHA_STEP;
+        if (_CB.mEntry.mRuleCursorColor >= RULE_CURSOR_ALPHA_FULL) {
+            _CB.mEntry.mRuleCursorColor = RULE_CURSOR_ALPHA_FULL;
+            _CB.mEntry.mRuleCursorPrevColor = RULE_CURSOR_ALPHA_DIM;
+            _CB.mEntry.mRuleCursorPrev = -1;
+        }
+        return;
+    }
+
+    if (_CB.mVersus.ruleExitRequest >= RULE_EXIT_REQUEST_BACK || _CB.mMenuResult.ruleResult >= RULE_RESULT_SAVED)
+        return;
+    if (_CB.mMenuResult.standardRuleRequest == 0 || _CB.mMenuResult.savedRuleRequest == 0)
+        return;
+
+    if (_CB.mEntry.mRuleCursor == RULE_PAGE_RESTRICTED_ITEMS) {
+        if (_ruleCursol2 != -1) {
+            if (_ruleCursol2 != _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]) {
+                if (_ruleCursol2 > _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]++;
+                    return;
+                }
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]--;
+                return;
+            }
+            _ruleCursol2 = -1;
+        }
+        if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+            u32 i;
+
+            for (i = 0; i < FIGHT_RULE_REGULATION_ITEM_COUNT; i++) {
+                _CB.mEntryRule->mRegulationItemFlags[i] = _ruleTempBuff_DB.mRegulationItemFlags[i];
+            }
+            _CB.mEntry.mRuleCursor = RULE_PAGE_POKEMON;
+            _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] = 0;
+            _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] = 0;
+            _CB.mEntry.ruleListSlideStep = RULE_ITEM_LIST_SLIDE_STEP;
+            menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+            return;
+        }
+        if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+            if (_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] + _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] >= FIGHT_RULE_REGULATION_ITEM_COUNT) {
+                _CB.mEntry.mRuleCursor = RULE_PAGE_POKEMON;
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] = 0;
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] = 0;
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntry.ruleListSlideStep = RULE_ITEM_LIST_SLIDE_STEP;
+                menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                return;
+            }
+            menuCB_SE_Play(MENU_SE_CONFIRM);
+            {
+                u8 *flag = &_CB.mEntryRule->mRegulationItemFlags[_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] +
+                                                                 _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR]];
+                *flag ^= 1;
+            }
+        }
+        if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+            if (_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] != 0) {
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR]--;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            } else if (_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] != 0) {
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]--;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            return;
+        }
+        if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+            if (_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR] != RULE_ITEM_LIST_LAST_ROW) {
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_CURSOR]++;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            }
+            if (_CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] != RULE_ITEM_LIST_LAST_ORIGIN) {
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]++;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            return;
+        }
+        if (windowGetKeyRepeat() & WINDOW_KEY_LEFT) {
+            _ruleCursol2 = _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] - RULE_ITEM_LIST_PAGE_STEP;
+            if (_ruleCursol2 <= 0) {
+                _ruleCursol2 = 0;
+            }
+            if (_ruleCursol2 != _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            return;
+        }
+        if (windowGetKeyRepeat() & WINDOW_KEY_RIGHT) {
+            _ruleCursol2 = _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL] + RULE_ITEM_LIST_PAGE_STEP;
+            if (_ruleCursol2 >= RULE_ITEM_LIST_LAST_ORIGIN) {
+                _ruleCursol2 = RULE_ITEM_LIST_LAST_ORIGIN;
+            }
+            if (_ruleCursol2 != _CB.mVersus.mRuleRowSelect[RULE_ROW_LIST_SCROLL]) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            return;
+        }
+        return;
+    }
+
+    if (_CB.mEntry.selectedValue != RULE_SELECT_NONE) {
+        switch (_CB.mEntry.selectedValue) {
+        case RULE_SELECT_LEVEL_RANGE: {
+            s16 levelMin = _CB.mEntryRule->mPokemonLevelMin;
+            s16 levelMax = _CB.mEntryRule->mPokemonLevelMax;
+
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mPokemonLevelMin = _ruleTempBuff_DB.mPokemonLevelMin;
+                _CB.mEntryRule->mPokemonLevelMax = _ruleTempBuff_DB.mPokemonLevelMax;
+                _CB.mEntryRule->mPokemonLevelSumMax = _ruleTempBuff_DB.mPokemonLevelSumMax;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_LEFT) {
+                if (_ruleCursol[RULE_CURSOR_LEVEL_RANGE] != RULE_LEVEL_MIN_HUNDREDS) {
+                    _ruleCursol[RULE_CURSOR_LEVEL_RANGE]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_RIGHT) {
+                if (_ruleCursol[RULE_CURSOR_LEVEL_RANGE] != RULE_LEVEL_MAX_ONES) {
+                    _ruleCursol[RULE_CURSOR_LEVEL_RANGE]++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+                switch (_ruleCursol[RULE_CURSOR_LEVEL_RANGE]) {
+                case RULE_LEVEL_MIN_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelMin += 100;
+                    break;
+                case RULE_LEVEL_MIN_TENS:
+                    _CB.mEntryRule->mPokemonLevelMin += 10;
+                    break;
+                case RULE_LEVEL_MIN_ONES:
+                    _CB.mEntryRule->mPokemonLevelMin += 1;
+                    break;
+                case RULE_LEVEL_MAX_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelMax += 100;
+                    break;
+                case RULE_LEVEL_MAX_TENS:
+                    _CB.mEntryRule->mPokemonLevelMax += 10;
+                    break;
+                case RULE_LEVEL_MAX_ONES:
+                    _CB.mEntryRule->mPokemonLevelMax += 1;
+                    break;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMin >= 100) {
+                    _CB.mEntryRule->mPokemonLevelMin = 100;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMax >= 100) {
+                    _CB.mEntryRule->mPokemonLevelMax = 100;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMin >= _CB.mEntryRule->mPokemonLevelMax) {
+                    _CB.mEntryRule->mPokemonLevelMax = _CB.mEntryRule->mPokemonLevelMin;
+                }
+                _CB.mEntryRule->mPokemonLevelSumMax = _CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+                switch (_ruleCursol[RULE_CURSOR_LEVEL_RANGE]) {
+                case RULE_LEVEL_MIN_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelMin -= 100;
+                    break;
+                case RULE_LEVEL_MIN_TENS:
+                    _CB.mEntryRule->mPokemonLevelMin -= 10;
+                    break;
+                case RULE_LEVEL_MIN_ONES:
+                    _CB.mEntryRule->mPokemonLevelMin -= 1;
+                    break;
+                case RULE_LEVEL_MAX_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelMax -= 100;
+                    break;
+                case RULE_LEVEL_MAX_TENS:
+                    _CB.mEntryRule->mPokemonLevelMax -= 10;
+                    break;
+                case RULE_LEVEL_MAX_ONES:
+                    _CB.mEntryRule->mPokemonLevelMax -= 1;
+                    break;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMin <= 1) {
+                    _CB.mEntryRule->mPokemonLevelMin = 1;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMax <= 1) {
+                    _CB.mEntryRule->mPokemonLevelMax = 1;
+                }
+                if (_CB.mEntryRule->mPokemonLevelMin >= _CB.mEntryRule->mPokemonLevelMax) {
+                    _CB.mEntryRule->mPokemonLevelMin = _CB.mEntryRule->mPokemonLevelMax;
+                }
+                _CB.mEntryRule->mPokemonLevelSumMax = _CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT;
+            }
+            if (levelMin != _CB.mEntryRule->mPokemonLevelMin || levelMax != _CB.mEntryRule->mPokemonLevelMax) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        }
+        case RULE_SELECT_LEVEL_TOTAL: {
+            s16 levelSum = _CB.mEntryRule->mPokemonLevelSumMax;
+
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mPokemonLevelSumMax = _ruleTempBuff_DB.mPokemonLevelSumMax;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_LEFT) {
+                if (_ruleCursol[RULE_CURSOR_LEVEL_TOTAL] != RULE_LEVEL_TOTAL_HUNDREDS) {
+                    _ruleCursol[RULE_CURSOR_LEVEL_TOTAL]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_RIGHT) {
+                if (_ruleCursol[RULE_CURSOR_LEVEL_TOTAL] != RULE_LEVEL_TOTAL_ONES) {
+                    _ruleCursol[RULE_CURSOR_LEVEL_TOTAL]++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+                switch (_ruleCursol[RULE_CURSOR_LEVEL_TOTAL]) {
+                case RULE_LEVEL_TOTAL_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelSumMax += 100;
+                    break;
+                case RULE_LEVEL_TOTAL_TENS:
+                    _CB.mEntryRule->mPokemonLevelSumMax += 10;
+                    break;
+                case RULE_LEVEL_TOTAL_ONES:
+                    _CB.mEntryRule->mPokemonLevelSumMax += 1;
+                    break;
+                }
+                if (_CB.mEntryRule->mPokemonLevelSumMax <= (s16)(_CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT)) {
+                    _CB.mEntryRule->mPokemonLevelSumMax = (s16)(_CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT);
+                }
+                if (_CB.mEntryRule->mPokemonLevelSumMax >= (s16)(_CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT)) {
+                    _CB.mEntryRule->mPokemonLevelSumMax = (s16)(_CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT);
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+                switch (_ruleCursol[RULE_CURSOR_LEVEL_TOTAL]) {
+                case RULE_LEVEL_TOTAL_HUNDREDS:
+                    _CB.mEntryRule->mPokemonLevelSumMax -= 100;
+                    break;
+                case RULE_LEVEL_TOTAL_TENS:
+                    _CB.mEntryRule->mPokemonLevelSumMax -= 10;
+                    break;
+                case RULE_LEVEL_TOTAL_ONES:
+                    _CB.mEntryRule->mPokemonLevelSumMax -= 1;
+                    break;
+                }
+                if (_CB.mEntryRule->mPokemonLevelSumMax <= (s16)(_CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT)) {
+                    _CB.mEntryRule->mPokemonLevelSumMax = (s16)(_CB.mEntryRule->mPokemonLevelMin * HERO_PARTY_POKEMON_COUNT);
+                }
+                if (_CB.mEntryRule->mPokemonLevelSumMax >= (s16)(_CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT)) {
+                    _CB.mEntryRule->mPokemonLevelSumMax = (s16)(_CB.mEntryRule->mPokemonLevelMax * HERO_PARTY_POKEMON_COUNT);
+                }
+            }
+            if (levelSum != _CB.mEntryRule->mPokemonLevelSumMax) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        }
+        case RULE_SELECT_BATTLE_TIME_LIMIT: {
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mBattleTimeLimitMinutes = _ruleTempBuff_DB.mBattleTimeLimitMinutes;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_LEFT) {
+                if (_ruleCursol[RULE_CURSOR_BATTLE_TIME] != RULE_TIME_TENS) {
+                    _ruleCursol[RULE_CURSOR_BATTLE_TIME]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                _CB.mEntryRule->mBattleTimeLimitMinutes = abs(_CB.mEntryRule->mBattleTimeLimitMinutes);
+                if (_ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_UNLIMITED) {
+                    _CB.mEntryRule->mBattleTimeLimitMinutes = abs(_CB.mEntryRule->mBattleTimeLimitMinutes) * -1;
+                }
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_RIGHT) {
+                if (_ruleCursol[RULE_CURSOR_BATTLE_TIME] != RULE_TIME_UNLIMITED) {
+                    _ruleCursol[RULE_CURSOR_BATTLE_TIME]++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                _CB.mEntryRule->mBattleTimeLimitMinutes = abs(_CB.mEntryRule->mBattleTimeLimitMinutes);
+                if (_ruleCursol[RULE_CURSOR_BATTLE_TIME] == RULE_TIME_UNLIMITED) {
+                    _CB.mEntryRule->mBattleTimeLimitMinutes = abs(_CB.mEntryRule->mBattleTimeLimitMinutes) * -1;
+                }
+                return;
+            }
+            s16 timeLimit = _CB.mEntryRule->mBattleTimeLimitMinutes;
+            if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+                switch (_ruleCursol[RULE_CURSOR_BATTLE_TIME]) {
+                case RULE_TIME_TENS:
+                    _CB.mEntryRule->mBattleTimeLimitMinutes += 10;
+                    if (_CB.mEntryRule->mBattleTimeLimitMinutes >= FIGHT_RULE_BATTLE_TIME_MAX_MINUTES) {
+                        _CB.mEntryRule->mBattleTimeLimitMinutes = FIGHT_RULE_BATTLE_TIME_MAX_MINUTES;
+                    }
+                    break;
+                case RULE_TIME_ONES:
+                    _CB.mEntryRule->mBattleTimeLimitMinutes += 1;
+                    if (_CB.mEntryRule->mBattleTimeLimitMinutes >= FIGHT_RULE_BATTLE_TIME_MAX_MINUTES) {
+                        _CB.mEntryRule->mBattleTimeLimitMinutes = FIGHT_RULE_BATTLE_TIME_MAX_MINUTES;
+                    }
+                    break;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+                switch (_ruleCursol[RULE_CURSOR_BATTLE_TIME]) {
+                case RULE_TIME_TENS:
+                    _CB.mEntryRule->mBattleTimeLimitMinutes -= 10;
+                    if (_CB.mEntryRule->mBattleTimeLimitMinutes <= FIGHT_RULE_BATTLE_TIME_MIN_MINUTES) {
+                        _CB.mEntryRule->mBattleTimeLimitMinutes = FIGHT_RULE_BATTLE_TIME_MIN_MINUTES;
+                    }
+                    break;
+                case RULE_TIME_ONES:
+                    _CB.mEntryRule->mBattleTimeLimitMinutes -= 1;
+                    if (_CB.mEntryRule->mBattleTimeLimitMinutes <= FIGHT_RULE_BATTLE_TIME_MIN_MINUTES) {
+                        _CB.mEntryRule->mBattleTimeLimitMinutes = FIGHT_RULE_BATTLE_TIME_MIN_MINUTES;
+                    }
+                    break;
+                }
+            }
+            if (timeLimit != _CB.mEntryRule->mBattleTimeLimitMinutes) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        }
+        case RULE_SELECT_MOVE_TIME_LIMIT: {
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mCommandTimeLimit = _ruleTempBuff_DB.mCommandTimeLimit;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_LEFT) {
+                if (_ruleCursol[RULE_CURSOR_COMMAND_TIME] != RULE_TIME_TENS) {
+                    _ruleCursol[RULE_CURSOR_COMMAND_TIME]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                _CB.mEntryRule->mCommandTimeLimit = abs(_CB.mEntryRule->mCommandTimeLimit);
+                if (_ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_UNLIMITED) {
+                    _CB.mEntryRule->mCommandTimeLimit = abs(_CB.mEntryRule->mCommandTimeLimit) * -1;
+                }
+                return;
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_RIGHT) {
+                if (_ruleCursol[RULE_CURSOR_COMMAND_TIME] != RULE_TIME_UNLIMITED) {
+                    _ruleCursol[RULE_CURSOR_COMMAND_TIME]++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                _CB.mEntryRule->mCommandTimeLimit = abs(_CB.mEntryRule->mCommandTimeLimit);
+                if (_ruleCursol[RULE_CURSOR_COMMAND_TIME] == RULE_TIME_UNLIMITED) {
+                    _CB.mEntryRule->mCommandTimeLimit = abs(_CB.mEntryRule->mCommandTimeLimit) * -1;
+                }
+                return;
+            }
+            s16 cmdTimeLimit = _CB.mEntryRule->mCommandTimeLimit;
+            if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+                switch (_ruleCursol[RULE_CURSOR_COMMAND_TIME]) {
+                case RULE_TIME_TENS:
+                    _CB.mEntryRule->mCommandTimeLimit += 10;
+                    if (_CB.mEntryRule->mCommandTimeLimit >= FIGHT_RULE_COMMAND_TIME_MAX_UNITS) {
+                        _CB.mEntryRule->mCommandTimeLimit = FIGHT_RULE_COMMAND_TIME_MAX_UNITS;
+                    }
+                    break;
+                case RULE_TIME_ONES:
+                    _CB.mEntryRule->mCommandTimeLimit += 1;
+                    if (_CB.mEntryRule->mCommandTimeLimit >= FIGHT_RULE_COMMAND_TIME_MAX_UNITS) {
+                        _CB.mEntryRule->mCommandTimeLimit = FIGHT_RULE_COMMAND_TIME_MAX_UNITS;
+                    }
+                    break;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+                switch (_ruleCursol[RULE_CURSOR_COMMAND_TIME]) {
+                case RULE_TIME_TENS:
+                    _CB.mEntryRule->mCommandTimeLimit -= 10;
+                    if (_CB.mEntryRule->mCommandTimeLimit <= FIGHT_RULE_COMMAND_TIME_MIN_UNITS) {
+                        _CB.mEntryRule->mCommandTimeLimit = FIGHT_RULE_COMMAND_TIME_MIN_UNITS;
+                    }
+                    break;
+                case RULE_TIME_ONES:
+                    _CB.mEntryRule->mCommandTimeLimit -= 1;
+                    if (_CB.mEntryRule->mCommandTimeLimit <= FIGHT_RULE_COMMAND_TIME_MIN_UNITS) {
+                        _CB.mEntryRule->mCommandTimeLimit = FIGHT_RULE_COMMAND_TIME_MIN_UNITS;
+                    }
+                    break;
+                }
+            }
+            if (cmdTimeLimit != _CB.mEntryRule->mCommandTimeLimit) {
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        }
+        case RULE_SELECT_ENTRY_COUNT:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mPokemonCount = _ruleTempBuff_DB.mPokemonCount;
+                _CB.mEntryRule->mPokemonCountMode = _ruleTempBuff_DB.mPokemonCountMode;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_LEFT) {
+                _ruleCursol[RULE_CURSOR_ENTRY_COUNT] = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+                if (_CB.mEntryRule->mPokemonCountMode != _ruleCursol[RULE_CURSOR_ENTRY_COUNT]) {
+                    _CB.mEntryRule->mPokemonCountMode = _ruleCursol[RULE_CURSOR_ENTRY_COUNT];
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_RIGHT) {
+                _ruleCursol[RULE_CURSOR_ENTRY_COUNT] = FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM;
+                if (_CB.mEntryRule->mPokemonCountMode != _ruleCursol[RULE_CURSOR_ENTRY_COUNT]) {
+                    _CB.mEntryRule->mPokemonCountMode = _ruleCursol[RULE_CURSOR_ENTRY_COUNT];
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+                if (_ruleCursol[RULE_CURSOR_ENTRY_COUNT] == FIGHT_RULE_ENTRY_COUNT_CONFIGURED && _CB.mEntryRule->mPokemonCount != HERO_PARTY_POKEMON_COUNT) {
+                    _CB.mEntryRule->mPokemonCount++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+            }
+            if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+                if (_ruleCursol[RULE_CURSOR_ENTRY_COUNT] == FIGHT_RULE_ENTRY_COUNT_CONFIGURED && _CB.mEntryRule->mPokemonCount != 1) {
+                    _CB.mEntryRule->mPokemonCount--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+            }
+            return;
+        case RULE_SELECT_SAME_SPECIES:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mAllowSameSpecies = _ruleTempBuff_DB.mAllowSameSpecies;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mAllowSameSpecies ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_HELD_ITEM_MODE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mHeldItemMode = _ruleTempBuff_DB.mHeldItemMode;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                if (_CB.mEntryRule->mHeldItemMode != HELD_ITEMS_RESTRICTED) {
+                    _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                    menuCB_SE_Play(MENU_SE_CONFIRM);
+                    return;
+                }
+                _CB.mEntry.mRuleCursor = RULE_PAGE_RESTRICTED_ITEMS;
+                _CB.mEntry.ruleListSlideStep = -RULE_ITEM_LIST_SLIDE_STEP;
+                _ruleCursol2 = -1;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_UP) {
+                if (_CB.mEntryRule->mHeldItemMode != HELD_ITEMS_ALLOWED) {
+                    _CB.mEntryRule->mHeldItemMode--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+                _CB.mEntryRule->mHeldItemMode = HELD_ITEMS_RESTRICTED;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DOWN) {
+                if (_CB.mEntryRule->mHeldItemMode != HELD_ITEMS_RESTRICTED) {
+                    _CB.mEntryRule->mHeldItemMode++;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                    return;
+                }
+                _CB.mEntryRule->mHeldItemMode = HELD_ITEMS_ALLOWED;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            }
+            break;
+        case RULE_SELECT_SAME_HELD_ITEM:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mAllowSameItem = _ruleTempBuff_DB.mAllowSameItem;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mAllowSameItem ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_REVEAL_DEOXYS:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mDeoxysCamouflage = _ruleTempBuff_DB.mDeoxysCamouflage;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mDeoxysCamouflage ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_SLEEP_CLAUSE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mEnableSbToSleep = _ruleTempBuff_DB.mEnableSbToSleep;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mEnableSbToSleep ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_SKILL_SWAP:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mEnableSkillSwap = _ruleTempBuff_DB.mEnableSkillSwap;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mEnableSkillSwap ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_SELF_KO_LOSES:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mProhibitionSuicide = _ruleTempBuff_DB.mProhibitionSuicide;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mProhibitionSuicide ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_DESTINY_BOND:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mEnableSkillMichidure = _ruleTempBuff_DB.mEnableSkillMichidure;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mEnableSkillMichidure ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_FREEZE_CLAUSE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mEnableSbToIceed = _ruleTempBuff_DB.mEnableSbToIceed;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mEnableSbToIceed ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_FIXED_DAMAGE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mEntryRule->mEnableSkillSonicBoom = _ruleTempBuff_DB.mEnableSkillSonicBoom;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mEntryRule->mEnableSkillSonicBoom ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_STANDARD_RULE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mVersus.standardRuleButton = 1;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                if (_CB.mVersus.standardRuleButton == 0) {
+                    _CB.mMenuResult.standardRuleRequest = 0;
+                }
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mVersus.standardRuleButton ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+            break;
+        case RULE_SELECT_SAVED_RULE:
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                _CB.mVersus.savedRuleButton = 1;
+                menuCB_SE_Play(MENU_SE_CANCEL);
+                return;
+            }
+            if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                _CB.mEntry.selectedValue = RULE_SELECT_NONE;
+                if (_CB.mVersus.savedRuleButton == 0) {
+                    _CB.mMenuResult.savedRuleRequest = 0;
+                }
+                menuCB_SE_Play(MENU_SE_CONFIRM);
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DIRECTION_VERTICAL) {
+                _CB.mVersus.savedRuleButton ^= 1;
+                menuCB_SE_Play(MENU_SE_CURSOR);
+            }
+        default:
+            return;
+        }
+    } else {
+        if (windowGetKeyInfo()->mKeyTrg & (WINDOW_KEY_START | WINDOW_KEY_CANCEL)) {
+            _CB.mVersus.ruleExitRequest = RULE_EXIT_REQUEST_BACK;
+            menuCB_SE_Play(MENU_SE_CANCEL);
+            return;
+        }
+        if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) &&
+            _CB.mEntry.mRuleCursor == RULE_PAGE_ACTIONS && _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 2) {
+            _CB.mVersus.ruleExitRequest = RULE_EXIT_REQUEST_LEAVE_ROW;
+            menuCB_SE_Play(MENU_SE_CONFIRM);
+            return;
+        }
+        if (_CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_UP) {
+                if (_CB.mEntry.mRuleCursor != RULE_PAGE_ENTRY) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor--;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                }
+                return;
+            }
+            if ((windowGetKeyInfo()->mKeyTrg | windowGetKeyInfo2()->mKeyTrg) & WINDOW_KEY_DOWN) {
+                if (_CB.mEntry.mRuleCursor != RULE_PAGE_BATTLE) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor++;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                }
+                return;
+            }
+            return;
+        }
+        if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+            menuCBRule_CopyRuleData(&_ruleTempBuff_DB, _CB.mEntryRule);
+            _CB.mEntry.selectedValue = (_CB.mEntry.mRuleCursor + 1) << RULE_SELECT_PAGE_SHIFT;
+            switch (_CB.mEntry.mRuleCursor) {
+            case RULE_PAGE_ENTRY:
+                _CB.mEntry.selectedValue += _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY];
+                switch (_CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY]) {
+                case RULE_CURSOR_LEVEL_RANGE:
+                case RULE_CURSOR_LEVEL_TOTAL:
+                    _ruleCursol[RULE_CURSOR_LEVEL_RANGE] = RULE_LEVEL_MIN_HUNDREDS;
+                    _ruleCursol[RULE_CURSOR_LEVEL_TOTAL] = RULE_LEVEL_TOTAL_HUNDREDS;
+                    break;
+                case RULE_CURSOR_BATTLE_TIME:
+                    if (_CB.mEntryRule->mBattleTimeLimitMinutes & FIGHT_RULE_TIME_LIMIT_DISABLED) {
+                        _ruleCursol[RULE_CURSOR_BATTLE_TIME] = RULE_TIME_UNLIMITED;
+                    } else {
+                        _ruleCursol[RULE_CURSOR_BATTLE_TIME] = RULE_TIME_TENS;
+                    }
+                    break;
+                case RULE_CURSOR_COMMAND_TIME:
+                    if (_CB.mEntryRule->mCommandTimeLimit & FIGHT_RULE_TIME_LIMIT_DISABLED) {
+                        _ruleCursol[RULE_CURSOR_COMMAND_TIME] = RULE_TIME_UNLIMITED;
+                    } else {
+                        _ruleCursol[RULE_CURSOR_COMMAND_TIME] = RULE_TIME_TENS;
+                    }
+                    break;
+                case RULE_CURSOR_ENTRY_COUNT:
+                    if (_CB.mEntryRule->mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM) {
+                        _ruleCursol[RULE_CURSOR_ENTRY_COUNT] = FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM;
+                    } else {
+                        _ruleCursol[RULE_CURSOR_ENTRY_COUNT] = FIGHT_RULE_ENTRY_COUNT_CONFIGURED;
+                    }
+                    break;
+                }
+                break;
+            case RULE_PAGE_POKEMON:
+                _CB.mEntry.selectedValue += _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1];
+                break;
+            case RULE_PAGE_SPECIAL:
+                _CB.mEntry.selectedValue += _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2];
+                break;
+            case RULE_PAGE_BATTLE:
+                _CB.mEntry.selectedValue += _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3];
+                break;
+            case RULE_PAGE_ACTIONS:
+                _CB.mEntry.selectedValue += _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4];
+                break;
+            }
+            menuCB_SE_Play(MENU_SE_CONFIRM);
+        }
+        if (windowGetKeyRepeat() & WINDOW_KEY_UP) {
+            switch (_CB.mEntry.mRuleCursor) {
+            case RULE_PAGE_ENTRY:
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] != 0) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                return;
+            case RULE_PAGE_POKEMON:
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1] == 0) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor--;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                } else {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                return;
+            case RULE_PAGE_SPECIAL:
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2] == 0) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor--;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                } else {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                return;
+            case RULE_PAGE_BATTLE:
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 0) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor--;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                } else {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                return;
+            case RULE_PAGE_ACTIONS:
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 0) {
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor--;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                } else {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4]--;
+                    menuCB_SE_Play(MENU_SE_CURSOR);
+                }
+                return;
+            }
+        } else if (windowGetKeyRepeat() & WINDOW_KEY_DOWN) {
+            switch (_CB.mEntry.mRuleCursor) {
+            case RULE_PAGE_ENTRY:
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY]++;
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == RULE_CURSOR_COUNT) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY]--;
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor++;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                    return;
+                }
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            case RULE_PAGE_POKEMON:
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1]++;
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1] == 3) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_1]--;
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor++;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                    return;
+                }
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            case RULE_PAGE_SPECIAL:
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2]++;
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2] == 3) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_2]--;
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor++;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                    return;
+                }
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            case RULE_PAGE_BATTLE:
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3]++;
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3] == 4) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_3]--;
+                    _menuCB_Rule_Page_Chenge_Init();
+                    _CB.mEntry.mRuleCursor++;
+                    menuCB_SE_Play(SOUND_SE_MENU_CLOSE);
+                    menuCB_SE_Play(SOUND_SE_MENU_OPEN);
+                    return;
+                }
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            case RULE_PAGE_ACTIONS:
+                _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4]++;
+                if (_CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4] == 3) {
+                    _CB.mVersus.mRuleRowSelect[RULE_ROW_PAGE_4]--;
+                    return;
+                }
+                menuCB_SE_Play(MENU_SE_CURSOR);
+                return;
+            }
+        }
+        return;
+    }
+}
+extern "C" void menuCB_tunaidePokemonSelect_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 country;
+    s16 width;
+    s16 width2;
+    s16 width3;
+
+    country = pokecoloGetCountryCode();
+    if (country != POKECOLO_COUNTRY_CODE_JAPAN && country >= 0 && country < 3) {
+        width = GSmsgGetMessageSize(MSG_CB_ENTRY_CONFIRM_CAPTION) >> 16;
+        width2 = GSmsgGetMessageSize(MSG_CB_ENTRY_CONFIRM_FIRST_CHOICE) >> 16;
+        width3 = GSmsgGetMessageSize(MSG_CB_ENTRY_CONFIRM_SECOND_CHOICE) >> 16;
+        if (width < width2)
+            width = width2;
+        if (width < width3)
+            width = width3;
+
+        switch (sprite->mItemID) {
+        case TOOL_ITEM_MENU_DATA_226_02:
+        case TOOL_ITEM_MENU_DATA_226_05:
+        case TOOL_ITEM_MENU_DATA_226_08:
+            sprite->mWidth = width + 20;
+            break;
+        case TOOL_ITEM_MENU_DATA_226_03:
+        case TOOL_ITEM_MENU_DATA_226_06:
+        case TOOL_ITEM_MENU_DATA_226_09:
+            sprite->mX = width + 94;
+            break;
+        }
+    }
+
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_MENU_DATA_226_10:
+        winSpriteSetDisp(sprite, false);
+        if (window->mCursor.y >= 0) {
+            menuSubDrawCursorBackAnimeOnOffAuto(window, winSpriteGetLayerID(window, sprite), 0,
+                                                window->mCursor.y * 35, sprite->mWidth, sprite->mHeight,
+                                                window->mRgba.mColorA, MENU_SUB_CURSOR_BACK_STYLE_VARIANT);
+        }
+    case TOOL_ITEM_MENU_DATA_226_12:
+        sprite->mMsgID = MSG_CB_ENTRY_CONFIRM_FIRST_CHOICE;
+        break;
+    case TOOL_ITEM_MENU_DATA_226_13:
+        sprite->mMsgID = MSG_CB_ENTRY_CONFIRM_SECOND_CHOICE;
+        break;
+    case TOOL_ITEM_MENU_DATA_226_11:
+        sprite->mMsgID = MSG_CB_ENTRY_CONFIRM_CAPTION;
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideEntryConfirm_Button(tagWINDOW_WORK *window)
+{
+    if (_CB.mEntry.mEntryState == ENTRY_STATE_CONFIRM) {
+        if (_CB.mEntry.confirmationInputDelay != 0) {
+            _CB.mEntry.confirmationInputDelay--;
+        } else {
+            _CB.mVersus.selectResult = window->mCursor.y;
+            if (pauseIsPause() == 0) {
+                if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) {
+                    _CB.mMenuResult.confirmationComplete = 1;
+                } else if (windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) {
+                    _CB.mVersus.selectResult = 1;
+                    _CB.mMenuResult.confirmationComplete = 1;
+                }
+            }
+        }
+    }
+}
+
+extern "C" void menuTool_Cursol_Ctrl(tagWINDOW_WORK *window)
+{
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.mEntryState == ENTRY_STATE_CONFIRM);
+}
+
+void menuCB_tunaidePokemonSelect1_Disp_Sub(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 playerIndex)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_MENU_DATA_198_10:
+    case TOOL_ITEM_MENU_DATA_198_55:
+    case TOOL_ITEM_MENU_DATA_198_100:
+    case TOOL_ITEM_MENU_DATA_198_145:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_11:
+    case TOOL_ITEM_MENU_DATA_198_56:
+    case TOOL_ITEM_MENU_DATA_198_101:
+    case TOOL_ITEM_MENU_DATA_198_146:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_12:
+    case TOOL_ITEM_MENU_DATA_198_57:
+    case TOOL_ITEM_MENU_DATA_198_102:
+    case TOOL_ITEM_MENU_DATA_198_147:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 2);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_13:
+    case TOOL_ITEM_MENU_DATA_198_58:
+    case TOOL_ITEM_MENU_DATA_198_103:
+    case TOOL_ITEM_MENU_DATA_198_148:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 3);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_14:
+    case TOOL_ITEM_MENU_DATA_198_59:
+    case TOOL_ITEM_MENU_DATA_198_104:
+    case TOOL_ITEM_MENU_DATA_198_149:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 4);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_15:
+    case TOOL_ITEM_MENU_DATA_198_60:
+    case TOOL_ITEM_MENU_DATA_198_105:
+    case TOOL_ITEM_MENU_DATA_198_150:
+        menuCB_BattleEntryPokemonSelectDisp(sprite, playerIndex, 5);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_16:
+    case TOOL_ITEM_MENU_DATA_198_61:
+    case TOOL_ITEM_MENU_DATA_198_106:
+    case TOOL_ITEM_MENU_DATA_198_151:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_17:
+    case TOOL_ITEM_MENU_DATA_198_62:
+    case TOOL_ITEM_MENU_DATA_198_107:
+    case TOOL_ITEM_MENU_DATA_198_152:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_18:
+    case TOOL_ITEM_MENU_DATA_198_63:
+    case TOOL_ITEM_MENU_DATA_198_108:
+    case TOOL_ITEM_MENU_DATA_198_153:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 2);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_19:
+    case TOOL_ITEM_MENU_DATA_198_64:
+    case TOOL_ITEM_MENU_DATA_198_109:
+    case TOOL_ITEM_MENU_DATA_198_154:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 3);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_20:
+    case TOOL_ITEM_MENU_DATA_198_65:
+    case TOOL_ITEM_MENU_DATA_198_110:
+    case TOOL_ITEM_MENU_DATA_198_155:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 4);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_21:
+    case TOOL_ITEM_MENU_DATA_198_66:
+    case TOOL_ITEM_MENU_DATA_198_111:
+    case TOOL_ITEM_MENU_DATA_198_156:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, playerIndex, 5);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_22:
+    case TOOL_ITEM_MENU_DATA_198_67:
+    case TOOL_ITEM_MENU_DATA_198_112:
+    case TOOL_ITEM_MENU_DATA_198_157:
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_23:
+    case TOOL_ITEM_MENU_DATA_198_68:
+    case TOOL_ITEM_MENU_DATA_198_113:
+    case TOOL_ITEM_MENU_DATA_198_158:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_24:
+    case TOOL_ITEM_MENU_DATA_198_69:
+    case TOOL_ITEM_MENU_DATA_198_114:
+    case TOOL_ITEM_MENU_DATA_198_159:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 2);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_25:
+    case TOOL_ITEM_MENU_DATA_198_70:
+    case TOOL_ITEM_MENU_DATA_198_115:
+    case TOOL_ITEM_MENU_DATA_198_160:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 3);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_26:
+    case TOOL_ITEM_MENU_DATA_198_71:
+    case TOOL_ITEM_MENU_DATA_198_116:
+    case TOOL_ITEM_MENU_DATA_198_161:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 4);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_27:
+    case TOOL_ITEM_MENU_DATA_198_72:
+    case TOOL_ITEM_MENU_DATA_198_117:
+    case TOOL_ITEM_MENU_DATA_198_162:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 5);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_28:
+    case TOOL_ITEM_MENU_DATA_198_73:
+    case TOOL_ITEM_MENU_DATA_198_118:
+    case TOOL_ITEM_MENU_DATA_198_163:
+        menuCBPokemonEntryBallAnaDisp(sprite, playerIndex, 6);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_29:
+    case TOOL_ITEM_MENU_DATA_198_74:
+    case TOOL_ITEM_MENU_DATA_198_119:
+    case TOOL_ITEM_MENU_DATA_198_164:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_30:
+    case TOOL_ITEM_MENU_DATA_198_75:
+    case TOOL_ITEM_MENU_DATA_198_120:
+    case TOOL_ITEM_MENU_DATA_198_165:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 2);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_31:
+    case TOOL_ITEM_MENU_DATA_198_76:
+    case TOOL_ITEM_MENU_DATA_198_121:
+    case TOOL_ITEM_MENU_DATA_198_166:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 3);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_32:
+    case TOOL_ITEM_MENU_DATA_198_77:
+    case TOOL_ITEM_MENU_DATA_198_122:
+    case TOOL_ITEM_MENU_DATA_198_167:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 4);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_33:
+    case TOOL_ITEM_MENU_DATA_198_78:
+    case TOOL_ITEM_MENU_DATA_198_123:
+    case TOOL_ITEM_MENU_DATA_198_168:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 5);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_34:
+    case TOOL_ITEM_MENU_DATA_198_79:
+    case TOOL_ITEM_MENU_DATA_198_124:
+    case TOOL_ITEM_MENU_DATA_198_169:
+        menuCBPokemonEntryBallDisp(sprite, playerIndex, 6);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_35:
+    case TOOL_ITEM_MENU_DATA_198_80:
+    case TOOL_ITEM_MENU_DATA_198_125:
+    case TOOL_ITEM_MENU_DATA_198_170:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 5));
+        break;
+    case TOOL_ITEM_MENU_DATA_198_36:
+    case TOOL_ITEM_MENU_DATA_198_81:
+    case TOOL_ITEM_MENU_DATA_198_126:
+    case TOOL_ITEM_MENU_DATA_198_171:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 4));
+        break;
+    case TOOL_ITEM_MENU_DATA_198_37:
+    case TOOL_ITEM_MENU_DATA_198_82:
+    case TOOL_ITEM_MENU_DATA_198_127:
+    case TOOL_ITEM_MENU_DATA_198_172:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 3));
+        break;
+    case TOOL_ITEM_MENU_DATA_198_38:
+    case TOOL_ITEM_MENU_DATA_198_83:
+    case TOOL_ITEM_MENU_DATA_198_128:
+    case TOOL_ITEM_MENU_DATA_198_173:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 2));
+        break;
+    case TOOL_ITEM_MENU_DATA_198_39:
+    case TOOL_ITEM_MENU_DATA_198_84:
+    case TOOL_ITEM_MENU_DATA_198_129:
+    case TOOL_ITEM_MENU_DATA_198_174:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 1));
+        break;
+    case TOOL_ITEM_MENU_DATA_198_40:
+    case TOOL_ITEM_MENU_DATA_198_85:
+    case TOOL_ITEM_MENU_DATA_198_130:
+    case TOOL_ITEM_MENU_DATA_198_175:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(playerIndex, 0));
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_41:
+    case TOOL_ITEM_MENU_DATA_198_86:
+    case TOOL_ITEM_MENU_DATA_198_131:
+    case TOOL_ITEM_MENU_DATA_198_176:
+        menuCBSpriteSetData(sprite, menuSpriteBiosGetPtr(tunaideSlotMarkSpriteIDs[_CB.mTrainer[playerIndex].mPlayerID]));
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_42:
+    case TOOL_ITEM_MENU_DATA_198_87:
+    case TOOL_ITEM_MENU_DATA_198_132:
+    case TOOL_ITEM_MENU_DATA_198_177:
+        menuCBPokemonSexOnly(window, playerIndex, 5, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_43:
+    case TOOL_ITEM_MENU_DATA_198_88:
+    case TOOL_ITEM_MENU_DATA_198_133:
+    case TOOL_ITEM_MENU_DATA_198_178:
+        menuCBPokemonSexOnly(window, playerIndex, 4, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_44:
+    case TOOL_ITEM_MENU_DATA_198_89:
+    case TOOL_ITEM_MENU_DATA_198_134:
+    case TOOL_ITEM_MENU_DATA_198_179:
+        menuCBPokemonSexOnly(window, playerIndex, 3, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_45:
+    case TOOL_ITEM_MENU_DATA_198_90:
+    case TOOL_ITEM_MENU_DATA_198_135:
+    case TOOL_ITEM_MENU_DATA_198_180:
+        menuCBPokemonSexOnly(window, playerIndex, 2, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_46:
+    case TOOL_ITEM_MENU_DATA_198_91:
+    case TOOL_ITEM_MENU_DATA_198_136:
+    case TOOL_ITEM_MENU_DATA_198_181:
+        menuCBPokemonSexOnly(window, playerIndex, 1, 1);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_47:
+    case TOOL_ITEM_MENU_DATA_198_92:
+    case TOOL_ITEM_MENU_DATA_198_137:
+    case TOOL_ITEM_MENU_DATA_198_182:
+        menuCBPokemonSexOnly(window, playerIndex, 0, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_48:
+    case TOOL_ITEM_MENU_DATA_198_93:
+    case TOOL_ITEM_MENU_DATA_198_138:
+    case TOOL_ITEM_MENU_DATA_198_183:
+        menuCBPokemonNameOnly(window, playerIndex, 5, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_49:
+    case TOOL_ITEM_MENU_DATA_198_94:
+    case TOOL_ITEM_MENU_DATA_198_139:
+    case TOOL_ITEM_MENU_DATA_198_184:
+        menuCBPokemonNameOnly(window, playerIndex, 4, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_50:
+    case TOOL_ITEM_MENU_DATA_198_95:
+    case TOOL_ITEM_MENU_DATA_198_140:
+    case TOOL_ITEM_MENU_DATA_198_185:
+        menuCBPokemonNameOnly(window, playerIndex, 3, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_51:
+    case TOOL_ITEM_MENU_DATA_198_96:
+    case TOOL_ITEM_MENU_DATA_198_141:
+    case TOOL_ITEM_MENU_DATA_198_186:
+        menuCBPokemonNameOnly(window, playerIndex, 2, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_52:
+    case TOOL_ITEM_MENU_DATA_198_97:
+    case TOOL_ITEM_MENU_DATA_198_142:
+    case TOOL_ITEM_MENU_DATA_198_187:
+        menuCBPokemonNameOnly(window, playerIndex, 1, 0);
+        break;
+    case TOOL_ITEM_MENU_DATA_198_53:
+    case TOOL_ITEM_MENU_DATA_198_98:
+    case TOOL_ITEM_MENU_DATA_198_143:
+    case TOOL_ITEM_MENU_DATA_198_188:
+        menuCBPokemonNameOnly(window, playerIndex, 0, 0);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_54:
+    case TOOL_ITEM_MENU_DATA_198_99:
+    case TOOL_ITEM_MENU_DATA_198_144:
+    case TOOL_ITEM_MENU_DATA_198_189:
+        toobattle_drawHeroNames(window, playerIndex);
+        break;
+
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_tunaidePokemonSelect1_Disp_RD(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    if (menuCB_GCStatusDispMode(sprite, GC_STATUS_DISPLAY_MULTI)) {
+        menuCB_tunaidePokemonSelect1_Disp_Sub(window, sprite, 3);
+    }
+}
+
+extern "C" void menuCB_tunaidePokemonSelect1_Disp_RU(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    if (menuCB_GCStatusDispMode(sprite, GC_STATUS_DISPLAY_MULTI)) {
+        menuCB_tunaidePokemonSelect1_Disp_Sub(window, sprite, 2);
+    }
+}
+
+extern "C" void menuCB_tunaidePokemonSelect1_Disp_LD(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    menuCB_tunaidePokemonSelect1_Disp_Sub(window, sprite, 1);
+}
+
+extern "C" void menuCB_tunaidePokemonSelect1_Disp_LU(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    menuCB_tunaidePokemonSelect1_Disp_Sub(window, sprite, 0);
+}
+
+extern "C" void menuCB_tunaidePokemonSelect1_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_PARTY_BACKGROUND_00: {
+        u32 messageID;
+        if (pGCB->mRulesetData[pGCB->ruleId].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, pGCB->mRulesetData[pGCB->ruleId].mPokemonCount);
+            messageID = MSG_CB_ENTRY_SELECT_POKEMON_COUNT;
+        } else {
+            messageID = MSG_CB_ENTRY_CHOOSE_POKEMON;
+        }
+        GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | MENU_CB_TEXT_WHITE_RGB, messageID);
+        break;
+    }
+
+    case TOOL_ITEM_MENU_DATA_198_196:
+        sprite->mMsgID = MSG_CB_PARTY_SUMMARY;
+        menuCBPokemonEntryDisp(sprite);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_197:
+        sprite->mMsgID = MSG_CB_PARTY_CONFIRM_POKEMON;
+        menuCBPokemonEntryDisp(sprite);
+        if (pGCB->mRulesetData[pGCB->ruleId].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_198:
+        sprite->mMsgID = MSG_CB_PARTY_DESELECT;
+        menuCBPokemonEntryDisp(sprite);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_04:
+    case TOOL_ITEM_MENU_DATA_198_05:
+    case TOOL_ITEM_MENU_DATA_198_06:
+    case TOOL_ITEM_MENU_DATA_198_08:
+    case TOOL_ITEM_MENU_DATA_198_09:
+        menuCBPokemonEntryDisp(sprite);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_07:
+        menuCBPokemonEntryDisp(sprite);
+        if (pGCB->mRulesetData[pGCB->ruleId].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_195:
+        menuCBPokemonEntryGCControlDisp(sprite, 0);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_194:
+        menuCBPokemonEntryGCControlDisp(sprite, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_193:
+        menuCBPokemonEntryGCControlDisp(sprite, 2);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_192:
+        menuCBPokemonEntryGCControlDisp(sprite, 3);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_191:
+        menuCBPokemonEntryGCControlDisp(sprite, 4);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_198_190:
+        menuCBPokemonEntryGCControlDisp(sprite, 5);
+        break;
+
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaidePokemonSelect1_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaidePokemonSelect1_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    _CB.mEntry.previewPokemonSlot = -1;
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    if (menuCB_GetDisconnectedGBA() != 0) {
+        _CB.mGba.mPlayerLeftEntry = 1;
+        return;
+    }
+    menuCBPokemonEntryButtonTask_20041006();
+    if (_CB.mEntry.mEntryState >= ENTRY_STATE_CONFIRM)
+        return;
+    if (pauseIsPause() != 0)
+        return;
+    if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) != 0) {
+        if (toolentryTaisengetEtnryPokemonOrderNum(0) >= menuCBPokemonEntryPokemonNumMin(0) &&
+            toolentryTaisenGetHomePlace(0) == 0) {
+            _CB.mEntry.mEntryState = ENTRY_STATE_CONFIRM;
+            return;
+        }
+    }
+    if (toolentryTaisenGetHomePlace(0) == 0) {
+        u16 limit = menuCBBios_ParticipationPokemonMax();
+        u16 num = toolentryTaisenGetPokemonNum(0);
+        u16 max = limit;
+        if (num < limit)
+            max = num;
+        if (max == toolentryTaisengetEtnryPokemonOrderNum(0)) {
+            _CB.mEntry.mEntryState = ENTRY_STATE_CONFIRM;
+            return;
+        }
+    }
+    if ((windowGetKeyInfo()->mKeyOn & WINDOW_KEY_TRIGGER_R) != 0) {
+        u32 pressed = GSinputButtonsPressed(GS_INPUT_PORT_1);
+        if (pressed & PAD_BUTTON_X)
+            _CB.mEntry.previewPokemonSlot = 5;
+        if (pressed & PAD_BUTTON_RIGHT)
+            _CB.mEntry.previewPokemonSlot = 4;
+        if (pressed & PAD_BUTTON_DOWN)
+            _CB.mEntry.previewPokemonSlot = 3;
+        if (pressed & PAD_BUTTON_Y)
+            _CB.mEntry.previewPokemonSlot = 2;
+        if (pressed & PAD_BUTTON_UP)
+            _CB.mEntry.previewPokemonSlot = 1;
+        if (pressed & PAD_BUTTON_LEFT)
+            _CB.mEntry.previewPokemonSlot = 0;
+    }
+}
+
+void menuCB_tunaidePokemonSelect0_Disp_Sub(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 pokemonSlot)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_MENU_DATA_197_01:
+    case TOOL_ITEM_MENU_DATA_197_60:
+        menuCBPokemonEntryDispPokemonFace(window, sprite, 0, pokemonSlot);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_17:
+    case TOOL_ITEM_MENU_DATA_197_51:
+        menuCBPokemonWazaTYPE(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_16:
+    case TOOL_ITEM_MENU_DATA_197_52:
+        menuCBPokemonWazaTYPE(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_15:
+    case TOOL_ITEM_MENU_DATA_197_54:
+        menuCBPokemonWazaTYPE(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 2);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_14:
+    case TOOL_ITEM_MENU_DATA_197_41:
+        menuCBPokemonWazaTYPE(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 3);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_19:
+    case TOOL_ITEM_MENU_DATA_197_49:
+        menuCBPokemonTYPE1(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_18:
+    case TOOL_ITEM_MENU_DATA_197_50:
+        menuCBPokemonTYPE2(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_20:
+    case TOOL_ITEM_MENU_DATA_197_40:
+        menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonGetItemDataId(0, pokemonSlot));
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_21:
+    case TOOL_ITEM_MENU_DATA_197_65:
+        menuCBPokemonStatusDisp(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0, MENU_CB_STAT_SPEED);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_22:
+    case TOOL_ITEM_MENU_DATA_197_39:
+        menuCBPokemonStatusDisp(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0, MENU_CB_STAT_SPECIAL_DEFENSE);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_23:
+    case TOOL_ITEM_MENU_DATA_197_56:
+        menuCBPokemonStatusDisp(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0, MENU_CB_STAT_SPECIAL_ATTACK);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_24:
+    case TOOL_ITEM_DUEL_AUX_1_00:
+        menuCBPokemonStatusDisp(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0, MENU_CB_STAT_DEFENSE);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_25:
+    case TOOL_ITEM_MENU_DATA_197_38:
+        menuCBPokemonStatusDisp(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0, MENU_CB_STAT_ATTACK);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_26:
+    case TOOL_ITEM_MENU_DATA_197_62:
+        menuCBPokemonWazaNAME(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 3);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_27:
+    case TOOL_ITEM_MENU_DATA_197_67:
+        menuCBPokemonWazaNAME(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 2);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_28:
+    case TOOL_ITEM_MENU_DATA_197_53:
+        menuCBPokemonWazaNAME(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_29:
+    case TOOL_ITEM_MENU_DATA_197_64:
+        menuCBPokemonWazaNAME(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 0);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_30:
+    case TOOL_ITEM_MENU_DATA_197_66:
+        menuCBPokemonTOKUSEI(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_31:
+    case TOOL_ITEM_MENU_DATA_197_37:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_32:
+    case TOOL_ITEM_MENU_DATA_197_59:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_33:
+    case TOOL_ITEM_MENU_DATA_197_36:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    case TOOL_ITEM_MENU_DATA_197_35:
+    case TOOL_ITEM_MENU_DATA_197_63:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot, 1);
+        break;
+
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_tunaidePokemonSelect0_Disp_R(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 pokemonSlot = _CB.mEntry.previewPokemonSlot;
+    if (pokemonSlot == -1) {
+        winSpriteSetDisp(sprite, false);
+    } else if (!menuCBPokemonCheck(MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot)) {
+        winSpriteSetDisp(sprite, false);
+    } else if (toolentryTaisenGetHomePlace(0) != 0) {
+        winSpriteSetDisp(sprite, false);
+    } else if (menuCB_GCStatusDispMode(sprite, GC_STATUS_DISPLAY_NON_MULTI)) {
+        menuCB_tunaidePokemonSelect0_Disp_Sub(window, sprite, pokemonSlot);
+    }
+}
+
+extern "C" void menuCB_tunaidePokemonSelect0_Disp_L(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 pokemonSlot = _CB.mEntry.previewPokemonSlot;
+    if (pokemonSlot == -1) {
+        winSpriteSetDisp(sprite, false);
+    } else if (!menuCBPokemonCheck(MENU_CB_POKEMON_BANK_LINK_TRAINER_1, pokemonSlot)) {
+        winSpriteSetDisp(sprite, false);
+    } else if (toolentryTaisenGetHomePlace(0) != 0) {
+        winSpriteSetDisp(sprite, false);
+    } else if (menuCB_GCStatusDispMode(sprite, GC_STATUS_DISPLAY_MULTI)) {
+        menuCB_tunaidePokemonSelect0_Disp_Sub(window, sprite, pokemonSlot);
+    }
+}
+
+extern "C" void menuTool_tunaidePokemonSelect0_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaidePokemonSelect0_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+}
+
+extern "C" void menuCB_tunaideGCEntry04_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 page = _CB.mEntry.page2DSub;
+    s32 quantity = CReliveHall::getPointer()->getStage(page)->getDancerQuantity();
+
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetEnv(window->mLayerID);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_04:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_00:
+        if (quantity == 1)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_G2_02:
+        if (quantity == 2)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_G2_01:
+        if (quantity == 2)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_05:
+        if (quantity == 3)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_07:
+        if (quantity == 3)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_06:
+        if (quantity == 3)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_10:
+        if (quantity == 4)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_PARTY_MULTI_G2_00:
+        if (quantity == 4)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_08:
+        if (quantity == 4)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_09:
+        if (quantity == 4)
+            menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 3);
+        else
+            winSpriteSetDisp(sprite, 0);
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry04_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaideGCEntry04_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL) {
+        window->mScrollX = _CB.mEntry.incomingPageScrollOffset;
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry03_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    spriteSetEnv(window->mLayerID);
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_13:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_14:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_15:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_16:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_17:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_00:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_TRAINER_PARTY, 5);
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry03_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaideGCEntry03_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_TRAINER_PARTY);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_TRAINER_PARTY) {
+        window->mScrollX = _CB.mEntry.incomingPageScrollOffset;
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry02_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 page = _CB.mEntry.page2D;
+
+    spriteSetOffset(window->mLayerID, 0, 0);
+    spriteSetEnv(window->mLayerID);
+    spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                     MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_01:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_02:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_03:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_04:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_05:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_06:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_07:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_08:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_09:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_10:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_11:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_12:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_13:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_14:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_15:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_16:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_17:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_18:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_19:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_20:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_21:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_22:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_23:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_24:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_25:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_26:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_27:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_28:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_29:
+    case TOOL_ITEM_GC_ENTRY_TRAINER_2_00:
+        menuCBSpriteSetData(sprite, menuSpriteBiosGetPtr(tunaide_gc_entry_sprite[page]));
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_01:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK));
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_02:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_03:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_04:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_05:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_06:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_07:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 6);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_08:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 7);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_09:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 8);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_10:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 9);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_11:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 10);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_12:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 11);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_13:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 12);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_14:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 13);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_15:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 14);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_16:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 15);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_17:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 16);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_18:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 17);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_19:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 18);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_20:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 19);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_21:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 20);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_22:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 21);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_23:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 22);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_24:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 23);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_25:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 24);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_26:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 25);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_27:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 26);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_28:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 27);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_1_G2_29:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 28);
+        break;
+    case TOOL_ITEM_GC_ENTRY_TRAINER_3_G2_00:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_PC_BOX, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | 29);
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry02_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaideGCEntry02_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_PC_BOX);
+    if (_CB.mEntry.pageScrollVelocity != 0 && _CB.mEntry.battleMode2D == GC_ENTRY_PAGE_PC_BOX) {
+        window->mScrollX = _CB.mEntry.incomingPageScrollOffset;
+    }
+}
+
+void menuCB_tunaideGCEntry01_Disp_Sub(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 bank, u32 index)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_SUB_01:
+    case TOOL_ITEM_GC_ENTRY_SUB_02:
+    case TOOL_ITEM_GC_ENTRY_SUB_03:
+    case TOOL_ITEM_GC_ENTRY_SUB_04:
+    case TOOL_ITEM_GC_ENTRY_SUB_05:
+    case TOOL_ITEM_GC_ENTRY_SUB_06:
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_07:
+    case TOOL_ITEM_GC_ENTRY_SUB_08:
+        menuCB2DPokemonItemDisp(sprite, bank, index);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_09:
+    case TOOL_ITEM_GC_ENTRY_SUB_14:
+        menuCBPokemonName_nido(window, bank, index, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_10:
+    case TOOL_ITEM_GC_ENTRY_SUB_15:
+        menuCBPokemonNameOrg(window, bank, index, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_12:
+    case TOOL_ITEM_GC_ENTRY_SUB_17:
+        menuCBPokemonHP(window, bank, index, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_11:
+    case TOOL_ITEM_GC_ENTRY_SUB_16:
+        menuCBPokemonLevel(window, bank, index, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_13:
+    case TOOL_ITEM_GC_ENTRY_SUB_18:
+        menuCBPokemonItemName(window, bank, index, 0);
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry01_Disp_DOWN(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    u32 bank;
+    u32 index;
+    u32 detailPosition;
+
+    if (_CB.mEntry.mSubmenuRunning == 1 || _CB.mEntry.pageScrollVelocity != 0) {
+        detailPosition = GC_ENTRY_DETAILS_HIDDEN;
+    } else {
+        menuCB2DPokemonSetSource();
+        bank = _CB.dstBank;
+        index = _CB.dstIndex;
+        if (bank == MENU_CB_POKEMON_BANK_PC_BOX)
+            detailPosition = GCEntryStatusDispPosition[_CB.mEntry.pokeSelect];
+        else
+            detailPosition = GC_ENTRY_DETAILS_UPPER;
+        if (menuCBPokemonCheck(bank, index) == 0)
+            detailPosition = GC_ENTRY_DETAILS_NO_POKEMON;
+    }
+    if (detailPosition == GC_ENTRY_DETAILS_LOWER) {
+        winSpriteSetDisp(sprite, 1);
+        menuCB_tunaideGCEntry01_Disp_Sub(window, sprite, bank, index);
+    } else {
+        winSpriteSetDisp(sprite, 0);
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry01_Disp_UP(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    u32 bank;
+    u32 index;
+    u32 detailPosition;
+
+    if (_CB.mEntry.mSubmenuRunning == 1 || _CB.mEntry.pageScrollVelocity != 0) {
+        detailPosition = GC_ENTRY_DETAILS_HIDDEN;
+    } else {
+        menuCB2DPokemonSetSource();
+        bank = _CB.dstBank;
+        index = _CB.dstIndex;
+        if (bank == MENU_CB_POKEMON_BANK_PC_BOX)
+            detailPosition = GCEntryStatusDispPosition[_CB.mEntry.pokeSelect];
+        else
+            detailPosition = GC_ENTRY_DETAILS_UPPER;
+        if (menuCBPokemonCheck(bank, index) == 0)
+            detailPosition = GC_ENTRY_DETAILS_NO_POKEMON;
+    }
+    if (detailPosition == GC_ENTRY_DETAILS_UPPER) {
+        winSpriteSetDisp(sprite, 1);
+        menuCB_tunaideGCEntry01_Disp_Sub(window, sprite, bank, index);
+    } else {
+        winSpriteSetDisp(sprite, 0);
+    }
+}
+
+extern "C" void menuCB_tunaideGCEntry01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    if (_CB.mEntry.mSubmenuRunning != 1 && _CB.mEntry.pageScrollVelocity == 0) {
+        menuCB2DPokemonSetSource();
+        menuCBPokemonCheck(_CB.dstBank, _CB.dstIndex);
+    }
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_SUB_19:
+    case TOOL_ITEM_GC_ENTRY_SUB_20:
+    case TOOL_ITEM_GC_ENTRY_SUB_21:
+    case TOOL_ITEM_GC_ENTRY_SUB_22:
+    case TOOL_ITEM_GC_ENTRY_SUB_23:
+    case TOOL_ITEM_GC_ENTRY_SUB_24:
+    case TOOL_ITEM_GC_ENTRY_SUB_25:
+    case TOOL_ITEM_GC_ENTRY_SUB_26:
+    case TOOL_ITEM_GC_ENTRY_SUB_27:
+        if (_CB.mEntry.dispState >= MENU_CB_ENTRY_DISPLAY_ERROR) {
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR_SHOWN;
+            winSpriteSetDisp(sprite, 1);
+        } else {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+    case TOOL_ITEM_GC_ENTRY_BACKDROP_3_00:
+        if (_CB.mEntry.dispState >= MENU_CB_ENTRY_DISPLAY_ERROR) {
+            msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _CB.mSlotNo);
+            msgctrlSetValue(MSGCTRL_VALUE_DIGIT, _CB.mSlotNo);
+            sprite->mMsgID = _CB.pokeMsgID;
+            winSpriteSetDisp(sprite, 1);
+        } else {
+            winSpriteSetDisp(sprite, 0);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry01_Button(tagWINDOW_WORK *window)
+{
+    if (pauseIsPause())
+        return;
+    if (_CB.mEntry.dispState == MENU_CB_ENTRY_DISPLAY_ERROR_SHOWN &&
+        (windowGetKeyInfo()->mKeyTrg & (WINDOW_KEY_ACCEPT | WINDOW_KEY_CANCEL)) != 0) {
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_IDLE;
+        return;
+    }
+    if (_CB.mEntry.mSubmenuRunning == 1)
+        window->mAccept = 1;
+    else if (_CB.mEntry.dispState == MENU_CB_ENTRY_DISPLAY_ADVANCE)
+        window->mAccept = 1;
+}
+
+extern "C" void menuTool_tunaideGCEntry01_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+}
+
+extern "C" void menuCB_tunaideGCEntry00_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_HELP_23:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_24:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_25:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_26:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_27:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_28:
+        menuCB2DPokemonDisp(window, sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_29:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_30:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_31:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_32:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_33:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_34:
+        menuCB2DPokemonItemDisp(sprite, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_35:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_39:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_43:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_47:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_51:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_55:
+        menuCBPokemonName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_36:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_40:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_44:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_48:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_52:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_56:
+        menuCBPokemonLevel(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_37:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_41:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_45:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_49:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_53:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_57:
+        menuCBPokemonHP(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_38:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 0, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_42:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 1, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_46:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 2, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_50:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 3, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_54:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 4, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_58:
+        menuCBPokemonItemName(window, MENU_CB_POKEMON_BANK_SELECTED_PARTY, 5, 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_59:
+        menuCBMessageCenterDisp(window, sprite, MSG_CB_CANCEL);
+        break;
+    case TOOL_ITEM_GC_ENTRY_HELP_60:
+        menuCBMessageCenterDisp(window, sprite, MSG_CB_GROUP_BATTLE_ENTER);
+        break;
+    case TOOL_ITEM_GC_ENTRY_SUB_00:
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+        case GC_ENTRY_PAGE_SELECTED_PARTY:
+            menuCBGCEntryTitleDisp(window, sprite, MSG_CB_PARTY_OF_TRAINER,
+                                   _CB.mEntry.incomingPageScrollOffset);
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            menuCBPCBOXTitleNameDisp(window, sprite, _CB.mEntry.page2D,
+                                     _CB.mEntry.incomingPageScrollOffset);
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL:
+            menuCBReliveTitleNameDisp(window, sprite,
+                                      MENU_ITEM_TOOL_SANKA00_RELIVE_TITLE_Tbl[_CB.mEntry.page2DSub],
+                                      _CB.mEntry.incomingPageScrollOffset);
+            break;
+        default:
+            break;
+        }
+        if (_CB.mEntry.pageScrollVelocity != 0) {
+            switch (_CB.mEntry.previousBattleMode2D) {
+            case GC_ENTRY_PAGE_TRAINER_PARTY:
+            case GC_ENTRY_PAGE_SELECTED_PARTY:
+                menuCBGCEntryTitleDisp(window, sprite, MSG_CB_PARTY_OF_TRAINER,
+                                       _CB.mEntry.outgoingPageScrollOffset);
+                break;
+            case GC_ENTRY_PAGE_PC_BOX:
+                menuCBPCBOXTitleNameDisp(window, sprite, _CB.mEntry.previousPage2D,
+                                         _CB.mEntry.outgoingPageScrollOffset);
+                break;
+            case GC_ENTRY_PAGE_RELIVE_HALL:
+                menuCBReliveTitleNameDisp(window, sprite,
+                                          MENU_ITEM_TOOL_SANKA00_RELIVE_TITLE_Tbl[_CB.mEntry.previousPage2DSub],
+                                          _CB.mEntry.outgoingPageScrollOffset);
+                break;
+            default:
+                break;
+            }
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry00_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaideGCEntry00_Ctrl(tagWINDOW_WORK *window)
+{
+    s32 quantity;
+    s32 prevPokeSelect = _CB.mEntry.pokeSelect;
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    if (window->mState != WINDOW_STATE_ACTIVE)
+        return;
+    if (pauseIsPause())
+        return;
+    if (_CB.mEntry.pageScrollVelocity != 0) {
+        if (_CB.mEntry.incomingPageScrollOffset == 0) {
+            _CB.mEntry.pageScrollVelocity = 0;
+        } else {
+            _CB.mEntry.outgoingPageScrollOffset += _CB.mEntry.pageScrollVelocity;
+            _CB.mEntry.incomingPageScrollOffset += _CB.mEntry.pageScrollVelocity;
+        }
+        return;
+    }
+
+    if (_CB.mEntry.dispState >= MENU_CB_ENTRY_DISPLAY_ERROR)
+        return;
+    if (_CB.mEntry.dispState == MENU_CB_ENTRY_DISPLAY_ADVANCE)
+        return;
+    if (_CB.mEntry.mSubmenuRunning == 1)
+        return;
+    if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_CANCEL) != 0 ||
+        ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) != 0 &&
+         _CB.mEntry.pokeSelect == GC_ENTRY_POSITION_CANCEL)) {
+        menuCB_SE_Play(SOUND_SE_PC_CANCEL);
+        if (_CB.mEntry.selectCount == 0) {
+            _CB.mVersus.mSubmenuConfirm = 1;
+            _CB.mMenuResult.mGCEntryCancel = 1;
+            _CB.mEntry.mSubmenuRunning = 1;
+            return;
+        }
+        menuCBGCDelPokemon();
+        return;
+    }
+
+    if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_ACCEPT) != 0) {
+        if (_CB.mEntry.pokeSelect == GC_ENTRY_POSITION_CONFIRM) {
+            menuCB_SE_Play(SOUND_SE_PC_CONFIRM);
+            menuCB_GCEntry_OkPushErrorCheck();
+            if (_CB.mEntry.dispState < MENU_CB_ENTRY_DISPLAY_ERROR) {
+                _CB.mVersus.mSubmenuConfirm = 1;
+                _CB.mEntry.mSubmenuRunning = 1;
+            }
+            return;
+        }
+        menuCB2DPokemonSetSource();
+        if (menuCBPokemonCheck(_CB.dstBank, _CB.dstIndex) == 0)
+            return;
+        if (_CB.mEntry.pokeSelect > GC_ENTRY_POSITION_PARTY_LAST)
+            return;
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ADVANCE;
+        return;
+    }
+
+    if ((windowGetKeyInfo()->mKeyRepeat & WINDOW_KEY_TRIGGER_R) != 0) {
+        menuCB2DPokemonClearSHIFT(0);
+        menuCB_SE_Play(SOUND_SE_PC_ITEM_PAGE);
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_PC_BOX;
+            _CB.mEntry.page2D = 0;
+            _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            _CB.mEntry.page2D++;
+            if (_CB.mEntry.page2D == GC_ENTRY_PC_BOX_PAGE_COUNT) {
+                if (_CB.pageWrap == 1) {
+                    _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_RELIVE_HALL;
+                    _CB.mEntry.page2DSub = 0;
+                } else {
+                    _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_TRAINER_PARTY;
+                }
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                _CB.mEntry.page2D--;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL:
+            _CB.mEntry.page2DSub++;
+            if (_CB.mEntry.page2DSub == GC_ENTRY_RELIVE_STAGE_COUNT) {
+                _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_TRAINER_PARTY;
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                _CB.mEntry.page2DSub--;
+            }
+            break;
+        }
+        if (_CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL)
+            menuCBReliveHallCursolInit();
+        if (prevPokeSelect >= GC_ENTRY_POSITION_PARTY_FIRST && prevPokeSelect != _CB.mEntry.pokeSelect)
+            _CB.mEntry.pokeSelect = prevPokeSelect;
+        return;
+    }
+
+    if ((windowGetKeyInfo()->mKeyRepeat & WINDOW_KEY_TRIGGER_L) != 0) {
+        menuCB2DPokemonClearSHIFT(1);
+        menuCB_SE_Play(SOUND_SE_PC_ITEM_PAGE);
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            if (_CB.pageWrap == 1) {
+                _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_RELIVE_HALL;
+                _CB.mEntry.page2DSub = GC_ENTRY_RELIVE_STAGE_LAST;
+            } else {
+                _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_PC_BOX;
+                _CB.mEntry.page2D = GC_ENTRY_PC_BOX_PAGE_LAST;
+            }
+            _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            if (_CB.mEntry.page2D == 0) {
+                _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_TRAINER_PARTY;
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+            } else {
+                _CB.mEntry.page2D--;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL:
+            if (_CB.mEntry.page2DSub == 0) {
+                _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_PC_BOX;
+                _CB.mEntry.page2D = GC_ENTRY_PC_BOX_PAGE_LAST;
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+            } else {
+                _CB.mEntry.page2DSub--;
+            }
+            break;
+        }
+        if (_CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL)
+            menuCBReliveHallCursolInit();
+        if (prevPokeSelect >= GC_ENTRY_POSITION_PARTY_FIRST && prevPokeSelect != _CB.mEntry.pokeSelect)
+            _CB.mEntry.pokeSelect = prevPokeSelect;
+        return;
+    }
+
+    if (_CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL) {
+        s32 page = _CB.mEntry.page2DSub;
+        quantity = CReliveHall::getPointer()->getStage(page)->getDancerQuantity();
+    }
+
+    if ((windowGetKeyRepeat() & WINDOW_KEY_UP) != 0) {
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_GRID_FIRST:
+            case GC_ENTRY_TRAINER_SLOT_2:
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_5;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_1;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 1;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 2;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 3;
+                break;
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 4;
+                break;
+            default:
+                _CB.mEntry.pokeSelect--;
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_GRID_FIRST:
+            case GC_ENTRY_GRID_ROW_0_COL_1:
+            case GC_ENTRY_GRID_ROW_0_COL_2:
+            case GC_ENTRY_GRID_ROW_0_COL_3:
+            case GC_ENTRY_GRID_ROW_0_COL_4:
+            case GC_ENTRY_GRID_ROW_0_COL_5:
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_4_COL_5;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_4_COL_0;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                _CB.mEntry.pokeSelect--;
+                break;
+            default:
+                _CB.mEntry.pokeSelect -= GC_ENTRY_GRID_COLUMNS;
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL: {
+            s32 page = _CB.mEntry.page2DSub;
+            switch (_CB.mEntry.pokeSelect) {
+            case 6:
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                switch (quantity) {
+                case 0:
+                case 1:
+                    if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                        _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                    else if (quantity == 1)
+                        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                case 2:
+                case 3:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = 2;
+                    break;
+                }
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                switch (quantity) {
+                case 0:
+                case 1:
+                    if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                        _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                    else if (quantity == 1)
+                        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                case 2:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                case 3:
+                    _CB.mEntry.pokeSelect = 2;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = 3;
+                    break;
+                }
+                break;
+            case 1:
+                switch (quantity) {
+                case 2:
+                case 3:
+                    if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                        _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                    else
+                        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                }
+                break;
+            case 2:
+                if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                    _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                else if (quantity == 3)
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                else
+                    _CB.mEntry.pokeSelect = 1;
+                break;
+            case 3:
+                if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                    _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                else
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                break;
+            case MENU_CB_RELIVE_VISITOR_SLOT:
+                switch (quantity) {
+                case 0:
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                }
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                _CB.mEntry.pokeSelect--;
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        }
+        if (prevPokeSelect != _CB.mEntry.pokeSelect)
+            menuCB_SE_Play(SOUND_SE_UI_TICK);
+    }
+    else if ((windowGetKeyRepeat() & WINDOW_KEY_DOWN) != 0) {
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_TRAINER_SLOT_1:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_POSITION_GRID_FIRST:
+            case GC_ENTRY_TRAINER_SLOT_2:
+            case GC_ENTRY_TRAINER_SLOT_3:
+            case GC_ENTRY_TRAINER_SLOT_4:
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+                _CB.mEntry.pokeSelect++;
+                break;
+            case GC_ENTRY_POSITION_PARTY_LAST:
+            case GC_ENTRY_POSITION_CANCEL:
+            case GC_ENTRY_POSITION_CONFIRM:
+                break;
+            default:
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+                _CB.mEntry.pokeSelect++;
+                break;
+            case GC_ENTRY_GRID_ROW_4_COL_0:
+            case GC_ENTRY_GRID_ROW_4_COL_1:
+            case GC_ENTRY_GRID_ROW_4_COL_2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case GC_ENTRY_GRID_ROW_4_COL_3:
+            case GC_ENTRY_GRID_ROW_4_COL_4:
+            case GC_ENTRY_GRID_ROW_4_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_POSITION_PARTY_LAST:
+            case GC_ENTRY_POSITION_CANCEL:
+            case GC_ENTRY_POSITION_CONFIRM:
+                break;
+            default:
+                _CB.mEntry.pokeSelect += GC_ENTRY_GRID_COLUMNS;
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL: {
+            s32 downPage = _CB.mEntry.page2DSub;
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_GRID_FIRST:
+                if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((downPage << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                    _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                else
+                    switch (quantity) {
+                    case 1:
+                        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                        break;
+                    case 2:
+                        _CB.mEntry.pokeSelect = 1;
+                        break;
+                    case 3:
+                        _CB.mEntry.pokeSelect = 2;
+                        break;
+                    case 4:
+                        _CB.mEntry.pokeSelect = 3;
+                        break;
+                    default:
+                        break;
+                    }
+                break;
+            case 1:
+                switch (quantity) {
+                case 2:
+                case 3:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                    break;
+                case 4:
+                    if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((downPage << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                        _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                    else
+                        _CB.mEntry.pokeSelect = 2;
+                    break;
+                }
+                break;
+            case 2:
+                switch (quantity) {
+                case 3:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                    break;
+                }
+                break;
+            case 3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case MENU_CB_RELIVE_VISITOR_SLOT:
+                switch (quantity) {
+                case 0:
+                case 1:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                    break;
+                case 2:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                case 3:
+                    _CB.mEntry.pokeSelect = 2;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = 3;
+                    break;
+                default:
+                    break;
+                }
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+                _CB.mEntry.pokeSelect++;
+                break;
+            case GC_ENTRY_POSITION_PARTY_LAST:
+            case GC_ENTRY_POSITION_CANCEL:
+            case GC_ENTRY_POSITION_CONFIRM:
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        }
+        if (prevPokeSelect != _CB.mEntry.pokeSelect)
+            menuCB_SE_Play(SOUND_SE_UI_TICK);
+    }
+
+    if ((windowGetKeyRepeat() & WINDOW_KEY_LEFT) != 0) {
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_2;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_3;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_4;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_4:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_1;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_1;
+                break;
+            default:
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_0_COL_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_1_COL_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_2_COL_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_3_COL_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+                _CB.mEntry.pokeSelect = GC_ENTRY_GRID_ROW_4_COL_5;
+                break;
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_POSITION_GRID_FIRST:
+            case GC_ENTRY_GRID_ROW_1_COL_0:
+            case GC_ENTRY_GRID_ROW_2_COL_0:
+            case GC_ENTRY_GRID_ROW_3_COL_0:
+            case GC_ENTRY_GRID_ROW_4_COL_0:
+            case GC_ENTRY_POSITION_CANCEL:
+                break;
+            default:
+                _CB.mEntry.pokeSelect--;
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL: {
+            s32 leftPage = _CB.mEntry.page2DSub;
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_GRID_FIRST:
+                break;
+            case 1:
+                switch (quantity) {
+                case 3:
+                    _CB.mEntry.pokeSelect = 2;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                }
+                break;
+            case 2:
+                switch (quantity) {
+                case 4:
+                    _CB.mEntry.pokeSelect = 3;
+                    break;
+                }
+                break;
+            case 3:
+                break;
+            case MENU_CB_RELIVE_VISITOR_SLOT:
+                switch (quantity) {
+                case 3:
+                    _CB.mEntry.pokeSelect = 2;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_GRID_FIRST;
+                    break;
+                }
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CANCEL;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, ((leftPage << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK) | MENU_CB_RELIVE_VISITOR_SLOT) != 0)
+                    _CB.mEntry.pokeSelect = MENU_CB_RELIVE_VISITOR_SLOT;
+                else
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        }
+        if (prevPokeSelect != _CB.mEntry.pokeSelect)
+            menuCB_SE_Play(SOUND_SE_UI_TICK);
+    }
+    else if ((windowGetKeyRepeat() & WINDOW_KEY_RIGHT) != 0) {
+        switch (_CB.mEntry.battleMode2D) {
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_GRID_FIRST:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_2;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_1:
+                _CB.mEntry.pokeSelect = GC_ENTRY_TRAINER_SLOT_4;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_2:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_3:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 1;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_4:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 2;
+                break;
+            case GC_ENTRY_TRAINER_SLOT_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 3;
+                break;
+            case 6:
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 4;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            default:
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_PC_BOX:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_GRID_ROW_0_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                break;
+            case GC_ENTRY_GRID_ROW_1_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 1;
+                break;
+            case GC_ENTRY_GRID_ROW_2_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 2;
+                break;
+            case GC_ENTRY_GRID_ROW_3_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 3;
+                break;
+            case GC_ENTRY_GRID_ROW_4_COL_5:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 4;
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_LAST;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                break;
+            default:
+                _CB.mEntry.pokeSelect++;
+                break;
+            }
+            break;
+        case GC_ENTRY_PAGE_RELIVE_HALL:
+            switch (_CB.mEntry.pokeSelect) {
+            case GC_ENTRY_POSITION_GRID_FIRST:
+                switch (quantity) {
+                case 1:
+                case 2:
+                case 3:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                }
+                break;
+            case 1:
+                switch (quantity) {
+                case 2:
+                case 3:
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                    break;
+                }
+                break;
+            case 2:
+                switch (quantity) {
+                case 3:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                case 4:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                    break;
+                }
+                break;
+            case 3:
+                _CB.mEntry.pokeSelect = 2;
+                break;
+            case 4:
+                switch (quantity) {
+                case 0:
+                case 1:
+                case 2:
+                    _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
+                    break;
+                case 3:
+                case 4:
+                    _CB.mEntry.pokeSelect = 1;
+                    break;
+                }
+                break;
+            case GC_ENTRY_POSITION_PARTY_FIRST:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 1:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 2:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 3:
+            case GC_ENTRY_POSITION_PARTY_FIRST + 4:
+            case GC_ENTRY_POSITION_PARTY_LAST:
+                break;
+            case GC_ENTRY_POSITION_CONFIRM:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_LAST;
+                break;
+            case GC_ENTRY_POSITION_CANCEL:
+                _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        if (prevPokeSelect != _CB.mEntry.pokeSelect)
+            menuCB_SE_Play(SOUND_SE_UI_TICK);
+    }
+
+    if ((windowGetKeyInfo()->mKeyTrg & WINDOW_KEY_START) != 0 &&
+        _CB.mEntry.pokeSelect != GC_ENTRY_POSITION_CONFIRM) {
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
+        menuCB_SE_Play(SOUND_SE_UI_TICK);
+    }
+}
+
+enum GCEntryCursorLayout {
+    GC_ENTRY_CURSOR_TRAINER_PARTY,
+    GC_ENTRY_CURSOR_PC_BOX,
+    GC_ENTRY_CURSOR_RELIVE_EMPTY,
+    GC_ENTRY_CURSOR_RELIVE_ONE_DANCER,
+    GC_ENTRY_CURSOR_RELIVE_TWO_DANCERS,
+    GC_ENTRY_CURSOR_RELIVE_THREE_DANCERS,
+    GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS
+};
+
+extern "C" void menuCB_tunaideGCEntry_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+{
+    s32 cursorLayout;
+    s32 pokeSelect = _CB.mEntry.pokeSelect;
+
+    if (_CB.mEntry.mSubmenuRunning == 1 || _CB.mEntry.pageScrollVelocity != 0) {
+        winSpriteSetDisp(sprite, 0);
+        return;
+    }
+    switch (_CB.mEntry.battleMode2D) {
+    case GC_ENTRY_PAGE_TRAINER_PARTY:
+        cursorLayout = GC_ENTRY_CURSOR_TRAINER_PARTY;
+        break;
+    case GC_ENTRY_PAGE_PC_BOX:
+        cursorLayout = GC_ENTRY_CURSOR_PC_BOX;
+        break;
+    case GC_ENTRY_PAGE_RELIVE_HALL: {
+        s32 page = _CB.mEntry.page2DSub;
+        cursorLayout = CReliveHall::getPointer()->getStage(page)->getDancerQuantity() + GC_ENTRY_CURSOR_RELIVE_EMPTY;
+        break;
+    }
+    }
+    switch (sprite->mItemID) {
+    case TOOL_ITEM_GC_ENTRY_PANEL_01:
+        menuCB_SpriteDispCheckONorOFF(sprite, pokeSelect == GC_ENTRY_POSITION_CANCEL);
+        menuCB_Cursol_Disp_AlphaSet(window, sprite, true);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_02:
+        menuCB_SpriteDispCheckONorOFF(sprite, pokeSelect == GC_ENTRY_POSITION_CONFIRM);
+        menuCB_Cursol_Disp_AlphaSet(window, sprite, true);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_03:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_FIRST);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_04:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_FIRST + 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_05:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_FIRST + 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_06:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_FIRST + 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_07:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_FIRST + 4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_08:
+        menuCB_GCEntryCursolDisp(window, sprite, pokeSelect == GC_ENTRY_POSITION_PARTY_LAST);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_09:
+        menuCB_GCEntryCursolDisp(window, sprite,
+                               cursorLayout >= GC_ENTRY_CURSOR_RELIVE_EMPTY && cursorLayout <= GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS && pokeSelect == MENU_CB_RELIVE_VISITOR_SLOT);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_10:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_ONE_DANCER && pokeSelect == 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_11:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_TWO_DANCERS && pokeSelect == 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_12:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_TWO_DANCERS && pokeSelect == 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_13:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_THREE_DANCERS && pokeSelect == 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_15:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_THREE_DANCERS && pokeSelect == 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_14:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_THREE_DANCERS && pokeSelect == 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_18:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS && pokeSelect == 0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_19:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS && pokeSelect == 1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_16:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS && pokeSelect == 2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_17:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_RELIVE_FOUR_DANCERS && pokeSelect == 3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_20:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_21:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_22:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_23:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_24:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_25:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_TRAINER_PARTY && pokeSelect == GC_ENTRY_TRAINER_SLOT_5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_26:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_27:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_28:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_29:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_30:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_31:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_0_COL_5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_32:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_33:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_34:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_35:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_36:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_37:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_1_COL_5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_38:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_39:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_40:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_41:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_42:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_43:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_2_COL_5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_44:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_45:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_46:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_47:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_48:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_4);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_49:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_3_COL_5);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_50:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_0);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_51:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_1);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_52:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_2);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_53:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_3);
+        break;
+    case TOOL_ITEM_GC_ENTRY_PANEL_54:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_4);
+        break;
+    case TOOL_ITEM_MENU_DATA_197_00:
+        menuCB_GCEntryCursolDisp(window, sprite, cursorLayout == GC_ENTRY_CURSOR_PC_BOX && pokeSelect == GC_ENTRY_GRID_ROW_4_COL_5);
+        break;
+    default:
+        break;
+    }
+}
+
+extern "C" void menuTool_tunaideGCEntry_Button(tagWINDOW_WORK *window)
+{
+}
+
+extern "C" void menuTool_tunaideGCEntry_Ctrl(tagWINDOW_WORK *window)
+{
+    menuCB_DispEffect(window);
+    menuSetStatus(window->mMenuID, MENU_STATUS_NO_CANCEL_ON_DISCONNECT);
+    CAnt::systemUpdate(true);
+    menuCB_AlphaGet(window);
+}
 
 extern "C" void menuCB_BattleBeforeAfter6_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
@@ -1817,10 +6448,10 @@ extern "C" void menuTool_error01_Ctrl(tagWINDOW_WORK *window)
     if (window->mState == WINDOW_STATE_ACTIVE) {
         s32 i;
         for (i = 0; i <= _CB.mEntry.error01LastItem; ++i) {
-            menuItemBiosSetSelectFlag(MENU_ID_CB_ERROR01, error01MenuItemIds[i], true);
+            menuItemBiosSetSelectFlag(MENU_ID_TOOL_ERROR01, error01MenuItemIds[i], true);
         }
         for (; i < ERROR01_ITEM_COUNT; ++i) {
-            menuItemBiosSetSelectFlag(MENU_ID_CB_ERROR01, error01MenuItemIds[i], false);
+            menuItemBiosSetSelectFlag(MENU_ID_TOOL_ERROR01, error01MenuItemIds[i], false);
         }
     }
     menuCB_DispEffect(window);
@@ -2004,14 +6635,14 @@ extern "C" void menuCB_error00_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
                                     _CB.mVersus.error00Cursor == ERROR00_CURSOR_OK && !window->mAccept);
         break;
     case ERROR00_ITEM_GUIDE:
-        if (windowSearchID(MENU_ID_CB_ERROR01) != NULL) {
+        if (windowSearchID(MENU_ID_TOOL_ERROR01) != NULL) {
             sprite->mMsgID = 0;
         } else {
             menuCBMessageCenterDisp(window, sprite, MSG_CB_ENTRY_VIOLATION_CANCEL);
         }
         break;
     case ERROR00_ITEM_OK_BUTTON:
-        menuCB_SpriteDispCheckONorOFF(sprite, windowSearchID(MENU_ID_CB_ERROR01) == NULL);
+        menuCB_SpriteDispCheckONorOFF(sprite, windowSearchID(MENU_ID_TOOL_ERROR01) == NULL);
         break;
     case ERROR00_ITEM_TITLE:
         sprite->mMsgID = MSG_CB_ENTRY_RULE_VIOLATION;
@@ -2550,13 +7181,13 @@ extern "C" void menuCB_Tunaide02_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sp
 
 extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
 {
-    u8 ports[4] = { 1, 2, 4, 8 };
+    TunaideControllerPorts ports = tunaideControllerPorts();
     u16 trg[4];
     s32 i;
 
     if (_CB.battleMode == TUNAIDE02_BATTLE_MODE_MULTI) {
         for (i = 0; i < 4; i++) {
-            trg[i] = windowGetPortKeyInfo(ports[toolentryTaisenGetControlerType(i) - 1])->mKeyTrg;
+            trg[i] = ports.keysPressed(i);
         }
         if (_CB.mEntry.mTunaide02TempBuff == TUNAIDE02_SLOT_ALL) {
             tunaide02_last_kakunin_flag = 1;
@@ -2565,7 +7196,7 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
                 window->mCancel = 1;
                 _CB.mMenuResult.mTunaide02Cancel = 1;
                 menuCB_SE_Play(MENU_SE_CANCEL);
-            } else if (trg[0] & TUNAIDE02_KEY_START) {
+            } else if (trg[0] & WINDOW_KEY_START) {
                 window->mAccept = 1;
                 menuCB_SE_Play(MENU_SE_CONFIRM);
             }
@@ -2595,8 +7226,8 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
             }
         }
     } else if (toolbattle_trainerFace(0) != 0) {
-        trg[1] = windowGetPortKeyInfo(ports[toolentryTaisenGetControlerType(1) - 1])->mKeyTrg;
-        trg[2] = windowGetPortKeyInfo(ports[toolentryTaisenGetControlerType(2) - 1])->mKeyTrg;
+        trg[1] = ports.keysPressed(1);
+        trg[2] = ports.keysPressed(2);
         if (_CB.mEntry.mTunaide02TempBuff == (TUNAIDE02_SLOT1_BIT | TUNAIDE02_SLOT2_BIT)) {
             tunaide02_last_kakunin_flag = 2;
             if (trg[1] & WINDOW_KEY_CANCEL) {
@@ -2604,7 +7235,7 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
                 window->mCancel = 1;
                 _CB.mMenuResult.mTunaide02Cancel = 1;
                 menuCB_SE_Play(MENU_SE_CANCEL);
-            } else if (trg[1] & TUNAIDE02_KEY_START) {
+            } else if (trg[1] & WINDOW_KEY_START) {
                 window->mAccept = 1;
                 menuCB_SE_Play(MENU_SE_CONFIRM);
             }
@@ -2626,8 +7257,8 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
             }
         }
     } else {
-        trg[0] = windowGetPortKeyInfo(ports[toolentryTaisenGetControlerType(0) - 1])->mKeyTrg;
-        trg[1] = windowGetPortKeyInfo(ports[toolentryTaisenGetControlerType(1) - 1])->mKeyTrg;
+        trg[0] = ports.keysPressed(0);
+        trg[1] = ports.keysPressed(1);
         if (_CB.mEntry.mTunaide02TempBuff == (TUNAIDE02_SLOT0_BIT | TUNAIDE02_SLOT1_BIT)) {
             tunaide02_last_kakunin_flag = 1;
             if (trg[0] & WINDOW_KEY_CANCEL) {
@@ -2635,7 +7266,7 @@ extern "C" void menuTool_tunaide02_Button(tagWINDOW_WORK *window)
                 window->mCancel = 1;
                 _CB.mMenuResult.mTunaide02Cancel = 1;
                 menuCB_SE_Play(MENU_SE_CANCEL);
-            } else if (trg[0] & TUNAIDE02_KEY_START) {
+            } else if (trg[0] & WINDOW_KEY_START) {
                 window->mAccept = 1;
                 menuCB_SE_Play(MENU_SE_CONFIRM);
             }
@@ -3004,7 +7635,6 @@ enum SpriteBrightness {
     SPRITE_BRIGHTNESS_DIM = SPRITE_BRIGHTNESS_FULL / 2
 };
 
-static const TunaideRule TUNAIDE_RULE_CUSTOM_FIRST = TUNAIDE_RULE_EDIT_1;
 static const TunaideRule TUNAIDE_BATTLE_TYPE_RULE_NO_LAST = TUNAIDE_RULE_EDIT_3;
 
 static const int TUNAIDE_CURSOR_ALPHA_FULL = 255;
@@ -3017,118 +7647,8 @@ void _menuCB_tunaide01_disp_sub1(tagSPRITE_WORK *sprite, s8 row);
 void _menuCB_tunaide01_disp_sub(tagSPRITE_WORK *sprite, s8 row, u8 brightness);
 void _menuCB_tunaide01_disp_sub_color(tagSPRITE_WORK *sprite, u8 brightness);
 
-static inline void _menuCB_imasugu00_disp_help(tagSPRITE_WORK *sprite)
-{
-    static const MessageId battleKindHelp[VS_BATTLE_KIND_COUNT] = {
-        MSG_CB_QUICK_BATTLE_CPU_HELP,        // VS_BATTLE_CPU
-        MSG_CB_QUICK_BATTLE_TWO_PLAYER_HELP, // VS_BATTLE_TWO_PLAYER
-        MSG_CB_GO_BACK_HELP,                 // VS_BATTLE_BACK
-    };
-
-    static const MessageId rankHelp[VS_RANK_COUNT] = {
-        MSG_CB_QUICK_BATTLE_RANK_ULTIMATE_HELP, // VS_RANK_ULTIMATE
-        MSG_CB_QUICK_BATTLE_RANK_HARD_HELP,     // VS_RANK_HARD
-        MSG_CB_QUICK_BATTLE_RANK_NORMAL_HELP,   // VS_RANK_NORMAL
-        MSG_CB_QUICK_BATTLE_RANK_EASY_HELP,     // VS_RANK_EASY
-        MSG_CB_QUICK_BATTLE_RANK_CANCEL_HELP,   // VS_RANK_CANCEL
-    };
-
-    if (windowSearchID(MENU_ID_TOOL_IMASUGU01) != NULL) {
-        sprite->mMsgID = rankHelp[_CB.mVersus.mVsRank];
-    } else {
-        sprite->mMsgID = battleKindHelp[_CB.mVersus.mVsBattleKind];
-    }
-}
-
-static inline void _menuCB_tunaideBattleType_disp_help(tagSPRITE_WORK *sprite)
-{
-    static const MessageId pageHelp[TUNAIDE01_PAGE_COUNT] = {
-        MSG_CB_GROUP_BATTLE_OPPONENTS_HELP, // TUNAIDE01_OPPONENTS_PAGE
-        MSG_CB_GROUP_BATTLE_STYLE_HELP,     // TUNAIDE01_BATTLE_STYLE_PAGE
-        MSG_CB_GROUP_BATTLE_ARENA_HELP,     // TUNAIDE01_FIELD_PAGE
-        MSG_CB_GROUP_BATTLE_RULE_HELP,      // TUNAIDE01_RULE_PAGE
-        MSG_CB_GO_BACK_HELP,                // TUNAIDE01_BACK_PAGE
-        MSG_CB_GROUP_BATTLE_HELP,           // TUNAIDE01_ENTER_PAGE
-    };
-
-    static const MessageId opponentHelp[TUNAIDE_OPPONENTS_COUNT] = {
-        MSG_CB_OPPONENTS_GCN_VS_GBA_HELP,         // TUNAIDE_OPPONENTS_GCN_VS_GBA
-        MSG_CB_OPPONENTS_GBA_VS_GBA_HELP,         // TUNAIDE_OPPONENTS_GBA_VS_GBA
-        MSG_CB_OPPONENTS_GCN_GBA_VS_GBA_GBA_HELP, // TUNAIDE_OPPONENTS_GCN_GBA_VS_GBA_GBA
-        MSG_CB_OPPONENTS_GBA_GBA_VS_GBA_GBA_HELP, // TUNAIDE_OPPONENTS_GBA_GBA_VS_GBA_GBA
-    };
-
-    static const MessageId arenaHelp[TUNAIDE_ARENA_COUNT] = {
-        MSG_CB_ARENA_PYRITE_COLOSSEUM_HELP,    // TUNAIDE_ARENA_PYRITE
-        MSG_CB_ARENA_REALGAM_COLOSSEUM_HELP,   // TUNAIDE_ARENA_REALGAM
-        MSG_CB_ARENA_MT_BATTLE_COLOSSEUM_HELP, // TUNAIDE_ARENA_MT_BATTLE
-        MSG_CB_ARENA_ROCK_HELP,                // TUNAIDE_ARENA_ROCK
-        MSG_CB_ARENA_OASIS_HELP,               // TUNAIDE_ARENA_OASIS
-        MSG_CB_ARENA_CAVE_HELP,                // TUNAIDE_ARENA_CAVE
-        MSG_CB_ARENA_RANDOM_HELP,              // TUNAIDE_ARENA_RANDOM
-    };
-
-    static const MessageId ruleHelp[TUNAIDE_RULE_COUNT] = {
-        MSG_CB_RULE_ANYTHING_GOES_HELP, // TUNAIDE_RULE_ANYTHING_GOES
-        MSG_CB_RULE_MAX_LEVEL_50_HELP,  // TUNAIDE_RULE_LEVEL_50
-        MSG_CB_RULE_MAX_LEVEL_100_HELP, // TUNAIDE_RULE_LEVEL_100
-        MSG_CB_RULE_CUSTOM_HELP,        // TUNAIDE_RULE_EDIT_1
-        MSG_CB_RULE_CUSTOM_HELP,        // TUNAIDE_RULE_EDIT_2
-        MSG_CB_RULE_CUSTOM_HELP,        // TUNAIDE_RULE_EDIT_3
-    };
-
-    if (_CB.mEntry.mRuleSelect == TUNAIDE_RULE_SELECT_ADOPT) {
-        sprite->mMsgID = pageHelp[_CB.mVersus.mEntryCursor];
-    } else {
-        switch (_CB.mVersus.mEntryCursor) {
-        case TUNAIDE01_OPPONENTS_PAGE:
-            sprite->mMsgID = opponentHelp[_CB.mVersus.mTunaideOpponents];
-            break;
-
-        case TUNAIDE01_BATTLE_STYLE_PAGE:
-            sprite->mMsgID = tunaideBattleTypeSummaryMessages[_CB.mVersus.mTunaideBattleStyle];
-            break;
-
-        case TUNAIDE01_FIELD_PAGE:
-            sprite->mMsgID =
-                arenaHelp[_CB.mVersus.mStageMode.tunaideSelect];
-            break;
-
-        case TUNAIDE01_RULE_PAGE:
-            sprite->mMsgID = ruleHelp[_CB.mVersus.mRuleNo];
-            break;
-
-        default:
-            break;
-        }
-    }
-}
-
 extern "C" void menuCB_Tunaide01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
-    static const MessageId opponentMessages[TUNAIDE_OPPONENTS_COUNT] = {
-        MSG_CB_OPPONENTS_GCN_VS_GBA,         // TUNAIDE_OPPONENTS_GCN_VS_GBA
-        MSG_CB_OPPONENTS_GBA_VS_GBA,         // TUNAIDE_OPPONENTS_GBA_VS_GBA
-        MSG_CB_OPPONENTS_GCN_GBA_VS_GBA_GBA, // TUNAIDE_OPPONENTS_GCN_GBA_VS_GBA_GBA
-        MSG_CB_OPPONENTS_GBA_GBA_VS_GBA_GBA, // TUNAIDE_OPPONENTS_GBA_GBA_VS_GBA_GBA
-    };
-
-    static const MessageId arenaMessages[TUNAIDE_ARENA_COUNT] = {
-        MSG_CB_ARENA_PYRITE_COLOSSEUM,    // TUNAIDE_ARENA_PYRITE
-        MSG_CB_ARENA_REALGAM_COLOSSEUM,   // TUNAIDE_ARENA_REALGAM
-        MSG_CB_ARENA_MT_BATTLE_COLOSSEUM, // TUNAIDE_ARENA_MT_BATTLE
-        MSG_CB_ARENA_ROCK,                // TUNAIDE_ARENA_ROCK
-        MSG_CB_ARENA_OASIS,               // TUNAIDE_ARENA_OASIS
-        MSG_CB_ARENA_CAVE,                // TUNAIDE_ARENA_CAVE
-        MSG_CB_ARENA_RANDOM,              // TUNAIDE_ARENA_RANDOM
-    };
-
-    static const MessageId ruleMessages[TUNAIDE_RULE_CUSTOM_FIRST] = {
-        MSG_CB_RULE_ANYTHING_GOES, // TUNAIDE_RULE_ANYTHING_GOES
-        MSG_CB_RULE_MAX_LEVEL_50,  // TUNAIDE_RULE_LEVEL_50
-        MSG_CB_RULE_MAX_LEVEL_100, // TUNAIDE_RULE_LEVEL_100
-    };
-
     switch (sprite->mItemID) {
     case TOOL_ITEM_ROOT_BACKDROP_01:
     case TOOL_ITEM_ROOT_BACKDROP_02:
@@ -3245,7 +7765,7 @@ extern "C" void menuCB_Tunaide01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sp
         _menuCB_tunaide01_disp_sub3(sprite, TUNAIDE01_OPPONENTS_PAGE);
         break;
     case TOOL_ITEM_RULE_HELP_G4_00:
-        sprite->mMsgID = opponentMessages[_CB.mVersus.mTunaideOpponents];
+        sprite->mMsgID = tunaideOpponentMessage();
         _menuCB_tunaide01_disp_sub3(sprite, TUNAIDE01_OPPONENTS_PAGE);
         break;
     case TOOL_ITEM_ROOT_BACKDROP_62:
@@ -3264,7 +7784,7 @@ extern "C" void menuCB_Tunaide01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sp
         _menuCB_tunaide01_disp_sub3(sprite, TUNAIDE01_FIELD_PAGE);
         break;
     case TOOL_ITEM_ROOT_BACKDROP_65:
-        sprite->mMsgID = arenaMessages[_CB.mVersus.mStageMode.tunaideSelect];
+        sprite->mMsgID = tunaideArenaMessage();
         _menuCB_tunaide01_disp_sub3(sprite, TUNAIDE01_FIELD_PAGE);
         break;
     case TOOL_ITEM_ROOT_BACKDROP_66:
@@ -3276,7 +7796,7 @@ extern "C" void menuCB_Tunaide01_Disp(tagWINDOW_WORK *window, tagSPRITE_WORK *sp
             sprite->mMsgID = 0;
             menuCBRULE_EditNameDisp(window, sprite, _CB.mVersus.mRuleNo);
         } else {
-            sprite->mMsgID = ruleMessages[_CB.mVersus.mRuleNo];
+            sprite->mMsgID = tunaideRuleMessage();
         }
         _menuCB_tunaide01_disp_sub3(sprite, TUNAIDE01_RULE_PAGE);
         break;
@@ -3396,12 +7916,12 @@ extern "C" void menuCB_tunaideBattleType_Ctrl(tagWINDOW_WORK *window)
     }
 
     if (_CB.mEntry.mEntryCursorPrev != TUNAIDE01_NO_PAGE) {
-        if ((int)_CB.mEntry.mEntryCursorColor == TUNAIDE_CURSOR_ALPHA_FULL) {
+        if (_CB.mEntry.mEntryCursorColor == TUNAIDE_CURSOR_ALPHA_FULL) {
             _CB.mEntry.mEntryCursorPrev = TUNAIDE01_NO_PAGE;
         } else {
             _CB.mEntry.mEntryCursorPrevColor -= TUNAIDE_CURSOR_ALPHA_STEP;
             _CB.mEntry.mEntryCursorColor += TUNAIDE_CURSOR_ALPHA_STEP;
-            if ((int)_CB.mEntry.mEntryCursorColor < TUNAIDE_CURSOR_ALPHA_FULL) {
+            if (_CB.mEntry.mEntryCursorColor < TUNAIDE_CURSOR_ALPHA_FULL) {
                 return;
             }
             _CB.mEntry.mEntryCursorColor = TUNAIDE_CURSOR_ALPHA_FULL;

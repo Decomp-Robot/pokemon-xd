@@ -231,17 +231,17 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
                             menuCBRule_ConstantRule2(_CB.mVersus.mRuleNo));
     menuCBRule_CopyRuleData(&_menuCB_Temp->mWorkRule, _CB.mEntryRule);
     menuCB_RuleRowSelectAll(rowSelect);
-    _CB.mEntry.mRuleCursor = 0;
+    _CB.mEntry.mRuleCursor = RULE_PAGE_ENTRY;
     _CB.mEntry.selectedValue = 0;
-    _CB.mMenuResult.ruleResult = 0;
-    _CB.mVersus.ruleExitRequest = 0;
+    _CB.mMenuResult.ruleResult = RULE_RESULT_EDITING;
+    _CB.mVersus.ruleExitRequest = RULE_EXIT_REQUEST_NONE;
     _CB.mMenuResult.savedRuleRequest = 1;
     _CB.mMenuResult.standardRuleRequest = 1;
     _CB.mVersus.savedRuleButton = 1;
     _CB.mVersus.standardRuleButton = 1;
     _CB.mEntry.mRuleCursorPrev = -1;
-    _CB.mEntry.ruleListScrollStep = 0;
-    _CB.mEntry.ruleListScrollY = 500;
+    _CB.mEntry.ruleListSlideStep = 0;
+    _CB.mEntry.ruleListSlideX = RULE_ITEM_LIST_SLIDE_END;
     menuCB_SE_Play(CB_SOUND_MENU_TRANSITION);
     menuOpen(CB_MENU_RULE_MAIN, 0);
     menuOpen(CB_MENU_RULE_HELP, 0);
@@ -259,7 +259,7 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
                 menuCB_RuleRowSelectAll(0);
                 winMsgClose(0);
                 menuCB_RuleCursorReset();
-                _CB.mEntry.mRuleCursor = 0;
+                _CB.mEntry.mRuleCursor = RULE_PAGE_ENTRY;
             } else {
                 winMsgClose(0);
             }
@@ -274,44 +274,44 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
                 menuCB_RuleRowSelectAll(0);
                 winMsgClose(0);
                 menuCB_RuleCursorReset();
-                _CB.mEntry.mRuleCursor = 0;
+                _CB.mEntry.mRuleCursor = RULE_PAGE_ENTRY;
             } else {
                 winMsgClose(0);
             }
             _CB.mMenuResult.savedRuleRequest = 1;
             _CB.mVersus.savedRuleButton = 1;
         }
-        if (_CB.mVersus.ruleExitRequest == 2) {
+        if (_CB.mVersus.ruleExitRequest == RULE_EXIT_REQUEST_LEAVE_ROW) {
             if (_CB.mVersus.mRuleRowSelect[RULE_ROW_ENTRY] == -1) {
-                _CB.mVersus.ruleExitRequest = 0;
+                _CB.mVersus.ruleExitRequest = RULE_EXIT_REQUEST_NONE;
             }
-            _CB.mMenuResult.ruleResult = 2;
+            _CB.mMenuResult.ruleResult = RULE_RESULT_DROP_EDITS;
         }
-        if (_CB.mVersus.ruleExitRequest == 1) {
+        if (_CB.mVersus.ruleExitRequest == RULE_EXIT_REQUEST_BACK) {
             if (menuCBRule_CompareRuleData(&_menuCB_Temp->mWorkRule,
                                            _CB.mEntryRule) == 0) {
                 _menuCB_RuleData_SaveJob(0);
                 if (_menuCB_RuleData_SaveJob_flag == 0) {
-                    _CB.mMenuResult.ruleResult = 1;
+                    _CB.mMenuResult.ruleResult = RULE_RESULT_SAVED;
                 } else {
                     _CB.mEntry.selectedValue = 0;
                 }
             } else {
-                _CB.mMenuResult.ruleResult = 1;
+                _CB.mMenuResult.ruleResult = RULE_RESULT_SAVED;
             }
-            _CB.mVersus.ruleExitRequest = 0;
+            _CB.mVersus.ruleExitRequest = RULE_EXIT_REQUEST_NONE;
         }
         GSthreadSwitch();
-    } while (_CB.mMenuResult.ruleResult == 0);
-    if (_CB.mVersus.ruleExitRequest == 2) {
+    } while (_CB.mMenuResult.ruleResult == RULE_RESULT_EDITING);
+    if (_CB.mVersus.ruleExitRequest == RULE_EXIT_REQUEST_LEAVE_ROW) {
         if (menuCBRule_CompareRuleData(&_menuCB_Temp->mWorkRule,
                                        _CB.mEntryRule) == 0) {
             _menuCB_RuleData_SaveJob(0);
             if (_menuCB_RuleData_SaveJob_flag == 0 &&
                 memcardIsMemCardValid() != 0) {
-                _CB.mMenuResult.ruleResult = 1;
+                _CB.mMenuResult.ruleResult = RULE_RESULT_SAVED;
             } else {
-                _CB.mMenuResult.ruleResult = 2;
+                _CB.mMenuResult.ruleResult = RULE_RESULT_DROP_EDITS;
             }
         }
     }
@@ -323,7 +323,7 @@ void menuCB_RuleCustomJobDisp(s32 entrySelect)
     menuCloseCustom(CB_MENU_RULE_PANEL_1, 0, 0);
     menuCloseCustom(CB_MENU_RULE_HELP, 0, 0);
     menuCloseCustom(CB_MENU_RULE_MAIN, 0, 1);
-    if (_CB.mMenuResult.ruleResult == 2) {
+    if (_CB.mMenuResult.ruleResult == RULE_RESULT_DROP_EDITS) {
         menuCBRule_CopyRuleData(_CB.mEntryRule, &_menuCB_Temp->mWorkRule);
         menuCB_RuleDataStore();
     }
@@ -416,13 +416,13 @@ u8 menuCB_SubWinDisp_GCENTRY(void)
     case 0:
     case 1:
         menuCBGCEntryPokemon();
-        if (_CB.mEntry.dispState >= 2) {
+        if (_CB.mEntry.dispState >= MENU_CB_ENTRY_DISPLAY_ERROR) {
             return 1;
         }
-        _CB.mEntry.dispState = 0;
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_IDLE;
         switch (pokecoloGetCountryCode()) {
         case 0:
-            if (_CB.mEntry.battleMode2D == 2) {
+            if (_CB.mEntry.battleMode2D == GC_ENTRY_PAGE_RELIVE_HALL) {
                 menuCBReliveHallCursolInit();
             }
             break;
@@ -443,7 +443,7 @@ u8 menuCB_SubWinDisp_GCENTRY(void)
     case 6:
         break;
     }
-    _CB.mEntry.dispState = 0;
+    _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_IDLE;
     return 1;
 }
 
@@ -474,9 +474,9 @@ void menuCB_GCEntry_Job(void)
     }
 
     _CB.mEntry.selectCount = 0;
-    _CB.mEntry.dispState = 0;
+    _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_IDLE;
     _CB.mEntry.pokeSelect = 0;
-    _CB.mEntry.battleMode2D = 0;
+    _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_TRAINER_PARTY;
     _CB.mEntry.page2DSub = 0;
     _CB.mEntry.page2D = 0;
     _CB.mMenuResult.mGCEntryCancel = 0;
@@ -496,7 +496,7 @@ void menuCB_GCEntry_Job(void)
 
     do {
         _CB.mEntry.mSubmenuRunning = 0;
-        _CB.mEntry.dispState = 0;
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_IDLE;
         do {
             menuOpen(CB_MENU_GC_ENTRY_SUB, 1);
         } while (menuCB_SubWinDisp_GCENTRY() != 0);

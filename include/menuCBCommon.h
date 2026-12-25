@@ -3,6 +3,8 @@
 
 #include <types.h>
 
+static const u32 MENU_CB_TEXT_WHITE_RGB = (255u << 24) | (255u << 16) | (255u << 8);
+
 struct tagSPRITE_WORK;
 struct MenuSpriteData;
 

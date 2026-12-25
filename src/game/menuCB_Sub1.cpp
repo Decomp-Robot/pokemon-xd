@@ -50,7 +50,6 @@ extern "C" {
 }
 
 enum {
-    menuCBDisplayEntryError = 2,
     menuCBMsgConfirmHeldItemReplacement = 0x3ACA,
     menuCBMsgHeldItemReplaced = 0x3ACB,
     menuCBMsgHeldItemGiven = 0x3ACC,
@@ -75,7 +74,6 @@ enum {
     menuCBMsgHPLabel = 0x43EA,
     menuCBMsgLevelLabel = 0x43E9,
     menuCBMsgLargeHPLabel = 0x4397,
-    menuCBMsgLargeLevelLabel = 0x4396,
 };
 
 /*
@@ -195,31 +193,6 @@ static u8 _ruleCursolDispColorATbl[64] = {
 };
 
 /* -------------------------------------------------------------------------
- * Pokemon sources
- * ---------------------------------------------------------------------- */
-
-/* Where the entry screens read a Pokemon from; the value is the bank their
-   accessors switch on. */
-enum {
-    menuCBPokemonLinkEntry  = 0, // 0..3: the party the link cable player on
-                                 //       that port entered.
-    menuCBPokemonHeroParty  = 4, // the hero party as the save holds it.
-    menuCBPokemonPcBox      = 5, // the hero's PC boxes (box << 16 | slot).
-    menuCBPokemonReliveHall = 6, // the Relive hall (stage << 16 | slot).
-    menuCBPokemonWorkParty  = 7, // the party copy in _CB.
-};
-
-/* The entry slots of that copy, in the hero party slot numbering the hero
-   bios accessor uses: menuCBPokemonGetPtr resolves menuCBEntrySlotFirst up to
-   menuCBEntrySlotLast into the copy and refuses an index from menuCBSlotCount
-   on. */
-enum {
-    menuCBEntrySlotFirst = 0x1E,
-    menuCBEntrySlotLast  = 0x23,
-    menuCBSlotCount      = 0x24,
-};
-
-/* -------------------------------------------------------------------------
  * Functions of this module
  * ---------------------------------------------------------------------- */
 
@@ -233,15 +206,10 @@ void menuCB_SE_Play(unsigned long seID);
 void menuCB_Cursol_Disp_AlphaSet(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
                           bool flag);
 void menuCB_AlphaGet(tagWINDOW_WORK *window);
-void menuCB_GCEntryCursolDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
-                           unsigned char flag);
 void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 trainer);
-void menuCB_RuleDispColorChenge_flag(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
-                          unsigned char flag);
 void menuCB_RuleDispColorChenge(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 value);
 void menuCB_RuleItemFlagDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuCB_RuleItemNameEntry(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 kind);
 void menuCBMessageCenterDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
                               unsigned long msgID);
 void menuCBMsgDrawOnSprite(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
@@ -404,69 +372,69 @@ void _menuCB2DPokemonNewSet2(unsigned long bank, unsigned long page,
 void _menuCB2DPokemonNewSet(unsigned char key)
 {
     if (key == 2) {
-        _menuCB2DPokemonNewSet2(menuCBPokemonHeroParty, 0, 6, key);
+        _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0, GC_ENTRY_GRID_COLUMNS, key);
         return;
     }
 
-    long lastPage2D = 7;
+    long lastPage2D = GC_ENTRY_PC_BOX_PAGE_LAST;
 
     switch (_CB.mEntry.battleMode2D) {
-    case 0:
+    case GC_ENTRY_PAGE_TRAINER_PARTY:
         switch (key) {
         case 0:
-            _menuCB2DPokemonNewSet2(menuCBPokemonPcBox, 0, 0x1E, key);
+            _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_PC_BOX, 0, GC_ENTRY_GRID_SIZE, key);
             break;
         case 1:
             if (_CB.pageWrap == 1)
-                _menuCB2DPokemonNewSet2(menuCBPokemonReliveHall, 0x80000, 5, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_RELIVE_HALL, GC_ENTRY_RELIVE_STAGE_LAST << MENU_CB_POKEMON_PAGE_SHIFT, MENU_CB_RELIVE_STAGE_SLOT_COUNT, key);
             else
-                _menuCB2DPokemonNewSet2(menuCBPokemonPcBox, 0x70000, 0x1E, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_PC_BOX, GC_ENTRY_PC_BOX_PAGE_LAST << MENU_CB_POKEMON_PAGE_SHIFT, GC_ENTRY_GRID_SIZE, key);
             break;
         }
         break;
 
-    case 1:
+    case GC_ENTRY_PAGE_PC_BOX:
         switch (key) {
         case 0:
             if (_CB.mEntry.page2D == lastPage2D) {
                 if (_CB.pageWrap == 1)
-                    _menuCB2DPokemonNewSet2(menuCBPokemonReliveHall, 0, 5, key);
+                    _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_RELIVE_HALL, 0, MENU_CB_RELIVE_STAGE_SLOT_COUNT, key);
                 else
-                    _menuCB2DPokemonNewSet2(menuCBPokemonHeroParty, 0, 6, key);
+                    _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0, GC_ENTRY_GRID_COLUMNS, key);
             } else {
-                _menuCB2DPokemonNewSet2(menuCBPokemonPcBox,
-                                       (_CB.mEntry.page2D + 1) << 16,
-                                       0x1E, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_PC_BOX,
+                                       (_CB.mEntry.page2D + 1) << MENU_CB_POKEMON_PAGE_SHIFT,
+                                       GC_ENTRY_GRID_SIZE, key);
             }
             break;
         case 1:
             if (_CB.mEntry.page2D == 0)
-                _menuCB2DPokemonNewSet2(menuCBPokemonHeroParty, 0, 6, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0, GC_ENTRY_GRID_COLUMNS, key);
             else
-                _menuCB2DPokemonNewSet2(menuCBPokemonPcBox,
-                                       (_CB.mEntry.page2D - 1) << 16,
-                                       0x1E, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_PC_BOX,
+                                       (_CB.mEntry.page2D - 1) << MENU_CB_POKEMON_PAGE_SHIFT,
+                                       GC_ENTRY_GRID_SIZE, key);
             break;
         }
         break;
 
-    case 2:
+    case GC_ENTRY_PAGE_RELIVE_HALL:
         switch (key) {
         case 0:
-            if (_CB.mEntry.page2DSub == 8)
-                _menuCB2DPokemonNewSet2(menuCBPokemonHeroParty, 0, 6, key);
+            if (_CB.mEntry.page2DSub == GC_ENTRY_RELIVE_STAGE_LAST)
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_TRAINER_PARTY, 0, GC_ENTRY_GRID_COLUMNS, key);
             else
-                _menuCB2DPokemonNewSet2(menuCBPokemonReliveHall,
-                                       (_CB.mEntry.page2DSub + 1) << 16,
-                                       5, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_RELIVE_HALL,
+                                       (_CB.mEntry.page2DSub + 1) << MENU_CB_POKEMON_PAGE_SHIFT,
+                                       MENU_CB_RELIVE_STAGE_SLOT_COUNT, key);
             break;
         case 1:
             if (_CB.mEntry.page2DSub == 0)
-                _menuCB2DPokemonNewSet2(menuCBPokemonPcBox, 0x70000, 0x1E, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_PC_BOX, GC_ENTRY_PC_BOX_PAGE_LAST << MENU_CB_POKEMON_PAGE_SHIFT, GC_ENTRY_GRID_SIZE, key);
             else
-                _menuCB2DPokemonNewSet2(menuCBPokemonReliveHall,
-                                       (_CB.mEntry.page2DSub - 1) << 16,
-                                       5, key);
+                _menuCB2DPokemonNewSet2(MENU_CB_POKEMON_BANK_RELIVE_HALL,
+                                       (_CB.mEntry.page2DSub - 1) << MENU_CB_POKEMON_PAGE_SHIFT,
+                                       MENU_CB_RELIVE_STAGE_SLOT_COUNT, key);
             break;
         }
         break;
@@ -546,22 +514,22 @@ void _menuCBGCDelPokemon(void)
     Pokemon *next;
 
     switch (_CB.mEntry.pokeSelect) {
-    case menuCBEntrySlotFirst:
+    case GC_ENTRY_POSITION_PARTY_FIRST:
         sel = 0;
         break;
-    case menuCBEntrySlotFirst + 1:
+    case GC_ENTRY_POSITION_PARTY_FIRST + 1:
         sel = 1;
         break;
-    case menuCBEntrySlotFirst + 2:
+    case GC_ENTRY_POSITION_PARTY_FIRST + 2:
         sel = 2;
         break;
-    case menuCBEntrySlotFirst + 3:
+    case GC_ENTRY_POSITION_PARTY_FIRST + 3:
         sel = 3;
         break;
-    case menuCBEntrySlotFirst + 4:
+    case GC_ENTRY_POSITION_PARTY_FIRST + 4:
         sel = 4;
         break;
-    case menuCBEntrySlotLast:
+    case GC_ENTRY_POSITION_PARTY_LAST:
         sel = 5;
         break;
     }
@@ -581,14 +549,14 @@ void _menuCBGCDelPokemon(void)
 
             switch (region) {
             case 0:
-                if (bank != menuCBPokemonReliveHall) {
+                if (bank != MENU_CB_POKEMON_BANK_RELIVE_HALL) {
                     next = menuCBPokemonGetPtr(bank, index);
 
                     memcpy(next, dst, sizeof(Pokemon));
                     pokemonInit(dst);
                 } else {
                     CReliveStage *stage =
-                        CReliveHall::getPointer()->getStage(index >> 16);
+                        CReliveHall::getPointer()->getStage(index >> MENU_CB_POKEMON_PAGE_SHIFT);
                     stage->insertDancer(*dst, 0);
                 }
                 break;
@@ -604,14 +572,14 @@ void _menuCBGCDelPokemon(void)
         }
 
         for (; sel < 5; sel++) {
-            Pokemon *slot = menuCBPokemonGetPtr(menuCBPokemonWorkParty, sel);
+            Pokemon *slot = menuCBPokemonGetPtr(MENU_CB_POKEMON_BANK_SELECTED_PARTY, sel);
 
             backup_type[sel] = backup_type[sel + 1];
             backup_index[sel] = backup_index[sel + 1];
             backup_type[sel + 1] = 0;
             backup_index[sel + 1] = 0;
 
-            next = menuCBPokemonGetPtr(menuCBPokemonWorkParty, sel + 1);
+            next = menuCBPokemonGetPtr(MENU_CB_POKEMON_BANK_SELECTED_PARTY, sel + 1);
             memcpy(slot, next, sizeof(Pokemon));
             pokemonInit(next);
 
@@ -632,7 +600,7 @@ u8 menuCBGCEntry_ErrorDisp(unsigned long bank, unsigned long index)
     _CB.mEntry.entryNo = 0;
     if (menuCBEntrySlotConditionGet(sel, MENU_CB_ENTRY_CONDITION_ANY) != 0) {
         menuCBGCDelPokemon();
-        _CB.mEntry.dispState = menuCBDisplayEntryError;
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
 
         if (_CB.entryFlags[_CB.mEntry.entryNo][sel].legendPokemon) {
             _CB.pokeMsgID = MSG_CB_ENTRY_POKEMON_INELIGIBLE;
@@ -703,19 +671,19 @@ unsigned long menuCBPokemonGetIndex(unsigned long menuID, unsigned long index)
     unsigned long ret = index;
 
     switch (menuID) {
-    case menuCBPokemonHeroParty:
+    case MENU_CB_POKEMON_BANK_TRAINER_PARTY:
         break;
 
-    case menuCBPokemonPcBox:
+    case MENU_CB_POKEMON_BANK_PC_BOX:
         ret = (unsigned short)index;
         break;
 
-    case menuCBPokemonReliveHall:
+    case MENU_CB_POKEMON_BANK_RELIVE_HALL:
         ret = (unsigned short)index;
         break;
 
-    case menuCBPokemonWorkParty:
-        ret = index + menuCBEntrySlotFirst;
+    case MENU_CB_POKEMON_BANK_SELECTED_PARTY:
+        ret = index + GC_ENTRY_POSITION_PARTY_FIRST;
         break;
 
     default:
@@ -733,28 +701,28 @@ Pokemon *menuCBPokemonGetPtr(unsigned long bank, unsigned long index)
     Pokemon *pokemon;
     u16 slot = (u16)index;
 
-    if (slot >= menuCBSlotCount)
+    if (slot >= GC_ENTRY_POKEMON_POSITION_COUNT)
         return 0;
 
-    if (slot >= menuCBEntrySlotFirst && slot <= menuCBEntrySlotLast) {
-        bank = menuCBPokemonWorkParty;
-        index = slot - menuCBEntrySlotFirst;
+    if (slot >= GC_ENTRY_POSITION_PARTY_FIRST && slot <= GC_ENTRY_POSITION_PARTY_LAST) {
+        bank = MENU_CB_POKEMON_BANK_SELECTED_PARTY;
+        index = slot - GC_ENTRY_POSITION_PARTY_FIRST;
     }
 
     switch (bank) {
-    case menuCBPokemonHeroParty:
+    case MENU_CB_POKEMON_BANK_TRAINER_PARTY:
         pokemon = heroBiosGetPokemonPtr((Hero *)savedataGetStatus(0, 2),
                                         (u16)index);
         break;
 
-    case menuCBPokemonPcBox:
-        pokemon = PCBOX::getPointer()->getPokemon((signed char)(index >> 16),
+    case MENU_CB_POKEMON_BANK_PC_BOX:
+        pokemon = PCBOX::getPointer()->getPokemon((signed char)(index >> MENU_CB_POKEMON_PAGE_SHIFT),
                                                   (signed char)(u16)index);
         break;
 
-    case menuCBPokemonReliveHall: {
+    case MENU_CB_POKEMON_BANK_RELIVE_HALL: {
         CReliveHall *hall = CReliveHall::getPointer();
-        box = index >> 16;
+        box = index >> MENU_CB_POKEMON_PAGE_SHIFT;
         CReliveStage *stage = hall->getStage(box);
         boxSlot = (u16)index;
 
@@ -776,14 +744,14 @@ Pokemon *menuCBPokemonGetPtr(unsigned long bank, unsigned long index)
         break;
     }
 
-    case menuCBPokemonWorkParty:
+    case MENU_CB_POKEMON_BANK_SELECTED_PARTY:
         pokemon = heroBiosGetPokemonPtr(&_CB.mHero, (u16)index);
         break;
 
-    case menuCBPokemonLinkEntry:
-    case 1:
-    case 2:
-    case 3:
+    case MENU_CB_POKEMON_BANK_LINK_TRAINER_1:
+    case MENU_CB_POKEMON_BANK_LINK_TRAINER_2:
+    case MENU_CB_POKEMON_BANK_LINK_TRAINER_3:
+    case MENU_CB_POKEMON_BANK_LINK_TRAINER_4:
         pokemon = toolentryTaisenGetPokemonPtr(bank, index);
         break;
 
@@ -860,7 +828,7 @@ void menuCB_AlphaGet(tagWINDOW_WORK *window)
 
 /* Blink the access marks around the sprite while the disc is being read. */
 void menuCB_GCEntryCursolDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
-                           unsigned char flag)
+                           bool flag)
 {
     if (flag != 0) {
         f32 phase = _f_menuCB_circleAnimationTime;
@@ -904,7 +872,7 @@ void menuCB_GCPokemonHPandWAZA_MAX(void)
     u32 i;
 
     for (i = 0; i < 6; i++) {
-        Pokemon *pokemon = menuCBPokemonGetPtr(menuCBPokemonHeroParty, i);
+        Pokemon *pokemon = menuCBPokemonGetPtr(MENU_CB_POKEMON_BANK_TRAINER_PARTY, i);
 
         if (pokemon != 0)
             pokemonAllKaihuku(pokemon);
@@ -961,7 +929,7 @@ void menuCBTrainerNameDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 t
 }
 
 void menuCB_RuleDispColorChenge_flag(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
-                          unsigned char flag)
+                          bool flag)
 {
     if (flag != 0) {
         sprite->mRgba.mBlue = 0xFF;
@@ -1081,87 +1049,87 @@ void menuCB_RuleItemNameEntry(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     spriteClearScissor(layer);
 }
 
-void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, u32 kind)
+void menuCBRuleNumberDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, RuleNumberSelector kind)
 {
     s16 x;
     s32 num;
     u32 msgID;
 
     switch (kind) {
-    case 0:
+    case RULE_NUMBER_LEVEL_MIN_HUNDREDS:
         num = _CB.mEntryRule->mPokemonLevelMin / 100;
         break;
-    case 1:
+    case RULE_NUMBER_LEVEL_MIN_TENS:
         num = (_CB.mEntryRule->mPokemonLevelMin % 100) / 10;
         break;
-    case 2:
+    case RULE_NUMBER_LEVEL_MIN_ONES:
         num = _CB.mEntryRule->mPokemonLevelMin % 10;
         break;
-    case 3:
+    case RULE_NUMBER_LEVEL_MAX_HUNDREDS:
         num = _CB.mEntryRule->mPokemonLevelMax / 100;
         break;
-    case 4:
+    case RULE_NUMBER_LEVEL_MAX_TENS:
         num = (_CB.mEntryRule->mPokemonLevelMax % 100) / 10;
         break;
-    case 5:
+    case RULE_NUMBER_LEVEL_MAX_ONES:
         num = _CB.mEntryRule->mPokemonLevelMax % 10;
         break;
-    case 6:
+    case RULE_NUMBER_LEVEL_TOTAL_HUNDREDS:
         num = _CB.mEntryRule->mPokemonLevelSumMax / 100;
         break;
-    case 7:
+    case RULE_NUMBER_LEVEL_TOTAL_TENS:
         num = (_CB.mEntryRule->mPokemonLevelSumMax % 100) / 10;
         break;
-    case 8:
+    case RULE_NUMBER_LEVEL_TOTAL_ONES:
         num = _CB.mEntryRule->mPokemonLevelSumMax % 10;
         break;
 
-    case 9: {
+    case RULE_NUMBER_BATTLE_TIME_TENS: {
         FightRuleData *rule = _CB.mEntryRule;
 
-        if (rule->m14 & 0x8000) {
+        if (rule->mBattleTimeLimitMinutes & FIGHT_RULE_TIME_LIMIT_DISABLED) {
             GSmsgPrint2(window->mLayerID,
                         (s16)(sprite->mWidth / 2 -
                               (s16)(GSmsgGetMessageSize(0x4416) >> 16) / 2),
                         0, window->mRgba.mColorA | 0xFFFFFF00, 0x4416);
             return;
         }
-        num = rule->m14 / 10;
+        num = rule->mBattleTimeLimitMinutes / 10;
         break;
     }
-    case 10:
-        if (_CB.mEntryRule->m14 & 0x8000) {
+    case RULE_NUMBER_BATTLE_TIME_ONES:
+        if (_CB.mEntryRule->mBattleTimeLimitMinutes & FIGHT_RULE_TIME_LIMIT_DISABLED) {
             GSmsgPrint2(window->mLayerID,
                         (s16)(sprite->mWidth / 2 -
                               (s16)(GSmsgGetMessageSize(0x4416) >> 16) / 2),
                         0, window->mRgba.mColorA | 0xFFFFFF00, 0x4416);
             return;
         }
-        num = _CB.mEntryRule->m14 % 10;
+        num = _CB.mEntryRule->mBattleTimeLimitMinutes % 10;
         break;
-    case 11:
-        if (_CB.mEntryRule->m16 & 0x8000) {
+    case RULE_NUMBER_COMMAND_TIME_TENS:
+        if (_CB.mEntryRule->mCommandTimeLimit & FIGHT_RULE_TIME_LIMIT_DISABLED) {
             GSmsgPrint2(window->mLayerID,
                         (s16)(sprite->mWidth / 2 -
                               (s16)(GSmsgGetMessageSize(0x4416) >> 16) / 2),
                         0, window->mRgba.mColorA | 0xFFFFFF00, 0x4416);
             return;
         }
-        num = _CB.mEntryRule->m16 / 10;
+        num = _CB.mEntryRule->mCommandTimeLimit / 10;
         break;
-    case 12:
-        if (_CB.mEntryRule->m16 & 0x8000) {
+    case RULE_NUMBER_COMMAND_TIME_ONES:
+        if (_CB.mEntryRule->mCommandTimeLimit & FIGHT_RULE_TIME_LIMIT_DISABLED) {
             GSmsgPrint2(window->mLayerID,
                         (s16)(sprite->mWidth / 2 -
                               (s16)(GSmsgGetMessageSize(0x4416) >> 16) / 2),
                         0, window->mRgba.mColorA | 0xFFFFFF00, 0x4416);
             return;
         }
-        num = _CB.mEntryRule->m16 % 10;
+        num = _CB.mEntryRule->mCommandTimeLimit % 10;
         break;
 
-    case 13:
-        if (_CB.mEntryRule->mPokemonCountMode == 1) {
+    case RULE_NUMBER_ENTRY_COUNT:
+        if (_CB.mEntryRule->mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_SINGLE_MINIMUM) {
             GSmsgPrint2(window->mLayerID,
                         (s16)(sprite->mWidth / 2 -
                               (s16)(GSmsgGetMessageSize(0x4416) >> 16) / 2),
@@ -1251,9 +1219,6 @@ u8 menuCBPokemonEntryDispPokemonFace_BEFORE(tagWINDOW_WORK *window,
 /* Entry-slot faces and the entry screens' checks. */
 void menuCBPokemonEntryBallAnaDisp(tagSPRITE_WORK *sprite, s32 port, u32 slot);
 void menuCBPokemonEntryBallDisp(tagSPRITE_WORK *sprite, s32 port, u32 slot);
-void menuCB_BattleEntryPokemonSelectDisp(tagSPRITE_WORK *sprite, s32 bank, s32 index);
-s32 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode);
-u8 menuCBPokemonEntryDisp(tagSPRITE_WORK *sprite);
 void menuCBPokemonEntryGCControlDisp(tagSPRITE_WORK *sprite, s32 slot);
 void menuCB2DPokemonSetSource(void);
 void menuCBGCDelPokemon(void);
@@ -1362,9 +1327,9 @@ void menuCB_MenuDispCheckONorOFF_RULE(tagWINDOW_WORK *window, s32 index)
             menuSetDisp(window->mMenuID, 1);
             window->mRgba.mColorA = (u8)_CB.mEntry.mRuleCursorColor;
         }
-    } else if (index == 1) {
+    } else if (index == RULE_PAGE_POKEMON) {
         menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.mRuleCursor == index ||
-                                               _CB.mEntry.mRuleCursor == 5);
+                                               _CB.mEntry.mRuleCursor == RULE_PAGE_RESTRICTED_ITEMS);
     } else {
         menuCB_MenuDispCheckONorOFF(window, _CB.mEntry.mRuleCursor == index);
     }
@@ -1454,7 +1419,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
 
     msgctrlSetValue(MSGCTRL_VALUE_POKEMON, (unsigned long)name);
 
-    if ((s32)menuCBBios_CurrentRule()->mHeldItemMode == MENU_CB_HELD_ITEMS_FORBIDDEN) {
+    if (menuCBBios_CurrentRule()->mHeldItemMode == HELD_ITEMS_FORBIDDEN) {
         _menuCB_errorMsgDisp(MSG_CB_ENTRY_NO_HELD_ITEMS);
         return;
     }
@@ -1467,7 +1432,7 @@ void menuCB_GCEntry_ItemGiveJob(void)
     if (select == 0u)
         return;
 
-    slot = (u16)_CB.dstIndex - menuCBEntrySlotFirst;
+    slot = (u16)_CB.dstIndex - GC_ENTRY_POSITION_PARTY_FIRST;
 
     menuCBEntrySlotFlagsClear(0, slot);
 
@@ -1581,7 +1546,7 @@ void menuCBRULE_EditNameDispLarge(tagWINDOW_WORK *window, s32 trainer)
 
     GSmsgPrint2(window->mLayerID, 0, 0, window->mRgba.mColorA | 0xFFFFFF00, 0x4275);
 
-    if (_CB.mEntry.mRuleCursor == 5)
+    if (_CB.mEntry.mRuleCursor == RULE_PAGE_RESTRICTED_ITEMS)
         msgctrlSetValue(MSGCTRL_VALUE_NUMBER, 2);
     else
         msgctrlSetValue(MSGCTRL_VALUE_NUMBER, _CB.mEntry.mRuleCursor + 1);
@@ -1648,7 +1613,7 @@ s32 menuCB_GCEntry_SubWindow_Disp(void)
 
     index = (u16)_CB.dstIndex;
 
-    if (index >= menuCBEntrySlotFirst && index <= menuCBEntrySlotLast) {
+    if (index >= GC_ENTRY_POSITION_PARTY_FIRST && index <= GC_ENTRY_POSITION_PARTY_LAST) {
         _CB.mVersus.selectResult =
             menuSubOpenSelect2(0, submenu_msg2, 4, 0x28, 0x64, 0, 4, 1);
 
@@ -1686,13 +1651,13 @@ s32 menuCB_GCEntry_SubWindow_Disp(void)
         s16 y = 0xC8;
 
         switch (_CB.mEntry.battleMode2D) {
-        case 1:
+        case GC_ENTRY_PAGE_PC_BOX:
             x = submenu1_x[index];
             y = submenu1_y[index];
             break;
-        case 0:
-        case 2:
-        case 3:
+        case GC_ENTRY_PAGE_TRAINER_PARTY:
+        case GC_ENTRY_PAGE_RELIVE_HALL:
+        case GC_ENTRY_PAGE_SELECTED_PARTY:
             break;
         }
 
@@ -1787,26 +1752,26 @@ void menuCB_GCEntry_OkPushErrorCheck(void)
     for (slot = 0; slot < 6; slot++) {
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_HELD_ITEM_NOT_ALLOWED) != 0) {
             _CB.pokeMsgID = MSG_CB_ENTRY_NO_HELD_ITEMS;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             return;
         }
 
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_PROHIBITED_ITEM) != 0) {
             _CB.mSlotNo = slot + 1;
             _CB.pokeMsgID = 0x4410;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             return;
         }
 
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_DUPLICATE_HELD_ITEM) != 0) {
             _CB.pokeMsgID = MSG_CB_ENTRY_NO_DUPLICATE_ITEMS;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             return;
         }
 
         if (menuCBEntrySlotConditionGet(slot, MENU_CB_ENTRY_ILLEGAL_HELD_ITEM) != 0) {
             _CB.pokeMsgID = MSG_CB_ENTRY_NO_ILLEGAL_ITEMS;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             return;
         }
     }
@@ -1817,7 +1782,7 @@ void menuCB_GCEntry_OkPushErrorCheck(void)
     menuCBRule_GetTaikaiFieldFirstDraw(hero);
 
     if (menuCBEntrySlotConditionGet(0, MENU_CB_ENTRY_CONDITION_ANY) != 0) {
-        _CB.mEntry.dispState = menuCBDisplayEntryError;
+        _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
 
         if (_CB.entryFlags[_CB.mEntry.entryNo][0].insufficientPokemon)
             _CB.pokeMsgID = MSG_CB_ENTRY_INCORRECT_PARTY_COUNT;
@@ -1987,10 +1952,10 @@ void menuCB_BattleEntryPokemonSelectDisp(tagSPRITE_WORK *sprite, s32 bank, s32 i
     menuCB_SpriteDispCheckONorOFF(sprite, menuCBPokemonCheck(bank, index) == 0);
 }
 
-s32 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode)
+u8 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode)
 {
     if (_CB.battleMode == 2) {
-        if (mode == 0) {
+        if (mode == GC_STATUS_DISPLAY_MULTI) {
             winSpriteSetDisp(sprite, 1);
             return 1;
         }
@@ -1999,7 +1964,7 @@ s32 menuCB_GCStatusDispMode(tagSPRITE_WORK *sprite, s32 mode)
         return 0;
     }
 
-    if (mode == 1) {
+    if (mode == GC_STATUS_DISPLAY_NON_MULTI) {
         winSpriteSetDisp(sprite, 1);
         return 1;
     }
@@ -2029,25 +1994,25 @@ u8 menuCBPokemonEntryDisp(tagSPRITE_WORK *sprite)
 void menuCB2DPokemonSetSource(void)
 {
     switch (_CB.mEntry.battleMode2D) {
-    case 0:
-        _CB.dstBank = menuCBPokemonHeroParty;
+    case GC_ENTRY_PAGE_TRAINER_PARTY:
+        _CB.dstBank = MENU_CB_POKEMON_BANK_TRAINER_PARTY;
         _CB.dstIndex = _CB.mEntry.pokeSelect;
         return;
 
-    case 1:
-        _CB.dstBank = menuCBPokemonPcBox;
+    case GC_ENTRY_PAGE_PC_BOX:
+        _CB.dstBank = MENU_CB_POKEMON_BANK_PC_BOX;
         _CB.dstIndex = (u16)_CB.mEntry.pokeSelect |
-                                    ((_CB.mEntry.page2D << 16) & 0xFFFF0000);
+                                    ((_CB.mEntry.page2D << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK);
         return;
 
-    case 2:
-        _CB.dstBank = menuCBPokemonReliveHall;
+    case GC_ENTRY_PAGE_RELIVE_HALL:
+        _CB.dstBank = MENU_CB_POKEMON_BANK_RELIVE_HALL;
         _CB.dstIndex = (u16)_CB.mEntry.pokeSelect |
-                                    ((_CB.mEntry.page2DSub << 16) & 0xFFFF0000);
+                                    ((_CB.mEntry.page2DSub << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK);
         return;
 
-    case 3:
-        _CB.dstBank = menuCBPokemonWorkParty;
+    case GC_ENTRY_PAGE_SELECTED_PARTY:
+        _CB.dstBank = MENU_CB_POKEMON_BANK_SELECTED_PARTY;
         _CB.dstIndex = _CB.mEntry.pokeSelect;
         return;
     }
@@ -2059,22 +2024,22 @@ void menuCBGCDelPokemon(void)
 
     switch (_CB.mEntry.selectCount) {
     case 1:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
         break;
     case 2:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst + 1;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 1;
         break;
     case 3:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst + 2;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 2;
         break;
     case 4:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst + 3;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 3;
         break;
     case 5:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst + 4;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST + 4;
         break;
     case 6:
-        _CB.mEntry.pokeSelect = menuCBEntrySlotLast;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_LAST;
         break;
     }
 
@@ -2094,7 +2059,7 @@ void menuCBGCEntryPokemon(void)
     if (menuCBPokemonCheck(_CB.dstBank, _CB.dstIndex) == 0)
         return;
 
-    if (_CB.mEntry.pokeSelect >= menuCBEntrySlotFirst) {
+    if (_CB.mEntry.pokeSelect >= GC_ENTRY_POSITION_PARTY_FIRST) {
         _menuCBGCDelPokemon();
         return;
     }
@@ -2110,34 +2075,34 @@ void menuCBGCEntryPokemon(void)
     backup_type[_CB.mEntry.selectCount] = bank;
     backup_index[_CB.mEntry.selectCount] = index;
 
-    pokemon = menuCBPokemonGetPtr(menuCBPokemonWorkParty, _CB.mEntry.selectCount);
+    pokemon = menuCBPokemonGetPtr(MENU_CB_POKEMON_BANK_SELECTED_PARTY, _CB.mEntry.selectCount);
 
     switch (pokecoloGetCountryCode()) {
     case 0:
-        if (bank != menuCBPokemonReliveHall) {
+        if (bank != MENU_CB_POKEMON_BANK_RELIVE_HALL) {
             src = menuCBPokemonGetPtr(bank, index);
 
             memcpy(pokemon, src, sizeof(Pokemon));
             pokemonInit(src);
-        } else if (_CB.mEntry.pokeSelect == 4) {
+        } else if (_CB.mEntry.pokeSelect == MENU_CB_RELIVE_VISITOR_SLOT) {
             backup_type[_CB.mEntry.selectCount] = 0;
             backup_index[_CB.mEntry.selectCount] = 0;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             _CB.pokeMsgID = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
             return;
         } else {
-            CReliveStage *stage = CReliveHall::getPointer()->getStage(index >> 16);
+            CReliveStage *stage = CReliveHall::getPointer()->getStage(index >> MENU_CB_POKEMON_PAGE_SHIFT);
 
-            stage->pickupDancer(*pokemon, index & 0xFFFF);
+            stage->pickupDancer(*pokemon, index & MENU_CB_POKEMON_SLOT_MASK);
         }
         break;
 
     case 1:
     case 2:
-        if (bank == menuCBPokemonReliveHall && _CB.mEntry.pokeSelect == 4) {
+        if (bank == MENU_CB_POKEMON_BANK_RELIVE_HALL && _CB.mEntry.pokeSelect == MENU_CB_RELIVE_VISITOR_SLOT) {
             backup_type[_CB.mEntry.selectCount] = 0;
             backup_index[_CB.mEntry.selectCount] = 0;
-            _CB.mEntry.dispState = menuCBDisplayEntryError;
+            _CB.mEntry.dispState = MENU_CB_ENTRY_DISPLAY_ERROR;
             _CB.pokeMsgID = MSG_CB_ENTRY_NO_SHADOW_POKEMON;
             return;
         }
@@ -2151,9 +2116,9 @@ void menuCBGCEntryPokemon(void)
 
     _CB.mEntry.selectCount++;
 
-    if (menuCBGCEntry_ErrorDisp(bank, _CB.mEntry.selectCount + 0x1D) != 0 &&
+    if (menuCBGCEntry_ErrorDisp(bank, GC_ENTRY_POSITION_PARTY_FIRST + _CB.mEntry.selectCount - 1) != 0 &&
         _CB.mEntry.selectCount == 6)
-        _CB.mEntry.pokeSelect = 0x25;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_CONFIRM;
 }
 
 void menuCBReliveHallCursolInit(void)
@@ -2164,23 +2129,23 @@ void menuCBReliveHallCursolInit(void)
 
     page = _CB.mEntry.page2DSub;
 
-    if (_CB.mEntry.pokeSelect > 4)
+    if (_CB.mEntry.pokeSelect > MENU_CB_RELIVE_VISITOR_SLOT)
         return;
 
-    base = (page << 16) & 0xFFFF0000;
+    base = (page << MENU_CB_POKEMON_PAGE_SHIFT) & MENU_CB_POKEMON_PAGE_MASK;
 
-    if (menuCBPokemonCheck(menuCBPokemonReliveHall, _CB.mEntry.pokeSelect | base) != 0)
+    if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, _CB.mEntry.pokeSelect | base) != 0)
         return;
 
-    for (i = 0; i < 5; i++) {
-        if (menuCBPokemonCheck(menuCBPokemonReliveHall, i | base) != 0) {
+    for (i = 0; i < MENU_CB_RELIVE_STAGE_SLOT_COUNT; i++) {
+        if (menuCBPokemonCheck(MENU_CB_POKEMON_BANK_RELIVE_HALL, i | base) != 0) {
             _CB.mEntry.pokeSelect = (s8)i;
             break;
         }
     }
 
     if (_CB.mEntry.pokeSelect != i)
-        _CB.mEntry.pokeSelect = menuCBEntrySlotFirst;
+        _CB.mEntry.pokeSelect = GC_ENTRY_POSITION_PARTY_FIRST;
 }
 
 void menuCBPCBOXTitleNameDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, s32 box, s32 x)
@@ -2315,17 +2280,17 @@ void menuCBPokemonTYPE1(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
     u32 texture = (u16)zokuseiGetPokemonSpriteID(data,0);
     if (texture) windowDrawSprite(0,0,window,(u16)texture,0,(GSgfxLayerID)window->mLayerID);
 }
-void menuCBPokemonStatusDisp(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode, unsigned long stat)
+void menuCBPokemonStatusDisp(tagWINDOW_WORK *window, unsigned long bank, unsigned long index, unsigned long mode, MenuCBPokemonStatField stat)
 {
     Pokemon *pokemon = menuCBPokemonGetPtr(bank,index);
     if (pokemon && pokemonCheckValid(pokemon)) {
         s32 value;
-        switch ((s32)stat) {
-        case 0: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgAttackLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_ATTACK,0); break;
-        case 1: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgDefenseLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_DEFENSE,0); break;
-        case 2: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgSpecialAttackLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPECIAL_ATTACK,0); break;
-        case 3: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgSpecialDefenseLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPECIAL_DEFENSE,0); break;
-        case 4: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgSpeedLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPEED,0); break;
+        switch (stat) {
+        case MENU_CB_STAT_ATTACK: GSmsgPrint2(window->mLayerID,0,0,MENU_CB_TEXT_WHITE_RGB | window->mRgba.mColorA,menuCBMsgAttackLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_ATTACK,0); break;
+        case MENU_CB_STAT_DEFENSE: GSmsgPrint2(window->mLayerID,0,0,MENU_CB_TEXT_WHITE_RGB | window->mRgba.mColorA,menuCBMsgDefenseLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_DEFENSE,0); break;
+        case MENU_CB_STAT_SPECIAL_ATTACK: GSmsgPrint2(window->mLayerID,0,0,MENU_CB_TEXT_WHITE_RGB | window->mRgba.mColorA,menuCBMsgSpecialAttackLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPECIAL_ATTACK,0); break;
+        case MENU_CB_STAT_SPECIAL_DEFENSE: GSmsgPrint2(window->mLayerID,0,0,MENU_CB_TEXT_WHITE_RGB | window->mRgba.mColorA,menuCBMsgSpecialDefenseLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPECIAL_DEFENSE,0); break;
+        case MENU_CB_STAT_SPEED: GSmsgPrint2(window->mLayerID,0,0,MENU_CB_TEXT_WHITE_RGB | window->mRgba.mColorA,menuCBMsgSpeedLabel); value = (u16)pokemonGetStatus(pokemon,0,POKEMON_QUERY_SPEED,0); break;
         }
         msgctrlSetValue(MSGCTRL_VALUE_NUMBER,value); msgctrlSetValue(MSGCTRL_VALUE_DIGIT,value);
         switch (pokecoloGetCountryCode()) {
@@ -2400,7 +2365,7 @@ void menuCBPokemonLevel(tagWINDOW_WORK *window, unsigned long bank, unsigned lon
         break;
     case 3: GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBRegionMsgID(menuCBMsgPanelNumber)); break;
     case 1:
-        GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgLargeLevelLabel);
+        GSmsgPrint2(window->mLayerID,0,0,0xFFFFFF00 | window->mRgba.mColorA,MSG_CB_LARGE_LEVEL_LABEL);
         switch (pokecoloGetCountryCode()) { case 1: case 2: GSmsgPrint2(window->mLayerID,38,0,0xFFFFFF00 | window->mRgba.mColorA,menuCBMsgLargePanelNumber); break; }
         break;
     case 2: break;
@@ -2540,11 +2505,11 @@ void menuCB2DPokemonClearSHIFT(unsigned long direction)
     CAnt::systemUnUseResourceRelease();
     _CB.mEntry.outgoingPageScrollOffset = 0;
     if (!direction) {
-        _CB.mEntry.pageScrollVelocity = -16;
-        _CB.mEntry.incomingPageScrollOffset = 384;
+        _CB.mEntry.pageScrollVelocity = -GC_ENTRY_PAGE_SLIDE_VELOCITY;
+        _CB.mEntry.incomingPageScrollOffset = GC_ENTRY_PAGE_SLIDE_OFFSET;
     } else {
-        _CB.mEntry.pageScrollVelocity = 16;
-        _CB.mEntry.incomingPageScrollOffset = -384;
+        _CB.mEntry.pageScrollVelocity = GC_ENTRY_PAGE_SLIDE_VELOCITY;
+        _CB.mEntry.incomingPageScrollOffset = -GC_ENTRY_PAGE_SLIDE_OFFSET;
     }
     _CB.mEntry.previousBattleMode2D = _CB.mEntry.battleMode2D;
     _CB.mEntry.previousPage2D = _CB.mEntry.page2D;
@@ -2557,7 +2522,7 @@ void menuCB2DPokemonALLClear()
     memset(ant,0,36*sizeof(CAnt));
     memset(antL,0,30*sizeof(CAnt));
     memset(antR,0,30*sizeof(CAnt));
-    _CB.mEntry.battleMode2D = 0;
+    _CB.mEntry.battleMode2D = GC_ENTRY_PAGE_TRAINER_PARTY;
     _menuCB2DPokemonNewSet(2);
     _menuCB2DPokemonNewSet(0);
     _menuCB2DPokemonNewSet(1);
@@ -2572,7 +2537,10 @@ void menuCB2DPokemonDisp2(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsign
         spriteSetOffset(window->mLayerID,0,0);
         spriteClearScissor(window->mLayerID);
         spriteSetEnv(window->mLayerID);
-        if (modelIndex < 30) spriteSetScissor(window->mLayerID,18,81,384,320);
+        if (modelIndex < GC_ENTRY_GRID_SIZE) {
+            spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                             MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+        }
         PocketVec<s16> position;
         position.x = 32 + sprite->mX + window->mScrollX;
         position.y = sprite->mY + 32;
@@ -2609,7 +2577,10 @@ void menuCB2DPokemonDisp(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, unsigne
         spriteSetOffset(window->mLayerID,0,0);
         spriteClearScissor(window->mLayerID);
         spriteSetEnv(window->mLayerID);
-        if (modelIndex < 30) spriteSetScissor(window->mLayerID,18,81,384,320);
+        if (modelIndex < GC_ENTRY_GRID_SIZE) {
+            spriteSetScissor(window->mLayerID, MENU_CB_POKEMON_CLIP_LEFT, MENU_CB_POKEMON_CLIP_TOP,
+                             MENU_CB_POKEMON_CLIP_WIDTH, MENU_CB_POKEMON_CLIP_HEIGHT);
+        }
         PocketVec<s16> position;
         position.x = 32 + sprite->mX + window->mScrollX;
         position.y = sprite->mY + 32;
@@ -2630,7 +2601,7 @@ u8 menuCBBattleBANextMenu(tagWINDOW_WORK *window)
     if (menuCBBattleStartGetStatus() == 0) {
         if (_CB.battleStartWait == 0) {
             if (menuCB_BattleStartSoundCheck()) window->mAccept = 1;
-            if (FlashSystemIsLastFrame(0x21533000)) return 1;
+            if (FlashSystemIsLastFrame(CB_FLASH_VS)) return 1;
             return 0;
         }
         _CB.battleStartWait--;
@@ -2728,14 +2699,14 @@ void menuCB_DispEffect(tagWINDOW_WORK *window)
     switch (window->mState) {
     case WINDOW_SEQUENCE_OPEN:
         if (window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID,0x189);
+            winSeqSetMenu(window->mMenuID, MENU_CB_EFFECT_OPEN);
             window->mFlag = 1;
         }
         break;
     case WINDOW_SEQUENCE_CLOSE:
         if (window->mFlag == 0) {
             if (_CB.mEntry.skipBattleEffect == 0) {
-                winSeqSetMenu(window->mMenuID,0x18D);
+                winSeqSetMenu(window->mMenuID, MENU_CB_EFFECT_CLOSE);
                 window->mFlag = 1;
                 spriteClearScissor(window->mLayerID);
             } else {

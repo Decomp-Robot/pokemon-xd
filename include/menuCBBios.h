@@ -18,17 +18,64 @@ enum CbBattleResource {
     CB_BATTLE_GBA_RESOURCE = 0x195F3400
 };
 
+static const u32 CB_FLASH_VS = 0x21533000;
+
 enum CbSoundId {
     CB_SOUND_MENU_TRANSITION = 20,
     CB_SOUND_MENU_CLOSE = 21
 };
 
-/* Indices of the rule-select entry lists. */
+/* Indices of _CB.mVersus.mRuleRowSelect: the option each rule page has
+   selected, the first row the rule list window shows and the row it
+   highlights. */
 enum RuleRowIndex {
     RULE_ROW_ENTRY = 0,
-    RULE_ROW_LIST_SCROLL = 5,
-    RULE_ROW_COUNT = 7
+    RULE_ROW_PAGE_1,
+    RULE_ROW_PAGE_2,
+    RULE_ROW_PAGE_3,
+    RULE_ROW_PAGE_4,
+    RULE_ROW_LIST_SCROLL,
+    RULE_ROW_LIST_CURSOR,
+    RULE_ROW_COUNT
 };
+
+/* Value of _CB.mEntry.selectedValue: zero while no rule entry is being
+   edited, otherwise the rule page the entry is on plus one in the high
+   nibble and the option within that page in the low nibble. */
+enum RuleEntrySelect {
+    RULE_SELECT_NONE = 0,
+    RULE_SELECT_LEVEL_RANGE = 0x10,
+    RULE_SELECT_LEVEL_TOTAL = 0x11,
+    RULE_SELECT_BATTLE_TIME_LIMIT = 0x12,
+    RULE_SELECT_MOVE_TIME_LIMIT = 0x13,
+    RULE_SELECT_ENTRY_COUNT = 0x14,
+    RULE_SELECT_SAME_SPECIES = 0x20,
+    RULE_SELECT_HELD_ITEM_MODE = 0x21,
+    RULE_SELECT_SAME_HELD_ITEM = 0x22,
+    RULE_SELECT_REVEAL_DEOXYS = 0x30,
+    RULE_SELECT_SLEEP_CLAUSE = 0x31,
+    RULE_SELECT_SKILL_SWAP = 0x32,
+    RULE_SELECT_SELF_KO_LOSES = 0x40,
+    RULE_SELECT_DESTINY_BOND = 0x41,
+    RULE_SELECT_FREEZE_CLAUSE = 0x42,
+    RULE_SELECT_FIXED_DAMAGE = 0x43,
+    RULE_SELECT_STANDARD_RULE = 0x50,
+    RULE_SELECT_SAVED_RULE = 0x51
+};
+
+static const int RULE_SELECT_PAGE_SHIFT = 4;
+
+enum RulePage {
+    RULE_PAGE_ENTRY = 0,
+    RULE_PAGE_POKEMON,
+    RULE_PAGE_SPECIAL,
+    RULE_PAGE_BATTLE,
+    RULE_PAGE_ACTIONS,
+    RULE_PAGE_RESTRICTED_ITEMS
+};
+
+static const int RULE_ITEM_LIST_SLIDE_END = 500;
+static const int RULE_ITEM_LIST_SLIDE_STEP = 55;
 
 /* Numbers of 32-bit words in the transient menu state blocks. */
 enum MenuCBStateWordCount {
@@ -104,6 +151,76 @@ enum TunaideEntryDecision {
     TUNAIDE_ENTRY_PENDING,
     TUNAIDE_ENTRY_CONFIRMED,
     TUNAIDE_ENTRY_CANCELLED
+};
+
+enum GCEntryPosition {
+    GC_ENTRY_POSITION_GRID_FIRST = 0,
+    GC_ENTRY_POSITION_PARTY_FIRST = 30,
+    GC_ENTRY_POSITION_PARTY_LAST = 35,
+    GC_ENTRY_POSITION_CANCEL,
+    GC_ENTRY_POSITION_CONFIRM,
+    GC_ENTRY_POSITION_COUNT
+};
+
+static const int GC_ENTRY_GRID_COLUMNS = 6;
+static const int GC_ENTRY_GRID_SIZE = GC_ENTRY_POSITION_PARTY_FIRST;
+static const int GC_ENTRY_POKEMON_POSITION_COUNT = GC_ENTRY_POSITION_PARTY_LAST + 1;
+
+enum GCEntryPageMode {
+    GC_ENTRY_PAGE_TRAINER_PARTY,
+    GC_ENTRY_PAGE_PC_BOX,
+    GC_ENTRY_PAGE_RELIVE_HALL,
+    GC_ENTRY_PAGE_SELECTED_PARTY
+};
+
+static const int GC_ENTRY_PC_BOX_PAGE_COUNT = 8;
+static const int GC_ENTRY_PC_BOX_PAGE_LAST = GC_ENTRY_PC_BOX_PAGE_COUNT - 1;
+static const int GC_ENTRY_RELIVE_STAGE_COUNT = 9;
+static const int GC_ENTRY_RELIVE_STAGE_LAST = GC_ENTRY_RELIVE_STAGE_COUNT - 1;
+static const s32 GC_ENTRY_PAGE_SLIDE_OFFSET = 384;
+static const s32 GC_ENTRY_PAGE_SLIDE_VELOCITY = 16;
+
+enum GCEntryTrainerSlot {
+    GC_ENTRY_TRAINER_SLOT_0 = 0,
+    GC_ENTRY_TRAINER_SLOT_1,
+    GC_ENTRY_TRAINER_SLOT_2,
+    GC_ENTRY_TRAINER_SLOT_3,
+    GC_ENTRY_TRAINER_SLOT_4,
+    GC_ENTRY_TRAINER_SLOT_5,
+    GC_ENTRY_TRAINER_SLOT_COUNT
+};
+
+enum GCEntryPCBoxSlot {
+    GC_ENTRY_GRID_ROW_0_COL_0 = GC_ENTRY_POSITION_GRID_FIRST,
+    GC_ENTRY_GRID_ROW_0_COL_1,
+    GC_ENTRY_GRID_ROW_0_COL_2,
+    GC_ENTRY_GRID_ROW_0_COL_3,
+    GC_ENTRY_GRID_ROW_0_COL_4,
+    GC_ENTRY_GRID_ROW_0_COL_5,
+    GC_ENTRY_GRID_ROW_1_COL_0,
+    GC_ENTRY_GRID_ROW_1_COL_1,
+    GC_ENTRY_GRID_ROW_1_COL_2,
+    GC_ENTRY_GRID_ROW_1_COL_3,
+    GC_ENTRY_GRID_ROW_1_COL_4,
+    GC_ENTRY_GRID_ROW_1_COL_5,
+    GC_ENTRY_GRID_ROW_2_COL_0,
+    GC_ENTRY_GRID_ROW_2_COL_1,
+    GC_ENTRY_GRID_ROW_2_COL_2,
+    GC_ENTRY_GRID_ROW_2_COL_3,
+    GC_ENTRY_GRID_ROW_2_COL_4,
+    GC_ENTRY_GRID_ROW_2_COL_5,
+    GC_ENTRY_GRID_ROW_3_COL_0,
+    GC_ENTRY_GRID_ROW_3_COL_1,
+    GC_ENTRY_GRID_ROW_3_COL_2,
+    GC_ENTRY_GRID_ROW_3_COL_3,
+    GC_ENTRY_GRID_ROW_3_COL_4,
+    GC_ENTRY_GRID_ROW_3_COL_5,
+    GC_ENTRY_GRID_ROW_4_COL_0,
+    GC_ENTRY_GRID_ROW_4_COL_1,
+    GC_ENTRY_GRID_ROW_4_COL_2,
+    GC_ENTRY_GRID_ROW_4_COL_3,
+    GC_ENTRY_GRID_ROW_4_COL_4,
+    GC_ENTRY_GRID_ROW_4_COL_5
 };
 
 enum VsBattleKind {
@@ -191,6 +308,24 @@ typedef union MenuCBEntrySlotFlags {
 } MenuCBEntrySlotFlags;
 #pragma pop
 
+enum RuleExitRequest {
+    RULE_EXIT_REQUEST_NONE = 0,
+    RULE_EXIT_REQUEST_BACK = 1,
+    RULE_EXIT_REQUEST_LEAVE_ROW = 2
+};
+
+enum RuleResult {
+    RULE_RESULT_EDITING = 0,
+    RULE_RESULT_SAVED = 1,
+    RULE_RESULT_DROP_EDITS = 2
+};
+
+enum GBAConnectMode {
+    GBA_CONNECT_MODE_VISIBLE = 0,
+    GBA_CONNECT_MODE_VISIBILITY_DELAY = 1,
+    GBA_CONNECT_MODE_PORT_SETUP = 2
+};
+
 struct _MENUCBVersusState {
     VsBattleKind mVsBattleKind;
     s32 mVsRank;
@@ -240,6 +375,20 @@ struct _MENUCBMenuResult {
     s32 mReserved1[7];
 };
 
+enum MenuCBEntryDisplayState {
+    MENU_CB_ENTRY_DISPLAY_IDLE = 0,
+    MENU_CB_ENTRY_DISPLAY_ADVANCE = 1,
+    MENU_CB_ENTRY_DISPLAY_ERROR = 2,
+    MENU_CB_ENTRY_DISPLAY_ERROR_SHOWN = 3
+};
+
+enum PokemonEntryState {
+    ENTRY_STATE_SELECT,
+    ENTRY_STATE_CONFIRM,
+    ENTRY_STATE_READY,
+    ENTRY_STATE_DONE = 0x7FFFFFFF
+};
+
 struct _MENUCBEntryState {
     /* 0xB0D4 */ s32 mTunaide02TempBuff;
     /* 0xB0D8 */ s32 entryNo; // entry the entry screens work on.
@@ -248,35 +397,34 @@ struct _MENUCBEntryState {
     /* 0xB0E4 */ s32 error01LastItem;
     /* 0xB0E8 */ int page2D; // 2D Pokemon page of battle mode 1.
     /* 0xB0EC */ s32 page2DSub; // 2D Pokemon page of battle mode 2.
-    /* 0xB0F0 */ s32 battleMode2D; // battle mode the 2D Pokemon pages are laid out for.
+    GCEntryPageMode battleMode2D;
     /* 0xB0F4 */ s32 mSubmenuRunning;
-    /* 0xB0F8 */ s32 pokeSelect; // Pokemon list selection (item 0x1E..0x23).
+    s32 pokeSelect;
     /* 0xB0FC */ s32 dispState; // display state handed to the menus.
     /* 0xB100 */ s32 selectCount; // number of flagged entry slots.
-    /* 0xB104 */ s32 mAbortRequest; // abort request of the entry screen.
-    /* 0xB108 */ s32 mEntryState; // state of the entry screen.
+    s32 previewPokemonSlot;
+    PokemonEntryState mEntryState;
     /* 0xB10C */ TunaideRuleSelection mRuleSelect;
     /* 0xB110 */ s32 confirmationInputDelay;
     /* 0xB114 */ s32 tunaideSlide;
     /* 0xB118 */ s32 mRuleCursor; // row the rule and port windows' cursor is on.
-    /* 0xB11C */ u32 selectedValue; // entry menuCB_RuleDispColorChenge compares.
-    s32 mReserved0[1];
-    /* 0xB124 */ s32 mRuleCursorPrev; // row that cursor just left; -1 while no row
-                                  // transition is pending.
+    s32 selectedValue;
+    s32 ruleControlTicks;
+    s32 mRuleCursorPrev; // -1 when the transition has finished.
     /* 0xB128 */ u32 mRuleCursorPrevColor; // colour that row is drawn in.
-    /* 0xB12C */ u32 mRuleCursorColor; // colour the cursor row is drawn in.
-    /* 0xB130 */ s32 ruleListScrollStep;
-    /* 0xB134 */ s32 ruleListScrollY;
+    s32 mRuleCursorColor;
+    /* 0xB130 */ s32 ruleListSlideStep;
+    /* 0xB134 */ s32 ruleListSlideX;
     /* 0xB138 */ u32 savedColor; // window colour menuCB_AlphaGet stored.
     /* 0xB13C */ s32 mFlashSpriteFrames;
     /* 0xB140 */ s32 flashStart;
     /* 0xB144 */ Tunaide01Page mEntryCursorPrev;
     /* 0xB148 */ u32 mEntryCursorPrevColor; // colour that row is drawn in.
-    /* 0xB14C */ u32 mEntryCursorColor; // colour the cursor row is drawn in.
+    s32 mEntryCursorColor;
     /* 0xB150 */ s32 pageScrollVelocity; // pixels per update; zero when not scrolling.
     /* 0xB154 */ s32 outgoingPageScrollOffset;
     /* 0xB158 */ s32 incomingPageScrollOffset;
-    /* 0xB15C */ s32 previousBattleMode2D; // outgoing page contents during scrolling.
+    GCEntryPageMode previousBattleMode2D;
     /* 0xB160 */ s32 previousPage2D;
     /* 0xB164 */ s32 previousPage2DSub;
     /* 0xB168 */ s32 gbaConnectMode;

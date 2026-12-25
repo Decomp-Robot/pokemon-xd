@@ -15,14 +15,6 @@
 #include <winSprite.h>
 
 enum {
-    ENTRY_STATE_SELECT = 0,
-    ENTRY_STATE_CONFIRM = 1,
-    ENTRY_STATE_READY = 2,
-    ENTRY_STATE_DONE = 0x7FFFFFFF,
-    ENTRY_POKEMON_DEOXYS = 0x19A
-};
-
-enum {
     ENTRY_REPLY_COMPLETE = 0,
     ENTRY_REPLY_ADD = 0x01000000,
     ENTRY_REPLY_DISCONNECTED = 0x03000000,
@@ -148,7 +140,7 @@ extern "C" s32 menuCB_PokemonEntry(_MENUCBWORK *work)
     soundOpenPlay(0x5DB, 0, 0xFF);
     _menuCBPokemonEntryWorkInit();
     gba_SIProbe_ErrorCntClear(GBA_CHANNEL_ALL);
-    _CB.mEntry.mAbortRequest = -1;
+    _CB.mEntry.previewPokemonSlot = -1;
     _CB.mEntry.mEntryState = ENTRY_STATE_SELECT;
     _CB.mVersus.selectResult = 0;
     _CB.mMenuResult.confirmationComplete = 0;
@@ -255,7 +247,7 @@ extern "C" s32 menuCB_PokemonEntry(_MENUCBWORK *work)
             for (slot = 0; slot < 6; slot++) {
                 pokemon = heroBiosGetPokemonPtr(hero, slot);
 
-                if (pokemonGetStatus(pokemon, 0, 0x6E, 0) == ENTRY_POKEMON_DEOXYS) {
+                if (pokemonGetStatus(pokemon, 0, POKEMON_QUERY_SPECIES, 0) == POKEMON_SPECIES_DEOXYS) {
                     _menuCB_DeoxysParamCustom(pokemon, i);
                 }
             }
@@ -475,7 +467,7 @@ extern "C" u16 menuCBPokemonEntryPokemonNumMin(long port)
     u16 limit;
     u16 num;
 
-    if (pGCB->mRulesetData[pGCB->ruleId].mPokemonCountMode == 0) {
+    if (pGCB->mRulesetData[pGCB->ruleId].mPokemonCountMode == FIGHT_RULE_ENTRY_COUNT_CONFIGURED) {
         limit = pGCB->mRulesetData[pGCB->ruleId].mPokemonCount;
     } else {
         limit = 1;
