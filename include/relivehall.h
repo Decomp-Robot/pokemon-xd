@@ -5,16 +5,16 @@
 
 enum ReliveHallAisyou {
     RELIVE_HALL_AISYOU_MISSING = -1,
-    RELIVE_HALL_AISYOU_POOR = 0,
-    RELIVE_HALL_AISYOU_GOOD = 1,
-    RELIVE_HALL_AISYOU_BEST = 2,
+    RELIVE_HALL_AISYOU_POOR,
+    RELIVE_HALL_AISYOU_GOOD,
+    RELIVE_HALL_AISYOU_BEST,
     RELIVE_HALL_AISYOU_UNKNOWN = 123
 };
 
 enum ReliveHallDebugMode {
-    RELIVE_HALL_DEBUG_PARTIAL_PURIFICATION = 0,
-    RELIVE_HALL_DEBUG_READY_VISITORS = 1,
-    RELIVE_HALL_DEBUG_MAX_TEMPO = 2
+    RELIVE_HALL_DEBUG_PARTIAL_PURIFICATION,
+    RELIVE_HALL_DEBUG_READY_VISITORS,
+    RELIVE_HALL_DEBUG_MAX_TEMPO
 };
 
 class CReliveStage {
@@ -22,12 +22,13 @@ public:
     static const long DANCER_SLOT_NONE = -1;
     static const long DANCER_MAX = 4;
     static const long TEMPO_MAX = 96;
-    static const long PASSION_MAX_WITHOUT_BONUS = 192;
+    static const long PASSION_BEST_MULTIPLIER = 2;
+    static const long PASSION_MAX_WITHOUT_BONUS = PASSION_BEST_MULTIPLIER * TEMPO_MAX;
     enum State {
-        STATE_NO_TEMPO = 0,
-        STATE_HAS_TEMPO = 1,
-        STATE_MAX_TEMPO = 2,
-        STATE_RELIVE_READY = 3
+        STATE_NO_TEMPO,
+        STATE_HAS_TEMPO,
+        STATE_MAX_TEMPO,
+        STATE_RELIVE_READY
     };
     State getState();
     bool isLugiaReliveReady();

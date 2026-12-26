@@ -33,7 +33,7 @@ u16 _debugStage1DancerIDs[CReliveStage::DANCER_MAX] = {
     POKEMON_DATA_ID_ANORITH,
     POKEMON_DATA_ID_BEAUTIFLY,
     POKEMON_DATA_ID_MASQUERAIN,
-    0
+    POKEMON_DATA_ID_NONE
 };
 u16 _debugMaxTempoDancerIDs[CReliveStage::DANCER_MAX] = {
     POKEMON_DATA_ID_SUDOWOODO,
@@ -49,7 +49,7 @@ u16 _aisyouJoutaiTbl[] = {
     JOUTAI_MOVE_RESULT_SUPER_EFFECTIVE
 };
 long _heroCallBackHandle;
-void _heroCallBackFunc(long, FootStepCounter, long);
+void _heroCallBackFunc(long context, FootStepCounter counter, long steps);
 }
 
 static const long ZOKUSEI_NOT_SET = -1;
@@ -149,21 +149,21 @@ long CReliveStage::getDancerQuantity()
 
 void CReliveStage::exchangeDancer(Pokemon &pokemon, long slot)
 {
-    Pokemon *dancer = &mDancers[slot];
-    Pokemon temp = *dancer;
-    memcpy(dancer, &pokemon, sizeof(Pokemon));
-    memcpy(&pokemon, &temp, sizeof(Pokemon));
-    pokemonAllKaihuku(dancer);
+    Pokemon &dancer = mDancers[slot];
+    Pokemon outgoingDancer = dancer;
+    memcpy(&dancer, &pokemon, sizeof(Pokemon));
+    memcpy(&pokemon, &outgoingDancer, sizeof(Pokemon));
+    pokemonAllKaihuku(&dancer);
 
-    setHallPlace(this, dancer);
+    setHallPlace(this, &dancer);
 }
 
 void CReliveStage::exchangeVisitor(Pokemon &pokemon)
 {
     Pokemon *visitor = &mVisitor;
-    Pokemon temp = *visitor;
+    Pokemon outgoingVisitor = *visitor;
     memcpy(visitor, &pokemon, sizeof(Pokemon));
-    memcpy(&pokemon, &temp, sizeof(Pokemon));
+    memcpy(&pokemon, &outgoingVisitor, sizeof(Pokemon));
     pokemonAllKaihuku(visitor);
 
     setHallPlace(this, visitor);
@@ -222,7 +222,11 @@ bool CReliveStage::isBonusGet()
 namespace {
 inline float getPassionAisyouRate(Pokemon *visitor, Pokemon *dancer)
 {
-    float rates[] = {1.0f, 1.5f, 2.0f};
+    const float poorRate = 1.0f;
+    const float goodRate = 1.5f;
+    const float rates[RELIVE_HALL_AISYOU_BEST + 1] = {
+        poorRate, goodRate, CReliveStage::PASSION_BEST_MULTIPLIER
+    };
     ReliveHallAisyou aisyou = reliveHallPokemonToAisyou(visitor, dancer);
     return aisyou == RELIVE_HALL_AISYOU_MISSING ? 0.0f : rates[aisyou];
 }
@@ -397,19 +401,19 @@ void CReliveHall::init()
 
 long CReliveHall::getReliveGiveStageQuantity()
 {
-    long quantity = 0;
-    for (long i = 0; i < STAGE_MAX; i++) {
-        CReliveStage *stage = getPointer()->getStage(i);
+    long bonusStages = 0;
+    for (long stageIndex = 0; stageIndex < STAGE_MAX; ++stageIndex) {
+        CReliveStage *stage = getPointer()->getStage(stageIndex);
         long tempo = stage->getTempo();
-        bool give = false;
+        bool givesBonus = false;
         if (stage->isPokemonZokuseiAllUnique(false) && tempo == CReliveStage::TEMPO_MAX) {
-            give = true;
+            givesBonus = true;
         }
-        if (give) {
-            quantity++;
+        if (givesBonus) {
+            ++bonusStages;
         }
     }
-    return quantity;
+    return bonusStages;
 }
 
 Pokemon *CReliveHall::heroWalkReliveCallBack(long steps)
@@ -448,18 +452,18 @@ long CReliveHall::getReliveReadyVisitorQuantity()
 
 bool CReliveHall::isReliveReadyDarkLugiaExist()
 {
-    unsigned long i = 0;
+    unsigned long stageIndex = 0;
     while (true) {
-        Pokemon *visitor = mStages[i].getVisitorPointer();
+        Pokemon *visitor = mStages[stageIndex].getVisitorPointer();
         if (visitor != NULL && visitor->getPokemonDataId() == POKEMON_DATA_ID_LUGIA) {
             break;
         }
-        if (++i >= STAGE_MAX) {
+        if (++stageIndex >= STAGE_MAX) {
             return false;
         }
     }
-    for (unsigned long j = 0; j < STAGE_MAX; j++) {
-        if (mStages[j].getTempo() != CReliveStage::TEMPO_MAX) {
+    for (unsigned long i = 0; i < STAGE_MAX; ++i) {
+        if (mStages[i].getTempo() != CReliveStage::TEMPO_MAX) {
             return false;
         }
     }
@@ -520,8 +524,8 @@ bool CReliveHall::isOpen()
 
 namespace {
 enum DebugVisitorRate {
-    DEBUG_VISITOR_RATE_READY = 0,
-    DEBUG_VISITOR_RATE_PARTIAL = 1,
+    DEBUG_VISITOR_RATE_READY,
+    DEBUG_VISITOR_RATE_PARTIAL,
     DEBUG_VISITOR_RATE_COUNT
 };
 }
@@ -542,7 +546,7 @@ void CReliveHall::debugPokemonSetup(long mode)
         POKEMON_DATA_ID_SUNKERN,
         POKEMON_DATA_ID_SUNFLORA,
         POKEMON_DATA_ID_YANMA,
-        0
+        POKEMON_DATA_ID_NONE
     };
     static u16 _debugShadowPokemonIDs[CReliveHall::STAGE_MAX + 1] = {
         DARK_POKEMON_ID_LUGIA,
@@ -554,7 +558,7 @@ void CReliveHall::debugPokemonSetup(long mode)
         DARK_POKEMON_ID_GULPIN,
         DARK_POKEMON_ID_SEEDOT,
         DARK_POKEMON_ID_SPINARAK,
-        0
+        DARK_POKEMON_ID_NONE
     };
 
     if (mode == RELIVE_HALL_DEBUG_PARTIAL_PURIFICATION || mode == RELIVE_HALL_DEBUG_READY_VISITORS) {
