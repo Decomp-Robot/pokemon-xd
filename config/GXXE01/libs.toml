@@ -3854,7 +3854,7 @@ completed = false
 
 [[lib.object]]
 name = "game/app/floor/floorFieldCamera.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]
