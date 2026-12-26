@@ -263,6 +263,9 @@ enum FightDarkEffectKind {
     FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE
 };
 
+static const u8 CAPTURE_MAX_SHAKES = 3;
+static const u8 CAPTURE_SUCCESS_COUNT = CAPTURE_MAX_SHAKES + 1;
+
 enum FightCapturePhase {
     FIGHT_CAPTURE_LOAD,
     FIGHT_CAPTURE_THROW_AND_SHAKE,

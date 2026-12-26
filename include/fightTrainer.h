@@ -234,6 +234,18 @@ FIGHT_ACTION *fightTrainer_GetFightActionBuffPtr(FIGHT_TRAINER *trainer);
 Hero *fightTrainer_GetHeroPtr(FIGHT_TRAINER *trainer);
 FightPokemon *fightTrainer_GetFightPokemonPtr(FIGHT_TRAINER *trainer, u16 slot);
 void fightTrainerBallThrowEffect(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 phase);
+
+enum FightTrainerHokakuThrowPhase {
+    FIGHT_TRAINER_HOKAKU_THROW_LOAD_BALL,
+    FIGHT_TRAINER_HOKAKU_THROW_BALL,
+    FIGHT_TRAINER_HOKAKU_THROW_FREE_BALL,
+    FIGHT_TRAINER_HOKAKU_THROW_LOAD_SUCCESS,
+    FIGHT_TRAINER_HOKAKU_THROW_START_SUCCESS,
+    FIGHT_TRAINER_HOKAKU_THROW_WAIT_SUCCESS,
+    FIGHT_TRAINER_HOKAKU_THROW_FREE_SUCCESS
+};
+
+void fightTrainerHokakuThrowEffect(FIGHT_TRAINER *trainer, u16 itemId, u8 phase);
 FightOutPokemon *fightTrainer_GetFightoutPokemonPtr(FIGHT_TRAINER *trainer, u16 slot);
 FightOutPokemon *fightTrainer_GetFightoutPokemonBuffPtr(FIGHT_TRAINER *trainer);
 FightTrainerEnemyPokemon *fightTrainer_GetFightTrainerEnemyPokemonAryPtr(FIGHT_TRAINER *trainer,
