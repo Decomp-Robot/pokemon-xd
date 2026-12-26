@@ -1,8 +1,11 @@
 #include <GSgfx.h>
 #include <dolphin/gx/GXManage.h>
 
-enum { GSGFX_TOKEN_REGISTER_MAX = 4, GSGFX_TOKEN_FRAME_SIZE = 4096, GSGFX_TOKEN_MAXIMUM = 57344 };
+static const int GSGFX_TOKEN_REGISTER_MAX = 4;
+static const u16 GSGFX_TOKEN_FRAME_SIZE = 4096;
+static const u16 GSGFX_TOKEN_MAXIMUM = 57344;
 static const u16 GSGFX_TOKEN_NONE = 0;
+static const u16 GSGFX_TOKEN_FIRST = 1;
 
 struct GSgfxTokenRegister {
     u16 mFirst;
@@ -56,7 +59,8 @@ static inline bool _tokenClearedBy(u16 token, u16 completed)
 
 static inline bool _tokenIsCleared(u16 token)
 {
-    if (_tokenClearedBy(token, _tokenLastGPU)) {
+    const u16 completedToken = _tokenLastGPU;
+    if (_tokenClearedBy(token, completedToken)) {
         return true;
     }
     const u16 drawSync = GXReadDrawSync();
@@ -69,26 +73,54 @@ static inline bool _tokenIsCleared(u16 token)
     return false;
 }
 
-extern "C" void GSgfxTokenWaitForClear(u16 token)
-{
-    GSgfxRenderWaitData wait;
-
-    if (!_tokenNeedsWait(token)) {
-        return;
-    }
-    GSgfxRenderWaitInit(&wait);
-    while (!_tokenIsCleared(token)) {
-        GSgfxRenderWaitTick(&wait);
-    }
-    GSgfxRenderWaitExit(&wait);
-}
-
-extern "C" bool GSgfxTokenCleared(u16 token)
+static inline bool _tokenClearedOrInvalid(u16 token)
 {
     if (!_tokenIsValid(token)) {
         return true;
     }
     return _tokenIsCleared(token);
+}
+
+static inline void _tokenWaitForClear(u16 token)
+{
+    GSgfxRenderWaitData wait;
+
+    if (_tokenNeedsWait(token)) {
+        GSgfxRenderWaitInit(&wait);
+        while (!_tokenIsCleared(token)) {
+            GSgfxRenderWaitTick(&wait);
+        }
+        GSgfxRenderWaitExit(&wait);
+    }
+}
+
+extern "C" void GSgfxTokenWaitForClearAndReset(u16 *token)
+{
+    if (*token != GSGFX_TOKEN_NONE) {
+        _tokenWaitForClear(*token);
+        *token = GSGFX_TOKEN_NONE;
+    }
+}
+
+extern "C" void GSgfxTokenIfClearedReset(u16 *token)
+{
+    u16 pendingToken = *token;
+    if (pendingToken == GSGFX_TOKEN_NONE) {
+        return;
+    }
+    if (_tokenClearedOrInvalid(pendingToken) == true) {
+        *token = GSGFX_TOKEN_NONE;
+    }
+}
+
+extern "C" void GSgfxTokenWaitForClear(u16 token)
+{
+    _tokenWaitForClear(token);
+}
+
+extern "C" bool GSgfxTokenCleared(u16 token)
+{
+    return _tokenClearedOrInvalid(token);
 }
 
 u16 GSgfxTokenMark_Sub(void)
@@ -102,7 +134,7 @@ u16 GSgfxTokenMark_Sub(void)
     GXSetDrawSync(token);
     _tokenCurrent++;
     if (_tokenCurrent >= _tokenMaximum) {
-        _tokenCurrent = 1;
+        _tokenCurrent = GSGFX_TOKEN_FIRST;
     }
     return token;
 }
@@ -131,14 +163,13 @@ void GSgfxTokenAbortFrame(void)
 void GSgfxTokenInit(void)
 {
     _tokenLastGPU = GSGFX_TOKEN_NONE;
-    _tokenCurrent = 1;
+    _tokenCurrent = GSGFX_TOKEN_FIRST;
     _tokenMaximum = GSGFX_TOKEN_MAXIMUM;
     _tokenFrameStart = _tokenCurrent;
     _tokenFrameEnd = _tokenCurrent + GSGFX_TOKEN_FRAME_SIZE;
-    _tokenRegisterList[0].mCallback = 0;
-    _tokenRegisterList[1].mCallback = 0;
-    _tokenRegisterList[2].mCallback = 0;
-    _tokenRegisterList[3].mCallback = 0;
+    for (int i = 0; i < GSGFX_TOKEN_REGISTER_MAX; i++) {
+        _tokenRegisterList[i].mCallback = 0;
+    }
     _tokenRegisterCount = 0;
     GSgfxGPUSetDrawSyncCallback(_tokenDrawSyncCallback);
 }
