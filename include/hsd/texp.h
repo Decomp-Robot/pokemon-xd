@@ -188,6 +188,7 @@ void HSD_TExpFreeTevDesc(_HSD_TExpTevDesc *tevdesc);
 int HSD_TExpMakeDag(_HSD_TExp *root, HSD_TExpDag *dag);
 void HSD_TExpSchedule(int num, HSD_TExpDag *dag, _HSD_TExp **order, HSD_TExpRegInfo *reginfo);
 int HSD_TExpCompile(_HSD_TExp *texp, _HSD_TExpTevDesc **tevdesc, _HSD_TExp **list);
+void HSD_TExpSetReg(HSD_TExpCnstNode *clist);
 void HSD_TExpSetupTev(_HSD_TExpTevDesc *tevdesc, _HSD_TExp *texp);
 #ifdef __cplusplus
 }
