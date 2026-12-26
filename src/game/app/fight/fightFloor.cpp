@@ -279,7 +279,7 @@ u8 fightFloorIsNowEncountHostEnemyPokemonKime(FIGHT_FLOOR *floor)
 
 u8 fightFloorIsNowEncountSnatchOnly(FIGHT_FLOOR *floor)
 {
-    return fightFloor_GetEncountDataId(floor) == FIGHT_ENCOUNT_ID_UNK_224;
+    return fightFloor_GetEncountDataId(floor) == FIGHT_ENCOUNT_ID_SNATCH_ONLY;
 }
 
 u8 fightFloorIsNowEncountTuusinTaisen(FIGHT_FLOOR *floor)

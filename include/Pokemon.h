@@ -373,6 +373,7 @@ enum POKEMON_STATUS_FIELD {
     POKEMON_STATUS_FIELD_FIGHT_TRAINER_INDEX = 201, // fight trainer slot that owns the pokemon.
     POKEMON_STATUS_FIELD_FIGHT_JOUTAI = 205, // status-effect record of the party pokemon.
     POKEMON_STATUS_FIELD_LEVEL_UP_FLAG = 208, // fight record: set once the pokemon has gained a level.
+    POKEMON_STATUS_FIELD_DARK_OUT_FLAG = 209,
     POKEMON_STATUS_FIELD_FIGHT_HOKAKU_FLAG = 210, // fight record: set once the pokemon has been captured.
     POKEMON_STATUS_FIELD_FIGHTOUT_JOUTAI = 216, // status-effect record of the fight-out pokemon.
     POKEMON_STATUS_FIELD_IS_HIT = 224, // result of the current Pokemon's move hit check.

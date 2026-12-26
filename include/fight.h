@@ -2,6 +2,7 @@
 #define FIGHT_H
 
 #include <types.h>
+#include <bool.h>
 #include <FightResult.h>
 #include <fightAction.h>
 #include <fightResource.h>
@@ -49,6 +50,7 @@ FloorModuleInterface *fightGetFloorModule(void);
 #endif
 
 u8 fightMainAllCamera(u8 simpleCamera, u8 stopCamera);
+void fightMainSetAllDispFlag(bool visible);
 void fightMainWaitFrame(s32 frameCount);
 void fightMainWaitFrameEffect(u32 frames);
 void fightMainDebugMenu(void);

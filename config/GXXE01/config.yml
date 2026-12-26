@@ -840,3 +840,5 @@ force_active:
   - _moveTypeListDist
   - _moveTypeListDistInit
   - END_NEED_DISTANCE
+  - fight_seq_fightout_pokemon_ptr
+  - fight_seq_fightout_pokemon_ptr2

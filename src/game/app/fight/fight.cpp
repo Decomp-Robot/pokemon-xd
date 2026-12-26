@@ -483,8 +483,8 @@ void _fightInitialize(unsigned int groupID, FloorEnterMode mode)
     _cameraType = cameraGetType();
     fightActionCreateAndFlowFifo(&fight_action, 0, 0, FIGHT_ACTION_KIND_KAIJOU, 0, fight_action_data_kaisi);
     if (fightFloorIsNowEncountSnatchOnly(0) == 1) {
-        fightSeqEventKurein(0);
-        fightSeqEventKurein(1);
+        fightSeqEventKurein(FIGHT_SEQ_KUREIN_LOAD);
+        fightSeqEventKurein(FIGHT_SEQ_KUREIN_SETUP);
     }
     fightActionCreateAndFlowFifo(&fight_action, 0, 0, FIGHT_ACTION_KIND_KAISI_NYUUJOU_TRAINER,
         FIGHT_TARGET_ID_HOST_ENEMY_SIDE, fight_action_data_kaisi);

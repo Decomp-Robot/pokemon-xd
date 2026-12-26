@@ -51,7 +51,6 @@ void battleCameraDoSimple(void);
 void battleCameraStop(void);
 void battleCameraDisable(void);
 u8 fightRegWzxLoadGenric(u16 wazaNo);
-void fightMainSetAllDispFlag(bool visible);
 void fightMainWaitFrameEffect(u32 frames);
 void fadeEffectHookFunction_virtual_end_Init(void);
 
@@ -62,12 +61,6 @@ void _fightMainWaitFrameSub(u32 frames);
 enum { FIGHT_MAIN_ENCOUNT_VIRTUAL_BATTLE = 217 };
 enum { FIGHT_MAIN_COMM_ERROR_MESSAGE = 20497 };
 enum { FIGHT_MAIN_GENERIC_RESOURCE_CATEGORY = 4 };
-
-enum FightMainSnatchSequence {
-    FIGHT_MAIN_SNATCH_SEQUENCE_PREPARE = 3,
-    FIGHT_MAIN_SNATCH_SEQUENCE_START = 4,
-    FIGHT_MAIN_SNATCH_SEQUENCE_END = 5
-};
 
 // Move IDs whose WZX resources are preloaded together. The second word of
 // each pair is compared with the caller's requested filter value.
@@ -249,8 +242,8 @@ void fightMain(void)
 
     if (fightGetFightResultId() == 0) {
         if (fightFloorIsNowEncountSnatchOnly(0) == 1) {
-            fightSeqEventKurein(FIGHT_MAIN_SNATCH_SEQUENCE_PREPARE);
-            fightSeqEventKurein(FIGHT_MAIN_SNATCH_SEQUENCE_START);
+            fightSeqEventKurein(FIGHT_SEQ_KUREIN_START);
+            fightSeqEventKurein(FIGHT_SEQ_KUREIN_FINISH);
         }
         if (fightFloorIsNowEncountHostEnemyPokemonKime(0) == 0) {
             fightActionCreateAndFlowFifo(&fight_action, 0, 0, FIGHT_ACTION_KIND_KAISI_NYUUJOU_POKEMON,
@@ -270,7 +263,7 @@ void fightMain(void)
         fightActionCreateAndFlowFifo(&fight_action, 0, 0, FIGHT_ACTION_KIND_KAISI_POST, 0,
                                  fight_action_data_kaisi);
         if (fightFloorIsNowEncountSnatchOnly(0) == 1) {
-            fightSeqEventKurein(FIGHT_MAIN_SNATCH_SEQUENCE_END);
+            fightSeqEventKurein(FIGHT_SEQ_KUREIN_PLAY_RELEASE);
         }
         fightActionDispFifoAll();
         if (fightFloorIsUseFightTimerAll(0) == 1) {

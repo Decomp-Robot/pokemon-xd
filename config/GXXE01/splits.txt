@@ -3769,11 +3769,11 @@ game/app/fight/fightSeq/fightSeqWazaseqMisc.cpp:
 	.text       start:0x80222A68 end:0x8022364C
 
 game/app/fight/fightSeq/fightSeq.cpp:
-	.text       start:0x8022364C end:0x80225CEC
+	.text       start:0x8022364C end:0x80226B34
 	.rodata     start:0x802F9258 end:0x802F9270
-	.data       start:0x804184B0 end:0x80418730
-	.sbss       start:0x804EB930 end:0x804EB934
-	.sdata2     start:0x804EEB98 end:0x804EEBA4
+	.data       start:0x804184B0 end:0x80418750
+	.sbss       start:0x804EB920 end:0x804EB978
+	.sdata2     start:0x804EEB98 end:0x804EEBB8
 
 game/app/fight/fightSeq/fightWazaWzx.cpp:
 	.text       start:0x8022B1F4 end:0x8022C628

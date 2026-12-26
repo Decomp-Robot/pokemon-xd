@@ -163,12 +163,23 @@ enum FightMsgStatusSlot {
     FIGHT_MSG_STATUS_DIRECTION = 65
 };
 enum FightSeqKureinEvent {
-    FIGHT_SEQ_KUREIN_HOLD = 6,
-    FIGHT_SEQ_KUREIN_RELEASE = 7
+    FIGHT_SEQ_KUREIN_LOAD = 0,
+    FIGHT_SEQ_KUREIN_SETUP,
+    FIGHT_SEQ_KUREIN_START = 3,
+    FIGHT_SEQ_KUREIN_FINISH,
+    FIGHT_SEQ_KUREIN_PLAY_RELEASE,
+    FIGHT_SEQ_KUREIN_HOLD,
+    FIGHT_SEQ_KUREIN_RELEASE
+};
+enum FightSeqHyperModeAction {
+    FIGHT_SEQ_HYPER_MODE_ENTER,
+    FIGHT_SEQ_HYPER_MODE_ACTION,
+    FIGHT_SEQ_HYPER_MODE_RELEASE
 };
 enum FightSeqWorkSlot {
     FIGHT_SEQ_WORK_WAZA_EFFECT_VARIATION = 90114,
     FIGHT_SEQ_WORK_STAT_ACTION = 90142,
+    FIGHT_SEQ_WORK_FORECAST_FORM = 90267,
     FIGHT_SEQ_WORK_WAZA_EFFECT_INVOCATION = 90273,
     FIGHT_SEQ_WORK_STAT_MESSAGE = 90276,
     FIGHT_SEQ_WORK_STAT_MESSAGE_MODE = 90277
@@ -694,7 +705,9 @@ void WS_ITEMEND(void);
 void WS_ADD_POKE(void);
 void WS_BALL_THROW(void);
 void fightSeqVanishOff(FightOutPokemon *pokemon);
-void fightSeqEventKurein(u8 index);
+void fightSeqEventKurein(u8 event);
+u8 fightSeqFightOutPokemonTokuseiCheckTenkiya(void);
+u8 fightSeqCheckDarkPokemonJoutaiHyperAct(FightOutPokemon *pokemon, u8 actKind);
 void fightSeq_ClearUserWork(void);
 u8 fightSeqIsDoItemGetWaza(FightOutPokemon *pokemon);
 

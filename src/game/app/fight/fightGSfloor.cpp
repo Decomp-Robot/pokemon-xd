@@ -10,9 +10,8 @@
 #include <Pokemon.h>
 #include <sequence.h>
 #include <string.h>
+#include <trainerPKXData.h>
 #include <wazaSequence.h>
-
-enum { FIGHT_GSEVENT_DATA_ID = 64 };
 
 struct FightGSFloorTrainerRecord {
     FIGHT_TRAINER *mTrainer;
@@ -170,7 +169,7 @@ void fightGSfloorPopData(void *data, unsigned long size)
     if (hasEvent) {
         FightGSFloorTrainerRecord *entry = (FightGSFloorTrainerRecord *)record;
 
-        sequence = Sequence_LoadTrainer(FIGHT_GSEVENT_DATA_ID);
+        sequence = Sequence_LoadTrainer(FIGHT_TRAINER_PKX_KLEIN);
         fightEvtSetSequence(sequence);
         model = Sequence_GetGSmodel(sequence);
         GSmodelPopState(model, &entry->mState);
@@ -223,7 +222,7 @@ u8 _fightGSfloorTrainerEvt(void *unused, u16 index, void *argument)
         FightGSFloorTrainerRecord *record = (FightGSFloorTrainerRecord *)pass->mRecord;
 
         record->mTrainer = 0;
-        record->mDataId = FIGHT_GSEVENT_DATA_ID;
+        record->mDataId = FIGHT_TRAINER_PKX_KLEIN;
         record->mFlags = Sequence_GetFlags(sequence);
         record->mFlipped = Sequence_IsFlipped(sequence);
         record->mSlot = &sequence;

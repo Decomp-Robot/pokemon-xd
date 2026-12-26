@@ -13,6 +13,21 @@
 #include <itemBios.h>
 #include <GSmsg.h>
 #include <string.h>
+#include <GSthread.h>
+#include <battleGrid.h>
+#include <fight.h>
+#include <fightEncountData.h>
+#include <genericWzxIds.h>
+#include <hero.h>
+#include <joutai.h>
+#include <joutaiData.h>
+#include <messageIds.h>
+#include <msl/math_api.h>
+#include <savedata.h>
+#include <sequence.h>
+#include <trainerPKXData.h>
+#include <wazaSequence.h>
+#include <zokusei.h>
 
 extern "C" {
 extern u8 tsuikaSeqScriptDefault[];
@@ -81,6 +96,8 @@ u8 _fightSeqFightOutPokemonTokuseiCheckWazaHitAfterAllSub(void *pokemon, u16 tar
     void *argument);
 u8 _fightSeqFightOutPokemonTokuseiCheckTraceSub(void *target, u16 index, void *argument);
 u8 _fightSeqFightOutPokemonTokuseiCheckIkakuSub(void *target, u16 index, void *argument);
+u8 _fightSeqFightOutPokemonTokuseiCheckTenkiyaSub(void *target, u16 fightType, void *argument);
+u8 fightSeqTokuseiTenkiyaAct(FightOutPokemon *pokemon);
 
 enum {
     ITEM_CHECK_NONE = 0,
@@ -116,6 +133,10 @@ extern u8 seqTokuseiRoughSkin[];
 extern u8 seqTokuseiContactStatus[];
 extern u8 seqTokuseiCuteCharm[];
 extern u8 seqTokuseiCureStatus[];
+extern u8 seqTokuseiDrizzle[];
+extern u8 seqTokuseiSandStream[];
+extern u8 seqTokuseiDrought[];
+extern u8 seqTokuseiForecast[];
 }
 
 enum TokuseiCure {
@@ -146,7 +167,39 @@ static inline EffectSporeStatusList getEffectSporeStatuses(void)
 }
 
 
+extern "C" {
+ModelSequence *miyaburiSequencePtr;
+u8 *UserWork;
+s32 WazaDamage;
+u16 PushWazaNo;
 u8 *_wazaSeqAdrs;
+u8 fightSeqEndFlag;
+u32 ServerStatusFlag;
+u16 OboeWazaNo;
+s32 fight_seq_gaman_damage;
+u8 fightSeqRenzokuIryoku;
+u8 fightSeqWazaEffectFlag;
+u8 fightSeqRenzokuNum;
+u8 fightSeqWkcActStep;
+u8 fightSeqSynchronizeStatus;
+u8 fightSeqMsgIndex;
+FIGHT_ACTION *fight_seq_now_fight_action_ptr;
+FightOutPokemon *fight_seq_fightout_pokemon_ptr;
+FightOutPokemon *fight_seq_fightout_pokemon_ptr2;
+u32 fight_seq_ulong_buff;
+u16 fight_seq_ushort_buff;
+u8 fight_seq_uchar_buff;
+u8 fight_seq_joutai_data_id;
+u16 joutai_data_null;
+FightPokemon *get_exp_fight_pokemon_ptr;
+u8 OboeWazaBanme;
+u8 fightSeqAttackJoutaiStep;
+u8 fightSeqJibakuIndex;
+u8 fightSeqJibakuCount;
+u8 fightSeqCondChgEffectPlayed;
+s16 msgFrame;
+ModelSequence *kureinSequencePtr;
+}
 
 
 extern "C" void fightSeq_ClearUserWork(void)
@@ -1155,6 +1208,427 @@ u8 _fightSeqFightOutPokemonTokuseiCheckIkakuSub(void *target, u16 index, void *a
         fightOutPokemonInitJoutaiDataId(pokemon, JOUTAI_INTIMIDATE);
         fightFloor_SetAppointPokemonPtr(0, pokemon);
         fightSeq_CallWazaSeq(sequence);
+    }
+    return 1;
+}
+
+enum FightSeqForecastResult {
+    FIGHT_SEQ_FORECAST_NO_CHANGE,
+    FIGHT_SEQ_FORECAST_NORMAL,
+    FIGHT_SEQ_FORECAST_SUNLIGHT,
+    FIGHT_SEQ_FORECAST_RAIN,
+    FIGHT_SEQ_FORECAST_HAIL
+};
+
+extern "C" void fightSeqFightOutPokemonTokuseiCheckAppear(FightOutPokemon *pokemon)
+{
+    u16 ability;
+
+    if (pokemon == 0)
+        return;
+    if (!fightOutPokemonCheckFightOut(pokemon))
+        return;
+
+    ability = fightOutPokemonGetTokuseiDataId(pokemon);
+    switch (ability) {
+    case TOKUSEI_DATA_ID_DRIZZLE:
+        if (fightFloorCheckWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_RAIN) != JOUTAI_WRITE_ACCEPT)
+            return;
+        fightFloorWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_RAIN, FIGHT_TARGET_ID_NONE);
+        fightFloor_SetAppointPokemonPtr(0, pokemon);
+        fightSeq_CallWazaSeq(seqTokuseiDrizzle);
+        return;
+    case TOKUSEI_DATA_ID_SAND_STREAM:
+        if (fightFloorCheckWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_SANDSTORM) != JOUTAI_WRITE_ACCEPT)
+            return;
+        fightFloorWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_SANDSTORM, FIGHT_TARGET_ID_NONE);
+        fightFloor_SetAppointPokemonPtr(0, pokemon);
+        fightSeq_CallWazaSeq(seqTokuseiSandStream);
+        return;
+    case TOKUSEI_DATA_ID_DROUGHT:
+        if (fightFloorCheckWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_SUNLIGHT) != JOUTAI_WRITE_ACCEPT)
+            return;
+        fightFloorWriteJoutaiDataId(0, JOUTAI_DATA_ID_WEATHER_SUNLIGHT, FIGHT_TARGET_ID_NONE);
+        fightFloor_SetAppointPokemonPtr(0, pokemon);
+        fightSeq_CallWazaSeq(seqTokuseiDrought);
+        return;
+    case TOKUSEI_DATA_ID_INTIMIDATE:
+        if (fightOutPokemon_GetDoIkakuFlag(pokemon) != 0)
+            return;
+        if (fightOutPokemonCheckWriteJoutaiDataId(pokemon, JOUTAI_INTIMIDATE) == JOUTAI_WRITE_ACCEPT)
+            fightOutPokemonWriteJoutaiDataId(pokemon, JOUTAI_INTIMIDATE, FIGHT_TARGET_ID_NONE);
+        fightOutPokemon_SetDoIkakuFlag(pokemon, 1);
+        return;
+    case TOKUSEI_DATA_ID_TRACE:
+        if (fightOutPokemon_GetDoTraceFlag(pokemon) != 0)
+            return;
+        if (fightOutPokemonCheckWriteJoutaiDataId(pokemon, JOUTAI_TRACE_PENDING) == JOUTAI_WRITE_ACCEPT)
+            fightOutPokemonWriteJoutaiDataId(pokemon, JOUTAI_TRACE_PENDING, FIGHT_TARGET_ID_NONE);
+        fightOutPokemon_SetDoTraceFlag(pokemon, 1);
+        return;
+    case TOKUSEI_DATA_ID_FORECAST:
+    {
+        u8 form = fightSeqTokuseiTenkiyaAct(pokemon);
+
+        if (form == FIGHT_SEQ_FORECAST_NO_CHANGE)
+            return;
+        UserWork[FIGHT_SEQ_WORK_FORECAST_FORM] = form - FIGHT_SEQ_FORECAST_NORMAL;
+        fightFloor_SetAppointPokemonPtr(0, pokemon);
+        fightSeq_CallWazaSeq(seqTokuseiForecast);
+        return;
+    }
+    case TOKUSEI_DATA_ID_CLOUD_NINE:
+    case TOKUSEI_DATA_ID_AIR_LOCK:
+        fightSeqFightOutPokemonTokuseiCheckTenkiya();
+        return;
+    }
+}
+
+extern "C" void fightSeqEventKurein(u8 event)
+{
+    WazaSequence *sequence;
+
+    switch (event) {
+    case FIGHT_SEQ_KUREIN_LOAD:
+        kureinSequencePtr = Sequence_LoadTrainer(FIGHT_TRAINER_PKX_KLEIN);
+        break;
+    case FIGHT_SEQ_KUREIN_SETUP:
+    {
+        GSvec position(78.0f, 0.0f, 20.0f);
+        GSvec rotation(0.0f, -M_PI / 2.0f, 0.0f);
+
+        Sequence_SetPosition(kureinSequencePtr, &position);
+        Sequence_SetRotation(kureinSequencePtr, &rotation);
+        Sequence_SetVisibility(kureinSequencePtr, true);
+        break;
+    }
+    case FIGHT_SEQ_KUREIN_START:
+        Sequence_LoadWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH,
+            WAZA_SEQUENCE_CATEGORY_GENERIC, WAZA_SEQUENCE_VARIATION_DEFAULT);
+        WazaSequence_Start(Sequence_GetWaza(kureinSequencePtr,
+            GENERIC_WZX_ID_BATTLE_EVENT_SNATCH, WAZA_SEQUENCE_CATEGORY_GENERIC), true);
+        break;
+    case FIGHT_SEQ_KUREIN_FINISH:
+        sequence = Sequence_GetWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH,
+            WAZA_SEQUENCE_CATEGORY_GENERIC);
+        battleGridStoreModelVisibilityFlags();
+        while (WazaSequence_IsActive(sequence))
+            GSthreadSwitch();
+        fightMainSetAllDispFlag(true);
+        WazaSequence_Free(sequence);
+        break;
+    case FIGHT_SEQ_KUREIN_HOLD:
+        Sequence_LoadWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH_02,
+            WAZA_SEQUENCE_CATEGORY_GENERIC, WAZA_SEQUENCE_VARIATION_DEFAULT);
+        WazaSequence_Start(Sequence_GetWaza(kureinSequencePtr,
+            GENERIC_WZX_ID_BATTLE_EVENT_SNATCH_02, WAZA_SEQUENCE_CATEGORY_GENERIC), true);
+        break;
+    case FIGHT_SEQ_KUREIN_RELEASE:
+        sequence = Sequence_GetWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH_02,
+            WAZA_SEQUENCE_CATEGORY_GENERIC);
+        battleGridStoreModelVisibilityFlags();
+        while (WazaSequence_IsActive(sequence))
+            GSthreadSwitch();
+        fightMainSetAllDispFlag(true);
+        WazaSequence_Free(sequence);
+        fightMainAllCamera(FIGHT_MAIN_CAMERA_MODE_FULL, 0);
+        break;
+    case FIGHT_SEQ_KUREIN_PLAY_RELEASE:
+        Sequence_LoadWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH_02,
+            WAZA_SEQUENCE_CATEGORY_GENERIC, WAZA_SEQUENCE_VARIATION_DEFAULT);
+        sequence = Sequence_GetWaza(kureinSequencePtr, GENERIC_WZX_ID_BATTLE_EVENT_SNATCH_02,
+            WAZA_SEQUENCE_CATEGORY_GENERIC);
+        battleGridStoreModelVisibilityFlags();
+        WazaSequence_Start(sequence, true);
+        fightMenuOpenMsg(MSG_FIGHT_KUREIN_SNATCH);
+        while (WazaSequence_IsActive(sequence))
+            GSthreadSwitch();
+        fightMenuCloseMsg();
+        WazaSequence_Free(sequence);
+        fightMainAllCamera(FIGHT_MAIN_CAMERA_MODE_FULL, 0);
+        break;
+    }
+}
+
+extern "C" void fightEvtSetSequence(ModelSequence *sequence)
+{
+    kureinSequencePtr = sequence;
+}
+
+extern "C" ModelSequence *fightEvtGetSequence(void)
+{
+    return kureinSequencePtr;
+}
+
+extern "C" void fightSeqFightOutPokemonDarkCheckAppear(FightOutPokemon *pokemon, u8 skipOpponentReveal)
+{
+    u16 fightType;
+    FightPokemon *fightPokemon;
+    FIGHT_TRAINER *trainer;
+    NullSequence *trainerSequence;
+    u8 trainerModelId;
+    WazaSequence *sequence;
+    Hero *hero;
+    u16 encountDataId;
+    GSvec position;
+    GSvec rotation;
+    s32 message;
+
+    fightType = fightFloor_GetFightType(0);
+    if (pokemon == 0)
+        return;
+    if (!fightOutPokemonCheckFightOut(pokemon))
+        return;
+    if (!pokemonIsDarkPokemon(fightOutPokemonGetPokemonPtr(pokemon)))
+        return;
+    fightPokemon = fightOutPokemon_GetFightPokemonPtr(pokemon);
+
+    if (fightOutPokemonIsGcHeroFightOutPokemon(pokemon) == 1) {
+        if (fightPokemon_GetDarkOutFlag(fightPokemon))
+            return;
+        if (pokemon_GetPokemonDataId(fightOutPokemonGetPokemonPtr(pokemon)) != POKEMON_DATA_ID_LUGIA)
+            pokemonAddDpFormPokemonDpFilterId(fightOutPokemonGetPokemonPtr(pokemon), 0, POKEMON_DP_FILTER_FIGHTOUT);
+        fightSeqCheckSetHensinBuffToMotoPokemon(pokemon, POKEMON_STATUS_FIELD_DARK_POINTS);
+        fightMenuFightOutPokemonRenewStatusMenu(pokemon, fightFloor_GetFightType(0), 1);
+        fightPokemon_SetDarkOutFlag(fightPokemon, 1);
+        fightSeqCheckSetHensinBuffToMotoFightPokemon(pokemon, POKEMON_STATUS_FIELD_DARK_OUT_FLAG);
+        return;
+    }
+
+    if (skipOpponentReveal != 0)
+        return;
+    trainer = fightFloorGetGcHeroFightTrainerPtr(0);
+    trainerSequence = fightTrainer_GetSequencePtr(trainer);
+    fightTrainer_GetFightTrainerDataId(trainer);
+    hero = (Hero *)savedataGetStatus(0, SAVE_DATA_HERO);
+    if (hero != 0) {
+        if (hero->getHeroStyle() == HERO_STYLE_SNATCH)
+            trainerModelId = FIGHT_TRAINER_PKX_HERO_SNATCH_1102;
+        if (hero->getHeroStyle() == HERO_STYLE_VISOR)
+            trainerModelId = FIGHT_TRAINER_PKX_HERO_VISOR_2102;
+    }
+    if (fightPokemon_GetDarkOutFlag(fightPokemon))
+        return;
+    if (fightFloor_GetFightKindDoHizukiMiyaburiFlag(0) != 1)
+        return;
+    if (trainerSequence == 0)
+        return;
+
+    miyaburiSequencePtr = Sequence_LoadTrainer(trainerModelId);
+    Sequence_GetPosition(trainerSequence, &position);
+    Sequence_GetRotation(trainerSequence, &rotation);
+    Sequence_SetPosition(miyaburiSequencePtr, &position);
+    Sequence_SetRotation(miyaburiSequencePtr, &rotation);
+    encountDataId = fightFloor_GetEncountDataId(0);
+    fightMenuFightOutPokemonCloseStatusMenuAnotherMine(FIGHT_STATUS_MENU_NONE, pokemon, fightType, false, true);
+    Sequence_LoadWaza(miyaburiSequencePtr, GENERIC_WZX_ID_DARK_POKEMON_LOOK,
+        WAZA_SEQUENCE_CATEGORY_GENERIC, WAZA_SEQUENCE_VARIATION_DEFAULT);
+    fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_REVEAL, FIGHT_SEQUENCE_OPERATION_LOAD);
+    sequence = Sequence_GetWaza(miyaburiSequencePtr, GENERIC_WZX_ID_DARK_POKEMON_LOOK,
+        WAZA_SEQUENCE_CATEGORY_GENERIC);
+    battleGridBackupModelVisibilityFlags();
+    Sequence_SetVisibility(trainerSequence, false);
+    battleGridStoreModelVisibilityFlags();
+    Sequence_SetVisibility(miyaburiSequencePtr, true);
+    WazaSequence_Start(sequence, true);
+    while (WazaSequence_IsActive(sequence))
+        GSthreadSwitch();
+    fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_REVEAL, FIGHT_SEQUENCE_OPERATION_START);
+    if (encountDataId == FIGHT_ENCOUNT_ID_SNATCH_ONLY)
+        message = MSG_FIGHT_DARK_REVEAL_SNATCH_ONLY;
+    else if (encountDataId == FIGHT_ENCOUNT_ID_UNK_401)
+        message = MSG_FIGHT_DARK_REVEAL_ENCOUNT_401;
+    else
+        message = MSG_FIGHT_DARK_REVEAL;
+    fightMenuOpenMsg(message);
+    fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_REVEAL, FIGHT_SEQUENCE_OPERATION_WAIT);
+    fightMenuCloseMsg();
+    fightPokemon_SetDarkOutFlag(fightPokemon, 1);
+    fightSeqCheckSetHensinBuffToMotoFightPokemon(pokemon, POKEMON_STATUS_FIELD_DARK_OUT_FLAG);
+    fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_REVEAL, FIGHT_SEQUENCE_OPERATION_FREE);
+    WazaSequence_Free(sequence);
+    Sequence_SetVisibility(miyaburiSequencePtr, false);
+    battleGridResetModelVisibilityFlags();
+    Sequence_SetVisibility(trainerSequence, true);
+    Sequence_Free(miyaburiSequencePtr);
+    battleGridRestoreModelVisibilityFlags();
+}
+
+extern "C" u8 fightSeqFightOutPokemonTokuseiCheckTenkiya(void)
+{
+    u8 changed = 0;
+
+    fightFloorLoopValidFightOutPokemon(0, _fightSeqFightOutPokemonTokuseiCheckTenkiyaSub,
+        &changed, FIGHT_FLOOR_COMBATANT_VISIT_TRAINER_ORDER);
+    return changed;
+}
+
+u8 _fightSeqFightOutPokemonTokuseiCheckTenkiyaSub(void *target, u16 fightType, void *argument)
+{
+    FightOutPokemon *pokemon = (FightOutPokemon *)target;
+    u8 *changed = (u8 *)argument;
+    u8 form;
+
+    if (!fightOutPokemonCheckFightOut(pokemon))
+        return 1;
+
+    form = fightSeqTokuseiTenkiyaAct(pokemon);
+    if (form != FIGHT_SEQ_FORECAST_NO_CHANGE) {
+        UserWork[FIGHT_SEQ_WORK_FORECAST_FORM] = form - FIGHT_SEQ_FORECAST_NORMAL;
+        fightFloor_SetAppointPokemonPtr(0, pokemon);
+        fightSeq_CallWazaSeq(seqTokuseiForecast);
+        if (changed != 0)
+            *changed = 1;
+    }
+    return 1;
+}
+
+u8 fightSeqTokuseiTenkiyaAct(FightOutPokemon *pokemon)
+{
+    u16 weather;
+    u8 typeSlot;
+    u8 form;
+    u16 pokemonDataId;
+    u16 abilityId;
+
+    if (!fightOutPokemonCheckFightOut(pokemon))
+        return FIGHT_SEQ_FORECAST_NO_CHANGE;
+    pokemonDataId = figthOutPokemonGetPokemonDataId(pokemon);
+    abilityId = fightOutPokemonGetTokuseiDataId(pokemon);
+    if (pokemonDataId != POKEMON_DATA_ID_CASTFORM || abilityId != TOKUSEI_DATA_ID_FORECAST)
+        return FIGHT_SEQ_FORECAST_NO_CHANGE;
+
+    weather = fightFloorGetNowTenkouDataId(0, true);
+    form = FIGHT_SEQ_FORECAST_NO_CHANGE;
+    if (weather == FIGHT_WEATHER_NONE || weather == FIGHT_WEATHER_SANDSTORM ||
+        weather == FIGHT_WEATHER_SHADOW_SKY) {
+        if (!fightOutPokemonIsZokuseiDataId(pokemon, ZOKUSEI_DATA_ID_NORMAL)) {
+            for (typeSlot = 0; typeSlot < FIGHT_OUT_POKEMON_ZOKUSEI_MAX; typeSlot++)
+                fightOutPokemonSetZokuseiDataId(pokemon, typeSlot, ZOKUSEI_DATA_ID_NORMAL);
+            form = FIGHT_SEQ_FORECAST_NORMAL;
+        }
+    }
+    if (weather == FIGHT_WEATHER_SUNLIGHT) {
+        if (!fightOutPokemonIsZokuseiDataId(pokemon, ZOKUSEI_DATA_ID_FIRE)) {
+            for (typeSlot = 0; typeSlot < FIGHT_OUT_POKEMON_ZOKUSEI_MAX; typeSlot++)
+                fightOutPokemonSetZokuseiDataId(pokemon, typeSlot, ZOKUSEI_DATA_ID_FIRE);
+            form = FIGHT_SEQ_FORECAST_SUNLIGHT;
+        }
+    }
+    if (weather == FIGHT_WEATHER_RAIN) {
+        if (!fightOutPokemonIsZokuseiDataId(pokemon, ZOKUSEI_DATA_ID_WATER)) {
+            for (typeSlot = 0; typeSlot < FIGHT_OUT_POKEMON_ZOKUSEI_MAX; typeSlot++)
+                fightOutPokemonSetZokuseiDataId(pokemon, typeSlot, ZOKUSEI_DATA_ID_WATER);
+            form = FIGHT_SEQ_FORECAST_RAIN;
+        }
+    }
+    if (weather == FIGHT_WEATHER_HAIL) {
+        if (!fightOutPokemonIsZokuseiDataId(pokemon, ZOKUSEI_DATA_ID_ICE)) {
+            for (typeSlot = 0; typeSlot < FIGHT_OUT_POKEMON_ZOKUSEI_MAX; typeSlot++)
+                fightOutPokemonSetZokuseiDataId(pokemon, typeSlot, ZOKUSEI_DATA_ID_ICE);
+            form = FIGHT_SEQ_FORECAST_HAIL;
+        }
+    }
+    return form;
+}
+
+static const u16 HYPER_MODE_ENTRY_ROLL_RANGE = 100;
+static const u16 HYPER_MODE_RELEASE_ROLL_RANGE = 256;
+
+extern "C" u8 fightSeqCheckDarkPokemonJoutaiHyperAct(FightOutPokemon *pokemon, u8 actKind)
+{
+    u16 fightType = fightFloor_GetFightType(0);
+    FightOutPokemon *savedAttackPokemonPtr;
+    u8 hyperModeChance;
+
+    if (pokemon == 0) {
+        return 0;
+    }
+    if (!fightOutPokemonCheckFightOut(pokemon)) {
+        return 0;
+    }
+    if (!fightOutPokemonIsGcHeroFightOutPokemon(pokemon)) {
+        return 0;
+    }
+    if (!fightFloor_GetFightKindDarkpokemonHypermodeFlag(0)) {
+        return 0;
+    }
+    if (!pokemonIsDarkPokemon(fightOutPokemonGetPokemonPtr(pokemon))) {
+        return 0;
+    }
+    fightOutPokemon_GetSequencePtr(pokemon);
+    if (actKind == FIGHT_SEQ_HYPER_MODE_ENTER) {
+        if (fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE) == 1) {
+            return 0;
+        }
+        if (fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_SLEEP) == 1) {
+            return 0;
+        }
+        hyperModeChance = pokemonGetDarkPokemonHyperJoutaiKakuritu(fightOutPokemonGetPokemonPtr(pokemon));
+        fightOutPokemon_GetUseWazaDataId(pokemon);
+        if ((u16)HSD_Rand() % HYPER_MODE_ENTRY_ROLL_RANGE < hyperModeChance) {
+            fightOutPokemonDarkPokemonEffect(pokemon, 1, FIGHT_DARK_EFFECT_ENTER_HYPER_MODE, FIGHT_SEQUENCE_OPERATION_LOAD);
+            savedAttackPokemonPtr = fightFloor_GetAttackPokemonPtr(0);
+            fightFloor_SetAttackPokemonPtr(0, pokemon);
+            if (fightOutPokemonCheckWriteJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE) == JOUTAI_WRITE_ACCEPT) {
+                fightOutPokemonWriteJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE, FIGHT_TARGET_ID_NONE);
+            }
+            fightSeqCheckSetHensinBuffToMotoPokemon(pokemon, POKEMON_STATUS_FIELD_REVERSE_MODE);
+            fightOutPokemonDarkPokemonEffect(pokemon, 1, FIGHT_DARK_EFFECT_ENTER_HYPER_MODE, FIGHT_SEQUENCE_OPERATION_START);
+            fightMenuFightOutPokemonRenewStatusMenu(pokemon, fightType, 1);
+            fightMenuOpenMsg(MSG_FIGHT_HYPER_MODE_ENTER);
+            fightOutPokemonDarkPokemonEffect(pokemon, 1, FIGHT_DARK_EFFECT_ENTER_HYPER_MODE, FIGHT_SEQUENCE_OPERATION_WAIT);
+            fightMenuCloseMsg();
+            fightMenuFightOutPokemonCloseStatusMenu(pokemon, fightType, 0);
+            fightFloor_SetAttackPokemonPtr(0, savedAttackPokemonPtr);
+            fightOutPokemonDarkPokemonEffect(pokemon, 1, FIGHT_DARK_EFFECT_ENTER_HYPER_MODE, FIGHT_SEQUENCE_OPERATION_FREE);
+        } else {
+            return 0;
+        }
+    } else if (actKind == FIGHT_SEQ_HYPER_MODE_ACTION) {
+        if (fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE) == 0) {
+            return 0;
+        }
+        fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE, FIGHT_SEQUENCE_OPERATION_LOAD);
+        savedAttackPokemonPtr = fightFloor_GetAttackPokemonPtr(0);
+        fightFloor_SetAttackPokemonPtr(0, pokemon);
+        fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE, FIGHT_SEQUENCE_OPERATION_START);
+        fightMenuFightOutPokemonOpenStatusMenu(pokemon, fightType, 1);
+        fightMenuFightOutPokemonCloseStatusMenuAnotherMine(FIGHT_STATUS_MENU_NONE, pokemon, fightType, false, true);
+        fightMenuOpenMsg(MSG_FIGHT_HYPER_MODE_ACTIVE);
+        fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE, FIGHT_SEQUENCE_OPERATION_WAIT);
+        fightMenuCloseMsg();
+        fightMenuFightOutPokemonCloseStatusMenu(pokemon, fightType, 0);
+        fightFloor_SetAttackPokemonPtr(0, savedAttackPokemonPtr);
+        fightOutPokemonDarkPokemonEffect(pokemon, 0, FIGHT_DARK_EFFECT_HYPER_MODE_ACTIVE, FIGHT_SEQUENCE_OPERATION_FREE);
+    } else if (actKind == FIGHT_SEQ_HYPER_MODE_RELEASE) {
+        if (fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE) == 0) {
+            return 0;
+        }
+        if ((u16)HSD_Rand() % HYPER_MODE_RELEASE_ROLL_RANGE != 0) {
+            return 0;
+        }
+        u8 playWakeUpEffect = 0;
+        if (fightOutPokemonIsJoutaiDataId(pokemon, JOUTAI_SLEEP) == 1) {
+            playWakeUpEffect++;
+        } else {
+            playWakeUpEffect++;
+        }
+        fightOutPokemonDarkPokemonKaijoEffect(pokemon, playWakeUpEffect, 1, 0, 0, FIGHT_SEQUENCE_OPERATION_LOAD);
+        savedAttackPokemonPtr = fightFloor_GetAttackPokemonPtr(0);
+        fightFloor_SetAttackPokemonPtr(0, pokemon);
+        fightOutPokemonInitJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE);
+        fightOutPokemonInitJoutaiDataId(pokemon, JOUTAI_SLEEP);
+        fightOutPokemonInitJoutaiDataId(pokemon, JOUTAI_AKUMU);
+        fightSeqCheckSetHensinBuffToMotoPokemon(pokemon, POKEMON_STATUS_FIELD_REVERSE_MODE);
+        fightSeqCheckSetHensinBuffToMotoPokemon(pokemon, POKEMON_STATUS_CONDITION);
+        fightOutPokemonDarkPokemonKaijoEffect(pokemon, playWakeUpEffect, 1, 0,
+            MSG_FIGHT_HYPER_MODE_RELEASE, FIGHT_SEQUENCE_OPERATION_START);
+        fightOutPokemonDarkPokemonKaijoEffect(pokemon, playWakeUpEffect, 1, 0, 0, FIGHT_SEQUENCE_OPERATION_WAIT);
+        fightMenuCloseMsg();
+        fightMenuFightOutPokemonCloseStatusMenu(pokemon, fightType, 0);
+        fightFloor_SetAttackPokemonPtr(0, savedAttackPokemonPtr);
+        fightOutPokemonDarkPokemonKaijoEffect(pokemon, playWakeUpEffect, 1, 0, 0, FIGHT_SEQUENCE_OPERATION_FREE);
     }
     return 1;
 }
