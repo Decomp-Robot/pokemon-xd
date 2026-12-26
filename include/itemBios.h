@@ -3,11 +3,27 @@
 
 #include <item.h>
 #include <itemData.h>
+#include <pokemonNature.h>
+
+enum TasteId {
+    TASTE_SPICY,
+    TASTE_DRY,
+    TASTE_SWEET,
+    TASTE_BITTER,
+    TASTE_SOUR,
+    TASTE_COUNT
+};
+
+enum TasteAffinity {
+    TASTE_DISLIKE = -1,
+    TASTE_NEUTRAL,
+    TASTE_LIKE
+};
 
 typedef struct TasteData TasteData;
 struct TasteData {
     s32 mNigateMsgDataId;
-    s8 mAisyou[25];
+    s8 mAisyou[POKEMON_NATURE_COUNT];
 };
 
 typedef struct ItemSoubiData ItemSoubiData;
@@ -38,7 +54,14 @@ struct ItemBallData {
 #ifdef __cplusplus
 extern "C" {
 #endif
-s32 tasteDataGetAisyou(TasteData *data, u16 nature);
+extern ItemBallData item_ball_data[];
+extern u32 item_ball_data_number;
+extern ItemSoubiData item_soubi_data[];
+extern u32 item_soubi_data_number;
+extern TasteData taste_data[];
+extern u32 taste_data_number;
+
+s8 tasteDataGetAisyou(TasteData *data, u16 nature);
 s32 tasteDataGetNigateMsgDataId(TasteData *data);
 TasteData *tasteDataGetPtr(u16 taste);
 u16 itemSoubiDataBiosGetFightKoukaDataId(ItemSoubiData *data);

@@ -4,6 +4,7 @@
 #include <types.h>
 #include <gamedata.h>
 #include <darkPokemon.h>
+#include <pokemonNature.h>
 
 enum PokemonExpandStatusIndex {
     POKEMON_EXPAND_STATUS_CONDITION = 0,
@@ -474,13 +475,6 @@ enum PokemonSex {
     POKEMON_SEX_MALE = 0,
     POKEMON_SEX_FEMALE = 1,
     POKEMON_SEX_NONE = 2,
-};
-
-// Natures (seikaku) of the nature table.
-enum POKEMON_NATURE_ID {
-    POKEMON_NATURE_HARDY = 0,
-    POKEMON_NATURE_SERIOUS = 12,
-    POKEMON_NATURE_BASHFUL = 18
 };
 
 enum PokemonAilment {

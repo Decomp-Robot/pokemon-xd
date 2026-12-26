@@ -3,6 +3,11 @@
 
 #include <types.h>
 
+enum FightKoukaId {
+    FIGHT_KOUKA_ID_NO_EFFECT,
+    FIGHT_KOUKA_ID_INITIAL_WEATHER
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif

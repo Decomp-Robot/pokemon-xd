@@ -2713,6 +2713,18 @@ game/app/effects/glow.cpp:
 	.sbss       start:0x804EB2F0 end:0x804EB2F8
 	.sdata2     start:0x804EDCE0 end:0x804EDD28
 
+game/app/item/itemBallData.cpp:
+	.data       start:0x80404F38 end:0x80405278
+	.sdata      start:0x804E8418 end:0x804E8420
+
+game/app/item/itemSoubiData.cpp:
+	.data       start:0x80405278 end:0x80405300
+	.sdata      start:0x804E8420 end:0x804E8428
+
+game/app/item/tasteData.cpp:
+	.data       start:0x80405300 end:0x804053A0
+	.sdata      start:0x804E8428 end:0x804E8430
+
 game/app/item/item.cpp:
 	.text       start:0x8015B018 end:0x8015D960
 	.data       start:0x80405970 end:0x80405A80

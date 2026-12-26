@@ -20,8 +20,6 @@
 #include <wazaSequence.h>
 #include "app/tenkou/tenkouBios.h"
 
-enum { FIGHT_KOUKA_ID_INITIAL_WEATHER = 1 };
-
 u8 fightResultReadyFlag;
 GSthread *_gSoundThread;
 u8 fightMenuCancelFlag;

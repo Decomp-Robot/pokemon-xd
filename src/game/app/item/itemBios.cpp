@@ -14,14 +14,8 @@ struct ItemWazaMachineNo {
 };
 
 extern "C" {
-extern ItemBallData item_ball_data[];
-extern ItemSoubiData item_soubi_data[];
-extern TasteData taste_data[];
 extern ItemWazaMachineNo item_waza_machine_no[];
 extern ITEM_PARAM item_param[];
-extern u32 item_ball_data_number;
-extern u32 item_soubi_data_number;
-extern u32 taste_data_number;
 extern u32 item_waza_machine_no_number;
 extern u32 item_param_number;
 extern u32 *item_data_index_number;
@@ -671,13 +665,13 @@ ITEM_PARAM *itemParamGetPtr(u8 functionalID)
     return param;
 }
 
-s32 tasteDataGetAisyou(TasteData *data, u16 nature)
+s8 tasteDataGetAisyou(TasteData *data, u16 nature)
 {
     if (data == 0) {
-        return 0;
+        return TASTE_NEUTRAL;
     }
-    if (nature >= 25) {
-        return 0;
+    if (nature >= POKEMON_NATURE_COUNT) {
+        return TASTE_NEUTRAL;
     }
     return (s8)data->mAisyou[nature];
 }

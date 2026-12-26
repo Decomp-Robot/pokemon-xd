@@ -4309,6 +4309,21 @@ progress_category = "game"
 cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
+name = "game/app/item/itemBallData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemSoubiData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/tasteData.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/item/item.cpp"
 completed = true
 
