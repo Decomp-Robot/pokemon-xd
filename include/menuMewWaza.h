@@ -7,10 +7,9 @@
 extern "C" {
 #endif
 
-// Indexed moves of the pokemon with per-entry generated-move flags, and the
-// script sequence that opens their window.
 u16 mewWazaGet(long index);
 long mewWazaSequence(void);
+long menuMewWazaGetMenuDataID(void);
 
 #ifdef __cplusplus
 }

@@ -4251,7 +4251,7 @@ game/app/people/peopleSave.cpp:
 
 game/app/people/peopleTalk.cpp:
 	.text       start:0x802A2E58 end:0x802A3820
-	.rodata     start:0x802FBA88 end:0x802FBAC4
+	.rodata     start:0x802FBA88 end:0x802FBAC8
 	.sbss       start:0x804EBC60 end:0x804EBC70
 	.sdata2     start:0x804EF928 end:0x804EF950
 
@@ -4265,6 +4265,11 @@ game/app/people/peopleMemberFunc.cpp:
 game/app/people/peopleColision.cpp:
 	.text       start:0x802A3F8C end:0x802A49F0
 	.sdata2     start:0x804EF958 end:0x804EF970
+
+game/app/mewwaza/mewwaza.cpp:
+	.text       start:0x802A4BF4 end:0x802A6220
+	.rodata     start:0x802FBAC8 end:0x802FBAE0
+	.bss        start:0x804E0CC8 end:0x804E0CE0
 
 GSAPI/GSstream/GSstream.cpp:
 	.text       start:0x802A6220 end:0x802A6484

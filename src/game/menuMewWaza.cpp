@@ -7,6 +7,7 @@
 #include "menuIds.h"
 #include "menuSub.h"
 #include "menuMewWaza.h"
+#include "mewwaza.h"
 #include "waza.h"
 
 // Item ids of the move rows, in the order the list shows the four generated moves.
@@ -18,13 +19,11 @@ enum {
     MENU_ITEM_MOVE_LIST = 0x2B,
 };
 
-// Window texts of the move rows and of the move list body.
 enum {
     MSG_MOVE_NAME_0 = 0xC72D,
     MSG_MOVE_NAME_1 = 0xC72E,
     MSG_MOVE_NAME_2 = 0xC72F,
     MSG_MOVE_NAME_3 = 0xC730,
-    MSG_MOVE_LIST = 0xC722,
 };
 
 u32 _GetMewWazaName(long index);
@@ -79,7 +78,7 @@ extern "C" long menuMewWazaDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         menuSubDrawMsgWindow2(layer, 0, -2, width, height,
                               window->mRgba.mColorA, 1);
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
-                    MSG_MOVE_LIST);
+                    MEW_QUIZ_CONFIRM_MOVES);
         // mState holds the menu sequence step of this window. Steps 0, 1, 3 and 5
         // only print the value list; the active step also keeps the text printer
         // running, so the list keeps scrolling while the window is open.
