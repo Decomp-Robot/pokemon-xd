@@ -1,5 +1,13 @@
 #include <hsd/cobj.h>
 
+_HSD_CObj *current;
+_HSD_ClassInfo *default_class;
+
+_HSD_CObj *HSD_CObjGetCurrent(void)
+{
+    return current;
+}
+
 void HSD_CObjGetOrtho(_HSD_CObj *camera, f32 *top, f32 *bottom, f32 *left,
                       f32 *right)
 {
