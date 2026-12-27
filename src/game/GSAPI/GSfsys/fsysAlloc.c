@@ -143,7 +143,7 @@ u8 _fsysMemAllocHeader(FsysFile* file)
         return FALSE;
     }
     file->present = FALSE;
-    file->header = _fsysAlloc((file->dvdEntry->tableOffset + FSYS_ALLOC_ALIGNMENT - 1) &
+    file->header = _fsysAlloc((file->groupEntry->headerSize + FSYS_ALLOC_ALIGNMENT - 1) &
                               ~(FSYS_ALLOC_ALIGNMENT - 1));
     if (file->header == NULL) {
         return FALSE;

@@ -7,14 +7,21 @@
 #include <GSres.h>
 #include <GSsnd.h>
 #include <GSthread.h>
+#include <limits.h>
+#include <stdio.h>
 #include <string.h>
 
 #define FSYS_QUEUE_ROOT_MIDDLE 1
 #define FSYS_QUEUE_ROOT_MAX 3
-#define FSYS_QUEUE_CANCEL 5
-#define FSYS_QUEUE_OPERATION_MAX 6
 
-#define FSYS_REQUEST_KEEP_CACHE 1
+typedef enum FsysQueueOperation {
+    FSYS_QUEUE_READ = FSYS_FILE_TYPE_NORMAL,
+    FSYS_QUEUE_PREREAD = FSYS_FILE_TYPE_PREREAD,
+    FSYS_QUEUE_SEEK = FSYS_FILE_TYPE_SEEK,
+    FSYS_QUEUE_STREAM = FSYS_FILE_TYPE_STREAM,
+    FSYS_QUEUE_CANCEL,
+    FSYS_QUEUE_OPERATION_MAX
+} FsysQueueOperation;
 
 typedef enum FsysWaitPolicy {
     FSYS_WAIT_REQUIRE_WORK,
@@ -27,28 +34,25 @@ typedef enum FsysWaitPolicy {
 
 /*! LZSS packing of the compressed resources. */
 #define FSYS_LZ_WINDOW_SIZE 4096
-#define FSYS_LZ_MATCH_MAX_INDEX 17
+#define FSYS_LZ_MATCH_LENGTH_MASK 0xF
+#define FSYS_LZ_MATCH_OFFSET_HIGH_MASK 0xF0
+#define FSYS_LZ_MATCH_OFFSET_SHIFT 4
+#define FSYS_LZ_MATCH_LAST_INDEX_BASE 2
+#define FSYS_LZ_MATCH_MAX_INDEX (FSYS_LZ_MATCH_LENGTH_MASK + FSYS_LZ_MATCH_LAST_INDEX_BASE)
 #define FSYS_LZ_WINDOW_START (FSYS_LZ_WINDOW_SIZE - FSYS_LZ_MATCH_MAX_INDEX - 1)
-#define FSYS_LZ_HEAD_SIZE 16
-#define FSYS_LZ_MATCH_LENGTH_BASE 2
-#define FSYS_LZ_STATE_FLAGS 0
-#define FSYS_LZ_STATE_FLAG_BYTE 1
-#define FSYS_LZ_STATE_LITERAL 2
-#define FSYS_LZ_STATE_MATCH_LOW 3
-#define FSYS_LZ_STATE_MATCH_HIGH 4
 
 /*! A request filed with the queue engine. */
 typedef struct FsysQueManage FsysQueManage;
 struct FsysQueManage {
     FsysQueManage* prev;
     FsysQueManage* next;
-    s32 operation;
-    unsigned long groupID;
-    unsigned long resourceID;
+    FsysQueueOperation operation;
+    u32 groupID;
+    u32 resourceID;
     GSfsysReadCallback callback;
     void* context;
     long argument;
-    u8 options;
+    u8 keepCache;
     u8 started;
 };
 
@@ -65,23 +69,23 @@ s32 _fsysDaemonBackgroundHDL;
 s32 _fsysDaemonForegroundHDL;
 FsysQueManage* _fsysQueManageExec;
 FsysQueManage* _fsysQueManage;
-FsysBGWork* _fsysBGWorkRoot;
+FsysTag* _fsysBGWorkRoot;
 FsysBGWork* _fsysBGWork;
 FsysFile* _fsysWork;
 FsysTOC* _fsysTOC;
 u8 _fsysInitialized;
 
 
-FsysQueManage* _fsysGetQueManage(unsigned long groupID, unsigned long resourceID);
-FsysQueManage* _fsysGetNewQueManage(s32 operation, unsigned long groupID,
-                                    unsigned long resourceID, u8 options,
-                                    GSfsysReadCallback callback, void* context, long argument);
+FsysQueManage* _fsysGetQueManage(u32 groupID, u32 resourceID);
+FsysQueManage* _fsysGetNewQueManage(FsysQueueOperation operation, u32 groupID, u32 resourceID,
+                                    u8 keepCache, GSfsysReadCallback callback, void* context,
+                                    long argument);
 u8 _fsysAddQueManage(FsysQueManage* queue, s32 queueRoot);
 void _fsysDelQueManage(FsysQueManage* queue);
 u8 _fsysQueExecSub(FsysQueManage* queue);
 void _fsysQueExec(void);
-u8 _fsysWait(unsigned long groupID, u8 waitPolicy);
-void _fsysFreeStatus(unsigned long groupID);
+u8 _fsysWait(u32 groupID, u8 waitPolicy);
+void _fsysFreeStatus(const u32 groupID);
 void _fsysBackgroundTaskNormalType(FsysBGWork* task, u8 copy);
 void _fsysBackgroundTaskCompressType(FsysBGWork* task);
 u8 _fsysBGTaskCancel(FsysBGWork* task);
@@ -112,7 +116,7 @@ void GSfsysStreamSetLoopPoint(unsigned long groupID, unsigned long resourceID,
     if (!_fsysInitialized) {
         return;
     }
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file == NULL) {
         return;
     }
@@ -136,7 +140,7 @@ void GSfsysStreamSetLoopFlag(unsigned long groupID, unsigned long resourceID, u8
     if (!_fsysInitialized) {
         return;
     }
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file == NULL) {
         return;
     }
@@ -164,7 +168,7 @@ u8 GSfsysStreamGetData(unsigned long groupID, unsigned long resourceID, void* bu
     if (!_fsysInitialized) {
         return 0;
     }
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file == NULL) {
         _fsysMemSet(buffer, 0, size);
         return 0;
@@ -181,7 +185,7 @@ void* GSfsysStreamMoviePreFunc(unsigned long groupID, unsigned long resourceID,
     if (!_fsysInitialized) {
         return NULL;
     }
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file == NULL) {
         return NULL;
     }
@@ -216,7 +220,7 @@ void* GSfsysStreamPreFunc(unsigned long groupID, unsigned long resourceID,
     if (!_fsysInitialized) {
         return NULL;
     }
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file == NULL) {
         return NULL;
     }
@@ -285,7 +289,7 @@ void GSfsysFree(unsigned long groupID)
     }
     interrupts = OSDisableInterrupts();
     _fsysFreeStatus(groupID);
-    file = _fsysGetWork(groupID, 0);
+    file = _fsysGetWork(groupID, FALSE);
     if (file != NULL) {
         header = _fsysGetHeader(file);
         if (header != NULL) {
@@ -388,29 +392,29 @@ u8 GSfsysReadIDWait(unsigned long groupID, unsigned long resourceID)
     return _fsysWait(groupID, FSYS_WAIT_REQUIRE_WORK);
 }
 
-u8 _fsysPreReadExec(unsigned long groupID, u8 options, GSfsysReadCallback callback,
+u8 _fsysPreReadExec(u32 groupID, u8 keepCache, GSfsysReadCallback callback,
                     void* context, long argument, s32 queueRoot);
-u8 _fsysRequest(s32 operation, unsigned long groupID, unsigned long resourceID, u8 options,
+u8 _fsysRequest(FsysQueueOperation operation, u32 groupID, u32 resourceID, u8 keepCache,
                 GSfsysReadCallback callback, void* context, long argument, s32 queueRoot);
 /*! Hand a queue entry to the file system. */
-u8 _fsysExec(unsigned long groupID, unsigned long resourceID, s32 fileMode, u8 keepCache,
-             FsysStreamCallback callback, void* context, long argument);
+u8 _fsysExec(const u32 groupID, u32 resourceID, FsysFileMode fileMode, u8 keepCache,
+             GSfsysReadCallback callback, void* context, long argument);
 /*! File every read of a group as a stream. */
-u8 _fsysReadStreamingExec(unsigned long groupID, unsigned long resourceID, long argument);
+u8 _fsysReadStreamingExec(u32 groupID, u32 resourceID, long argument);
 
 /*! Read one resource of a group, handing the callback, context and argument of the
  *  caller to the file system so it can run them when the read completes. */
 u8 GSfsysReadIDEX(unsigned long groupID, unsigned long resourceID,
                   GSfsysReadCallback callback, void* context, long argument)
 {
-    return _fsysRequest(FSYS_FILE_TYPE_NORMAL, groupID, resourceID, 0, callback, context,
+    return _fsysRequest(FSYS_QUEUE_READ, groupID, resourceID, FALSE, callback, context,
                         argument, FSYS_QUEUE_ROOT_MIDDLE);
 }
 
 /*! Read one resource of a group without a completion callback. */
 u8 GSfsysReadID(unsigned long groupID, unsigned long resourceID)
 {
-    return _fsysRequest(FSYS_FILE_TYPE_NORMAL, groupID, resourceID, 0, NULL, NULL, 0,
+    return _fsysRequest(FSYS_QUEUE_READ, groupID, resourceID, FALSE, NULL, NULL, 0,
                         FSYS_QUEUE_ROOT_MIDDLE);
 }
 
@@ -434,7 +438,7 @@ u8 GSfsysCancel(unsigned long groupID)
     if (GSfsysGetStatus(groupID) <= GSFSYS_STATUS_DONE) {
         return 0;
     }
-    work = _fsysGetWork(groupID, 1);
+    work = _fsysGetWork(groupID, TRUE);
     if (work == NULL) {
         return 0;
     }
@@ -460,21 +464,21 @@ u8 GSfsysPreReadWait(unsigned long groupID)
 /*! Pre-read a group, keeping the cache the read fills. */
 u8 GSfsysPreReadKeepCache(unsigned long groupID)
 {
-    return _fsysPreReadExec(groupID, FSYS_REQUEST_KEEP_CACHE, NULL, NULL, 0,
+    return _fsysPreReadExec(groupID, TRUE, NULL, NULL, 0,
                             FSYS_QUEUE_ROOT_MIDDLE);
 }
 
 /*! Pre-read a group. */
 u8 GSfsysPreRead(unsigned long groupID)
 {
-    return _fsysPreReadExec(groupID, 0, NULL, NULL, 0, FSYS_QUEUE_ROOT_MIDDLE);
+    return _fsysPreReadExec(groupID, FALSE, NULL, NULL, 0, FSYS_QUEUE_ROOT_MIDDLE);
 }
 
 /*! File the pre-read of a whole group with the queue engine. */
-u8 _fsysPreReadExec(unsigned long groupID, u8 options, GSfsysReadCallback callback,
+u8 _fsysPreReadExec(u32 groupID, u8 keepCache, GSfsysReadCallback callback,
                     void* context, long argument, s32 queueRoot)
 {
-    return _fsysRequest(FSYS_FILE_TYPE_PREREAD, groupID, FSYS_INVALID_ID, options,
+    return _fsysRequest(FSYS_QUEUE_PREREAD, groupID, FSYS_INVALID_ID, keepCache,
                         callback, context, argument, queueRoot);
 }
 
@@ -486,7 +490,7 @@ u8 GSfsysReadWait(unsigned long groupID)
     if (!_fsysInitialized) {
         return 0;
     }
-    work = _fsysGetWork(groupID, 1);
+    work = _fsysGetWork(groupID, TRUE);
     if (work != NULL && work->fileMode == FSYS_FILE_TYPE_PREREAD) {
         GSfsysCancelWait(groupID);
     }
@@ -506,7 +510,7 @@ u8 GSfsysWait(unsigned long groupID)
 }
 
 /*! Wait for the work filed on a group to run. */
-u8 _fsysWait(unsigned long groupID, u8 waitPolicy)
+u8 _fsysWait(u32 groupID, u8 waitPolicy)
 {
     s32 status;
 
@@ -544,22 +548,22 @@ u8 GSfsysReadStreaming(unsigned long groupID)
 
 /*! Start the streamed read of a group.  A group that already has work in flight
  *  is cancelled and waited out first, so the stream starts from a clean entry. */
-u8 _fsysReadStreamingExec(unsigned long groupID, unsigned long resourceID, long argument)
+u8 _fsysReadStreamingExec(u32 groupID, u32 resourceID, long argument)
 {
     if (!_fsysInitialized) {
         return 0;
     }
     if (GSfsysGetStatus(groupID) <= GSFSYS_STATUS_DONE) {
-        return _fsysExec(groupID, resourceID, FSYS_FILE_TYPE_STREAM, 0, NULL, NULL, argument);
+        return _fsysExec(groupID, resourceID, FSYS_FILE_TYPE_STREAM, FALSE, NULL, NULL, argument);
     }
     GSfsysCancelWait(groupID);
-    return _fsysExec(groupID, resourceID, FSYS_FILE_TYPE_STREAM, 0, NULL, NULL, argument);
+    return _fsysExec(groupID, resourceID, FSYS_FILE_TYPE_STREAM, FALSE, NULL, NULL, argument);
 }
 
 /*! Read the resources of a group without a completion callback. */
 u8 GSfsysRead(unsigned long groupID)
 {
-    return _fsysRequest(FSYS_FILE_TYPE_NORMAL, groupID, FSYS_INVALID_ID, 0, NULL, NULL, 0,
+    return _fsysRequest(FSYS_QUEUE_READ, groupID, FSYS_INVALID_ID, FALSE, NULL, NULL, 0,
                         FSYS_QUEUE_ROOT_MIDDLE);
 }
 
@@ -672,7 +676,7 @@ void _fsysPrintWorkStatus(void)
 
 /*! File a request with the queue engine.  A pre-read or a seek replaces the
  *  request of the same group that has not been started yet. */
-u8 _fsysRequest(s32 operation, unsigned long groupID, unsigned long resourceID, u8 options,
+u8 _fsysRequest(FsysQueueOperation operation, u32 groupID, u32 resourceID, u8 keepCache,
                 GSfsysReadCallback callback, void* context, long argument, s32 queueRoot)
 {
     FsysQueManage* queue;
@@ -688,10 +692,10 @@ u8 _fsysRequest(s32 operation, unsigned long groupID, unsigned long resourceID, 
     }
     queue = _fsysGetQueManage(groupID, resourceID);
     if (queue != NULL && !queue->started &&
-        (operation == FSYS_FILE_TYPE_PREREAD || operation == FSYS_FILE_TYPE_SEEK)) {
+        (operation == FSYS_QUEUE_PREREAD || operation == FSYS_QUEUE_SEEK)) {
         _fsysDelQueManage(queue);
     }
-    queue = _fsysGetNewQueManage(operation, groupID, resourceID, options, callback, context,
+    queue = _fsysGetNewQueManage(operation, groupID, resourceID, keepCache, callback, context,
                                  argument);
     if (queue == NULL) {
         return 0;
@@ -732,7 +736,7 @@ void _fsysQueExec(void)
 u8 _fsysQueExecSub(FsysQueManage* queue)
 {
     if (!queue->started) {
-        queue->started = 1;
+        queue->started = TRUE;
         switch (queue->operation) {
         case FSYS_QUEUE_CANCEL:
             GSfsysCancel(queue->groupID);
@@ -740,12 +744,12 @@ u8 _fsysQueExecSub(FsysQueManage* queue)
         default:
             _fsysDelQueManage(queue);
             return 1;
-        case FSYS_FILE_TYPE_NORMAL:
-        case FSYS_FILE_TYPE_PREREAD:
-        case FSYS_FILE_TYPE_SEEK:
-        case FSYS_FILE_TYPE_STREAM:
-            _fsysExec(queue->groupID, queue->resourceID, queue->operation, queue->options,
-                      queue->callback, queue->context, queue->argument);
+        case FSYS_QUEUE_READ:
+        case FSYS_QUEUE_PREREAD:
+        case FSYS_QUEUE_SEEK:
+        case FSYS_QUEUE_STREAM:
+            _fsysExec(queue->groupID, queue->resourceID, queue->operation,
+                      queue->keepCache, queue->callback, queue->context, queue->argument);
             return 0;
         }
     }
@@ -796,7 +800,7 @@ u8 _fsysAddQueManage(FsysQueManage* queue, s32 queueRoot)
 }
 
 /*! Queued request of a group. */
-FsysQueManage* _fsysGetQueManage(unsigned long groupID, unsigned long resourceID)
+FsysQueManage* _fsysGetQueManage(u32 groupID, u32 resourceID)
 {
     FsysQueManage* queue;
     s32 i;
@@ -815,9 +819,9 @@ FsysQueManage* _fsysGetQueManage(unsigned long groupID, unsigned long resourceID
 }
 
 /*! Fill a free queue entry with a request. */
-FsysQueManage* _fsysGetNewQueManage(s32 operation, unsigned long groupID,
-                                    unsigned long resourceID, u8 options,
-                                    GSfsysReadCallback callback, void* context, long argument)
+FsysQueManage* _fsysGetNewQueManage(FsysQueueOperation operation, u32 groupID, u32 resourceID,
+                                    u8 keepCache, GSfsysReadCallback callback, void* context,
+                                    long argument)
 {
     FsysQueManage* queue = NULL;
     u32 i;
@@ -833,8 +837,8 @@ FsysQueManage* _fsysGetNewQueManage(s32 operation, unsigned long groupID,
             queue->callback = callback;
             queue->context = context;
             queue->argument = argument;
-            queue->options = options;
-            queue->started = 0;
+            queue->keepCache = keepCache;
+            queue->started = FALSE;
             break;
         }
     }
@@ -843,18 +847,17 @@ FsysQueManage* _fsysGetNewQueManage(s32 operation, unsigned long groupID,
 
 /*! Hand a request to the file system: set up the work entry of the group and
  *  open its file. */
-u8 _fsysExec(unsigned long groupID, unsigned long resourceID, s32 fileMode, u8 keepCache,
-             FsysStreamCallback callback, void* context, long argument)
+u8 _fsysExec(const u32 groupID, u32 resourceID, FsysFileMode fileMode, u8 keepCache,
+             GSfsysReadCallback callback, void* context, long argument)
 {
     FsysFile* work;
-    BOOL enabled;
+    BOOL enabled = OSDisableInterrupts();
 
-    enabled = OSDisableInterrupts();
     _fsysFreeStatus(groupID);
-    work = _fsysGetWork(groupID, 0);
+    work = _fsysGetWork(groupID, FALSE);
     if (work == NULL) {
         work = _fsysGetNewWork();
-        if (!(work != NULL)) {
+        if (work == NULL) {
             OSRestoreInterrupts(enabled);
             FSYS_ASSERT(work != NULL);
             return 0;
@@ -867,34 +870,34 @@ u8 _fsysExec(unsigned long groupID, unsigned long resourceID, s32 fileMode, u8 k
     work->dvdHandle = NULL;
     work->fileMode = fileMode;
     work->fileState = FSYS_TASK_READY;
-    work->pendingState = FSYS_PENDING_STATE_NONE;
+    work->pendingState = FSYS_TASK_NO_REQUEST;
     work->selectedIndex = 0;
     work->expandIndex = 0;
-    work->cancelRequest = 0;
+    work->cancelRequest = FALSE;
     work->keepCache = keepCache;
     work->doneCallback = callback;
     work->doneContext = context;
     work->doneArgument = argument;
-    work->dvdEntry = _fsysGetGROUP(groupID);
+    work->groupEntry = _fsysGetGROUP(groupID);
     _fsysOpenFile(work);
     OSRestoreInterrupts(enabled);
     return 1;
 }
 
 /*! Forget the result of the last work of a group. */
-void _fsysFreeStatus(unsigned long groupID)
+void _fsysFreeStatus(const u32 groupID)
 {
     FsysFile* work;
 
     _fsysOffTOCFlag(groupID, FSYS_GROUP_COMPLETE);
-    work = _fsysGetWork(groupID, 0);
+    work = _fsysGetWork(groupID, FALSE);
     if (work != NULL) {
         work->fileState = FSYS_TASK_READY_WAIT;
     }
 }
 
 /*! Where the work filed on a group stands. */
-long GSfsysGetStatus(unsigned long groupID)
+long GSfsysGetStatus(const unsigned long groupID)
 {
     FsysGroup* group;
     FsysFile* work;
@@ -906,10 +909,10 @@ long GSfsysGetStatus(unsigned long groupID)
     if (group == NULL) {
         return GSFSYS_STATUS_IDLE;
     }
-    if (group->expandFlags & FSYS_GROUP_COMPLETE) {
+    if (group->statusFlags & FSYS_GROUP_COMPLETE) {
         return GSFSYS_STATUS_DONE;
     }
-    work = _fsysGetWork(groupID, 0);
+    work = _fsysGetWork(groupID, FALSE);
     if (work == NULL) {
         return GSFSYS_STATUS_IDLE;
     }
@@ -963,12 +966,12 @@ u8 GSfsysInit2(u32 blockPoolSize, u32 cacheHeapSize, u32 cacheCount)
     }
     for (i = 0; i < _fsysWorkMax; i++) {
         _fsysWork[i].fileState = FSYS_TASK_NONE;
-        _fsysWork[i].pendingState = FSYS_PENDING_STATE_NONE;
+        _fsysWork[i].pendingState = FSYS_TASK_NO_REQUEST;
         _fsysWork[i].header = NULL;
         _fsysWork[i].present = 0;
     }
     for (i = 0; i < _fsysBGWorkMax; i++) {
-        _fsysBGWork[i].inUse = 0;
+        _fsysBGWork[i].tag.allocated = 0;
     }
     for (i = 0; i < _fsysQueManageMax; i++) {
         _fsysQueManage[i].groupID = 0;
@@ -992,9 +995,9 @@ void GSfsysDaemonBackground(unsigned long appID, unsigned long userData)
     FsysDataType* dataType;
     void* output;
 
-    for (task = _fsysBGWorkRoot; task != NULL; task = task->next) {
-        if (!task->started) {
-            task->started = 1;
+    for (task = (FsysBGWork*)_fsysBGWorkRoot; task != NULL; task = (FsysBGWork*)task->tag.next) {
+        if (!task->tag.extra.background.started) {
+            task->tag.extra.background.started = TRUE;
             dataType = _fsysGetDataType(task->header->dataType);
             if (dataType->preFunc != NULL) {
                 output = dataType->preFunc(task->file->groupId, task->header->resourceId,
@@ -1003,11 +1006,11 @@ void GSfsysDaemonBackground(unsigned long appID, unsigned long userData)
                 output = _fsysGetResource((task->header->dvdLength + 31) & ~31,
                                           task->file->groupId, task->header->resourceId);
             }
-            task->header->outputAddress = (u32)output;
+            task->header->outputAddress = output;
         }
-        if (task->header->outputAddress == 0) {
+        if (task->header->outputAddress == NULL) {
             _fsysBackgroundTaskNormalType(task, 0);
-        } else if (task->compressed == 1) {
+        } else if (task->tag.extra.background.compressed == TRUE) {
             _fsysBackgroundTaskCompressType(task);
         } else {
             _fsysBackgroundTaskNormalType(task, 1);
@@ -1023,7 +1026,7 @@ void _fsysBackgroundTaskNormalType(FsysBGWork* task, u8 copy)
     void* output;
     u32 length;
 
-    if (task->finished == 1) {
+    if (task->tag.extra.background.finished == TRUE) {
         return;
     }
     do {
@@ -1035,15 +1038,15 @@ void _fsysBackgroundTaskNormalType(FsysBGWork* task, u8 copy)
             return;
         }
         if (copy == 1) {
-            output = (void*)(task->header->outputAddress + task->inputOffset);
+            output = task->header->outputAddress + task->inputOffset;
             length = _fsysGetTransLength(task->header->dataSize, task->inputOffset);
             memcpy(output, block->data, length);
         }
         _fsysFreeBlock(&task->header->spareBlockList, 1);
         task->inputOffset += _fsysBlockByteSize;
     } while (task->inputOffset < task->header->dataSize);
-    DCFlushRange((void*)task->header->outputAddress, task->header->dataSize);
-    task->finished = 1;
+    DCFlushRange(task->header->outputAddress, task->header->dataSize);
+    task->tag.extra.background.finished = TRUE;
 }
 
 /*! Expand the LZSS data of a resource out of its staging blocks.  The
@@ -1054,22 +1057,24 @@ void _fsysBackgroundTaskCompressType(FsysBGWork* task)
     FsysBlock* block;
     u32 match;
     u32 position;
+    const u32 flagSentinel = 1 << CHAR_BIT;
+    const u32 flagReloadMask = UCHAR_MAX << CHAR_BIT;
     u32 flags;
     u32 codeCount;
-    u32 input;
-    u32 output;
+    u32 inputOffset;
+    u32 outputOffset;
     u8* dest;
     u8* window;
     u32 packedSize;
     u32 blockSize;
-    u32 state;
+    FsysLzState state;
     u32 c;
-    s32 length;
-    u32 src;
+    s32 lastMatchIndex;
+    u32 blockOffset;
     s32 j;
     u8* data;
 
-    if (task->finished == 1) {
+    if (task->tag.extra.background.finished == TRUE) {
         return;
     }
     if (_fsysBGTaskCancel(task) == 1) {
@@ -1085,23 +1090,24 @@ void _fsysBackgroundTaskCompressType(FsysBGWork* task)
             return;
         }
         memset(task->window, 0, FSYS_LZ_WINDOW_START);
-        memcpy(&task->headType, block->data, FSYS_LZ_HEAD_SIZE);
+        memcpy(&task->compressionHeader, block->data, sizeof(task->compressionHeader));
         task->windowPosition = FSYS_LZ_WINDOW_START;
         task->windowFlags = 0;
-        task->headPackedRemain = task->headPackedSize - FSYS_LZ_HEAD_SIZE;
+        task->compressionHeader.packedDataSize =
+            task->compressionHeader.packedSize - sizeof(task->compressionHeader);
         task->state = FSYS_LZ_STATE_FLAGS;
-        src = FSYS_LZ_HEAD_SIZE;
+        blockOffset = sizeof(task->compressionHeader);
     } else {
-        src = 0;
+        blockOffset = 0;
     }
     codeCount = task->codeCount;
     flags = task->windowFlags;
     position = task->windowPosition;
     match = task->windowMatch;
-    input = task->inputOffset;
-    output = task->outputOffset;
-    dest = (u8*)task->header->outputAddress;
-    packedSize = task->headPackedRemain;
+    inputOffset = task->inputOffset;
+    outputOffset = task->outputOffset;
+    dest = task->header->outputAddress;
+    packedSize = task->compressionHeader.packedDataSize;
     blockSize = _fsysBlockByteSize;
     window = task->window;
     state = task->state;
@@ -1113,63 +1119,63 @@ void _fsysBackgroundTaskCompressType(FsysBGWork* task)
         case FSYS_LZ_STATE_FLAGS:
             while (1) {
                 flags >>= 1;
-                if (!(flags & 0x100)) {
+                if (!(flags & flagSentinel)) {
         case FSYS_LZ_STATE_FLAG_BYTE:
-                    input++;
-                    c = data[src++];
-                    if (input > packedSize) {
-                        goto blockDone;
+                    inputOffset++;
+                    c = data[blockOffset++];
+                    if (inputOffset > packedSize) {
+                        break;
                     }
-                    if (src > blockSize) {
+                    if (blockOffset > blockSize) {
                         state = FSYS_LZ_STATE_FLAG_BYTE;
-                        input--;
-                        goto blockDone;
+                        inputOffset--;
+                        break;
                     }
-                    flags = c | 0xFF00;
+                    flags = c | flagReloadMask;
                 }
                 if (flags & 1) {
         case FSYS_LZ_STATE_LITERAL:
-                    input++;
-                    c = data[src++];
-                    if (input > packedSize) {
-                        goto blockDone;
+                    inputOffset++;
+                    c = data[blockOffset++];
+                    if (inputOffset > packedSize) {
+                        break;
                     }
-                    if (src > blockSize) {
+                    if (blockOffset > blockSize) {
                         state = FSYS_LZ_STATE_LITERAL;
-                        input--;
-                        goto blockDone;
+                        inputOffset--;
+                        break;
                     }
-                    dest[output++] = c;
+                    dest[outputOffset++] = c;
                     window[position++] = c;
                     position &= FSYS_LZ_WINDOW_SIZE - 1;
                 } else {
         case FSYS_LZ_STATE_MATCH_LOW:
-                    input++;
-                    match = data[src++];
-                    if (input > packedSize) {
-                        goto blockDone;
+                    inputOffset++;
+                    match = data[blockOffset++];
+                    if (inputOffset > packedSize) {
+                        break;
                     }
-                    if (src > blockSize) {
+                    if (blockOffset > blockSize) {
                         state = FSYS_LZ_STATE_MATCH_LOW;
-                        input--;
-                        goto blockDone;
+                        inputOffset--;
+                        break;
                     }
         case FSYS_LZ_STATE_MATCH_HIGH:
-                    input++;
-                    c = data[src++];
-                    if (input > packedSize) {
-                        goto blockDone;
+                    inputOffset++;
+                    c = data[blockOffset++];
+                    if (inputOffset > packedSize) {
+                        break;
                     }
-                    if (src > blockSize) {
+                    if (blockOffset > blockSize) {
                         state = FSYS_LZ_STATE_MATCH_HIGH;
-                        input--;
-                        goto blockDone;
+                        inputOffset--;
+                        break;
                     }
-                    match |= (c & 0xF0) << 4;
-                    length = (c & 0xF) + FSYS_LZ_MATCH_LENGTH_BASE;
-                    for (j = 0; j <= length; j++) {
+                    match |= (c & FSYS_LZ_MATCH_OFFSET_HIGH_MASK) << FSYS_LZ_MATCH_OFFSET_SHIFT;
+                    lastMatchIndex = (c & FSYS_LZ_MATCH_LENGTH_MASK) + FSYS_LZ_MATCH_LAST_INDEX_BASE;
+                    for (j = 0; j <= lastMatchIndex; j++) {
                         c = window[(match + j) & (FSYS_LZ_WINDOW_SIZE - 1)];
-                        dest[output++] = c;
+                        dest[outputOffset++] = c;
                         window[position++] = c;
                         position &= FSYS_LZ_WINDOW_SIZE - 1;
                     }
@@ -1177,11 +1183,10 @@ void _fsysBackgroundTaskCompressType(FsysBGWork* task)
                 codeCount++;
             }
         }
-    blockDone:
         _fsysFreeBlock(&task->header->spareBlockList, 1);
-        if (input > packedSize) {
-            DCFlushRange((void*)task->header->outputAddress, task->headLength);
-            task->finished = 1;
+        if (inputOffset > packedSize) {
+            DCFlushRange(task->header->outputAddress, task->compressionHeader.unpackedSize);
+            task->tag.extra.background.finished = TRUE;
             return;
         }
         if (_fsysBGTaskCancel(task) == 1) {
@@ -1191,14 +1196,14 @@ void _fsysBackgroundTaskCompressType(FsysBGWork* task)
         if (block == NULL) {
             break;
         }
-        src = 0;
+        blockOffset = 0;
     }
     task->codeCount = codeCount;
     task->windowFlags = flags;
     task->windowMatch = match;
     task->windowPosition = position;
-    task->inputOffset = input;
-    task->outputOffset = output;
+    task->inputOffset = inputOffset;
+    task->outputOffset = outputOffset;
     task->state = state;
 }
 
@@ -1215,10 +1220,10 @@ void _fsysMemSet(void* buffer, int value, u32 size)
  *  the task was cancelled. */
 u8 _fsysBGTaskCancel(FsysBGWork* task)
 {
-    if (task->file->cancelRequest == 1) {
+    if (task->file->cancelRequest == TRUE) {
         _fsysFreeBlockAll(&task->header->blockList);
         _fsysFreeBlockAll(&task->header->spareBlockList);
-        task->finished = 1;
+        task->tag.extra.background.finished = TRUE;
         return 1;
     }
     return 0;
@@ -1237,9 +1242,9 @@ void GSfsysDaemonForeground(unsigned long appID, unsigned long userData)
     u32 index;
     u32 i;
 
-    for (task = _fsysBGWorkRoot; task != NULL; task = next) {
-        next = task->next;
-        if (task->finished == 1) {
+    for (task = (FsysBGWork*)_fsysBGWorkRoot; task != NULL; task = next) {
+        next = (FsysBGWork*)task->tag.next;
+        if (task->tag.extra.background.finished == TRUE) {
             header = task->header;
             file = task->file;
             index = _fsysID2Index(file, header->resourceId);
@@ -1286,9 +1291,9 @@ void _fsysForegroundTask(FsysFile* work)
     BOOL enabled;
 
     enabled = OSDisableInterrupts();
-    if (work->pendingState != FSYS_PENDING_STATE_NONE) {
+    if (work->pendingState != FSYS_TASK_NO_REQUEST) {
         work->fileState = work->pendingState;
-        work->pendingState = FSYS_PENDING_STATE_NONE;
+        work->pendingState = FSYS_TASK_NO_REQUEST;
     }
     OSRestoreInterrupts(enabled);
 
@@ -1352,7 +1357,7 @@ void _fsysForegroundTask(FsysFile* work)
     case FSYS_TASK_ERROR_PREREAD:
     case FSYS_TASK_ERROR_SEEK:
         OSReport("_fsysForegroundTask:ERROR...:%d\n", work->groupId);
-        if (!_fsysCloseFile(work, 1)) {
+        if (!_fsysCloseFile(work, TRUE)) {
             _fsysWorkSetTaskStatus(work, FSYS_TASK_ERROR_FILECLOSE);
             break;
         }
@@ -1365,7 +1370,7 @@ void _fsysForegroundTask(FsysFile* work)
         _fsysWorkSetTaskStatus(work, FSYS_TASK_ERROR_WAIT);
         break;
     case FSYS_TASK_COMPLETE:
-        if (!_fsysCloseFile(work, 0)) {
+        if (!_fsysCloseFile(work, FALSE)) {
             _fsysWorkSetTaskStatus(work, FSYS_TASK_ERROR_FILECLOSE);
             break;
         }
@@ -1387,18 +1392,15 @@ void _fsysForegroundTask(FsysFile* work)
     }
 
     enabled = OSDisableInterrupts();
-    if (work->pendingState != FSYS_PENDING_STATE_NONE) {
+    if (work->pendingState != FSYS_TASK_NO_REQUEST) {
         work->fileState = work->pendingState;
-        work->pendingState = FSYS_PENDING_STATE_NONE;
+        work->pendingState = FSYS_TASK_NO_REQUEST;
     }
     OSRestoreInterrupts(enabled);
 }
 
 /*! The three queue roots, highest priority first. */
 FsysQueManage* _fsysQueManageRoot[FSYS_QUEUE_ROOT_MAX];
-
-/*! Name of the catalog file on the disc. */
-char const fsysTOCFilename[] = "gsfsys.toc";
 
 u32 fsys_datatype_number = 27;
 
@@ -1431,3 +1433,504 @@ FsysDataType fsys_datatype[] = {
     {700, FSYS_DATA_TYPE_ANT, floorReadAntPreFunc, floorReadAntPostFunc},
     {800, FSYS_DATA_TYPE_DECK, floorReadDeckPreFunc, floorReadDeckPostFunc},
 };
+
+void _fsysHeaderSizeReadDvdCallback(s32 result, GSdvdFile* file)
+{
+    FsysFile* work = _fsysInfo2Work(file);
+
+    if (work == NULL) {
+        _headerTop = NULL;
+        _fsysWorkSetTaskStatus(work, FSYS_TASK_HEADERSIZE_READ);
+        FSYS_ASSERT(work != NULL);
+        return;
+    }
+    if (result < 0) {
+        _headerTop = NULL;
+        _fsysWorkSetTaskStatus(work, FSYS_TASK_HEADERSIZE_READ);
+        FSYS_ASSERT(work != NULL);
+        return;
+    }
+    work->groupEntry->headerSize = _headerTop->dataOffset;
+    _headerTop = NULL;
+    _fsysWorkSetTaskStatus(work, FSYS_TASK_START);
+}
+
+void _fsysOffTOCFlag(u32 groupID, u32 flags)
+{
+    FsysGroup* group = _fsysGetGROUP(groupID);
+
+    if (group != NULL) {
+        group->statusFlags &= ~flags;
+    }
+}
+
+void _fsysOnTOCFlag(u32 groupID, u32 flags)
+{
+    FsysGroup* group = _fsysGetGROUP(groupID);
+
+    if (group != NULL) {
+        group->statusFlags |= flags;
+    }
+}
+
+u8 _fsysCheckExpandCompleteAll(FsysFile* file)
+{
+    FsysHeader* header = _fsysGetHeader(file);
+    u8 complete;
+    s32 index;
+
+    if (header == NULL) {
+        return 0;
+    }
+    complete = 1;
+    if (_fsysID2Index(file, file->resourceId) != FSYS_INVALID_ID) {
+        if (file->fileMode == FSYS_FILE_TYPE_STREAM) {
+            if (!_fsysCheckExpandComplete(file, _fsysID2Index(file, file->resourceId))) {
+                complete = 0;
+            }
+            if (!_fsysCheckExpandComplete(file, _fsysID2Index(file, file->doneArgument))) {
+                complete = 0;
+            }
+        } else {
+            return _fsysCheckExpandComplete(file, _fsysID2Index(file, file->resourceId));
+        }
+    } else {
+        for (index = 0; index < header->resCount; index++) {
+            if (!_fsysCheckExpandComplete(file, index)) {
+                complete = 0;
+            }
+        }
+    }
+    return complete;
+}
+
+u32 _fsysID2Index(FsysFile* file, u32 id)
+{
+    FsysHeader* header;
+    FsysResHeader* res;
+    u32 index;
+
+    if (id == FSYS_INVALID_ID) {
+        return FSYS_INVALID_ID;
+    }
+    header = _fsysGetHeader(file);
+    if (header != NULL) {
+        for (index = 0; index < header->resCount; index++) {
+            res = _fsysGetResHeader(file, index);
+            if (res != NULL && res->resourceId == id) {
+                return index;
+            }
+        }
+    }
+    return FSYS_INVALID_ID;
+}
+
+u8 _fsysCheckExpandComplete(FsysFile* file, u32 index)
+{
+    FsysResHeader* header = _fsysGetResHeader(file, index);
+    u8 complete;
+    BOOL intr;
+    s32 activeCount;
+
+    if (header == NULL) {
+        return 0;
+    }
+
+    intr = OSDisableInterrupts();
+    if (header->requestedTaskStatus != FSYS_RES_TASK_NO_REQUEST) {
+        header->taskStatus = header->requestedTaskStatus;
+        header->requestedTaskStatus = FSYS_RES_TASK_NO_REQUEST;
+    }
+    OSRestoreInterrupts(intr);
+
+    if (!(header->status & FSYS_RES_STATUS_EXPANDED)) {
+        switch (header->taskStatus) {
+        default:
+        case FSYS_RES_TASK_NONE:
+        case FSYS_RES_TASK_READY:
+            break;
+        case FSYS_RES_TASK_READ_DATA:
+            _fsysReadDataExec(file, header);
+            break;
+        case FSYS_RES_TASK_EXPAND_DATA:
+            if (_fsysExpandFileExec(file, header) == 1) {
+                _fsysReadDataExec(file, header);
+            }
+            break;
+        case FSYS_RES_TASK_READ_CACHE_GATED:
+            if (file->cancelRequest == TRUE) {
+                _fsysWorkSetTaskStatus(file, FSYS_TASK_READ_COMPLETE);
+                _fsysResHeaderSetTaskStatus(header, FSYS_RES_TASK_READY);
+                break;
+            }
+            activeCount = _fsysGetActiveTask(FSYS_FILE_TYPE_NORMAL) +
+                          _fsysGetActiveTask(FSYS_FILE_TYPE_PREREAD);
+            if (activeCount == 0) {
+                if (header->readRemain <= _fsysStreamGetNormalCacheSize()) {
+                    _fsysReadDataExec(file, header);
+                }
+            } else if (header->readRemain <= _fsysStreamGetMinimumCacheSize()) {
+                _fsysReadDataExec(file, header);
+            }
+            break;
+        case FSYS_RES_TASK_STREAMING_COMPLETE:
+            if (file->cancelRequest == TRUE) {
+                _fsysWorkSetTaskStatus(file, FSYS_TASK_READ_COMPLETE);
+                _fsysResHeaderSetTaskStatus(header, FSYS_RES_TASK_READY);
+            }
+            break;
+        }
+        complete = 0;
+    } else {
+        complete = 1;
+    }
+
+    intr = OSDisableInterrupts();
+    if (header->requestedTaskStatus != FSYS_RES_TASK_NO_REQUEST) {
+        header->taskStatus = header->requestedTaskStatus;
+        header->requestedTaskStatus = FSYS_RES_TASK_NO_REQUEST;
+    }
+    OSRestoreInterrupts(intr);
+    return complete;
+}
+
+s32 _fsysGetActiveTask(FsysFileMode fileMode)
+{
+    s32 count = 0;
+    u32 i;
+
+    for (i = 0; i < _fsysWorkMax; i++) {
+        FsysFile* work = &_fsysWork[i];
+
+        switch (work->fileState) {
+        case FSYS_TASK_NONE:
+        case FSYS_TASK_READY_WAIT:
+        case FSYS_TASK_COMPLETE_WAIT:
+        case FSYS_TASK_ERROR_WAIT:
+            break;
+        default:
+            if (fileMode == work->fileMode) {
+                count++;
+            }
+            break;
+        }
+    }
+    return count;
+}
+
+u8 _fsysCloseFile(FsysFile* work, u8 suppressCallback)
+{
+    BOOL enabled;
+    GSdvdFile* dvdFile;
+
+    if (!suppressCallback && work->doneCallback != NULL &&
+        work->fileMode != FSYS_FILE_TYPE_STREAM) {
+        work->doneCallback(work->fileMode, work->doneContext, work->doneArgument);
+    }
+
+    enabled = OSDisableInterrupts();
+    _fsysSetLockCacheFlagGroup(work->groupId, FALSE);
+    _fsysStreamFreeCacheAll(work);
+    OSRestoreInterrupts(enabled);
+
+    dvdFile = work->dvdHandle;
+    work->dvdHandle = NULL;
+    return GSdvdClose(dvdFile);
+}
+
+u8 _fsysOpenFile(FsysFile* work)
+{
+    char filename[FSYS_PATH_MAX];
+
+    _fsysGetFilename(work, filename);
+    work->dvdHandle = GSdvdOpen(filename);
+    if (work->dvdHandle == NULL) {
+        _fsysWorkSetTaskStatus(work, FSYS_TASK_ERROR_FILEOPEN);
+        return 0;
+    }
+
+    if (work->groupEntry->headerSize == 0) {
+        _fsysWorkSetTaskStatus(work, FSYS_TASK_HEADERSIZE_READ);
+    } else {
+        _fsysWorkSetTaskStatus(work, FSYS_TASK_START);
+    }
+    return 1;
+}
+
+u8 _fsysGetFilename(FsysFile* work, char* filename)
+{
+    FsysGroup* group = _fsysGetGROUP(work->groupId);
+
+    if (group == NULL) {
+        return 0;
+    }
+    sprintf(filename, "%s.fsys", group->path.text);
+    return 1;
+}
+
+void _fsysResHeaderSetTaskStatus(FsysResHeader* header, FsysResTask status)
+{
+    BOOL enabled = OSDisableInterrupts();
+
+    header->requestedTaskStatus = status;
+    OSRestoreInterrupts(enabled);
+}
+
+void _fsysWorkSetTaskStatus(FsysFile* work, FsysFileTask status)
+{
+    BOOL enabled = OSDisableInterrupts();
+
+    work->pendingState = status;
+    OSRestoreInterrupts(enabled);
+}
+
+FsysGroup* _fsysGetGROUP(u32 groupID)
+{
+    FsysGroup* group = (FsysGroup*)((u8*)_fsysTOC + _fsysTOC->groupTableOffset);
+    u32 groupCount = _fsysTOC->groupCount;
+    u32 i;
+
+    for (i = 0; i < groupCount; i++, group++) {
+        if (group->groupId == groupID) {
+            return group;
+        }
+    }
+    return NULL;
+}
+
+void _fsysDelBGWork(FsysBGWork* work)
+{
+    _fsysDelTAG(&work->tag, &_fsysBGWorkRoot);
+}
+
+void _fsysAddBGWork(FsysBGWork* work)
+{
+    _fsysAddTAG(&work->tag, &_fsysBGWorkRoot);
+}
+
+FsysBGWork* _fsysGetNewBGWork(void)
+{
+    FsysBGWork* work = NULL;
+    FsysBGWork* slot;
+    u32 index;
+    BOOL enabled;
+    u32 magicIndex;
+
+    enabled = OSDisableInterrupts();
+    index = _fsysBGWorkIndex;
+    while (work == NULL) {
+        slot = &_fsysBGWork[index];
+        if (!slot->tag.allocated) {
+            slot->tag.prev = NULL;
+            slot->tag.next = NULL;
+            slot->tag.allocated = TRUE;
+            slot->tag.extra.background.finished = FALSE;
+            slot->tag.extra.background.compressed = FALSE;
+            slot->tag.extra.background.started = FALSE;
+            slot->file = NULL;
+            slot->header = NULL;
+            for (magicIndex = 0; magicIndex < sizeof(slot->compressionHeader.magic); magicIndex++) {
+                slot->compressionHeader.magic[magicIndex] = 0;
+            }
+            slot->compressionHeader.unpackedSize = 0;
+            slot->compressionHeader.packedSize = 0;
+            slot->compressionHeader.packedDataSize = 0;
+            slot->window = NULL;
+            slot->windowMatch = 0;
+            slot->windowPosition = 0;
+            slot->windowFlags = 0;
+            slot->codeCount = 0;
+            slot->inputOffset = 0;
+            slot->outputOffset = 0;
+            slot->state = FSYS_LZ_STATE_FLAGS;
+            work = slot;
+        }
+        if (++index >= _fsysBGWorkMax) {
+            index = 0;
+        }
+        if (index == _fsysBGWorkIndex) {
+            break;
+        }
+    }
+    _fsysBGWorkIndex = index;
+    OSRestoreInterrupts(enabled);
+    return work;
+}
+
+void _fsysDelTAG(FsysTag* tag, FsysTag** head)
+{
+    BOOL enabled = OSDisableInterrupts();
+
+    if (tag->prev != NULL) {
+        tag->prev->next = tag->next;
+    }
+    if (tag->next != NULL) {
+        tag->next->prev = tag->prev;
+    }
+    if (tag == *head) {
+        *head = tag->next;
+    }
+    tag->allocated = FALSE;
+    tag->prev = NULL;
+    tag->next = NULL;
+    OSRestoreInterrupts(enabled);
+}
+
+void _fsysAddTAG(FsysTag* tag, FsysTag** head)
+{
+    FsysTag* last;
+    BOOL enabled = OSDisableInterrupts();
+
+    if (*head == NULL) {
+        *head = tag;
+    } else {
+        last = *head;
+        while (last->next != NULL) {
+            last = last->next;
+        }
+        last->next = tag;
+        tag->prev = last;
+    }
+    OSRestoreInterrupts(enabled);
+}
+
+FsysFile* _fsysGetNewWork(void)
+{
+    FsysFile* work;
+
+    /* Leave completed results available if another slot can be reused. */
+    work = _fsysGetNewWork_Sub(TRUE);
+    if (work != NULL) {
+        return work;
+    }
+    work = _fsysGetNewWork_Sub(FALSE);
+    if (work != NULL) {
+        return work;
+    }
+    return NULL;
+}
+
+FsysFile* _fsysGetNewWork_Sub(BOOL skipCompleted)
+{
+    FsysFile* work = NULL;
+    FsysFile* slot;
+    u32 index = _fsysWorkIndex;
+
+    while (work == NULL) {
+        slot = &_fsysWork[index];
+        switch (slot->fileState) {
+        case FSYS_TASK_COMPLETE_WAIT:
+            if (skipCompleted == TRUE) {
+                break;
+            }
+            /* fall through */
+        case FSYS_TASK_NONE:
+        case FSYS_TASK_READY_WAIT:
+        case FSYS_TASK_ERROR_WAIT:
+            work = slot;
+            if (slot->header != NULL) {
+                _fsysMemFreeHeader(slot);
+            }
+            break;
+        }
+        if (++index >= _fsysWorkMax) {
+            index = 0;
+        }
+        if (index == _fsysWorkIndex) {
+            break;
+        }
+    }
+    _fsysWorkIndex = index;
+    return work;
+}
+
+FsysFile* _fsysGetWork(u32 groupID, u8 skipFinished)
+{
+    u32 i;
+
+    for (i = 0; i < _fsysWorkMax; i++) {
+        if (skipFinished == TRUE) {
+            switch (_fsysWork[i].fileState) {
+            case FSYS_TASK_NONE:
+            case FSYS_TASK_COMPLETE_WAIT:
+            case FSYS_TASK_ERROR_WAIT:
+                continue;
+            }
+        } else if (_fsysWork[i].fileState == FSYS_TASK_NONE) {
+            continue;
+        }
+        if (_fsysWork[i].groupId == groupID) {
+            return &_fsysWork[i];
+        }
+    }
+    return NULL;
+}
+
+FsysFile* _fsysInfo2Work(GSdvdFile* dvdFile)
+{
+    FsysFile* work;
+    FsysHeader* header;
+    FsysResHeader* resource;
+    u32 workIndex;
+    s32 resourceIndex;
+
+    for (workIndex = 0; workIndex < _fsysWorkMax; workIndex++) {
+        work = &_fsysWork[workIndex];
+        switch (work->fileState) {
+        case FSYS_TASK_NONE:
+        case FSYS_TASK_READY_WAIT:
+        case FSYS_TASK_COMPLETE_WAIT:
+        case FSYS_TASK_ERROR_WAIT:
+            continue;
+        }
+        if (work->dvdHandle == dvdFile) {
+            return work;
+        }
+        header = _fsysGetHeader(work);
+        if (header != NULL && (header->flags & FSYS_HEADER_DEBUG_OVERRIDE)) {
+            for (resourceIndex = 0; resourceIndex < header->resCount; resourceIndex++) {
+                resource = _fsysGetResHeader(work, resourceIndex);
+                if (resource != NULL && resource->dvdHandle == dvdFile) {
+                    return work;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
+u8 _fsysInitTOC(void)
+{
+    u32 length;
+    GSdvdFile* file;
+    FsysGroup* group;
+    u32 index;
+
+    file = GSdvdOpen("gsfsys.toc");
+    if (file == NULL) {
+        return 0;
+    }
+    length = OSRoundUp32B(GSdvdGetLength(file));
+    _fsysTOC = _fsysDoMalloc(length);
+    if (_fsysTOC == NULL) {
+        return 0;
+    }
+    if (GSdvdRead(file, _fsysTOC, length, 0) < 0) {
+        GSdvdClose(file);
+        return 0;
+    }
+    GSdvdClose(file);
+
+    group = (FsysGroup*)((u8*)_fsysTOC + _fsysTOC->groupTableOffset);
+    for (index = 0; index < _fsysTOC->groupCount; index++) {
+        group->path.text = (char*)(group->path.offset + (u32)_fsysTOC);
+        group->statusFlags = 0;
+        group++;
+    }
+    return 1;
+}
+
+void* _fsysDoMalloc(u32 size)
+{
+    return GSmemAllocAlign(size, DOLPHIN_ALIGNMENT);
+}

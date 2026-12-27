@@ -20,9 +20,9 @@ u32 _fsysARQTransSize;
 u32 _fsysARQTransIndex;
 s32 _fsysAmemHeap;
 u32 _fsysAmemTopAddr;
-FsysArq* _fsysARQTransRoot;
+FsysTag* _fsysARQTransRoot;
 FsysArq* _fsysARQTrans;
-FsysCacheManage* _fsysCACHEManageRoot;
+FsysTag* _fsysCACHEManageRoot;
 FsysCacheManage* _fsysCACHEManage;
 
 /* Cell table the external cache heap is created with: FSYS_HEAP_TABLE_ENTRIES
@@ -173,12 +173,12 @@ u8 _fsysInitCache(u32 heapSize, u32 cacheCount)
     }
 
     for (i = 0; i < _fsysCACHEManageSize; i++) {
-        _fsysCACHEManage[i].allocated = 0;
-        _fsysCACHEManage[i].inUse = 0;
-        _fsysCACHEManage[i].lockFlag = 0;
+        _fsysCACHEManage[i].tag.allocated = 0;
+        _fsysCACHEManage[i].tag.extra.cache.inUse = 0;
+        _fsysCACHEManage[i].tag.extra.cache.lockFlag = 0;
     }
     for (i = 0; i < _fsysARQTransSize; i++) {
-        _fsysARQTrans[i].inUse = 0;
+        _fsysARQTrans[i].tag.allocated = 0;
     }
     return 1;
 }
@@ -227,13 +227,13 @@ unsigned long GSfsysCreateCacheHeap(void)
 void _fsysSetLockCacheFlagGroup(u32 groupId, u8 lockFlag)
 {
     s32 intr = OSDisableInterrupts();
-    FsysCacheManage* cache = _fsysCACHEManageRoot;
+    FsysCacheManage* cache = (FsysCacheManage*)_fsysCACHEManageRoot;
 
     while (cache != 0) {
         if (cache->groupId == groupId) {
-            cache->lockFlag = lockFlag;
+            cache->tag.extra.cache.lockFlag = lockFlag;
         }
-        cache = cache->next;
+        cache = (FsysCacheManage*)cache->tag.next;
     }
     OSRestoreInterrupts(intr);
 }
@@ -245,7 +245,7 @@ void _fsysSetLockCacheFlag(u32 groupId, u32 cacheIndex, u8 lockFlag)
     FsysCacheManage* cache = _fsysGetCacheManage(groupId, cacheIndex);
 
     if (cache != 0) {
-        cache->lockFlag = lockFlag;
+        cache->tag.extra.cache.lockFlag = lockFlag;
     }
     OSRestoreInterrupts(intr);
 }
@@ -253,11 +253,12 @@ void _fsysSetLockCacheFlag(u32 groupId, u32 cacheIndex, u8 lockFlag)
 /* Select an unlocked cache of another group, ordered by priority and creation ID. */
 FsysCacheManage* _fsysGetFreshCacheManage(u32 groupId, u8 preferTail)
 {
-    FsysCacheManage* cache = _fsysCACHEManageRoot;
+    FsysCacheManage* cache = (FsysCacheManage*)_fsysCACHEManageRoot;
     FsysCacheManage* best = 0;
 
     while (cache != 0) {
-        if (cache->inUse != 1 && cache->lockFlag != 1 && cache->groupId != groupId) {
+        if (cache->tag.extra.cache.inUse != 1 && cache->tag.extra.cache.lockFlag != 1 &&
+            cache->groupId != groupId) {
             if (best == 0) {
                 best = cache;
             } else if (best->priority >= cache->priority) {
@@ -270,7 +271,7 @@ FsysCacheManage* _fsysGetFreshCacheManage(u32 groupId, u8 preferTail)
                 }
             }
         }
-        cache = cache->next;
+        cache = (FsysCacheManage*)cache->tag.next;
     }
     return best;
 }
@@ -279,13 +280,13 @@ FsysCacheManage* _fsysGetFreshCacheManage(u32 groupId, u8 preferTail)
 FsysCacheManage* _fsysGetCacheManageAddr(u32 aramAddress)
 {
     s32 intr = OSDisableInterrupts();
-    FsysCacheManage* cache = _fsysCACHEManageRoot;
+    FsysCacheManage* cache = (FsysCacheManage*)_fsysCACHEManageRoot;
 
     while (cache != 0) {
         if (cache->aramAddress == aramAddress) {
             break;
         }
-        cache = cache->next;
+        cache = (FsysCacheManage*)cache->tag.next;
     }
     OSRestoreInterrupts(intr);
     return cache;
@@ -295,13 +296,13 @@ FsysCacheManage* _fsysGetCacheManageAddr(u32 aramAddress)
 FsysCacheManage* _fsysGetCacheManageGroup(u32 groupId)
 {
     s32 intr = OSDisableInterrupts();
-    FsysCacheManage* cache = _fsysCACHEManageRoot;
+    FsysCacheManage* cache = (FsysCacheManage*)_fsysCACHEManageRoot;
 
     while (cache != 0) {
         if (cache->groupId == groupId) {
             break;
         }
-        cache = cache->next;
+        cache = (FsysCacheManage*)cache->tag.next;
     }
     OSRestoreInterrupts(intr);
     return cache;
@@ -311,13 +312,13 @@ FsysCacheManage* _fsysGetCacheManageGroup(u32 groupId)
 FsysCacheManage* _fsysGetCacheManage(u32 groupId, u32 cacheIndex)
 {
     s32 intr = OSDisableInterrupts();
-    FsysCacheManage* cache = _fsysCACHEManageRoot;
+    FsysCacheManage* cache = (FsysCacheManage*)_fsysCACHEManageRoot;
 
     while (cache != 0) {
         if (cache->groupId == groupId && cache->cacheIndex == cacheIndex) {
             break;
         }
-        cache = cache->next;
+        cache = (FsysCacheManage*)cache->tag.next;
     }
     OSRestoreInterrupts(intr);
     return cache;
@@ -326,7 +327,7 @@ FsysCacheManage* _fsysGetCacheManage(u32 groupId, u32 cacheIndex)
 /*! Remove a cache descriptor from the live list. */
 void _fsysDelCacheManage(FsysCacheManage* cache)
 {
-    _fsysDelTAG(cache, &_fsysCACHEManageRoot);
+    _fsysDelTAG(&cache->tag, &_fsysCACHEManageRoot);
 }
 
 /*! Hand out a free cache descriptor and put it on the live list. */
@@ -344,12 +345,12 @@ FsysCacheManage* _fsysGetNewCacheManage(u32 groupID, u32 cacheIndex, u8 inUse,
     while (found == 0) {
         cache = &_fsysCACHEManage[index];
 
-        if (cache->allocated == 0) {
-            cache->prev = 0;
-            cache->next = 0;
-            cache->allocated = 1;
-            cache->inUse = inUse;
-            cache->lockFlag = lockFlag;
+        if (cache->tag.allocated == 0) {
+            cache->tag.prev = 0;
+            cache->tag.next = 0;
+            cache->tag.allocated = 1;
+            cache->tag.extra.cache.inUse = inUse;
+            cache->tag.extra.cache.lockFlag = lockFlag;
             cache->groupId = groupID;
             cache->cacheIndex = cacheIndex;
             cache->aramAddress = 0;
@@ -377,19 +378,19 @@ FsysCacheManage* _fsysGetNewCacheManage(u32 groupID, u32 cacheIndex, u8 inUse,
 /*! Link a cache descriptor into the live list. */
 void _fsysAddCacheManage(FsysCacheManage* cache)
 {
-    _fsysAddTAG(cache, &_fsysCACHEManageRoot);
+    _fsysAddTAG(&cache->tag, &_fsysCACHEManageRoot);
 }
 
 /*! Find the transfer that owns an ARQ request. */
 FsysArq* _fsysArq2ArqTrans(ARQRequest* request)
 {
-    FsysArq* arq = _fsysARQTransRoot;
+    FsysArq* arq = (FsysArq*)_fsysARQTransRoot;
 
     while (arq != 0) {
         if (&arq->request == request) {
             return arq;
         }
-        arq = arq->next;
+        arq = (FsysArq*)arq->tag.next;
     }
     return 0;
 }
@@ -397,7 +398,7 @@ FsysArq* _fsysArq2ArqTrans(ARQRequest* request)
 /*! Unlink a completed transfer from the live list. */
 void _fsysDelARQTrans(FsysArq* trans)
 {
-    _fsysDelTAG(trans, &_fsysARQTransRoot);
+    _fsysDelTAG(&trans->tag, &_fsysARQTransRoot);
 }
 
 /*! Hand out a free ARQ transfer descriptor and put it on the live list. */
@@ -413,10 +414,10 @@ FsysArq* _fsysGetNewArq(void)
     while (found == 0) {
         arq = &_fsysARQTrans[index];
 
-        if (arq->inUse == 0) {
-            arq->prev = 0;
-            arq->next = 0;
-            arq->inUse = 1;
+        if (arq->tag.allocated == 0) {
+            arq->tag.prev = 0;
+            arq->tag.next = 0;
+            arq->tag.allocated = 1;
             arq->callback = 0;
             arq->file = 0;
             arq->header = 0;
@@ -444,5 +445,5 @@ FsysArq* _fsysGetNewArq(void)
 /*! Link a transfer descriptor into the live list. */
 void _fsysAddArq(FsysArq* arq)
 {
-    _fsysAddTAG(arq, &_fsysARQTransRoot);
+    _fsysAddTAG(&arq->tag, &_fsysARQTransRoot);
 }

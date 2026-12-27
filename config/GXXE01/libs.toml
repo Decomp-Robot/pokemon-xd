@@ -4512,16 +4512,6 @@ name = "game/GSAPI/GSfsys/GSfsys2.c"
 completed = true
 
 
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysTOC.c"
-completed = true
-
-
-[[lib.object]]
-name = "game/GSAPI/GSfsys/fsysTOC2.c"
-completed = true
-
-
 [[lib]]
 name = "GSflag"
 mw_version = "GC/2.6"

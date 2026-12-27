@@ -4,8 +4,6 @@
 
 #include <stdio.h>
 
-#define FSYS_READ_PATH_MAX 128
-
 #define FSYS_RES_STATUS_READ_RESET                                                      \
     (FSYS_RES_STATUS_END | FSYS_RES_STATUS_STREAM_HEADER | FSYS_RES_STATUS_PREPARED |   \
      FSYS_RES_STATUS_IN_CACHE | FSYS_RES_STATUS_CACHE_ADDRESS | FSYS_RES_STATUS_EXPANDED)
@@ -66,7 +64,7 @@ void _fsysReadRequest(FsysFile* work)
         lockCache = 1;
     }
     OSRestoreInterrupts(interrupt);
-    _fsysReadData(work, NULL, lockCache, FSYS_INVALID_ID, work->header, work->dvdEntry->tableOffset,
+    _fsysReadData(work, NULL, lockCache, FSYS_INVALID_ID, work->header, work->groupEntry->headerSize,
                   0, _fsysReadHeaderDvdCallback, _fsysReadHeaderCacheCallback);
 }
 
@@ -118,10 +116,10 @@ void _fsysReadHeaderDvdCallback(s32 result, GSdvdFile* dvdFile)
         _fsysWorkSetTaskStatus(file, FSYS_TASK_ERROR_READ);
         return;
     }
-    cache = _fsysMemAllocCache(file, FSYS_INVALID_ID, file->dvdEntry->tableOffset,
+    cache = _fsysMemAllocCache(file, FSYS_INVALID_ID, file->groupEntry->headerSize,
                                file->cacheUniqueGroupID);
     if (cache != NULL) {
-        _fsysWriteCache(file, NULL, file->header, (u32)cache, file->dvdEntry->tableOffset, 0,
+        _fsysWriteCache(file, NULL, file->header, (u32)cache, file->groupEntry->headerSize, 0,
                         _fsysReadHeaderCacheWriteCallback);
     }
     _fsysReadHeaderCallbackSub(file);
@@ -169,10 +167,10 @@ void _fsysReadHeaderCallbackSub(FsysFile* file)
 u8 _fsysReadFile(FsysFile* file)
 {
     FsysResHeader* header;
-    char path[FSYS_READ_PATH_MAX];
+    char path[FSYS_PATH_MAX];
     char* name;
 
-    if (file->cancelRequest == 1) {
+    if (file->cancelRequest == TRUE) {
         _fsysWorkSetTaskStatus(file, FSYS_TASK_READ_COMPLETE);
         return 0;
     }
@@ -185,7 +183,7 @@ u8 _fsysReadFile(FsysFile* file)
         header->spareBlockList = NULL;
         header->dvdHandle = NULL;
         header->taskStatus = FSYS_RES_TASK_NONE;
-        header->requestedTaskStatus = FSYS_INVALID_ID;
+        header->requestedTaskStatus = FSYS_RES_TASK_NO_REQUEST;
         header->status &= ~FSYS_RES_STATUS_READ_RESET;
         header->status |= FSYS_RES_STATUS_NO_LOOP;
         header->readRemain = 0;
@@ -366,7 +364,7 @@ void _fsysReadBlockHandling(FsysFile* file, FsysResHeader* header)
 {
     if (file->fileMode == FSYS_FILE_TYPE_NORMAL ||
         (file->fileMode == FSYS_FILE_TYPE_STREAM && (header->status & FSYS_RES_STATUS_STREAM_HEADER))) {
-        if (file->cancelRequest != 1) {
+        if (file->cancelRequest != TRUE) {
             _fsysMoveBlock(&header->blockList, &header->spareBlockList);
             return;
         }
@@ -387,7 +385,7 @@ void _fsysReadDataNext(FsysFile* file, FsysResHeader* header)
         if (header->blockByteOffset >= _fsysStreamGetCacheSize()) {
             header->blockByteOffset = 0;
         }
-        if (file->cancelRequest == 1) {
+        if (file->cancelRequest == TRUE) {
             _fsysWorkSetTaskStatus(file, FSYS_TASK_READ_COMPLETE);
             return;
         }
@@ -514,9 +512,9 @@ u8 _fsysExpandFileExec(FsysFile* file, FsysResHeader* header)
     work->header = header;
     work->file = file;
     if ((header->status & FSYS_RES_STATUS_COMPRESSED) != 0) {
-        work->compressed = 1;
+        work->tag.extra.background.compressed = TRUE;
     } else {
-        work->compressed = 0;
+        work->tag.extra.background.compressed = FALSE;
     }
     _fsysAddBGWork(work);
     OSRestoreInterrupts(interrupt);

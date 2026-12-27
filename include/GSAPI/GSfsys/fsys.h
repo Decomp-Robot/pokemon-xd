@@ -6,6 +6,8 @@
 #include <GSAPI/GSfsys/GSfsys.h>
 #include <GSdvd.h>
 
+#define FSYS_PATH_MAX 128
+
 /*
  * fsys.h
  *
@@ -28,6 +30,27 @@ typedef struct FsysDiscHeader FsysDiscHeader;
 typedef struct FsysBGWork FsysBGWork;
 typedef struct FsysTag FsysTag;
 
+/*! Link and slot prefix shared by every record on the module's intrusive
+ *  lists.  The flags after the allocation byte are read by the record type. */
+struct FsysTag {
+    FsysTag* prev;
+    FsysTag* next;
+    u8 allocated;
+    union {
+        struct {
+            u8 inUse;
+            u8 lockFlag;
+            u8 pad;
+        } cache;
+        struct {
+            u8 finished;
+            u8 compressed;
+            u8 started;
+        } background;
+        u8 pad[3];
+    } extra;
+};
+
 struct FsysBlock {
     FsysBlock* prev;
     FsysBlock* next;
@@ -48,12 +71,7 @@ typedef GSfsysReadCallback FsysStreamCallback;
 
 /*! Cache descriptor of one file. */
 struct FsysCacheManage {
-    FsysCacheManage* prev;
-    FsysCacheManage* next;
-    u8 allocated;
-    u8 inUse;
-    u8 lockFlag;
-    u8 pad; /* aligns the ARAM address below */
+    FsysTag tag;
     u32 aramAddress;
     u32 size;
     u32 priority;
@@ -64,10 +82,7 @@ struct FsysCacheManage {
 
 /*! One in-flight ARQ transfer. */
 struct FsysArq {
-    FsysArq* prev;
-    FsysArq* next;
-    u8 inUse;
-    u8 pad[3]; /* aligns the request below */
+    FsysTag tag;
     ARQRequest request;
     FsysArqCallback callback;
     FsysFile* file;
@@ -111,17 +126,13 @@ typedef enum FsysFileTask {
     FSYS_TASK_ERROR_FILECLOSE,
     FSYS_TASK_ERROR_READ,
     FSYS_TASK_ERROR_PREREAD,
-    FSYS_TASK_ERROR_SEEK
+    FSYS_TASK_ERROR_SEEK,
+    FSYS_TASK_NO_REQUEST = 0xFFFF
 } FsysFileTask;
 
-/*! No pending task state is waiting to replace the active state. */
-static const s32 FSYS_PENDING_STATE_NONE = 0xFFFF;
-
-/*! An open file.  A file belongs to a group, and that group together with the
- *  cache index below keys the ARAM cache its reads go through.  The table is
- *  an array of 64-byte slots. */
+/* The group and cache index identify this file's reads in the ARAM cache. */
 struct FsysFile {
-    unsigned int groupId; /* group the file belongs to */
+    u32 groupId;
     u32 cacheIndex; /* index the reads of the file look their cache up with */
     u32 resourceId; /* resource being opened or read */
     GSdvdFile* dvdHandle; /* disc file while the file is open */
@@ -129,7 +140,7 @@ struct FsysFile {
                               FSYS_FILE_TYPE_NORMAL takes the plain handling */
     FsysFileTask fileState; /* task state the scheduler runs */
     FsysFileTask pendingState; /* staged state copied into fileState */
-    FsysGroup* dvdEntry; /* group entry the length is read from */
+    FsysGroup* groupEntry;
     FsysHeader* header; /* resource table */
     u32 selectedIndex; /* table index the current request was filed with */
     u32 expandIndex; /* table index the expander has reached */
@@ -137,9 +148,9 @@ struct FsysFile {
     u8 keepCache; /* request to retain the cache entry */
     u8 present; /* nonzero once the header callback has run */
     u8 pad2F;
-    FsysStreamCallback doneCallback; /* completion handler run at close */
+    GSfsysReadCallback doneCallback; /* run before closing a non-stream file, unless suppressed */
     void* doneContext;
-    long doneArgument; /* second resource id a stream file reads; handed to doneCallback when the close completes */
+    long doneArgument; /* second resource ID for streams; callback argument otherwise */
     u32 cacheUniqueGroupID; /* unique group ID the cache allocator keys the file's cache with */
 };
 
@@ -202,7 +213,8 @@ typedef enum FsysResTask {
     FSYS_RES_TASK_STREAMING_COMPLETE,
     FSYS_RES_TASK_READ_DATA,
     FSYS_RES_TASK_EXPAND_DATA,
-    FSYS_RES_TASK_READ_CACHE_GATED
+    FSYS_RES_TASK_READ_CACHE_GATED,
+    FSYS_RES_TASK_NO_REQUEST = 0xFFFF
 } FsysResTask;
 
 /*! One resource of an open file. */
@@ -213,7 +225,7 @@ struct FsysResHeader {
     u32 status;
     u32 pad10;
     u32 dataSize;
-    u32 outputAddress; /* destination address for normal resource reads */
+    u8* outputAddress;
     u32 entryOffset; /* header-relative offset of the entry */
     u32 dataType;
     u32 pad24;
@@ -222,8 +234,8 @@ struct FsysResHeader {
     FsysBlock* blockList; /* staging blocks the readers keep */
     FsysBlock* spareBlockList; /* staging blocks queued behind the list above */
     GSdvdFile* dvdHandle;
-    FsysResTask taskStatus;          /* task the file system is carrying out for the resource */
-    FsysResTask requestedTaskStatus; /* task a caller has asked for; 0xFFFF while none is pending */
+    FsysResTask taskStatus; /* task the file system is carrying out for the resource */
+    FsysResTask requestedTaskStatus;
     u32 readRemain;
     u32 blockByteOffset; /* byte offset advanced by each cache block */
     u32 readBlockFlags;
@@ -231,61 +243,57 @@ struct FsysResHeader {
     u32 loopEnd;
 };
 
-/*! One entry of the gsfsys.toc catalog: the group it describes, the disc path
- *  of its archive and the offset of the resource table the reads of the group
- *  go through. */
 struct FsysGroup {
-    u32 groupID;
-    char* path; /* archive path on the disc, catalog-relative until the catalog loads */
-    u32 tableOffset; /* disc offset of the resource table */
-    u32 expandFlags; /* expand request flags of the group */
+    u32 groupId;
+    union {
+        u32 offset; /* relative to the start of the catalog */
+        char* text;
+    } path;
+    u32 headerSize;
+    u32 statusFlags;
 };
 
-/*! The fixed 32-byte header at the start of a group archive; the header-size
- *  read takes the resource table offset out of it. */
+/* The archive prefix used for the header size probe. */
 struct FsysDiscHeader {
-    u32 pad00[7];
-    u32 tableOffset; /* disc offset of the resource table */
+    u32 magic;
+    u32 version;
+    u32 groupId;
+    u32 resCount;
+    u32 flags;
+    u32 unknown;
+    u32 tableInfoOffset;
+    u32 dataOffset;
 };
 
-/*! The loaded gsfsys.toc catalog image. */
 struct FsysTOC {
-    u32 pad00;
-    u32 pad04;
-    u32 groupCount; /* number of group entries the catalog keeps */
-    u32 pad0C;
-    u32 groupTableOffset; /* catalog-relative offset of the group table */
+    u32 magic;
+    u32 version;
+    u32 groupCount;
+    u32 unknown;
+    u32 groupTableOffset;
 };
 
-/*! Head of a record the file system threads onto one of its lists.  The
- *  expander tasks and the cache descriptors both start with it, so the same
- *  pair of helpers links and unlinks either kind of record. */
-struct FsysTag {
-    FsysTag* prev;
-    FsysTag* next;
-    u8 inUse; /* the record has been handed out; a cache calls it allocated */
-};
+typedef enum FsysLzState {
+    FSYS_LZ_STATE_FLAGS,
+    FSYS_LZ_STATE_FLAG_BYTE,
+    FSYS_LZ_STATE_LITERAL,
+    FSYS_LZ_STATE_MATCH_LOW,
+    FSYS_LZ_STATE_MATCH_HIGH
+} FsysLzState;
 
-/*! One task of the expander.  The tasks wait in a list the file system daemons
- *  walk; a task carries the resource it fills and the window the expander
- *  streams the data of the resource through.  It starts with the FsysTag head
- *  the list helpers link it by. */
+typedef struct FsysLzHeader {
+    char magic[4];
+    u32 unpackedSize;
+    u32 packedSize;
+    u32 packedDataSize; /* filled in after reading the header */
+} FsysLzHeader;
+
+/*! An expand task queued for the file system daemons. */
 struct FsysBGWork {
-    FsysBGWork* prev; /* list the daemons walk; the root holds the first task */
-    FsysBGWork* next;
-    u8 inUse; /* the slot has been handed out */
-    u8 finished; /* the data of the resource has been expanded */
-    u8 compressed; /* the data of the resource is compressed */
-    u8 started; /* a daemon has taken the task up */
+    FsysTag tag;
     FsysFile* file;
     FsysResHeader* header;
-    u8 headType; /* head of the block the task reads, taken from its data */
-    u8 headSize0;
-    u8 headSize1;
-    u8 headSize2;
-    u32 headLength;
-    u32 headPackedSize;
-    u32 headPackedRemain; /* packed bytes left once the head is skipped */
+    FsysLzHeader compressionHeader;
     u8* window; /* LZ77 window of the expander */
     u32 windowMatch; /* window index the current match reads from */
     u32 windowPosition; /* window index the expander writes at */
@@ -293,7 +301,7 @@ struct FsysBGWork {
     u32 codeCount;
     u32 inputOffset;
     u32 outputOffset;
-    u32 state;
+    FsysLzState state;
 };
 
 /* Leave the current function when a required condition is false. */
@@ -318,7 +326,7 @@ struct FsysBGWork {
 /*! Resource status: the resource is stored compressed on the disc. */
 #define FSYS_RES_STATUS_COMPRESSED 0x80000000
 
-/*! Group flag: every resource of the group has been read. */
+/*! Group status flag: the group request has completed. */
 #define FSYS_GROUP_COMPLETE 1
 
 /*! Set in a resource header when the chunk was read to its very end. */
@@ -402,9 +410,9 @@ extern u32 _fsysBlockBufferSize;           /* staging memory the pool asked for 
 extern u32 _fsysBlockByteSize;            /* bytes per block (the ARQ chunk size) */
 
 extern FsysCacheManage* _fsysCACHEManage; /* the cache descriptor array */
-extern FsysCacheManage* _fsysCACHEManageRoot;  /* the live cache descriptors */
+extern FsysTag* _fsysCACHEManageRoot;  /* head of the live cache descriptors */
 extern FsysArq* _fsysARQTrans;           /* the transfer array */
-extern FsysArq* _fsysARQTransRoot;            /* the live transfers */
+extern FsysTag* _fsysARQTransRoot;            /* head of the live transfers */
 extern u32 _fsysAmemTopAddr;           /* start of the ARAM range the cache heap spans */
 extern s32 _fsysAmemHeap;               /* index of the heap the caches are allocated from */
 extern u32 _fsysARQTransIndex;               /* round-robin cursor over the transfers */
@@ -419,8 +427,6 @@ extern u32 _fsysCACHESize;           /* size of the cache heap */
 extern u8 _fsysAmemCell[0x2800]; /* ARAM cell table the external cache heap
     is created with: FSYS_HEAP_TABLE_ENTRIES GSmemCell entries */
 
-/* fsysTOC */
-extern char const fsysTOCFilename[]; /* name of the catalog file on the disc */
 extern FsysTOC* _fsysTOC; /* the loaded gsfsys.toc catalog image */
 extern FsysDiscHeader* _headerTop; /* disc header the pending header-size read is staged into */
 
@@ -469,7 +475,6 @@ FsysCacheManage* _fsysGetNewCacheManage(u32 groupID, u32 cacheIndex, u8 inUse,
                                        u8 lockFlag, u32 priority);
 void _fsysAddCacheManage(FsysCacheManage* cache);
 void _fsysDelCacheManage(FsysCacheManage* cache);
-/* fsysTOC */
 void _fsysHeaderSizeReadDvdCallback(s32 result, GSdvdFile* file);
 void _fsysOffTOCFlag(u32 groupID, u32 flags);
 void _fsysOnTOCFlag(u32 groupID, u32 flags);
@@ -551,24 +556,24 @@ void* _fsysGetResource(u32 size, u32 groupID, u32 resourceID);
 u8 _fsysFree(void* memory);
 void* _fsysAlloc(u32 size);
 
-/* Work-pool and expand-engine routines the TOC catalog callbacks drive. */
-FsysGroup* _fsysGetGROUP(unsigned int groupID);
+/* File work and archive lookup. */
+FsysGroup* _fsysGetGROUP(u32 groupID);
 FsysFile* _fsysInfo2Work(GSdvdFile* file);
-void _fsysWorkSetTaskStatus(FsysFile* file, FsysFileTask status);
+void _fsysWorkSetTaskStatus(FsysFile* work, FsysFileTask status);
 void _fsysResHeaderSetTaskStatus(FsysResHeader* header, FsysResTask status);
 s32 _fsysGetActiveTask(FsysFileMode fileMode);
 FsysFile* _fsysGetNewWork(void);
-FsysFile* _fsysGetNewWork_Sub(s32 ignoreDone);
-FsysFile* _fsysGetWork(unsigned int groupID, u8 busyOnly);
-u8 _fsysOpenFile(FsysFile* file);
-u8 _fsysCloseFile(FsysFile* file, u8 releaseCache);
-u8 _fsysGetFilename(FsysFile* file, char* buffer);
+FsysFile* _fsysGetNewWork_Sub(BOOL skipCompleted);
+FsysFile* _fsysGetWork(u32 groupID, u8 skipFinished);
+u8 _fsysOpenFile(FsysFile* work);
+u8 _fsysCloseFile(FsysFile* work, u8 suppressCallback);
+u8 _fsysGetFilename(FsysFile* work, char* filename);
 void _fsysMemFreeHeader(FsysFile* file);
 FsysBGWork* _fsysGetNewBGWork(void);
 void _fsysAddBGWork(FsysBGWork* work);
 void _fsysDelBGWork(FsysBGWork* work);
-void _fsysAddTAG(void* entry, void* listRoot);
-void _fsysDelTAG(void* entry, void* listRoot);
+void _fsysAddTAG(FsysTag* tag, FsysTag** head);
+void _fsysDelTAG(FsysTag* tag, FsysTag** head);
 
 u8 _fsysReadDataExec(FsysFile* file, FsysResHeader* header);
 u8 _fsysExpandFileExec(FsysFile* file, FsysResHeader* header);
