@@ -135,6 +135,7 @@ public:
         FloorEnterMode enterMode, unsigned long groupID);
     void restorePopState(void* state, FloorStateMode mode, bool freeState);
     void* makePushState(FloorStateMode mode);
+    unsigned long getPushStateSize() const;
     void killModuleGroup(unsigned long groupID);
     void unblockModuleGroup(unsigned long groupID);
     void blockModuleGroup(unsigned long groupID);

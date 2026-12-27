@@ -3864,7 +3864,7 @@ completed = true
 
 [[lib.object]]
 name = "game/app/floor/floorManager.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

@@ -5,6 +5,7 @@
 #include <GSmem.h>
 #include <savedata.h>
 #include <GSthread.h>
+#include <GSlog.h>
 #include <string.h>
 
 #define TIGA_SCRIPT_SIGNATURE "TCOD"
@@ -374,4 +375,57 @@ AnywaySaveHeader* FloorManager::getStateData(StateDataPtr* data)
         }
     }
     return header;
+}
+
+bool FloorManager::makeSaveData(u8** data, u32* size)
+{
+    const char loadError[] = "Script load error.";
+    if (data == NULL || size == NULL) {
+        return false;
+    }
+    FloorStack* stack;
+    u8* ptr;
+    AnywaySaveHeader* header;
+    GSscript::Tiga* script;
+    void* moduleState;
+    u32 scriptSize;
+    u32 moduleSize;
+    stack = stackList->getBottomOfStack();
+    script = stack->getScriptModule();
+    if (!script) {
+        return false;
+    }
+    scriptSize = script->getStateSize();
+    GSBinWriteStream stream(scriptSize);
+    script->makeStateData(&stream);
+    moduleState = moduleList->makePushState(FLOOR_STATE_MODE_SAVE);
+    moduleSize = moduleList->getPushStateSize();
+    *size = sizeof(AnywaySaveHeader) + scriptSize + moduleSize;
+    *data = (u8*)GSmemAllocClr(*size);
+    ptr = *data;
+    header = (AnywaySaveHeader*)*data;
+    if (anywaySaveMaxSize < *size) {
+        anywaySaveMaxSize = *size;
+        anywaySaveMaxFloorID = getCurrentFloorID();
+    }
+    memcpy(header->signature, "ANSW", sizeof(header->signature));
+    header->size = *size;
+    header->scriptStateSize = scriptSize;
+    header->moduleStateSize = moduleSize;
+    header->reservedWord = 0;
+    header->maxSize = anywaySaveMaxSize;
+    header->maxSizeFloorID = anywaySaveMaxFloorID;
+    ptr += sizeof(AnywaySaveHeader);
+    memcpy(ptr, stream.getTop(), scriptSize);
+    ptr += scriptSize;
+    memcpy(ptr, moduleState, moduleSize);
+    if (moduleState) {
+        GSmemFree(moduleState);
+    }
+    GSlogWrite("------------------------------------\n");
+    GSlogWrite("header size       = %dbytes\n", sizeof(AnywaySaveHeader));
+    GSlogWrite("script state size = %dbytes\n", scriptSize);
+    GSlogWrite("system state size = %dbytes\n", moduleSize);
+    GSlogWrite("total             = %dbytes(max %d)\n", *size, anywaySaveMaxSize);
+    return true;
 }

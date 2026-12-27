@@ -62,6 +62,7 @@ public:
     FloorStack* pop();
     FloorStack* push(unsigned int floorID);
     FloorStack* getCurrentStack();
+    FloorStack* getBottomOfStack();
     unsigned long getGroupID();
 
 private:

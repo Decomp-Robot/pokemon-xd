@@ -25,6 +25,7 @@ private:
 class GSBinWriteStream {
 public:
     GSBinWriteStream();
+    GSBinWriteStream(unsigned long size);
     GSBinWriteStream(void* data, unsigned long size);
     ~GSBinWriteStream();
     void writeU8(u8 value);
@@ -35,6 +36,7 @@ public:
     void writeFloat(float single);
     void write(const void* data, unsigned long size);
     unsigned long getWriteSize() const;
+    u8* getTop() const;
     void seek(unsigned long offset);
 protected:
     u8* mTop;

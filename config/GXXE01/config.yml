@@ -482,14 +482,6 @@ block_relocations:
   - source: ".text:0x802A020C"
 
 add_relocations:
-  - source: .text:0x801265E8
-    type: ha
-    target: lbl_802F32BC
-    addend: -0x14
-  - source: .text:0x801265EC
-    type: l
-    target: lbl_802F32BC
-    addend: -0x14
   - source: .text:0x8018A3A8
     type: ha
     target: lbl_802F3F44
