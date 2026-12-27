@@ -28,6 +28,8 @@ extern u8 fightResultReadyFlag;
 extern u32 dbgEffLoadFsysGroupID;
 extern u8 fightMenuCancelFlag;
 extern u8 fightNekoniKobanFlag;
+u8 fightActionFlowSyuuryouPre(FIGHT_ACTION *action);
+u8 fightActionFlowSyuuryou(FIGHT_ACTION *action);
 u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action);
 u8 fightIsFight(void);
 void fightSetFightResultId(u16 result);

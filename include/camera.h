@@ -15,6 +15,8 @@ u8 cameraWaitSyncAnime(u8 wait);
 u8 cameraSetType(u8 type);
 u8 cameraGetType(void);
 void cameraResetFloor(void);
+u8 battleCameraIsSimple(void);
+void battleCameraStop(void);
 void battleCameraStartRandom(s32 mode);
 void battleCameraStartWaza(struct WazaSequence *waza);
 void cameraGetPosition(struct GSvec *position);

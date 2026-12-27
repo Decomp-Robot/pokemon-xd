@@ -164,7 +164,7 @@ long menuPdaDPMListDispRelive(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite,
     switch (status) {
     case DARK_POKEMON_STATUS_NONE:
     case DARK_POKEMON_STATUS_FIGHT:
-    case DARK_POKEMON_STATUS_UNKNOWN:
+    case DARK_POKEMON_STATUS_ESCAPED:
         break;
     case DARK_POKEMON_STATUS_SNATCHED: {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(MENU_ID_PDA_DPMON_LIST, DPM_SPRITE_RELIVE_COLUMN);
@@ -230,7 +230,7 @@ long menuPdaDPMListGetDarkPokemonPlace(long index, darkPokemonWhere *outWhere, u
     switch (status) {
     case DARK_POKEMON_STATUS_NONE:
     case DARK_POKEMON_STATUS_FIGHT:
-    case DARK_POKEMON_STATUS_UNKNOWN:
+    case DARK_POKEMON_STATUS_ESCAPED:
         *outWhere = DARK_POKEMON_WHERE_NONE;
         *outIndex = 0;
         break;

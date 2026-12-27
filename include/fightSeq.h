@@ -553,6 +553,8 @@ extern u8 fightSeqJoutaiWazaSeq[];
 extern u8 fightSeqHensinWazaSeq[];
 extern u8 fightSeqHitWazaSeq[];
 extern u8 fightSeqEffectNoneWazaSeq[];
+extern u8 fightSeqPrizeMoneyStart[];
+extern u8 fightSeqKobanCheckStart[];
 extern u8 seqTokuseiIkakuMessage[];
 extern u8 seqTokuseiIkakuAttackDown[];
 extern u8 seqTokuseiTrace[];

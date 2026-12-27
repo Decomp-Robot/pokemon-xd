@@ -894,7 +894,7 @@ extern "C" void WS_APPEAR_EFFECT_WAIT(void) {
 
     if (fightFloor_GetFightKindDoZukanMitaFlag(0) == 1 && fightOutPokemonIsGcHeroFightOutPokemon(target) == 0) {
         fightOutPokemonSetOnZukanFlag(target, 0);
-        if (encountDataId != FIGHT_ENCOUNT_ID_UNK_217 && encountDataId != FIGHT_ENCOUNT_ID_UNK_350
+        if (encountDataId != FIGHT_ENCOUNT_ID_ARDOS_VS_ZOOK && encountDataId != FIGHT_ENCOUNT_ID_ZOOK_VS_BIDEN
             && pokemonIsDarkPokemon(pokemon) == 1) {
             darkPokemonBiosSetFightFlag(pokemon_GetDarkpokemonDataId(pokemon), 0);
         }

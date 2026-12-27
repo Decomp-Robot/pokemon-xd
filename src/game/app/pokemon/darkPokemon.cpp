@@ -140,7 +140,7 @@ u8 darkpokemonCheckUnderTaker(void)
 
         virtual bool exec(u32 darkID, DeckDarkPokemon *deckPokemon, DarkPokemon *pokemon)
         {
-            if (pokemon->getStatus() == DARK_POKEMON_STATUS_UNKNOWN && !pokemon->isSnach() &&
+            if (pokemon->getStatus() == DARK_POKEMON_STATUS_ESCAPED && !pokemon->isSnach() &&
                 deckPokemon->getWorth() &&
                 pokemon->getCatchFloorId() != FLOOR_ID_DARK_POKEMON_CAPTURE) {
                 count++;

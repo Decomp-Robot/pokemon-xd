@@ -271,7 +271,7 @@ u8 fightFloorIsNowEncountHostEnemyPokemonKime(FIGHT_FLOOR *floor)
     case FIGHT_KIND_ID_BATTLE_BINGO:
         return 1;
     }
-    if (encountId == FIGHT_ENCOUNT_ID_UNK_217) {
+    if (encountId == FIGHT_ENCOUNT_ID_ARDOS_VS_ZOOK) {
         return 1;
     }
     return encountId == FIGHT_ENCOUNT_ID_UNK_401;

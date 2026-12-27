@@ -107,6 +107,13 @@ void fightTrainerDB_SetAiDataId(u16 trainerDataId, u16 aiDataId);
 u16 fightTrainerDB_GetAiDataId(u16 trainerDataId);
 void fightTrainerDB_SetTemotiPokemonId(u16 trainerDataId, u8 index, u16 pokemonDataId);
 u16 fightTrainerDB_GetTemotiPokemonId(u16 trainerDataId, u8 index);
+enum FightTrainerDialogueSlot {
+    FIGHT_TRAINER_DIALOGUE_INTRO,
+    FIGHT_TRAINER_DIALOGUE_VICTORY,
+    FIGHT_TRAINER_DIALOGUE_DEFEAT,
+    FIGHT_TRAINER_DIALOGUE_DEFEAT_AFTER_FLEE
+};
+
 void fightTrainerDB_SetSerihuMsgId(u16 trainerDataId, u8 index, u16 msgId);
 u16 fightTrainerDB_GetSerihuMsgId(u16 trainerDataId, u8 index);
 void fightTrainerDB_SetSyoukaiWzxDataId(u16 trainerDataId, u16 wzxDataId);
