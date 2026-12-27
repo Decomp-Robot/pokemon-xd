@@ -1,7 +1,6 @@
 #include <GSmodel.h>
 #include <GSmodelInternal.h>
 
-#include <HSD.h>
 #include <hsd/assert.h>
 #include <hsd/dobj.h>
 #include <hsd/jobj.h>
@@ -9,71 +8,72 @@
 #include <hsd/mtx.h>
 #include <hsd/pobj.h>
 
-#include <libc/memory.h>
 #include <libc/string.h>
 
+static const int MODEL_PARSE_MATRIX_PALETTE_SIZE = 10;
+
 static inline void modelParseLoadRigidMatrix(GSmtx *positionMtx,
-                                             GSmtx *mtxStack)
+                                             GSmtx *matrixPalette)
 {
-    _HSD_JObj *current;
-    void *obj;
-    HSD_PObjMtxMarkState mark;
+    _HSD_JObj *currentJoint;
+    void *markedObject;
+    HSD_PObjMtxMarkState markState;
 
-    current = HSD_JObjGetCurrent();
+    currentJoint = HSD_JObjGetCurrent();
 
-    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_POSITION, &obj, &mark);
+    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_POSITION, &markedObject, &markState);
 
-    if (obj != current || (u32)mark != HSD_POBJ_MTX_MARK_VALID) {
-        HSD_PObjSetMtxMark(HSD_POBJ_MTX_MARK_POSITION, current,
+    if (markedObject != currentJoint || (u32)markState != HSD_POBJ_MTX_MARK_VALID) {
+        HSD_PObjSetMtxMark(HSD_POBJ_MTX_MARK_POSITION, currentJoint,
                            HSD_POBJ_MTX_MARK_VALID);
 
-        PSMTXCopy(positionMtx->m, mtxStack[0].m);
+        PSMTXCopy(positionMtx->m, matrixPalette[0].m);
     }
 }
 
 static inline void modelParseLoadSharedVtxMatrix(_HSD_PObj *pobj,
                                                  GSmtx *referenceMtx,
                                                  GSmtx *positionMtx,
-                                                 GSmtx *mtxStack)
+                                                 GSmtx *matrixPalette)
 {
-    _HSD_JObj *current;
-    void *obj;
-    HSD_PObjMtxMarkState mark;
+    _HSD_JObj *currentJoint;
+    void *markedObject;
+    HSD_PObjMtxMarkState markState;
 
-    bool positionChanged = false;
-    bool jobjChanged = false;
+    bool reloadPosition = false;
+    bool reloadJoint = false;
 
-    current = HSD_JObjGetCurrent();
+    currentJoint = HSD_JObjGetCurrent();
 
-    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_POSITION, &obj, &mark);
-    if (obj != current && (u32)mark != HSD_POBJ_MTX_MARK_VALID) {
-        positionChanged = true;
+    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_POSITION, &markedObject, &markState);
+    if (markedObject != currentJoint && (u32)markState != HSD_POBJ_MTX_MARK_VALID) {
+        reloadPosition = true;
     }
 
-    HSD_PObjSetMtxMark(HSD_POBJ_MTX_MARK_POSITION, current,
+    HSD_PObjSetMtxMark(HSD_POBJ_MTX_MARK_POSITION, currentJoint,
                        HSD_POBJ_MTX_MARK_VALID);
 
-    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_JOINT, &obj, &mark);
-    if (obj != pobj->u.jobj && (u32)mark != HSD_POBJ_MTX_MARK_VALID) {
-        jobjChanged = true;
+    HSD_PObjGetMtxMark(HSD_POBJ_MTX_MARK_JOINT, &markedObject, &markState);
+    if (markedObject != pobj->u.jobj && (u32)markState != HSD_POBJ_MTX_MARK_VALID) {
+        reloadJoint = true;
     }
 
     HSD_PObjSetMtxMark(HSD_POBJ_MTX_MARK_JOINT, pobj->u.jobj,
                        HSD_POBJ_MTX_MARK_VALID);
 
-    if (positionChanged || jobjChanged) {
-        if (positionChanged) {
-            PSMTXCopy(positionMtx->m, mtxStack[0].m);
+    if (reloadPosition || reloadJoint) {
+        if (reloadPosition) {
+            PSMTXCopy(positionMtx->m, matrixPalette[0].m);
         }
 
-        if (jobjChanged) {
+        if (reloadJoint) {
             GSmtx workMtx;
 
             HSD_JObjSetupMatrix(pobj->u.jobj);
 
             PSMTXConcat(referenceMtx->m, pobj->u.jobj->mtx, workMtx.m);
 
-            PSMTXCopy(workMtx.m, mtxStack[1].m);
+            PSMTXCopy(workMtx.m, matrixPalette[1].m);
         }
     }
 }
@@ -81,52 +81,52 @@ static inline void modelParseLoadSharedVtxMatrix(_HSD_PObj *pobj,
 void _modelParseLoadEnvelopeMatrix(_HSD_PObj *pobj,
                                    GSmtx *referenceMtx,
                                    GSmtx *positionMtx,
-                                   GSmtx *mtxStack)
+                                   GSmtx *matrixPalette)
 {
-    _HSD_JObj *current;
+    _HSD_JObj *currentJoint;
     HSD_SList *node;
-    int i;
-    MtxPtr envelopeMtx;
-    GSmtx nodeMtx;
-    GSmtx mtx;
+    int slot;
+    MtxPtr nodeMtx;
+    GSmtx nodeMtxStorage;
+    GSmtx blendMtx;
     GSmtx workMtx;
 
-    current = HSD_JObjGetCurrent();
+    currentJoint = HSD_JObjGetCurrent();
 
     HSD_PObjClearMtxMark(NULL, HSD_POBJ_MTX_MARK_INVALID);
 
-    envelopeMtx = _HSD_mkEnvelopeModelNodeMtx(current, nodeMtx.m);
+    nodeMtx = _HSD_mkEnvelopeModelNodeMtx(currentJoint, nodeMtxStorage.m);
 
-    for (i = 0, node = pobj->u.envelope_list;
-         i < 10 && node != NULL;
-         node = node->next, i++) {
+    for (slot = 0, node = pobj->u.envelope_list;
+         slot < MODEL_PARSE_MATRIX_PALETTE_SIZE && node != NULL;
+         node = node->next, slot++) {
         HSD_Envelope *envelope;
-        MtxPtr mtxPtr;
+        MtxPtr skinMtx;
 
-        envelope = (HSD_Envelope *)node->data;
+        envelope = static_cast<HSD_Envelope *>(node->data);
 
         HSD_ASSERT(envelope);
         if (envelope->weight >= 1.0f) {
             HSD_JObjSetupMatrix(envelope->jobj);
-            if (envelopeMtx != NULL) {
-                PSMTXConcat(envelope->jobj->mtx, envelope->jobj->envelopemtx, mtx.m);
-                mtxPtr = mtx.m;
+            if (nodeMtx != NULL) {
+                PSMTXConcat(envelope->jobj->mtx, envelope->jobj->envelopemtx, blendMtx.m);
+                skinMtx = blendMtx.m;
             } else {
-                mtxPtr = envelope->jobj->mtx;
+                skinMtx = envelope->jobj->mtx;
             }
         } else {
-            mtx.m[0][0] =
-            mtx.m[0][1] =
-            mtx.m[0][2] =
-            mtx.m[0][3] =
-            mtx.m[1][0] =
-            mtx.m[1][1] =
-            mtx.m[1][2] =
-            mtx.m[1][3] =
-            mtx.m[2][0] =
-            mtx.m[2][1] =
-            mtx.m[2][2] =
-            mtx.m[2][3] = 0.0f;
+            blendMtx.m[0][0] =
+            blendMtx.m[0][1] =
+            blendMtx.m[0][2] =
+            blendMtx.m[0][3] =
+            blendMtx.m[1][0] =
+            blendMtx.m[1][1] =
+            blendMtx.m[1][2] =
+            blendMtx.m[1][3] =
+            blendMtx.m[2][0] =
+            blendMtx.m[2][1] =
+            blendMtx.m[2][2] =
+            blendMtx.m[2][3] = 0.0f;
 
             while (envelope != NULL) {
                 _HSD_JObj *jp;
@@ -136,29 +136,29 @@ void _modelParseLoadEnvelopeMatrix(_HSD_PObj *pobj,
                 HSD_ASSERT(jp->mtx);
                 HSD_ASSERT(jp->envelopemtx);
                 PSMTXConcat(jp->mtx, jp->envelopemtx, workMtx.m);
-                HSD_MtxScaledAdd(workMtx.m, mtx.m, mtx.m, envelope->weight);
+                HSD_MtxScaledAdd(workMtx.m, blendMtx.m, blendMtx.m, envelope->weight);
                 envelope = envelope->next;
             }
-            mtxPtr = mtx.m;
+            skinMtx = blendMtx.m;
         }
-        if (envelopeMtx != NULL) {
-            PSMTXConcat(mtxPtr, envelopeMtx, mtx.m);
+        if (nodeMtx != NULL) {
+            PSMTXConcat(skinMtx, nodeMtx, blendMtx.m);
         }
-        PSMTXConcat(referenceMtx->m, mtxPtr, workMtx.m);
-        PSMTXCopy(workMtx.m, mtxStack[i].m);
+        PSMTXConcat(referenceMtx->m, skinMtx, workMtx.m);
+        PSMTXCopy(workMtx.m, matrixPalette[slot].m);
     }
 }
 
 static inline void modelParsePObjDisp(_HSD_PObj *pobj, GSmtx *referenceMtx,
-                                      GSmtx *positionMtx, bool instance,
-                                      GSmodelParseCb cb, void *arg)
+                                      GSmtx *positionMtx, bool buildMatrixPalette,
+                                      GSmodelParseCb callback, void *userContext)
 {
-    static GSmtx mtxStack[10];
+    static GSmtx mtxStack[MODEL_PARSE_MATRIX_PALETTE_SIZE];
 
     if (pobj->mFlags & HSD_POBJ_HIDDEN) {
         return;
     }
-    if (instance) {
+    if (buildMatrixPalette) {
         switch (pobj->mFlags & HSD_POBJ_TYPE_MASK) {
         case HSD_POBJ_SKIN:
             if (pobj->u.jobj == NULL) {
@@ -176,107 +176,108 @@ static inline void modelParsePObjDisp(_HSD_PObj *pobj, GSmtx *referenceMtx,
         }
     }
     if ((pobj->mFlags & HSD_POBJ_TYPE_MASK) == HSD_POBJ_SHAPE_ANIM) {
-        cb(pobj, referenceMtx, positionMtx, NULL, arg);
-    } else if (cb != NULL) {
-        if (instance) {
-            cb(pobj, referenceMtx, positionMtx, mtxStack, arg);
+        callback(pobj, referenceMtx, positionMtx, NULL, userContext);
+    } else if (callback != NULL) {
+        if (buildMatrixPalette) {
+            callback(pobj, referenceMtx, positionMtx, mtxStack, userContext);
         } else {
-            cb(pobj, referenceMtx, positionMtx, NULL, arg);
+            callback(pobj, referenceMtx, positionMtx, NULL, userContext);
         }
     }
 }
 
 void _modelParseDObjDisp(_HSD_DObj *dobj, GSmtx *referenceMtx, GSmtx *positionMtx,
-                         bool instance, GSmodelParseCb cb, void *arg)
+                         bool buildMatrixPalette, GSmodelParseCb callback, void *userContext)
 {
     _HSD_PObj *pobj;
 
     for (pobj = dobj->mPrimitive; pobj != NULL; pobj = pobj->mNext) {
-        modelParsePObjDisp(pobj, referenceMtx, positionMtx, instance, cb, arg);
+        modelParsePObjDisp(pobj, referenceMtx, positionMtx, buildMatrixPalette,
+                           callback, userContext);
     }
 }
 
 void _modelParseJObjDispSub(_HSD_JObj *jobj, GSmtx *referenceMtx, GSmtx *positionMtx,
-                            HSD_TrspMask trspmask, bool instance, GSmodelParseCb cb,
-                            void *arg)
+                            HSD_TrspMask passMask, bool buildMatrixPalette, GSmodelParseCb callback,
+                            void *userContext)
 {
     _HSD_DObj *dobj;
     u32 dobjMask;
 
     HSD_JObjSetCurrent(jobj);
-    dobjMask = trspmask << HSD_DOBJ_TRSP_SHIFT;
+    dobjMask = passMask << HSD_DOBJ_TRSP_SHIFT;
     HSD_PObjClearMtxMark(NULL, HSD_POBJ_MTX_MARK_NONE);
 
     for (dobj = jobj->u.mDrawable; dobj != NULL; dobj = dobj->mNext) {
-        if (dobj->mFlags & HSD_DOBJ_HIDDEN) {
-            continue;
+        if (!(dobj->mFlags & HSD_DOBJ_HIDDEN) && (dobj->mFlags & dobjMask)) {
+            HSD_DObjSetCurrent(dobj);
+            _modelParseDObjDisp(dobj, referenceMtx, positionMtx, buildMatrixPalette,
+                                callback, userContext);
         }
-        if (!(dobj->mFlags & dobjMask)) {
-            continue;
-        }
-        HSD_DObjSetCurrent(dobj);
-        _modelParseDObjDisp(dobj, referenceMtx, positionMtx, instance, cb, arg);
     }
     HSD_DObjSetCurrent(NULL);
     HSD_JObjSetCurrent(NULL);
 }
 
-void _modelParseJObjDispDObj(_HSD_JObj *jobj, GSmtx *mtx, HSD_TrspMask trspmask,
-                             bool instance, GSmodelParseCb cb, void *arg)
+void _modelParseJObjDispDObj(_HSD_JObj *jobj, GSmtx *referenceMtx, HSD_TrspMask passMask,
+                             bool buildMatrixPalette, GSmodelParseCb callback, void *userContext)
 {
     GSmtx positionMtx;
-    u32 trsp;
+    u32 jointPasses;
 
     if (jobj->flags & HSD_JOBJ_FLAG_HIDDEN) {
         return;
     }
-    trsp = jobj->flags & (trspmask << HSD_JOBJ_TRSP_SHIFT);
-    if (trsp == 0) {
+    jointPasses = jobj->flags & (passMask << HSD_JOBJ_TRSP_SHIFT);
+    if (jointPasses == 0) {
         return;
     }
     HSD_JObjSetupMatrix(jobj);
-    if (mtx == NULL) {
+    if (referenceMtx == NULL) {
         static GSmtx foo;
 
         memcpy(&foo, mtxIdent, sizeof(foo));
-        mtx = &foo;
+        referenceMtx = &foo;
     }
-    HSD_JObjMakePositionMtx(jobj, mtx->m, positionMtx.m);
+    HSD_JObjMakePositionMtx(jobj, referenceMtx->m, positionMtx.m);
 
-    if (trsp & (HSD_TRSP_OPA << HSD_JOBJ_TRSP_SHIFT)) {
-        _modelParseJObjDispSub(jobj, mtx, &positionMtx, HSD_TRSP_OPA, instance, cb, arg);
+    if (jointPasses & (HSD_TRSP_OPA << HSD_JOBJ_TRSP_SHIFT)) {
+        _modelParseJObjDispSub(jobj, referenceMtx, &positionMtx, HSD_TRSP_OPA,
+                              buildMatrixPalette, callback, userContext);
     }
-    if (trsp & (HSD_TRSP_TEXEDGE << HSD_JOBJ_TRSP_SHIFT)) {
-        _modelParseJObjDispSub(jobj, mtx, &positionMtx, HSD_TRSP_TEXEDGE, instance, cb,
-                               arg);
+    if (jointPasses & (HSD_TRSP_TEXEDGE << HSD_JOBJ_TRSP_SHIFT)) {
+        _modelParseJObjDispSub(jobj, referenceMtx, &positionMtx, HSD_TRSP_TEXEDGE,
+                              buildMatrixPalette, callback, userContext);
     }
-    if (trsp & (HSD_TRSP_XLU << HSD_JOBJ_TRSP_SHIFT)) {
-        _modelParseJObjDispSub(jobj, mtx, &positionMtx, HSD_TRSP_XLU, instance, cb, arg);
+    if (jointPasses & (HSD_TRSP_XLU << HSD_JOBJ_TRSP_SHIFT)) {
+        _modelParseJObjDispSub(jobj, referenceMtx, &positionMtx, HSD_TRSP_XLU,
+                              buildMatrixPalette, callback, userContext);
     }
 }
 
-void _modelParseJObjDisp(_HSD_JObj *jobj, GSmtx *mtx, HSD_TrspMask trspmask,
-                         bool instance, GSmodelParseCb cb, void *arg)
+void _modelParseJObjDisp(_HSD_JObj *jobj, GSmtx *referenceMtx, HSD_TrspMask passMask,
+                         bool buildMatrixPalette, GSmodelParseCb callback, void *userContext)
 {
     if (jobj != NULL && JOBJ_DRAWABLE(jobj)) {
-        _modelParseJObjDispDObj(jobj, mtx, trspmask, instance, cb, arg);
+        _modelParseJObjDispDObj(jobj, referenceMtx, passMask, buildMatrixPalette,
+                                callback, userContext);
     }
 }
 
-void _modelParseSetupInstanceMtx(GSmtx *mtx, _HSD_JObj *jobj, GSmtx *instanceMtx)
+void _modelParseSetupInstanceMtx(GSmtx *referenceMtx, _HSD_JObj *jobj, GSmtx *instanceMtx)
 {
     HSD_JObjSetupMatrix(jobj);
     HSD_JObjSetupMatrix(jobj->child);
 
     PSMTXInverse(jobj->child->mtx, instanceMtx->m);
     PSMTXConcat(jobj->mtx, instanceMtx->m, instanceMtx->m);
-    if (mtx) {
-        PSMTXConcat(mtx->m, instanceMtx->m, instanceMtx->m);
+    if (referenceMtx) {
+        PSMTXConcat(referenceMtx->m, instanceMtx->m, instanceMtx->m);
     }
 }
 
-void _modelParseJObjDispAll(_HSD_JObj *jobj, GSmtx *mtx, HSD_TrspMask trspmask,
-                            bool instance, GSmodelParseCb cb, void *arg)
+void _modelParseJObjDispAll(_HSD_JObj *jobj, GSmtx *referenceMtx, HSD_TrspMask passMask,
+                            bool buildMatrixPalette, GSmodelParseCb callback, void *userContext)
 {
     if (jobj == NULL) {
         return;
@@ -286,23 +287,26 @@ void _modelParseJObjDispAll(_HSD_JObj *jobj, GSmtx *mtx, HSD_TrspMask trspmask,
             return;
         }
         GSmtx instanceMtx;
-        _modelParseSetupInstanceMtx(mtx, jobj, &instanceMtx);
-        _modelParseJObjDispAll(jobj->child, &instanceMtx, trspmask, instance, cb, arg);
+        _modelParseSetupInstanceMtx(referenceMtx, jobj, &instanceMtx);
+        _modelParseJObjDispAll(jobj->child, &instanceMtx, passMask,
+                               buildMatrixPalette, callback, userContext);
         return;
     }
-    if (jobj->flags & (trspmask << HSD_JOBJ_TRSP_SHIFT)) {
-        _modelParseJObjDisp(jobj, mtx, trspmask, instance, cb, arg);
+    if (jobj->flags & (passMask << HSD_JOBJ_TRSP_SHIFT)) {
+        _modelParseJObjDisp(jobj, referenceMtx, passMask, buildMatrixPalette,
+                            callback, userContext);
     }
-    if (jobj->flags & (trspmask << HSD_JOBJ_CHILD_TRSP_SHIFT)) {
+    if (jobj->flags & (passMask << HSD_JOBJ_CHILD_TRSP_SHIFT)) {
         for (jobj = jobj->child; jobj != NULL; jobj = jobj->next) {
-            _modelParseJObjDispAll(jobj, mtx, trspmask, instance, cb, arg);
+            _modelParseJObjDispAll(jobj, referenceMtx, passMask, buildMatrixPalette,
+                                   callback, userContext);
         }
     }
 }
 
-void GSmodelParse(_GSmodel *model, bool instance, GSmodelParseCb cb, void *userContext)
+void GSmodelParse(_GSmodel *model, bool buildMatrixPalette, GSmodelParseCb callback, void *userContext)
 {
     _modelParseJObjDispAll(modelGetRenderJObj(model), NULL,
                           (HSD_TrspMask)(HSD_TRSP_OPA | HSD_TRSP_XLU | HSD_TRSP_TEXEDGE),
-                          instance, cb, userContext);
+                          buildMatrixPalette, callback, userContext);
 }

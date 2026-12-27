@@ -226,7 +226,7 @@ bool GSmodelGetVisibility(_GSmodel *model);
 GSvec *GSmodelGetRotationPtr(_GSmodel *model);
 void GSmodelGetRotation(_GSmodel *model, GSvec *rotation);
 void GSmodelSetRotation(_GSmodel *model, GSvec *rotation);
-void GSmodelParse(_GSmodel *model, bool instance, GSmodelParseCb cb, void *userContext);
+void GSmodelParse(_GSmodel *model, bool buildMatrixPalette, GSmodelParseCb callback, void *userContext);
 u8 GSmodelCanShapeAnimate(_GSmodel *model);
 u8 GSmodelCanTexAnimate(_GSmodel *model);
 u8 GSmodelCanAnimate(_GSmodel *model);
