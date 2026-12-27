@@ -239,6 +239,88 @@ static inline void UploadSwapMode(GXTevStageID stage, GXTevSwapSel raster, GXTev
     }
 }
 
+void GSgfxLayer::FlushState()
+{
+    SetupFifo();
+    SetupRenderState();
+    GSgfxLayerUpdateActiveFifoStats();
+}
+
+void GSgfxLayer::InvalidateState()
+{
+    if (GSgfxRenderModuleIsRendering() == true)
+        GXFlush();
+
+    memset(&mPassState[GSGFX_LAYER_PASS_OPAQUE], 0, sizeof(GSgfxPassState));
+    memset(&mPassState[GSGFX_LAYER_PASS_XLU], 0, sizeof(GSgfxPassState));
+    mRenderFlags |= GSGFX_RENDER_FLAG_INVALIDATE_STATE;
+}
+
+void GSgfxLayer::setRenderStateAndSelect(GSgfxVF *format)
+{
+    setRenderState(format);
+    mVertexFormat = format;
+}
+
+void GSgfxLayer::setRenderState(GSgfxVF *format)
+{
+    u8 colorCount = GSgfxVFGetColorCount(format);
+    u8 textureCount = GSgfxVFGetTextureCount(format);
+    bool lighting = false;
+
+    if (GSgfxVFHasElement(format, GX_VA_NRM) || GSgfxVFHasElement(format, GX_VA_NBT))
+        lighting = true;
+
+    if (colorCount == 0)
+        setRenderState(false, textureCount, lighting);
+    else
+        setRenderState(true, textureCount, lighting);
+}
+
+void GSgfxLayer::setRenderState(bool vertexColor, u8 textureCount, bool lighting)
+{
+    if (lighting)
+        return;
+
+    if (!vertexColor) {
+        if (textureCount == 0)
+            renderState_NL_NVC_NT();
+        else
+            renderState_NL_NVC_T(textureCount);
+    } else if (textureCount == 0) {
+        cunitCount(1);
+        tgenCount(0);
+        tunitCount(1);
+        indTexCount(0);
+        cunitChannelGen(GX_COLOR0, GSGFX_CUNIT_COLOR_AND_ALPHA, GSGFX_CUNIT_REGISTER,
+                        GSGFX_CUNIT_VERTEX_COLOR, 0, NULL, GSGFX_LIGHT_DIFFUSE, GSGFX_DIFFUSE_NONE);
+        tunitMapping(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GSGFX_TUNIT_CHANNEL_COLOR0A);
+        tunitFunc(GX_TEVSTAGE0, GS_GFX_TUNIT_COLOR_REPLACE);
+        tunitSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    } else {
+        renderState_NL_VC_T(textureCount);
+    }
+}
+
+void GSgfxLayer::ResetVertexFormat(GSgfxVF *format)
+{
+    const unsigned int passCount = sizeof(mPassState) / sizeof(mPassState[0]);
+    GSgfxPassState *pass = mPassState;
+
+    if (format == mVertexFormat)
+        mVertexFormat = NULL;
+
+    for (unsigned int passIndex = 0; passIndex < passCount; ++passIndex, ++pass) {
+        if (pass->mLoadedVtxDesc == format)
+            pass->mLoadedVtxDesc = NULL;
+
+        for (int slot = 0; slot < GX_MAX_VTXFMT; ++slot) {
+            if (pass->mLoadedVtxFmt[slot] == format)
+                pass->mLoadedVtxFmt[slot] = NULL;
+        }
+    }
+}
+
 void GSgfxLayer::SetupGPUState(void)
 {
     GSgfxRenderState *renderState;
