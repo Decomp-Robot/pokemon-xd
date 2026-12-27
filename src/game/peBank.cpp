@@ -305,7 +305,7 @@ u16 _peBankCalculateMaxParticles(_particleData *data, f32 frameScale) {
     f32 random = peRandomFloat();
     f32 count = emitter->mParticleCount + emitter->mParticleCountRandom * random;
     u16 maximum;
-    if (emitter->mEmitInterval <= 0.00001f) maximum = peFloatToU16(0.5f + count);
+    if (emitter->mEmitInterval <= PE_EMIT_INTERVAL_EPSILON) maximum = peFloatToU16(0.5f + count);
     else {
         count *= frameScale;
         maximum = peFloatToU16(0.5f + count);

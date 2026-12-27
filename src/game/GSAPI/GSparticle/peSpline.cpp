@@ -49,7 +49,7 @@ extern "C" void peColorSplineGetValue(GScolor *color, peColorSpline *spline, f32
     if (time >= 1.0f) { values += count - 1; CopyRGB(color, values); return; }
     f32 distance = spline->time - time;
     if (distance < 0.0f) distance = -distance;
-    if (distance <= 0.00001f) { CopyRGB(color, &spline->value); return; }
+    if (distance <= PE_SPLINE_CACHE_TIME_EPSILON) { CopyRGB(color, &spline->value); return; }
     spline->time = time;
     if (count == 2) {
         InterpolateRGB(&spline->value, values, time);

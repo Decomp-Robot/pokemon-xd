@@ -139,7 +139,7 @@ public:
             return 1.0f;
         f32 difference = spline->time - time;
         difference = difference < 0.0f ? -difference : difference;
-        if (difference <= 0.00001f)
+        if (difference <= PE_SPLINE_CACHE_TIME_EPSILON)
             return spline->value;
         return peSplineGetValue(spline, time);
     }

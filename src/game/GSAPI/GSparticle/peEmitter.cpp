@@ -15,17 +15,18 @@
 #include <dolphin/os/OSFastCast.h>
 #include <math.h>
 
-/* These bits select the passes and layers on which an emitter may render. */
 enum peEmitterContainerRenderFlags {
     PE_EMITTER_RENDER_OPAQUE = 0x00000800,
     PE_EMITTER_RENDER_TRANSLUCENT = 0x00001000,
-    PE_EMITTER_RENDER_LAYER_0 = 0x00002000,
-    PE_EMITTER_RENDER_LAYER_2 = 0x00004000,
-    PE_EMITTER_RENDER_LAYER_4 = 0x00008000,
-    PE_EMITTER_RENDER_LAYER_1 = 0x00800000,
-    PE_EMITTER_RENDER_LAYER_3 = 0x01000000,
-    PE_EMITTER_RENDER_LAYER_5 = 0x02000000,
-    PE_EMITTER_RENDER_LAYER_MASK = 0x0380E000,
+    PE_EMITTER_RENDER_LAYER_BASE = 0x00002000,
+    PE_EMITTER_RENDER_LAYER_DEFAULT = 0x00004000,
+    PE_EMITTER_RENDER_LAYER_SECONDARY = 0x00008000,
+    PE_EMITTER_RENDER_LAYER_BACKGROUND_DISTORTION = 0x00800000,
+    PE_EMITTER_RENDER_LAYER_MAIN_DISTORTION = 0x01000000,
+    PE_EMITTER_RENDER_LAYER_SECONDARY_DISTORTION = 0x02000000,
+    PE_EMITTER_RENDER_LAYER_MASK = PE_EMITTER_RENDER_LAYER_BASE | PE_EMITTER_RENDER_LAYER_DEFAULT |
+                                   PE_EMITTER_RENDER_LAYER_SECONDARY | PE_EMITTER_RENDER_LAYER_BACKGROUND_DISTORTION |
+                                   PE_EMITTER_RENDER_LAYER_MAIN_DISTORTION | PE_EMITTER_RENDER_LAYER_SECONDARY_DISTORTION,
     PE_EMITTER_RENDER_HIDDEN = 0x80000000,
     PE_EMITTER_SORT_CHILDREN_BY_DEPTH = 0x00040000
 };
@@ -46,9 +47,7 @@ static inline f32 SplineValue(peSpline *spline, f32 time)
 {
     if (!spline || !(spline->flags & PE_SPLINE_MODE_MASK))
         return 1.0f;
-    f32 difference = spline->time - time;
-    difference = difference < 0.0f ? -difference : difference;
-    if (difference <= 0.00001f)
+    if (Magnitude(spline->time - time) <= PE_SPLINE_CACHE_TIME_EPSILON)
         return spline->value;
     return peSplineGetValue(spline, time);
 }
@@ -58,15 +57,13 @@ static inline f32 Unsigned8ToFloat(u8 value) { f32 result; OSu8tof32(&value, &re
 static inline f32 Unsigned16ToFloat(u16 value) { f32 result; OSu16tof32(&value, &result); return result; }
 static inline u16 FloatToUnsigned16(f32 value) { u16 result; OSf32tou16(&value, &result); return result; }
 
-/* Color spline channels are half intensity: 128 is full color. */
 static inline f32 ColorScale(u8 component)
 {
-    return 0.00390625f * (2.0f * Unsigned8ToFloat(component));
+    const f32 byteLevels = 256.0f;
+    const f32 unitySample = 128.0f;
+    return (1.0f / byteLevels) * ((byteLevels / unitySample) * Unsigned8ToFloat(component));
 }
 
-/* Number of particles this node emits this frame. Emission begins once the
- * emitter's start time is reached; an emitter with an interval keeps emitting
- * at its rate until the interval has passed, otherwise it emits one burst. */
 static inline u16 EmitCount(peEmitterNode *node, f32 time, f32 delta)
 {
     if (node->mFlags & PE_EMITTER_NODE_LAST_LOOP)
@@ -84,7 +81,7 @@ static inline u16 EmitCount(peEmitterNode *node, f32 time, f32 delta)
     f32 count = node->emitter->mParticleCount +
                 node->emitter->mParticleCountRandom * random;
     count *= SplineValue(node->emitter->mParticleCountSpline, time);
-    if (node->emitter->mEmitInterval <= 0.00001f) {
+    if (node->emitter->mEmitInterval <= PE_EMIT_INTERVAL_EPSILON) {
         node->mEmissionAccumulator = 0.0f;
         return FloatToUnsigned16(count);
     }
@@ -140,6 +137,11 @@ static inline GSvec RotatedBy(const GSvec &value, const peQuaternion &rotation)
     return result;
 }
 
+static inline f32 PhaseToRadians(f32 phase)
+{
+    return M_PI * (2.0f * phase);
+}
+
 static inline void GetVelocityParameter(GSvec *velocity, GSvec *direction, _peVelocityFunction *function, f32 time)
 {
     peQuaternion rotation;
@@ -150,9 +152,8 @@ static inline void GetVelocityParameter(GSvec *velocity, GSvec *direction, _peVe
         C_QUATRotAxisRad(SDKQuaternion(&rotation.x), SDKVector(&function->axis),
                          function->angle + function->angleRandom * HSD_Randf());
         *velocity = RotatedBy(function->direction, rotation);
-        f32 random = HSD_Randf();
         C_QUATRotAxisRad(SDKQuaternion(&rotation.x), SDKVector(&function->direction),
-                         3.1415927f * (2.0f * random));
+                         PhaseToRadians(HSD_Randf()));
         RotateBy(*velocity, rotation);
         if (function->flags & PE_VELOCITY_SEQUENTIAL_SPEED)
             speed = function->speed + time * function->speedRandom;
@@ -174,14 +175,6 @@ static inline void GetVelocityParameter(GSvec *velocity, GSvec *direction, _peVe
         velocity->z = 0.0f;
         break;
     }
-
-}
-
-static inline GSvec Normalized(const GSvec &vector)
-{
-    GSvec result;
-    PSVECNormalize(SDKVector(&vector), SDKVector(&result));
-    return result;
 }
 
 static inline void RenderEmitter(peEmitterNode *node)
@@ -196,6 +189,8 @@ static inline void RenderEmitter(peEmitterNode *node)
 void peEmitterNode::GetPositionParameter(GSvec *position, GSvec *direction,
                                          _pePositionFunction *function, f32 time)
 {
+    const f32 radiusTolerance = 0.00001f;
+    const f32 lengthSquaredTolerance = 0.00001f;
     GSvec offset;
     Quaternion rotation;
     f32 angle;
@@ -204,38 +199,34 @@ void peEmitterNode::GetPositionParameter(GSvec *position, GSvec *direction,
     switch (function->flags & PE_POSITION_TYPE_MASK) {
     case PE_POSITION_CONE: {
         *direction = function->cone.direction;
-        if ((Magnitude(function->cone.radius) > 0.00001f ||
-             Magnitude(function->cone.radiusRandom) > 0.00001f) &&
-            PSVECSquareMag((Vec *)direction) > 0.00001f) {
+        if ((Magnitude(function->cone.radius) > radiusTolerance ||
+             Magnitude(function->cone.radiusRandom) > radiusTolerance) &&
+            PSVECSquareMag(direction) > lengthSquaredTolerance) {
             if (function->flags & PE_POSITION_SEQUENTIAL_SPIN)
-                angle = 3.1415927f * (2.0f * (function->cone.spinScale * time));
-            else {
-                f32 random = HSD_Randf();
-                angle = 3.1415927f * (2.0f * random);
-            }
-            C_QUATRotAxisRad(&rotation, (Vec *)direction, angle);
+                angle = PhaseToRadians(function->cone.spinScale * time);
+            else
+                angle = PhaseToRadians(HSD_Randf());
+            C_QUATRotAxisRad(&rotation, SDKVector(direction), angle);
             *position = Rotated(function->cone.base, &rotation.x);
             if (function->flags & PE_POSITION_SEQUENTIAL_RADIUS)
                 radius = time * function->cone.radiusRandom + function->cone.radius;
             else
                 radius = function->cone.radius + function->cone.radiusRandom * HSD_Randf();
-            PSVECScale((Vec *)position, (Vec *)position, radius);
+            PSVECScale(position, position, radius);
         } else {
             position->x = 0.0f;
             position->y = 0.0f;
             position->z = 0.0f;
         }
 
-        if (function->flags & PE_POSITION_SEQUENTIAL_OFFSET) {
+        if (function->flags & PE_POSITION_SEQUENTIAL_OFFSET)
             offset = function->cone.offset * time;
-        } else {
-            angle = HSD_Randf();
-            offset = function->cone.offset * angle;
-        }
-        PSVECAdd((Vec *)&offset, (Vec *)&function->center, (Vec *)&offset);
-        PSVECAdd((Vec *)position, (Vec *)&offset, (Vec *)position);
-        if (PSVECSquareMag((Vec *)position) > 0.00001f) {
-            *direction = Normalized(*position);
+        else
+            offset = function->cone.offset * HSD_Randf();
+        PSVECAdd(&offset, &function->center, &offset);
+        PSVECAdd(position, &offset, position);
+        if (PSVECSquareMag(position) > lengthSquaredTolerance) {
+            *direction = GSvecNormalized(*position);
         } else {
             direction->x = 0.0f;
             direction->y = 0.0f;
@@ -249,15 +240,13 @@ void peEmitterNode::GetPositionParameter(GSvec *position, GSvec *direction,
             angle = function->arc.angle + function->arc.angleRandom * (function->arc.angleScale * time);
         else
             angle = function->arc.angle + function->arc.angleRandom * HSD_Randf();
-        C_QUATRotAxisRad(&rotation, (Vec *)&function->arc.axis, angle);
+        C_QUATRotAxisRad(&rotation, SDKVector(&function->arc.axis), angle);
         *direction = Rotated(function->center, &rotation.x);
         if (function->flags & PE_POSITION_SEQUENTIAL_SPIN)
-            angle = 3.1415927f * (2.0f * (function->arc.spinScale * time));
-        else {
-            f32 random = HSD_Randf();
-            angle = 3.1415927f * (2.0f * random);
-        }
-        C_QUATRotAxisRad(&rotation, (Vec *)&function->center, angle);
+            angle = PhaseToRadians(function->arc.spinScale * time);
+        else
+            angle = PhaseToRadians(HSD_Randf());
+        C_QUATRotAxisRad(&rotation, SDKVector(&function->center), angle);
         Rotate(*direction, &rotation.x);
         if (function->flags & PE_POSITION_SEQUENTIAL_RADIUS)
             radius = time * function->arc.radiusRandom + function->arc.radius;
@@ -270,19 +259,17 @@ void peEmitterNode::GetPositionParameter(GSvec *position, GSvec *direction,
     case PE_POSITION_DISC: {
         *direction = function->disc.axis;
         if (function->flags & PE_POSITION_SEQUENTIAL_SPIN)
-            angle = 3.1415927f * (2.0f * (function->disc.spinScale * time));
-        else {
-            f32 random = HSD_Randf();
-            angle = 3.1415927f * (2.0f * random);
-        }
-        C_QUATRotAxisRad(&rotation, (Vec *)direction, angle);
+            angle = PhaseToRadians(function->disc.spinScale * time);
+        else
+            angle = PhaseToRadians(HSD_Randf());
+        C_QUATRotAxisRad(&rotation, SDKVector(direction), angle);
         *position = Rotated(function->disc.base, &rotation.x);
         if (function->flags & PE_POSITION_SEQUENTIAL_RADIUS)
             radius = time * function->disc.radiusRandom + function->disc.radius;
         else
             radius = function->disc.radius + function->disc.radiusRandom * HSD_Randf();
-        PSVECScale((Vec *)position, (Vec *)position, radius);
-        PSVECAdd((Vec *)position, (Vec *)&function->center, (Vec *)position);
+        PSVECScale(position, position, radius);
+        PSVECAdd(position, &function->center, position);
         break;
     }
 
@@ -302,11 +289,10 @@ void peEmitterNode::CreateParameters(u16 count, f32 delta)
     _peEmitter *data = emitter;
     _EmitParams *params;
     bool localVelocity = (data->flags & PE_EMITTER_LOCAL_VELOCITY) != 0;
-    _pePositionFunction *positionFunction;
     f32 sequenceStep = data->mLife;
     f32 sequenceTime = sequenceStep * Unsigned16ToFloat(mEmittedCount + count);
     f32 interpolationStep = 1.0f / Unsigned16ToFloat(count);
-    positionFunction = &data->mPositionFunction;
+    _pePositionFunction *positionFunction = &data->mPositionFunction;
     f32 interpolation = 1.0f;
     f32 age = 0.0f;
     params = g_emitParams;
@@ -328,7 +314,11 @@ void peEmitterNode::CreateParameters(u16 count, f32 delta)
 
         if (localVelocity) {
             params->transform.position = Lerp(mPreviousWorldTransform.position, mWorldTransform.position, interpolation);
-            *(peQuaternion *)params->transform.rotation = Lerp(mPreviousWorldTransform.rotation, mWorldTransform.rotation, interpolation);
+            peQuaternion rotation = Lerp(mPreviousWorldTransform.rotation, mWorldTransform.rotation, interpolation);
+            params->transform.rotation[0] = rotation.x;
+            params->transform.rotation[1] = rotation.y;
+            params->transform.rotation[2] = rotation.z;
+            params->transform.rotation[3] = rotation.w;
             params->transform.scale = Lerp(mPreviousWorldTransform.scale, mWorldTransform.scale, interpolation);
             if (positionFunction->flags & PE_POSITION_LOCAL) {
                 params->position -= params->transform.position;
@@ -356,14 +346,20 @@ void peEmitterNode::CreateParameters(u16 count, f32 delta)
     }
 }
 
+static inline void CopyTransform(peNodeTransform &out, const peNodeTransform &from)
+{
+    out.position = from.position;
+    for (u32 i = 0; i < sizeof(out.rotation) / sizeof(out.rotation[0]); ++i)
+        out.rotation[i] = from.rotation[i];
+    out.scale = from.scale;
+}
+
 void peEmitterNode::CreateWorldParams()
 {
     u32 flags = emitter->flags;
     peNodeTransform local;
 
-    mPreviousWorldTransform.position = mWorldTransform.position;
-    *(peQuaternion *)mPreviousWorldTransform.rotation = *(peQuaternion *)mWorldTransform.rotation;
-    mPreviousWorldTransform.scale = mWorldTransform.scale;
+    CopyTransform(mPreviousWorldTransform, mWorldTransform);
 
     if (mFlags & PE_EMITTER_NODE_REVERSE_X)
         mWorldTransform.rotation[0] = -mRotation.x;
@@ -390,11 +386,8 @@ void peEmitterNode::CreateWorldParams()
 
     mCameraDepth = Dot(g_CameraLookDir, mWorldTransform.position - g_CameraPosition);
 
-    if (!mEmittedCount) {
-        mPreviousWorldTransform.position = mWorldTransform.position;
-        *(peQuaternion *)mPreviousWorldTransform.rotation = *(peQuaternion *)mWorldTransform.rotation;
-        mPreviousWorldTransform.scale = mWorldTransform.scale;
-    }
+    if (!mEmittedCount)
+        CopyTransform(mPreviousWorldTransform, mWorldTransform);
 }
 
 void peEmitterNode::SetLastLoop()
@@ -463,16 +456,16 @@ void peEmitterNode::Start(peEmitterNode *parent, _peEmitter *source,
                      PE_EMITTER_REVERSE_ROTATION_Y | PE_EMITTER_REVERSE_ROTATION_Z)) {
             GSvec angles;
             if (flags & PE_EMITTER_RANDOM_ROTATION_X) {
-                f32 angleX = 6.2831855f * HSD_Randf();
+                f32 angleX = (2.0f * M_PI) * HSD_Randf();
                 angles.x = angleX;
             } else
                 angles.x = 0.0f;
             if (flags & PE_EMITTER_RANDOM_ROTATION_Y)
-                angles.y = 6.2831855f * HSD_Randf();
+                angles.y = (2.0f * M_PI) * HSD_Randf();
             else
                 angles.y = 0.0f;
             if (flags & PE_EMITTER_RANDOM_ROTATION_Z)
-                angles.z = 6.2831855f * HSD_Randf();
+                angles.z = (2.0f * M_PI) * HSD_Randf();
             else
                 angles.z = 0.0f;
             if ((flags & PE_EMITTER_REVERSE_ROTATION_X) && HSD_Randf() < 0.5f) {
@@ -514,8 +507,6 @@ bool peEmitterNode::Update(peEmitterNode *parent, _peEmitter *emitter, f32 delta
     GSvec rotation;
 
     if (!peNode::Update(parent, delta)) {
-        /* Only a looping root emitter outlives its node life: it rewinds to
-         * the start of the next loop unless SetLastLoop stopped it. */
         if (!parent && (flags & PE_EMITTER_LOOP)) {
             if (mFlags & PE_EMITTER_NODE_LAST_LOOP)
                 return false;
@@ -590,7 +581,7 @@ bool peEmitterNode::Update(peEmitterNode *parent, _peEmitter *emitter, f32 delta
     if (count) {
         if (count > g_maxEmitParams)
             count = g_maxEmitParams;
-        CreateParameters(count, emitter->mEmitInterval > 0.00001f ? delta : 0.0f);
+        CreateParameters(count, emitter->mEmitInterval > PE_EMIT_INTERVAL_EPSILON ? delta : 0.0f);
         for (container = children; container; container = container->nextContainer)
             mEmittedCount += container->Emit(count);
     }
@@ -800,30 +791,30 @@ bool peEmitterContainer::DoRender()
     }
 
     switch (g_current_layer->mLayerID) {
-    case 0:
-        if (flags & PE_EMITTER_RENDER_LAYER_0)
+    case GSGFX_LAYER_BASE:
+        if (flags & PE_EMITTER_RENDER_LAYER_BASE)
             return true;
         break;
-    case 2:
-        if (flags & PE_EMITTER_RENDER_LAYER_2)
+    case GSGFX_LAYER_DEFAULT:
+        if (flags & PE_EMITTER_RENDER_LAYER_DEFAULT)
             return true;
         if (!(flags & PE_EMITTER_RENDER_LAYER_MASK))
             return true;
         break;
-    case 4:
-        if (flags & PE_EMITTER_RENDER_LAYER_4)
+    case GSGFX_LAYER_SECONDARY:
+        if (flags & PE_EMITTER_RENDER_LAYER_SECONDARY)
             return true;
         break;
-    case 1:
-        if (flags & PE_EMITTER_RENDER_LAYER_1)
+    case GSGFX_LAYER_BACKGROUND_DISTORTION:
+        if (flags & PE_EMITTER_RENDER_LAYER_BACKGROUND_DISTORTION)
             return true;
         break;
-    case 3:
-        if (flags & PE_EMITTER_RENDER_LAYER_3)
+    case GSGFX_LAYER_MAIN_DISTORTION:
+        if (flags & PE_EMITTER_RENDER_LAYER_MAIN_DISTORTION)
             return true;
         break;
-    case 5:
-        if (flags & PE_EMITTER_RENDER_LAYER_5)
+    case GSGFX_LAYER_SECONDARY_DISTORTION:
+        if (flags & PE_EMITTER_RENDER_LAYER_SECONDARY_DISTORTION)
             return true;
         break;
     default:

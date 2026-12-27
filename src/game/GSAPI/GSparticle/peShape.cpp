@@ -15,7 +15,7 @@ static inline f32 ShapeSplineValue(peSpline *spline, f32 time)
     if (!spline || (spline->flags & PE_SPLINE_MODE_MASK) == PE_SPLINE_MODE_NONE) return 1.0f;
     f32 distance = spline->time - time;
     distance = distance < 0.0f ? -distance : distance;
-    if (distance <= 0.00001f) return spline->value;
+    if (distance <= PE_SPLINE_CACHE_TIME_EPSILON) return spline->value;
     return peSplineGetValue(spline, time);
 }
 

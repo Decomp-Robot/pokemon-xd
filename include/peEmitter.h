@@ -108,6 +108,8 @@ struct _peVelocityFunction {
     f32 angleRandom;
 };
 
+static const f32 PE_EMIT_INTERVAL_EPSILON = 0.00001f;
+
 struct _peEmitter {
     u32 flags;
     u32 mChildCount;

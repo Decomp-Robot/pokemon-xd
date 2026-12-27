@@ -3,6 +3,8 @@
 
 #include <GSgfx.h>
 
+static const f32 PE_SPLINE_CACHE_TIME_EPSILON = 0.00001f;
+
 /* Mode a spline runs in, kept in the low bits of flags. Mode 0 leaves the
  * spline unused: the callers keep their constant multiplier instead. */
 enum peSplineMode {
