@@ -417,7 +417,16 @@ enum WAZA_SEQUENCE_ID {
     WAZA_SEQUENCE_ID_DARK_HALF
 };
 static const s8 FIGHT_WAZA_RANGE_DEFAULT = -1;
-enum { WAZA_RANGE_OTHER_POKEMON_ON_SIDE = 4 };
+enum WAZA_RANGE_ID {
+    WAZA_RANGE_SELECT_TARGET,
+    WAZA_RANGE_SPECIAL,
+    WAZA_RANGE_UNK_2,
+    WAZA_RANGE_RANDOM_OPPONENT,
+    WAZA_RANGE_OTHER_POKEMON_ON_SIDE,
+    WAZA_RANGE_SELF,
+    WAZA_RANGE_ALL_OTHER_POKEMON,
+    WAZA_RANGE_OPPOSING_SIDE
+};
 // Result of the played move. It is kept as joutai data of the fighting move
 // itself and read back when the sequence picks the message of the move.
 enum JOUTAI_MOVE_RESULT {

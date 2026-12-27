@@ -251,7 +251,7 @@ FightWazaWzxTypeFunc wazaDB_GetFightWazaWzxTypeFuncPtr(u16 move)
     return funcData->mFightWazaWzxTypeFunc;
 }
 
-void *wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move)
+FightTrainerAiWazaDamageFightPokemonFunc wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move)
 {
     struct WazaData *data;
     struct WazaFuncData *funcData;
@@ -267,7 +267,7 @@ void *wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move)
     return funcData->mFightTrainerAiWazaDamageFightPokemonFunc;
 }
 
-void *wazaDB_GetFightTrainerAiWazaDamageFuncPtr(u16 move)
+FightTrainerAiWazaDamageFunc wazaDB_GetFightTrainerAiWazaDamageFuncPtr(u16 move)
 {
     struct WazaData *data;
     struct WazaFuncData *funcData;

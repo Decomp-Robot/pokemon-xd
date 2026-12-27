@@ -4439,6 +4439,10 @@ game/app/fight/fightTrainerAiIrekae.cpp:
 game/app/fight/fightTrainerAiComboFunc.cpp:
 	.text       start:0x802D58FC end:0x802D8AA8
 
+game/app/fight/fightTrainerAiWaza.cpp:
+	.text       start:0x802D9E84 end:0x802DA554
+	.data       start:0x8041F9A0 end:0x8041FA00
+
 game/app/fight/fightTrainerAiWazaDamage.cpp:
 	.text       start:0x802DA554 end:0x802DC20C
 

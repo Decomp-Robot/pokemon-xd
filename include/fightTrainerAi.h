@@ -1971,9 +1971,12 @@ u8 fightTrainerAiIsFightOutPokemonJoutaiKie(FIGHT_TRAINER *trainer, FightOutPoke
 u8 fightTrainerAiIsFightOutPokemonAllAbiCntHikui(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
 static const u16 FIGHT_AI_FIGHT_POKEMON_MAX = 24;
 s32 fightTrainerAiSelectFightActionItem(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
+FightOutPokemon *fightTrainerAiWazaSelectDefensePokemon(FightOutPokemon *attacker, u16 wazaDataId, u16 fightType);
 
 #ifdef __cplusplus
 }
+u8 _fightTrainerAiWazaDoWazaHitFuncPre(FIGHT_TRAINER *trainer, FightOutPokemon *attacker, u16 wazaDataId,
+                                       FightOutPokemon *defender);
 #endif
 
 #endif

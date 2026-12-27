@@ -678,8 +678,8 @@ u8 fightWazaWzxVariationFuncNull(u16 wazaId, FightOutPokemon *attacker, FightOut
     u16 invocation);
 void fightWazaWzxTypeFuncNull(u16 wazaId, FightOutPokemon *attacker, FightOutPokemon *defender,
     u16 invocation, u8 variation);
-void *wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move);
-void *wazaDB_GetFightTrainerAiWazaDamageFuncPtr(u16 move);
+FightTrainerAiWazaDamageFightPokemonFunc wazaDB_GetFightTrainerAiWazaDamageFightPokemonFuncPtr(u16 move);
+FightTrainerAiWazaDamageFunc wazaDB_GetFightTrainerAiWazaDamageFuncPtr(u16 move);
 FightTrainerAiWazaHitFunc wazaDB_GetFightTrainerAiWazaHitFuncPtr(u16 move);
 FightTrainerAiWazaValueFunc wazaDB_GetFightTrainerAiWazaValueFuncPtr(u16 move);
 
