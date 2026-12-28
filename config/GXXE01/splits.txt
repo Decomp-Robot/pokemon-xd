@@ -2536,6 +2536,10 @@ game/GSAPI/GSparticle/peShape.cpp:
 	.sdata2     start:0x804EDB10 end:0x804EDB44
 	.sbss2      start:0x804EFD10 end:0x804EFD20
 
+game/app/joutai/joutaiData.cpp:
+	.data       start:0x803FC3E0 end:0x803FCAB0
+	.sdata      start:0x804E83A0 end:0x804E83A8
+
 game/app/joutai/joutai.cpp:
 	.text       start:0x8013C2D4 end:0x8013CD98
 
@@ -2686,6 +2690,14 @@ game/app/gamedata/gamedata.cpp:
 game/app/status/status.cpp:
 	.text       start:0x801586C0 end:0x80158908
 	.data       start:0x80404CD8 end:0x80404D28
+
+game/app/kouka/koukaData.cpp:
+	.data       start:0x80404D28 end:0x80404D88
+	.sdata      start:0x804E83F0 end:0x804E83F8
+
+game/app/kouka/koukaLinkData.cpp:
+	.data       start:0x80404D88 end:0x80404D98
+	.sdata      start:0x804E83F8 end:0x804E8400
 
 game/app/tenkou/tenkouData.cpp:
 	.data       start:0x80404D98 end:0x80404E28

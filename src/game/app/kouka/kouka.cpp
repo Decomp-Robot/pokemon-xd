@@ -4,15 +4,6 @@
 #include <fightTarget.h>
 #include <status.h>
 
-enum KoukaOperation {
-    KOUKA_SET = 0,
-    KOUKA_SCALE = 1,
-    KOUKA_ADD = 2,
-    KOUKA_SUBTRACT = 3,
-    KOUKA_ADD_RATIO = 4,
-    KOUKA_SUBTRACT_RATIO = 5
-};
-
 enum KoukaValueSource {
     KOUKA_VALUE_HALF_STATUS = -1,
     KOUKA_VALUE_STATUS = -2

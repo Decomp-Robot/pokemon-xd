@@ -3,6 +3,19 @@
 
 #include "types.h"
 
+enum KaisuuDataId {
+    KAISUU_DATA_ID_UNTIMED,
+    KAISUU_DATA_ID_0_TURNS,
+    KAISUU_DATA_ID_1_TURN,
+    KAISUU_DATA_ID_2_TURNS,
+    KAISUU_DATA_ID_3_TURNS,
+    KAISUU_DATA_ID_5_TURNS,
+    KAISUU_DATA_ID_2_TO_3_TURNS,
+    KAISUU_DATA_ID_2_TO_5_TURNS,
+    KAISUU_DATA_ID_3_TO_5_TURNS,
+    KAISUU_DATA_ID_3_TO_6_TURNS
+};
+
 typedef struct KaisuuData {
     s32 min;
     s32 max;

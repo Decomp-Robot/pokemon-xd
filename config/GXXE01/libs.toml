@@ -4019,6 +4019,11 @@ name = "game/app/joutai/joutaiBios.cpp"
 completed = true
 
 
+[[lib.object]]
+name = "game/app/joutai/joutaiData.cpp"
+completed = true
+
+
 [[lib]]
 name = "waza"
 mw_version = "GC/2.6"
@@ -4265,6 +4270,16 @@ completed = true
 
 [[lib.object]]
 name = "game/app/kouka/koukaBios.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/kouka/koukaData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/kouka/koukaLinkData.cpp"
 completed = true
 
 

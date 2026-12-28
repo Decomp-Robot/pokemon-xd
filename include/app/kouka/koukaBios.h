@@ -13,6 +13,15 @@ enum KoukaDataId {
     KOUKA_DATA_ID_WEATHER_CLEAR_SUNLIGHT
 };
 
+enum KoukaOperation {
+    KOUKA_SET = 0,
+    KOUKA_SCALE,
+    KOUKA_ADD,
+    KOUKA_SUBTRACT,
+    KOUKA_ADD_RATIO,
+    KOUKA_SUBTRACT_RATIO
+};
+
 enum {
     KOUKA_VALUE_COUNT = 2,
     KOUKA_LINK_COUNT = 8
