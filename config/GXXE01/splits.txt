@@ -2659,6 +2659,9 @@ game/app/sex/sexdata.cpp:
 	.data       start:0x804046F8 end:0x80404710
 	.sdata      start:0x804E83E0 end:0x804E83E4
 
+game/app/msgctrl/msgctrlcode.cpp:
+	.data       start:0x80404710 end:0x80404A88
+
 game/app/sex/sex.cpp:
 	.text       start:0x80153550 end:0x80153564
 

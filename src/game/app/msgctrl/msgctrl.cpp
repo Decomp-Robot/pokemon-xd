@@ -1,4 +1,4 @@
-#include "msgctrl.h"
+#include <app/msgctrl/msgctrl.h>
 
 #include "GSmsg.h"
 #include "GSsndPlayback.h"
