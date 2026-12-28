@@ -41,7 +41,7 @@ extern "C" void koukaExec(unsigned long koukaId, void* target, void* source, lon
 }
 
 long _koukaOneExec(unsigned long koukaId, void* target, void* source, long* result) {
-    if (koukaId == 0) return 0;
+    if (koukaId == KOUKA_DATA_ID_NONE) return 0;
     unsigned short status;
     unsigned char statusKind;
     statusKind = koukaDataBiosGetStatusKind(koukaId);

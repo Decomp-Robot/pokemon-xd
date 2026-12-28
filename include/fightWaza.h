@@ -28,6 +28,9 @@ struct FIGHT_WAZA {
 extern "C" {
 #endif
 
+extern u8 fight_waza_critical_data[];
+extern u32 fight_waza_critical_data_number;
+
 u8 fightWazaIsHit(FIGHT_WAZA *waza);
 u16 fightWaza_GetZokusei(FIGHT_WAZA *waza);
 void fightWazaSetUseWazaStatus(FIGHT_WAZA *waza, u16 move);

@@ -12,11 +12,6 @@ extern "C" {
 extern u32 fight_waza_hit_kakuritu_data_number;
 extern FIGHT_WAZA_HIT_KAKURITU_DATA fight_waza_hit_kakuritu_data[];
 
-// The critical hit ratio table loaded for the running fight and the number
-// of stages it holds.
-extern u32 fight_waza_critical_data_number;
-extern u8 fight_waza_critical_data[];
-
 u8 fightWazaHitKakurituDataBiosGetWaru(FIGHT_WAZA_HIT_KAKURITU_DATA *hitKakurituData);
 u8 fightWazaHitKakurituDataBiosGetKake(FIGHT_WAZA_HIT_KAKURITU_DATA *hitKakurituData);
 FIGHT_WAZA_HIT_KAKURITU_DATA *fightWazaHitKakurituDataBiosGetPtr(u16 hitRatio);

@@ -7,15 +7,11 @@
 #include <status.h>
 
 enum FightJoukenJoint { FIGHT_JOUKEN_JOINT_OR = 1, FIGHT_JOUKEN_JOINT_AND = 2 };
-enum FightJoukenForm { FIGHT_JOUKEN_FORM_ALWAYS = 0, FIGHT_JOUKEN_FORM_EQUAL = 1, FIGHT_JOUKEN_FORM_NOT_EQUAL = 2, FIGHT_JOUKEN_FORM_GREATER_EQUAL = 3, FIGHT_JOUKEN_FORM_LESS_EQUAL = 4, FIGHT_JOUKEN_FORM_LESS = 5, FIGHT_JOUKEN_FORM_GREATER = 6 };
-enum FightJoukenValueKind { FIGHT_JOUKEN_VALUE_NONE = 0, FIGHT_JOUKEN_VALUE_IMMEDIATE = 1, FIGHT_JOUKEN_VALUE_RANDOM_RANGE = 2, FIGHT_JOUKEN_VALUE_TARGET_STATUS = 3 };
-enum FightJoukenCorrectionMode { FIGHT_JOUKEN_CORRECTION_STATUS = 0, FIGHT_JOUKEN_CORRECTION_MULTIPLY_DIVIDE = 1 };
 
 u8 _fightJoukenExecOne(u16 joukenDataId, void *target);
 s32 _fightJoukenGetValue(u16 joukenDataId, u16 valueIndex, void *target);
 
 u8 fightJoukenExec(u16 joukenDataId, void *target) {
-    const u16 FIGHT_JOUKEN_LINK_NONE = 0;
     u8 result = _fightJoukenExecOne(joukenDataId, target);
     u16 linkJoukenDataId;
     u16 link = fightJoukenDataBiosGetLink(joukenDataId);

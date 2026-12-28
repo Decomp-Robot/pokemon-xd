@@ -3739,6 +3739,13 @@ game/app/fight/fightEncountWipeData.cpp:
 	.data       start:0x804137C0 end:0x804138F8
 	.sdata      start:0x804E8568 end:0x804E8570
 
+game/app/fight/fightJoukenData.cpp:
+	.data       start:0x804138F8 end:0x804139B8
+	.sdata      start:0x804E8570 end:0x804E8578
+
+game/app/fight/fightJoukenLinkData.cpp:
+	.sdata      start:0x804E8578 end:0x804E8588
+
 game/app/fight/fightTargetData.cpp:
 	.data       start:0x804139B8 end:0x80413AA8
 	.sdata      start:0x804E8588 end:0x804E8590
@@ -3746,8 +3753,19 @@ game/app/fight/fightTargetData.cpp:
 game/app/fight/fightActionData_waza.cpp:
 	.data       start:0x80413B98 end:0x80413BA8
 
+game/app/fight/fightKoukaData.cpp:
+	.data       start:0x80413BA8 end:0x80413BB8
+	.sdata      start:0x804E8598 end:0x804E85A0
+
+game/app/waza/fightWazaCriticalData.cpp:
+	.sdata      start:0x804E85A0 end:0x804E85B0
+
 game/app/fight/fightActionData_kaisi.cpp:
 	.data       start:0x80413BB8 end:0x80413C00
+
+game/app/fight/fightAbicntData.cpp:
+	.data       start:0x80413C00 end:0x80413C20
+	.sdata      start:0x804E85B0 end:0x804E85B8
 
 game/app/fight/fightActionData_turn.cpp:
 	.data       start:0x80413C20 end:0x80413C60

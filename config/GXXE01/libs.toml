@@ -5989,6 +5989,31 @@ name = "game/app/fight/fightTargetData.cpp"
 completed = true
 
 
+[[lib.object]]
+name = "game/app/fight/fightJoukenData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightJoukenLinkData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightKoukaData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/fightWazaCriticalData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightAbicntData.cpp"
+completed = true
+
+
 [[lib]]
 name = "mewwaza"
 mw_version = "GC/2.6"

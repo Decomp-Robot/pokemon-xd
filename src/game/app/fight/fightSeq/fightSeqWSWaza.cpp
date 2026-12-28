@@ -85,7 +85,6 @@ extern FIGHT_ACTION_DATA_dd_ fight_action_data_turn[8];
 extern u8 fightSeqTurnWazaSeq[];
 extern u8 fightSeqIrekaeWazaSeq[];
 extern void (*WazaSequenceTbl[])(void);
-extern u32 fight_waza_critical_data_number;
 extern u8 *fightSeqItemWazaSeqTbl[13];
 extern u8 *fightSeqItemTypeWazaSeqTbl[8];
 extern u8 *fightSeqItemSpecialWazaSeqTbl[];
