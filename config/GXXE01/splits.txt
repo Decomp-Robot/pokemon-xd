@@ -3750,6 +3750,10 @@ game/app/fight/fightTargetData.cpp:
 	.data       start:0x804139B8 end:0x80413AA8
 	.sdata      start:0x804E8588 end:0x804E8590
 
+game/app/fight/fightActionKindData.cpp:
+	.data       start:0x80413AA8 end:0x80413B98
+	.sdata      start:0x804E8590 end:0x804E8598
+
 game/app/fight/fightActionData_waza.cpp:
 	.data       start:0x80413B98 end:0x80413BA8
 
@@ -3775,6 +3779,13 @@ game/app/fight/fightActionData_item.cpp:
 
 game/app/fight/fightActionData_syuuryou.cpp:
 	.data       start:0x80413C70 end:0x80413CC0
+
+game/app/waza/fightWazaHitKakurituData.cpp:
+	.data       start:0x80413CC0 end:0x80413CE0
+	.sdata      start:0x804E85B8 end:0x804E85C0
+
+game/app/fight/fightTrainerAi_ComboId.cpp:
+	.data       start:0x80413CE0 end:0x80413F38
 
 game/app/fight/fightSeq/fightSeqWSWaza.cpp:
 	.text       start:0x8020D858 end:0x8020FD6C

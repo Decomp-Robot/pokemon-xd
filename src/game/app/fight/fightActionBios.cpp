@@ -1,10 +1,5 @@
 #include <fightAction.h>
 
-extern "C" {
-extern u32 fight_action_kind_data_number;
-extern FIGHT_KIND_DATA fight_action_kind_data[];
-}
-
 void fightActionBiosSetFifoBanme(FIGHT_ACTION *action, s32 banme) {
     if (action == 0) {
         return;

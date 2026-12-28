@@ -67,8 +67,12 @@ enum FightActionResult {
 
 enum FightActionPri {
     FIGHT_ACTION_PRI_NONE = -128,
-    FIGHT_ACTION_PRI_TRAINER_CALL = 2,
-    FIGHT_ACTION_PRI_IREKAE = 3
+    FIGHT_ACTION_PRI_UNRANKED = -1,
+    FIGHT_ACTION_PRI_NIGERU = 0,
+    FIGHT_ACTION_PRI_TRAINER_USE_ITEM,
+    FIGHT_ACTION_PRI_TRAINER_CALL,
+    FIGHT_ACTION_PRI_IREKAE,
+    FIGHT_ACTION_PRI_WAZA
 };
 static const u32 FIGHT_ACTION_FIFO_NUM = 32;
 
@@ -80,6 +84,8 @@ extern FIGHT_ACTION_DATA_dd_ fight_action_data_turn[];
 extern FIGHT_ACTION_DATA_dd_ fight_action_data_item[];
 extern FIGHT_ACTION_DATA_dd_ fight_action_data_syuuryou[];
 extern FIGHT_ACTION_DATA_dd_ fight_action_data_waza[2];
+extern FIGHT_KIND_DATA fight_action_kind_data[];
+extern u32 fight_action_kind_data_number;
 
 u16 fightActionGetKindDataId(FIGHT_ACTION *action);
 s8 fightActionGetPri(FIGHT_ACTION *action);
@@ -98,6 +104,27 @@ u8 fightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *motoActionData
                     FightOutPokemon *pokemon, u16 kind, s32 bufferSelector, FIGHT_ACTION_DATA_dd_ *actionData);
 void fightActionInit(FIGHT_ACTION *action);
 FIGHT_ACTION_DATA_dd_ *fightActionSearchDataPtr(FIGHT_ACTION *action);
+
+u8 fightActionFlowWazaKiaipantiPre(FIGHT_ACTION *action);
+u8 fightActionFlowTenkouInit(FIGHT_ACTION *action);
+u8 fightActionFlowHeijou(FIGHT_ACTION *action);
+u8 fightActionFlowSyuuryouPost(FIGHT_ACTION *action);
+u8 fightActionFlowSyuuryou(FIGHT_ACTION *action);
+u8 fightActionFlowSyuuryouPre(FIGHT_ACTION *action);
+u8 fightActionFlowFightOutPokemonOutWaza(FIGHT_ACTION *action);
+u8 fightActionFlowFightTrainerUseItem(FIGHT_ACTION *action);
+u8 fightActionFlowFightTrainerCall(FIGHT_ACTION *action);
+u8 fightActionFlowFightOutPokemonIrekae(FIGHT_ACTION *action);
+u8 fightActionFlowFightNigeru(FIGHT_ACTION *action);
+u8 fightActionFlowOneTurnPost(FIGHT_ACTION *action);
+u8 fightActionFlowAllFightOutPokemonDoFightAction(FIGHT_ACTION *action);
+u8 fightActionFlowAllFightTrainerSelectFightAction(FIGHT_ACTION *action);
+u8 fightActionFlowKaisiPost(FIGHT_ACTION *action);
+u8 fightActionFlowKaisiPre(FIGHT_ACTION *action);
+u8 fightActionFlowKaisiNyuujouPokemon(FIGHT_ACTION *action);
+u8 fightActionFlowKaisiNyuujouTrainer(FIGHT_ACTION *action);
+u8 fightActionFlowKaijou(FIGHT_ACTION *action);
+u8 fightActionFlowNullFunc(FIGHT_ACTION *action);
 
 u8 fightActionDispWazaKiaipantiPre(FIGHT_ACTION *action);
 u8 fightActionDispTenkouInit(FIGHT_ACTION *action);

@@ -24,12 +24,19 @@ struct FIGHT_WAZA {
     u8 mAutoMakeFlag; // 0xA9
 };
 
+typedef struct FIGHT_WAZA_HIT_KAKURITU_DATA {
+    u8 mKake;
+    u8 mWaru;
+} FIGHT_WAZA_HIT_KAKURITU_DATA;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 extern u8 fight_waza_critical_data[];
 extern u32 fight_waza_critical_data_number;
+extern FIGHT_WAZA_HIT_KAKURITU_DATA fight_waza_hit_kakuritu_data[];
+extern u32 fight_waza_hit_kakuritu_data_number;
 
 u8 fightWazaIsHit(FIGHT_WAZA *waza);
 u16 fightWaza_GetZokusei(FIGHT_WAZA *waza);

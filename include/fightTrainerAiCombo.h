@@ -101,6 +101,108 @@ u8 fightAiCombo_Nihonbare_Sooraabiimu_2(FIGHT_TRAINER *trainer, FightOutPokemon 
 u8 fightAiCombo_null(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
     u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
     AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Daibakuhatu_Daibakuhatu_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Hurahuradansu_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Zisin_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Daibakuhatu_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_StatusUp_Batontatti_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Batontatti_Nekodamasi_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Batontatti_Zikoanzi_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Makibisi_Hoeru_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Konran_DefDown_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Amaikaori_Hubuki_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Nihonbare_Asanohizasi_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Nihonbare_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Amagoi_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Sunaarasi_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Sukirusuwappu_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Konoyubitomare_StatusUp_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Konoyubitomare_Kiaipanti_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Horobinouta_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Dokudoku_Karagenki_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Honoo_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Horobinouta_Irekae2_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Ibaru_Irekae_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Hakaikousen_Hoeru_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Daibakuhatu_Horobinouta_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Migawari_Kisikaisei_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Torikku_Kodawarihatimaki_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Konran_DefDown_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Amaikaori_Hubuki_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Sukirusuwappu_Irekae_1(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Darkweather_DarkIryoku_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Darkmist_Darkpanic_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Darkmist_Darkhold_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Darkmist_Darkend_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
+u8 fightAiCombo_Darkdown_PhyatkIryoku_2(FIGHT_TRAINER *trainer, FightOutPokemon **allies,
+    u16 allyCount, FightOutPokemon **enemies, u16 enemyCount,
+    AI_ALLWAZA_VALID_TBL *output, u8 activation);
 s8 fightAi_getAnotherPokeNo(u8 pokeNo);
 
 u8 fightAiCombo_Batontatti_Zikoanzi_Continue(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon,

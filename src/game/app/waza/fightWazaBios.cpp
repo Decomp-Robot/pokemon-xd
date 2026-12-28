@@ -1,17 +1,6 @@
 #include <fightWaza.h>
 
-// One entry of the hit probability ratio table: the fraction a move's hit
-// probability is multiplied and divided by at that stage.
-typedef struct FIGHT_WAZA_HIT_KAKURITU_DATA {
-    u8 mKake; // multiplied part
-    u8 mWaru; // divided part
-} FIGHT_WAZA_HIT_KAKURITU_DATA;
-
 extern "C" {
-// The hit probability ratio table and the number of stages it holds.
-extern u32 fight_waza_hit_kakuritu_data_number;
-extern FIGHT_WAZA_HIT_KAKURITU_DATA fight_waza_hit_kakuritu_data[];
-
 u8 fightWazaHitKakurituDataBiosGetWaru(FIGHT_WAZA_HIT_KAKURITU_DATA *hitKakurituData);
 u8 fightWazaHitKakurituDataBiosGetKake(FIGHT_WAZA_HIT_KAKURITU_DATA *hitKakurituData);
 FIGHT_WAZA_HIT_KAKURITU_DATA *fightWazaHitKakurituDataBiosGetPtr(u16 hitRatio);

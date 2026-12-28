@@ -5990,6 +5990,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/fight/fightActionKindData.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/fight/fightJoukenData.cpp"
 completed = true
 
@@ -6006,6 +6011,16 @@ completed = true
 
 [[lib.object]]
 name = "game/app/waza/fightWazaCriticalData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/waza/fightWazaHitKakurituData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/fight/fightTrainerAi_ComboId.cpp"
 completed = true
 
 
