@@ -202,10 +202,30 @@ struct tigaVariant {
     void sub(tigaVariant* result, tigaVariant* other);
     void add(tigaVariant* result, tigaVariant* other);
 };
+
+}
+
+struct ScriptResultContext {
+    enum { StringBufferSize = 256 };
+    TPCCode* code;
+    GSscript::tigaVariant* frame;
+    GSscript::tigaVariant* stackPointer;
+    GSscript::tigaVariant** frameStackPointer;
+    GSscript::tigaVariant result;
+    u8 variableState[24];
+    GSscript::tigaVariant* stackBase;
+    GSscript::tigaVariant** frameStackBase;
+    char stringBuffer[StringBufferSize];
+    GSvec vectorResult;
+};
+
+namespace GSscript {
+
 class TigaThread {
 public:
     u32 mState;
-    u8 mUnknownStateAfterState[0x148];
+    u8 mUnknownStateAfterState[4];
+    ScriptResultContext mExecution;
     int lineNumber;
     u8 mUnknownStateAfterLineNumber[0x18];
     u8 mWaitFlagKind;
@@ -261,6 +281,7 @@ public:
     u8 mUnknownFlagAfterFuncTable;
     TigaThread* mCurrentThread;
 
+    void debugDump();
     unsigned long getStateSize();
     bool restoreStateData(void* data, unsigned long size);
     void makeStateData(GSBinWriteStream* stream);
@@ -297,15 +318,6 @@ public:
 };
 }
 
-
-struct ScriptResultContext {
-    enum { StringBufferSize = 256 };
-    u8 executionState[0x10];
-    GSscript::tigaVariant result;
-    u8 variableState[0x20];
-    char stringBuffer[StringBufferSize];
-    GSvec vectorResult;
-};
 
 namespace GSscript {
 inline void Tiga::setRpVec(const GSvec* vector)

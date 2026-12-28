@@ -1,6 +1,7 @@
 #include <GSscript.h>
 #include <GSBinStreamImpl.h>
 #include <GSmemory.h>
+#include <GSmsg.h>
 #include <floor.h>
 #include <floorManager.h>
 #include <GSthread.h>
@@ -14,6 +15,11 @@ void _executeScriptThread(Tiga* tiga, long handle);
 Tiga* Tiga::m_cpCurrentObject = 0;
 
 namespace {
+
+inline int scriptStackPointerIndex(const ScriptResultContext& execution)
+{
+    return ((u32)execution.stackPointer - (u32)execution.stackBase) / sizeof(tigaVariant);
+}
 
 class CurrentObjectScope {
 public:
@@ -32,6 +38,67 @@ private:
     Tiga* m_pPrevious;
 };
 
+}
+
+void Tiga::debugDump()
+{
+    static const u32 DebugTextColor = 0xE0D0FFFF;
+
+    const char* name;
+    int stackIndex;
+    int y;
+    int i;
+    TigaThread* thread;
+    TPCFunc* end;
+    TPCFunc* found;
+    TPCFunc* func;
+    TPCFunc* prev;
+
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 16, 40, DebugTextColor,
+            "run thread size = %d", mRunThreadCount);
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 16, 52, DebugTextColor, "timer");
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 60, 52, DebugTextColor, "%3.1f",
+            mTimer[0]);
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 108, 52, DebugTextColor, "%3.1f",
+            mTimer[1]);
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 156, 52, DebugTextColor, "%3.1f",
+            mTimer[2]);
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 204, 52, DebugTextColor, "%3.1f",
+            mTimer[3]);
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 16, 64, DebugTextColor,
+            "- : Line  sp  ");
+    GSprint(GSgfxLayerFindByName_C("debug menu"), 16, 76, DebugTextColor,
+            "------------------");
+
+    for (i = 0, y = 88; i < 8; i++, y += 12) {
+        thread = mThreadSlots[i];
+        if (thread->mState == 0) {
+            GSprint(GSgfxLayerFindByName_C("debug menu"), 16, y, DebugTextColor,
+                    "%d : --", i);
+        } else {
+            stackIndex = scriptStackPointerIndex(thread->mExecution);
+            found = 0;
+            end = mFuncTable + mFuncCount;
+            for (func = mFuncTable; func != end; func++) {
+                prev = found;
+                found = func;
+                if (func->code == thread->mExecution.code) {
+                    break;
+                }
+                if (func->code > thread->mExecution.code) {
+                    found = prev;
+                    break;
+                }
+            }
+            if (found == 0) {
+                name = "unknown";
+            } else {
+                name = found->name;
+            }
+            GSprint(GSgfxLayerFindByName_C("debug menu"), 16, y, DebugTextColor,
+                    "%d : %4d %3d %s", i, thread->lineNumber, stackIndex, name);
+        }
+    }
 }
 
 unsigned long Tiga::getStateSize()

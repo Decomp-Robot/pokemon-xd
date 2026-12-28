@@ -3885,9 +3885,10 @@ game/app/d2present/d2present.cpp:
 	.sbss       start:0x804EB9B8 end:0x804EB9C0
 
 game/GSAPI/GSscript/tiga.cpp:
-	.text       start:0x80239C74 end:0x8023ACDC
-	.rodata     start:0x802F9358 end:0x802F9368
+	.text       start:0x80239A10 end:0x8023ACDC
+	.rodata     start:0x802F9300 end:0x802F9368
 	.sbss       start:0x804EB9C0 end:0x804EB9C8
+	.sdata2     start:0x804EEC70 end:0x804EEC90
 
 game/GSAPI/GSscript/tvariant.cpp:
 	.text       start:0x8023EFCC end:0x802424B4

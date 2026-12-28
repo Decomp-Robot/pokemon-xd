@@ -160,6 +160,10 @@ block_relocations:
   # compiler-generated thread-name literal now emitted by tiga.cpp.
   - source: ".text:0x8023D530"
   - source: ".text:0x8023D538"
+  # Retained script expression code uses the original absolute address of the
+  # compiler-generated debug menu literals now emitted by tiga.cpp.
+  - source: ".text:0x8023C8A8"
+  - source: ".text:0x8023C8B8"
   - source: ".text:0x80107834"
   - source: ".text:0x80107A20"
   - source: ".text:0x80107A60"
