@@ -10,18 +10,30 @@
 // table entry it sits on and the model state of both records.
 class CMenuPokemonCursor {
 public:
+    enum AnimationState { ANIMATION_NONE, ANIMATION_EXCHANGE, ANIMATION_REMOVE, ANIMATION_MOVE };
+
     static PocketVec<short> defaultPositionTbl;
     void init();
     void draw();
     bool isCatchPokemon();
     void deletePokemon();
     void setAnimationOff();
+    void setDraw(bool draw) { mDraw = draw; }
+    void setAnimationState(AnimationState state) { mAnimationState = state; }
+    void setAnimationTime(float time) { mAnimationTime = time; }
     void setBeforAnt(CAnt &ant);
     void setPokemon(Pokemon *pokemon);
     void setPositionTableDummy();
     void setPositionIndex(long index);
     long getPositionIndex() const { return mPositionIndex; }
     void setPositionTable(PocketVec<short> *table, long index);
+    PocketVec<short> getPositionEntry() const { return mPositionTable[mPositionIndex]; }
+    void setPosition(PocketVec<short> position) {
+        mPositionX = position.x;
+        mPositionY = position.y;
+    }
+    bool getHighlight() const { return mHighlight; }
+    void setHighlight(bool highlight) { mHighlight = highlight; }
     Pokemon *getPokemonPointer() {
         if (mPokemon.checkValid()) {
             return &mPokemon;
@@ -31,10 +43,8 @@ public:
     CAnt *getAntPointer() { return &mAnt; }
 
 private:
-    enum AnimationState { ANIMATION_NONE, ANIMATION_EXCHANGE, ANIMATION_REMOVE, ANIMATION_MOVE };
     bool mDraw;
-    u8 _01[3];
-    long mAnimationState;
+    AnimationState mAnimationState;
     float mAnimationTime;
     long mPositionIndex;                   // current table index
     long mPrevPositionIndex;               // index before the switch
@@ -46,7 +56,6 @@ private:
     CAnt mAnt;                             // its model
     CAnt mBeforAnt;                        // model kept before the switch
     bool mHighlight;
-    u8 _14d[3];
 };
 
 #endif

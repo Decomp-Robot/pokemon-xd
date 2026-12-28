@@ -6,6 +6,8 @@
 class CMenuGlobalState;
 struct Pokemon;
 
+int relivehallTempoToLevel(int tempo);
+float relivehallTempoToRate(int tempo);
 void relivehallDraw9StageInfo(int stage);
 void relivehallDraw9StageNumber(int stage);
 void relivehallDrawStageInfoCursor(long stage, int tempo, int dancers, Pokemon *visitor, bool showCursor);

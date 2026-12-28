@@ -2573,11 +2573,11 @@ name = "ext/dolphin_sdk/gba/GBAXfer.c"
 completed = true
 
 [[lib]]
-name = "main"
+name = "menu-relive-hall"
 mw_version = "GC/2.6"
 cflags_preset = "game"
 progress_category = "game"
-cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
+cflags_extra = ["-opt nopeephole", "-inline noauto,deferred", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/menuReliveHall.cpp"
@@ -2586,6 +2586,13 @@ source = "menuReliveHall.cpp"
 completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i build/GXXE01/include", "-lang=c++"]
 
+
+[[lib]]
+name = "main"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
 name = "game/app/menu/menu.cpp"
