@@ -68,19 +68,6 @@ u8 _dbgMenuFightDebugMenuOpenFlag;
 u8 _dbgMenuFightAllFightTrainerOperateFlag;
 u8 _dbgMenuFightMsgKeyWaitFlag;
 
-/* Menu entry ids of the encounter editor. */
-enum {
-    ENCOUNT_EDIT_ITEM_KIND = 266,
-    ENCOUNT_EDIT_ITEM_TRAINERS_PER_SIDE,
-    ENCOUNT_EDIT_ITEM_STYLE,
-    ENCOUNT_EDIT_ITEM_POKEMON_PER_PLAYER,
-    ENCOUNT_EDIT_ITEM_FIELD,
-    ENCOUNT_EDIT_ITEM_TRAINER_DATA_0,
-    ENCOUNT_EDIT_ITEM_TRAINER_DATA_1,
-    ENCOUNT_EDIT_ITEM_TRAINER_DATA_2,
-    ENCOUNT_EDIT_ITEM_TRAINER_DATA_3
-};
-
 
 /* Dialogue test entry points; kind 0 is the scene where the trainer shows up,
  * 1 the victory line, 2 and 3 the two defeat lines. */
@@ -166,35 +153,35 @@ s32 dbgMenuFightEncountDataEditSub(u16 encountNo)
             break;
         }
         switch (menuGetCursorItemID(MENU_ID_DEBUG_ENCOUNTER_EDITOR)) {
-        case ENCOUNT_EDIT_ITEM_KIND:
+        case MENU_ITEM_DEBUG_ENCOUNTER_KIND:
             id = dbgMenuFightGetFightKindDataId(fightEncountDataBiosGetFightKind(data));
             if (id < 0) {
                 continue;
             }
             fightEncountDataBiosSetFightKind(data, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_TRAINERS_PER_SIDE:
+        case MENU_ITEM_DEBUG_ENCOUNTER_TRAINERS_PER_SIDE:
             id = dbgMenuFightGetFightTypeDataId(fightEncountDataBiosGetTrainer(data));
             if (id < 0) {
                 continue;
             }
             fightEncountDataBiosSetTrainer(data, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_STYLE:
+        case MENU_ITEM_DEBUG_ENCOUNTER_STYLE:
             id = dbgMenuFightGetPokemonFightType(fightEncountDataBiosGetPokemon(data));
             if (id < 0) {
                 continue;
             }
             fightEncountDataBiosSetPokemon(data, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_POKEMON_PER_PLAYER:
+        case MENU_ITEM_DEBUG_ENCOUNTER_POKEMON_PER_PLAYER:
             id = dbgMenuFightGetPokemonEntry(fightEncountDataBiosGetEntry(data));
             if (id < 0) {
                 continue;
             }
             fightEncountDataBiosSetEntry(data, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_FIELD:
+        case MENU_ITEM_DEBUG_ENCOUNTER_FIELD:
             floorDataId = fightEncountDataBiosGetFightFloorDataId(data);
             id = dbgMenuFightGetFightFloorDataId(floorDataId);
             if (id < 0) {
@@ -202,7 +189,7 @@ s32 dbgMenuFightEncountDataEditSub(u16 encountNo)
             }
             fightEncountDataBiosSetFightFloorDataId(data, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_TRAINER_DATA_0:
+        case MENU_ITEM_DEBUG_ENCOUNTER_TRAINER_DATA_0:
             trainerDataId = fightEncountDataBiosGetFightTrainerDataId(data, 0);
             id = dbgMenuFightGetFightTrainerDataId(trainerDataId);
             if (id < 0) {
@@ -215,7 +202,7 @@ s32 dbgMenuFightEncountDataEditSub(u16 encountNo)
             }
             fightEncountDataBiosSetGSInputDevice(data, 0, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_TRAINER_DATA_1:
+        case MENU_ITEM_DEBUG_ENCOUNTER_TRAINER_DATA_1:
             trainerDataId = fightEncountDataBiosGetFightTrainerDataId(data, 1);
             id = dbgMenuFightGetFightTrainerDataId(trainerDataId);
             /* The second player does not take data id 0. */
@@ -229,7 +216,7 @@ s32 dbgMenuFightEncountDataEditSub(u16 encountNo)
             }
             fightEncountDataBiosSetGSInputDevice(data, 1, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_TRAINER_DATA_2:
+        case MENU_ITEM_DEBUG_ENCOUNTER_TRAINER_DATA_2:
             trainerDataId = fightEncountDataBiosGetFightTrainerDataId(data, 2);
             id = dbgMenuFightGetFightTrainerDataId(trainerDataId);
             if (id < 0) {
@@ -242,7 +229,7 @@ s32 dbgMenuFightEncountDataEditSub(u16 encountNo)
             }
             fightEncountDataBiosSetGSInputDevice(data, 2, id);
             continue;
-        case ENCOUNT_EDIT_ITEM_TRAINER_DATA_3:
+        case MENU_ITEM_DEBUG_ENCOUNTER_TRAINER_DATA_3:
             trainerDataId = fightEncountDataBiosGetFightTrainerDataId(data, 3);
             id = dbgMenuFightGetFightTrainerDataId(trainerDataId);
             if (id < 0) {
@@ -538,20 +525,6 @@ s32 dbgMenuFightWazaEdit(void)
         dbgMenuFightWazaEditSub((u16)id);
     }
 }
-/* Menu entry ids of the fight flag editor. */
-enum {
-    FIGHT_FLAG_EDIT_ITEM_TUIKAKOUKA = 114,
-    FIGHT_FLAG_EDIT_ITEM_SOUBIKOUKA = 116,
-    FIGHT_FLAG_EDIT_ITEM_MSG_SPEED = 118,
-    FIGHT_FLAG_EDIT_ITEM_MSG_KEY_WAIT = 120,
-    FIGHT_FLAG_EDIT_ITEM_EFFECT_ANIME = 122,
-    FIGHT_FLAG_EDIT_ITEM_ALL_TRAINER_OPERATE = 124,
-    FIGHT_FLAG_EDIT_ITEM_DEBUG_MENU_OPEN = 126,
-    FIGHT_FLAG_EDIT_ITEM_AI_FLOW_DISPLAY = 128,
-    FIGHT_FLAG_EDIT_ITEM_YUBIWO_HURU_WAZA = 130,
-    FIGHT_FLAG_EDIT_ITEM_AI_LAST_VALUE_REVISE = 132,
-    FIGHT_FLAG_EDIT_ITEM_POKE_ST_MENU_OPEN = 134
-};
 
 s32 dbgMenuFightFlagEdit(void)
 {
@@ -603,7 +576,7 @@ s32 dbgMenuFightFlagEdit(void)
             menuCloseCustom(MENU_ID_DEBUG_EDIT_CONFIRMATION, 0, 1);
             break;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_TUIKAKOUKA) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_TUIKAKOUKA) {
             result = dbgMenuFightGetTuikakoukaFlag();
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, result == 0);
             if (result == 0) {
@@ -613,7 +586,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetTuikakoukaFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_MSG_SPEED) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_MSG_SPEED) {
             if (menuSubOpenNumberInput(dbgMenuFightGetMsgSpeed(), &input, 1, 50, 50, 0) == 0) {
                 menuSubCloseNumberInput();
                 continue;
@@ -622,7 +595,7 @@ s32 dbgMenuFightFlagEdit(void)
             menuSubCloseNumberInput();
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_MSG_KEY_WAIT) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_MSG_KEY_WAIT) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetMsgKeyWaitFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetMsgKeyWaitFlag(1);
@@ -631,7 +604,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetMsgKeyWaitFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_EFFECT_ANIME) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_EFFECT_ANIME) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, fightSeqGetEffectAminFlag() == 0);
             if (result == 0) {
                 fightSeqSetEffectAminFlag(1);
@@ -640,7 +613,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) fightSeqSetEffectAminFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_ALL_TRAINER_OPERATE) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_ALL_TRAINER_OPERATE) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetAllFightTrainerOperateFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetAllFightTrainerOperateFlag(1);
@@ -649,7 +622,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetAllFightTrainerOperateFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_DEBUG_MENU_OPEN) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_DEBUG_MENU_OPEN) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetFightDebugMenuOpenFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetFightDebugMenuOpenFlag(1);
@@ -658,7 +631,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetFightDebugMenuOpenFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_AI_FLOW_DISPLAY) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_AI_FLOW_DISPLAY) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetFightTrainerAiFlowDispFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetFightTrainerAiFlowDispFlag(1);
@@ -667,7 +640,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetFightTrainerAiFlowDispFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_SOUBIKOUKA) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_SOUBIKOUKA) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetSoubikoukaFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetSoubikoukaFlag(1);
@@ -676,7 +649,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetSoubikoukaFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_YUBIWO_HURU_WAZA) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_YUBIWO_HURU_WAZA) {
             if (fightIsFight() == 0) continue;
             result = dbgMenuFightGetYubiwohuruWazaDataId();
             while (1) {
@@ -689,7 +662,7 @@ s32 dbgMenuFightFlagEdit(void)
             }
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_AI_LAST_VALUE_REVISE) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_AI_LAST_VALUE_REVISE) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetFightTrainerAiLastValueReviseFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetFightTrainerAiLastValueReviseFlag(1);
@@ -698,7 +671,7 @@ s32 dbgMenuFightFlagEdit(void)
             if (result == 1) dbgMenuFightSetFightTrainerAiLastValueReviseFlag(0);
             continue;
         }
-        else if (result == FIGHT_FLAG_EDIT_ITEM_POKE_ST_MENU_OPEN) {
+        else if (result == MENU_ITEM_DEBUG_FIGHT_FLAG_POKE_ST_MENU_OPEN) {
             result = menuSubOpenYesNo(MENU_SUB_YES_NO_DEBUG_DIALOG, -1, -1, dbgMenuFightGetFightPokeStMenuOpenFlag() == 0);
             if (result == 0) {
                 dbgMenuFightSetFightPokeStMenuOpenFlag(1);

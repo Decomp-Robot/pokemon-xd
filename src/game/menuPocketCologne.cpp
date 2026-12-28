@@ -7,6 +7,7 @@
 #include <window.h>
 #include <winSprite.h>
 #include <menuItemBios.h>
+#include <menuItemMessages.h>
 #include <msgctrl.h>
 #include <menuSub.h>
 #include <menu.h>
@@ -26,7 +27,6 @@ enum PocketCologneMenuID {
 
 enum PocketCologneMessageID {
     POCKET_COLOGNE_MSG_CANCEL = 17045,
-    POCKET_COLOGNE_MSG_QUANTITY_MARKER = 17039,
     POCKET_COLOGNE_MSG_NUMBER = 17007
 };
 
@@ -191,9 +191,9 @@ extern "C" s32 menuPocketColognDrawItemText(tagWINDOW_WORK *window, tagSPRITE_WO
         int stockMax = getStockMax(((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID);
         msgctrlSetValue(MSGCTRL_VALUE_NUMBER, stockMax);
         s32 columnWidth = getMessageWidth(POCKET_COLOGNE_MSG_NUMBER);
-        columnWidth += getMessageWidth(POCKET_COLOGNE_MSG_QUANTITY_MARKER);
+        columnWidth += getMessageWidth(MSG_ITEM_QUANTITY_MARKER);
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), width - (s16)columnWidth,
-                    0, (u32)-1, POCKET_COLOGNE_MSG_QUANTITY_MARKER);
+                    0, (u32)-1, MSG_ITEM_QUANTITY_MARKER);
         int itemCount = getItemNum(((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID);
         msgctrlSetValue(MSGCTRL_VALUE_NUMBER, itemCount);
         s32 countWidth = getMessageWidth(POCKET_COLOGNE_MSG_NUMBER);

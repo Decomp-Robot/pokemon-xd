@@ -3781,6 +3781,7 @@ void menuItemBiosSetSelectFlag(s32 dataID, s32 itemID, bool flag);
 void menuItemBiosSetXY(s32 dataID, s32 itemID, s16 x, s16 y);
 
 extern tagMENU_ITEM_DATA _menu_item_tool[1682];
+extern tagMENU_ITEM_DATA _menu_item_debug[293];
 
 #ifdef __cplusplus
 }

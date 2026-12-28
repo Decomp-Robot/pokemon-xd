@@ -3250,6 +3250,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/menuItemDebugRelease.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/menuBattleDisk.cpp"
 completed = true
 

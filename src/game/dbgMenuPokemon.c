@@ -59,7 +59,7 @@ void dbgMenuPokemonEditButton(tagWINDOW_WORK *window)
     }
     if (!pokemonCheckValid(pokemon)) {
         window->mCursor.y = 0;
-        itemID = POKEMON_EDIT_ITEM_SPECIES;
+        itemID = MENU_ITEM_DEBUG_POKEMON_EDIT_SPECIES;
     } else {
         menuDataBiosGetPtr(window->mMenuID);
         itemID = menuGetCursorItemID(window->mMenuID);

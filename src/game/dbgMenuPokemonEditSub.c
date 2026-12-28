@@ -162,7 +162,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
         changed = 0;
 
         switch (menuId) {
-        case POKEMON_EDIT_ITEM_SPECIES: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_SPECIES: {
             value = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPECIES, 0);
             value += editDelta;
             if (value < 0) value = 0;
@@ -178,7 +178,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_LEVEL: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_LEVEL: {
             level = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_LEVEL, 0);
             level += editDelta;
             if (level <= 0) level = 1;
@@ -189,7 +189,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EXP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EXP: {
             exp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0);
             if (editDelta == -POKEMON_EDIT_STEP_LIMIT) {
                 exp = 1;
@@ -211,7 +211,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_HP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_HP: {
             hp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP, 0);
             hp += editDelta;
             if (hp < 0) hp = 0;
@@ -223,7 +223,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_HP_MAX: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_HP_MAX: {
             hpMax = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_MAX, 0);
             hpMax += editDelta;
             if (hpMax < 0) hpMax = 0;
@@ -234,7 +234,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_ATTACK: {
             attack = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ATTACK, 0);
             attack += editDelta;
             if (attack < 0) attack = 0;
@@ -243,7 +243,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_DEFENSE: {
             defense = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DEFENSE, 0);
             defense += editDelta;
             if (defense < 0) defense = 0;
@@ -252,7 +252,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_SPEED: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_SPEED: {
             speed = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPEED, 0);
             speed += editDelta;
             if (speed < 0) speed = 0;
@@ -261,7 +261,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_SP_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_SP_ATTACK: {
             spAttack = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_ATTACK, 0);
             spAttack += editDelta;
             if (spAttack < 0) spAttack = 0;
@@ -270,7 +270,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_SP_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_SP_DEFENSE: {
             spDefense = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_DEFENSE, 0);
             spDefense += editDelta;
             if (spDefense < 0) spDefense = 0;
@@ -279,7 +279,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_HP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_HP: {
             ivHp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_HP_IV, 0);
             ivHp += editDelta;
             if (ivHp < 0) ivHp = 0;
@@ -290,7 +290,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_ATTACK: {
             ivAttack = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ATTACK_IV, 0);
             ivAttack += editDelta;
             if (ivAttack < 0) ivAttack = 0;
@@ -300,7 +300,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_DEFENSE: {
             ivDefense = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DEFENSE_IV, 0);
             ivDefense += editDelta;
             if (ivDefense < 0) ivDefense = 0;
@@ -310,7 +310,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_SPEED: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_SPEED: {
             ivSpeed = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPEED_IV, 0);
             ivSpeed += editDelta;
             if (ivSpeed < 0) ivSpeed = 0;
@@ -320,7 +320,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_SP_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_SP_ATTACK: {
             ivSpAttack = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_ATTACK_IV, 0);
             ivSpAttack += editDelta;
             if (ivSpAttack < 0) ivSpAttack = 0;
@@ -330,7 +330,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_IV_SP_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_IV_SP_DEFENSE: {
             ivSpDefense = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SP_DEFENSE_IV, 0);
             ivSpDefense += editDelta;
             if (ivSpDefense < 0) ivSpDefense = 0;
@@ -340,7 +340,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_HP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_HP: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -354,7 +354,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_ATTACK: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -367,7 +367,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_DEFENSE: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -380,7 +380,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_SPEED: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_SPEED: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -393,7 +393,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_SP_ATTACK: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_SP_ATTACK: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -406,7 +406,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_EV_SP_DEFENSE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_EV_SP_DEFENSE: {
             if (editDelta > 0 && dbgMenuPokemonEditSubGetTotalEffort(pokemon) >= 510) {
                 break;
             }
@@ -419,7 +419,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_ID_0: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_ID_0: {
             move0 = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, 0);
             if (move0 == WAZA_SHADOW_SPECIAL) {
                 break;
@@ -435,7 +435,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_ID_1: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_ID_1: {
             move1 = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, 1);
             if (move1 == WAZA_SHADOW_SPECIAL) {
                 break;
@@ -451,7 +451,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_ID_2: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_ID_2: {
             move2 = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, 2);
             if (move2 == WAZA_SHADOW_SPECIAL) {
                 break;
@@ -467,7 +467,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_ID_3: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_ID_3: {
             move3 = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, 3);
             if (move3 == WAZA_SHADOW_SPECIAL) {
                 break;
@@ -483,7 +483,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_0: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_0: {
             if (!pokemonWazaCheckValid(pokemon, 0)) {
                 break;
             }
@@ -500,7 +500,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_1: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_1: {
             if (!pokemonWazaCheckValid(pokemon, 1)) {
                 break;
             }
@@ -517,7 +517,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_2: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_2: {
             if (!pokemonWazaCheckValid(pokemon, 2)) {
                 break;
             }
@@ -534,7 +534,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_3: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_3: {
             if (!pokemonWazaCheckValid(pokemon, 3)) {
                 break;
             }
@@ -551,7 +551,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_COUNT_0: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_COUNT_0: {
             if (!pokemonWazaCheckValid(pokemon, 0)) {
                 break;
             }
@@ -568,7 +568,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_COUNT_1: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_COUNT_1: {
             if (!pokemonWazaCheckValid(pokemon, 1)) {
                 break;
             }
@@ -585,7 +585,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_COUNT_2: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_COUNT_2: {
             if (!pokemonWazaCheckValid(pokemon, 2)) {
                 break;
             }
@@ -602,7 +602,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_WAZA_PP_COUNT_3: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_WAZA_PP_COUNT_3: {
             if (!pokemonWazaCheckValid(pokemon, 3)) {
                 break;
             }
@@ -619,7 +619,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_ABILITY_SLOT: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_ABILITY_SLOT: {
             currentSlot = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ABILITY_SLOT, 0);
             newSlot = (currentSlot == 1) ? 0 : 1;
             abilitySpecies = (u16)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SPECIES, 0);
@@ -631,7 +631,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_ITEM: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_ITEM: {
             itemId = pokemonGetSoubiItemDataId(pokemon);
             itemId += editDelta;
             if (itemId < 0) itemId = 0;
@@ -641,7 +641,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_PID: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_PID: {
             pid = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_PID, 0);
             if (editDelta == -POKEMON_EDIT_STEP_LIMIT) {
                 pid = 0;
@@ -662,7 +662,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_SEX: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_SEX: {
             value = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_SEX, 0);
             value += editDelta;
             if (value < 0) value = 0;
@@ -681,7 +681,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_NATURE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_NATURE: {
             value = (u8)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_NATURE, 0);
             value += editDelta;
             if (value < 0) value = 0;
@@ -700,7 +700,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_RARE: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_RARE: {
             value = (editDelta > 0) ? 1 : 0;
             pokemonSetStatus(
                 pokemon, 0, POKEMON_STATUS_FIELD_PID, 0,
@@ -716,7 +716,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_TRAINER_ID: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_TRAINER_ID: {
             trainerId = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_TRAINER_ID, 0);
             if (editDelta == -POKEMON_EDIT_STEP_LIMIT) {
                 trainerId = 0;
@@ -736,7 +736,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_FRIENDSHIP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_FRIENDSHIP: {
             friendship = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_FRIEND_LEVEL, 0);
             friendship += editDelta;
             if (friendship < 0) friendship = 0;
@@ -745,7 +745,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_POKERUS: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_POKERUS: {
             pokerus = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_POKERUS, 0);
             pokerus += editDelta;
             if (pokerus < 0) pokerus = 0;
@@ -754,7 +754,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_JOUTAI_KIND: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_JOUTAI_KIND: {
             kind = pokemonGetJoutaiDataId(pokemon);
             if (kind == 0) {
                 /* Stepping off "no status" lands on the first ailment. */
@@ -774,7 +774,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_JOUTAI_KAISUU: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_JOUTAI_KAISUU: {
             joutaiId = pokemonGetJoutaiDataId(pokemon);
             if (joutaiId == 0) {
                 break;
@@ -802,7 +802,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_JOUTAI_NOW_KAISUU: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_JOUTAI_NOW_KAISUU: {
             joutaiId = pokemonGetJoutaiDataId(pokemon);
             if (joutaiId == 0) {
                 break;
@@ -821,7 +821,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_DARK_ID: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_DARK_ID: {
             value = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DARK_ID, 0);
             value += editDelta;
             if (value < 0) value = 0;
@@ -836,7 +836,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_DARK_POINTS: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_DARK_POINTS: {
             darkId = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DARK_ID, 0);
             if (darkId == 0) break;
             value = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DARK_POINTS, 0);
@@ -859,7 +859,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_DARK_JOUTAI: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_DARK_JOUTAI: {
             if (!pokemonIsDarkPokemon(pokemon)) break;
             if (editDelta > 0) {
                 pokemonWriteJoutaiDataId(pokemon, JOUTAI_DARK_HYPER_MODE, 0);
@@ -870,7 +870,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_POOL_EXP: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_POOL_EXP: {
             darkId = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DARK_ID, 0);
             if (darkId == 0) break;
             poolExp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_POOL_EXP, 0);
@@ -892,7 +892,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_POOL_FRIEND: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_POOL_FRIEND: {
             darkId = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_DARK_ID, 0);
             if (darkId == 0) break;
             poolFriend = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_POOL_FRIEND, 0);
@@ -903,7 +903,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_KEY_PLAYER_FLAG: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_KEY_PLAYER_FLAG: {
             if (trainerIndex == 0) break;
             if (inFight != 1) break;
             keyPlayerFlag = (u8)fightTrainerGetStatus(0, trainerIndex, FIGHT_TRAINER_QUERY_POKEMON_KEY_PLAYER_FLAG, 0);
@@ -914,7 +914,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_FIGHT_PART_DATA: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_FIGHT_PART_DATA: {
             if (trainerIndex == 0) break;
             if (inFight != 1) break;
             partDataId = (u16)fightTrainerGetStatus(0, trainerIndex, FIGHT_TRAINER_QUERY_POKEMON_PART_DATA_ID, 0);
@@ -927,7 +927,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_CAUGHT_BALL: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_CAUGHT_BALL: {
             ball = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_CAUGHT_BALL, 0);
             ball += editDelta;
             if (ball < POKEMON_CATCH_BALL_NONE) ball = POKEMON_CATCH_BALL_NONE;
@@ -937,7 +937,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_RIBBON: {
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_RIBBON: {
             ribbon = pokemonGetStatus(pokemon, 0, gRibbonStat[gRibbonNum], 0);
             ribbon += editDelta;
             if (ribbon < 0) ribbon = 0;
@@ -947,7 +947,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
             break;
         }
 
-        case POKEMON_EDIT_ITEM_RIBBON_PAGE:
+        case MENU_ITEM_DEBUG_POKEMON_EDIT_RIBBON_PAGE:
             gRibbonNum += editDelta;
             if (gRibbonNum < 0) {
                 gRibbonNum = 0;
@@ -961,7 +961,7 @@ s32 dbgMenuPokemonEditSub(Pokemon *pokemon, u8 inFight, u8 *appearanceChanged,
         if (changed == 1) {
             u8 slot = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_ABILITY_SLOT, 0);
             pokemonSetTokuseiFlag(pokemon, slot);
-            if (menuId == POKEMON_EDIT_ITEM_LEVEL) {
+            if (menuId == MENU_ITEM_DEBUG_POKEMON_EDIT_LEVEL) {
                 exp = pokemonGetNowLevelToExp(pokemon);
             } else {
                 exp = pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_EXP, 0);

@@ -1,6 +1,7 @@
 #include <types.h>
 #include <waza.h>
 #include <fightWaza.h>
+#include <menuItemMessages.h>
 
 extern "C" u8 wazaCheckDarkWaza(u16 move)
 {
@@ -28,20 +29,6 @@ extern "C" u8 wazaCheckDarkWaza(u16 move)
         return 0;
     }
 }
-
-enum {
-    MSG_WAZA_TYPE_IRYOKU = 60496,
-    MSG_WAZA_TYPE_KAIFUKU = 60497,
-    MSG_WAZA_TYPE_NOURYOKU_HENKOU = 60498,
-    MSG_WAZA_TYPE_KYOUKA = 60681,
-    MSG_WAZA_TYPE_POKEMON_JOUTAI_HENKOU = 60499,
-    MSG_WAZA_TYPE_SENJOU_JOUTAI_HENKOU = 60500,
-    MSG_WAZA_TYPE_MAMORI = 60501,
-    MSG_WAZA_TYPE_ICHIGEKI_HISSATSU = 60502,
-    MSG_WAZA_TYPE_TAME = 60503,
-    MSG_WAZA_TYPE_TOKUSHU = 60504,
-    MSG_WAZA_TYPE_HISENTOU = 60505,
-};
 
 extern "C" u32 wazaGetWazaTypeIdName(u8 typeId)
 {
