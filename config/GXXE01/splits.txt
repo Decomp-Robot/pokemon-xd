@@ -2730,6 +2730,14 @@ game/app/item/tasteData.cpp:
 	.data       start:0x80405300 end:0x804053A0
 	.sdata      start:0x804E8428 end:0x804E8430
 
+game/app/item/itemWazaMachineNo.cpp:
+	.data       start:0x804053A0 end:0x80405570
+	.sdata      start:0x804E8430 end:0x804E8438
+
+game/app/item/itemParam.cpp:
+	.data       start:0x80405570 end:0x80405970
+	.sdata      start:0x804E8438 end:0x804E8440
+
 game/app/item/item.cpp:
 	.text       start:0x8015B018 end:0x8015D960
 	.data       start:0x80405970 end:0x80405A80

@@ -1,5 +1,6 @@
 #include <itemBios.h>
 #include <itemParam.h>
+#include <itemWazaMachineNo.h>
 #include <itemDataBios.h>
 
 enum {
@@ -8,16 +9,7 @@ enum {
     ITEM_NUMBER_INVALID = 255
 };
 
-struct ItemWazaMachineNo {
-    u8 mHidenFlag;
-    u32 mWazaID;
-};
-
 extern "C" {
-extern ItemWazaMachineNo item_waza_machine_no[];
-extern ITEM_PARAM item_param[];
-extern u32 item_waza_machine_no_number;
-extern u32 item_param_number;
 extern u32 *item_data_index_number;
 extern u16 *item_data_index;
 extern u32 *item_data_prime_number;

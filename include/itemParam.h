@@ -46,6 +46,12 @@ struct ITEM_PARAM {
     u8 mSpAttackEffortUp;
 };
 
+enum ItemParamHPMode {
+    ITEM_PARAM_HP_SPECIAL = 253,
+    ITEM_PARAM_HP_HALF = 254,
+    ITEM_PARAM_HP_ALL = 255
+};
+
 enum ItemRecoverType {
     ITEM_RECOVER_BATTLE_BOOST = 0,
     ITEM_RECOVER_REVIVE_ALL = 1,
@@ -78,6 +84,9 @@ extern ITEM_PARAM_ORIG itemParamOrigBattle;
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern ITEM_PARAM item_param[];
+extern u32 item_param_number;
 
 void itemParamConvertOrigFormat(ITEM_PARAM *dst, const ITEM_PARAM_ORIG *src);
 s32 itemParamGetRecoverType(ITEM_PARAM *param);

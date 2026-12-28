@@ -4337,6 +4337,16 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/item/itemWazaMachineNo.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/item/itemParam.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/item/item.cpp"
 completed = true
 

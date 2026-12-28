@@ -29,12 +29,6 @@ static const int ITEMUSE2POKEMON_FRIEND_THRESHOLD_1 = 100;
 static const int ITEMUSE2POKEMON_FRIEND_THRESHOLD_2 = 200;
 static const int ITEMUSE2POKEMON_FRIEND_THRESHOLD_MAX = 65535;
 
-enum ITEMUSE2POKEMON_HP_MODE {
-    ITEMUSE2POKEMON_HP_SPECIAL = 253,
-    ITEMUSE2POKEMON_HP_HALF = 254,
-    ITEMUSE2POKEMON_HP_ALL = 255
-};
-
 s16 itemUse2PokemonSimulation(ITEMUSE2POKEMON_LOG1 *log, Pokemon *pokemon,
     FightPokemon *fightPokemon, u16 itemID, u8 moveIndex) {
     FIGHT_FLOOR *saved;
@@ -170,16 +164,16 @@ void hpRecover(ITEMUSE2POKEMON_LOG1 *log, s16 *count, Pokemon *pokemon,
     }
 
     switch (amount) {
-    case ITEMUSE2POKEMON_HP_ALL:
+    case ITEM_PARAM_HP_ALL:
         recoverAmount = maxHp;
         break;
-    case ITEMUSE2POKEMON_HP_HALF:
+    case ITEM_PARAM_HP_HALF:
         recoverAmount = maxHp / 2;
         if (recoverAmount == 0) {
             recoverAmount = 1;
         }
         break;
-    case ITEMUSE2POKEMON_HP_SPECIAL:
+    case ITEM_PARAM_HP_SPECIAL:
         recoverAmount = specialAmount;
         break;
     default:
