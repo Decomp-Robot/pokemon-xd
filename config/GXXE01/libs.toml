@@ -4054,6 +4054,21 @@ progress_category = "game"
 cflags_extra = ["-O4,s", "-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
+name = "game/app/pokemon/pokemonGrowData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonTokuseiData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/pokemon/pokemonFriendFilterData.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/pokemon/pokemonNakigoeData.cpp"
 completed = true
 

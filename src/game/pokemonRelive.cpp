@@ -255,7 +255,7 @@ bool _expRecover(Pokemon *pokemon, unsigned long exp)
             pokemonBiosSetExp(pokemon, nextExp);
             pokemonResetBasisStatus(pokemon);
             itemID = pokemonGetSoubiItemSoubiDataId(pokemon);
-            pokemonGetFriendFormPokemonFriendFilterId(pokemon, itemID, 0);
+            pokemonGetFriendFormPokemonFriendFilterId(pokemon, itemID, POKEMON_FRIEND_FILTER_LEVEL_UP);
             newLevel = pokemonBiosGetLevel(pokemon);
             soundOpenPlayME(ME_WAZA_RETURN, 0, 255);
             msgctrlSetValue(MSGCTRL_VALUE_DIGIT, newLevel);

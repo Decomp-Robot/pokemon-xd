@@ -258,8 +258,15 @@ struct Pokemon {
 
 // Friendship changes selected by the event that caused them.
 enum POKEMON_FRIEND_FILTER_ID {
-    POKEMON_FRIEND_FILTER_ENTER_FIGHT = 3, // the pokemon joined the player's side of the fight.
-    POKEMON_FRIEND_FILTER_LEARN_MOVE = 4
+    POKEMON_FRIEND_FILTER_LEVEL_UP,
+    POKEMON_FRIEND_FILTER_UNK1,
+    POKEMON_FRIEND_FILTER_UNK2,
+    POKEMON_FRIEND_FILTER_ENTER_FIGHT, // the pokemon joined the player's side of the fight.
+    POKEMON_FRIEND_FILTER_LEARN_MOVE,
+    POKEMON_FRIEND_FILTER_WALK,
+    POKEMON_FRIEND_FILTER_FAINT_IN_FIGHT,
+    POKEMON_FRIEND_FILTER_FAINT_FROM_POISON,
+    POKEMON_FRIEND_FILTER_FAINT_LEVEL_GAP // An opposing Pokemon is at least 30 levels higher.
 };
 
 // Species the game singles out wherever it inspects a pokemon record.
