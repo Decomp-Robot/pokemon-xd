@@ -310,8 +310,8 @@ extern const s32 *ptclref[PS_NUM_BANK];
 
 _psParticle *particleSort(int linkNo, _psParticle **zWriteHead, _psParticle **xluHead);
 _psParticle *_psListGetFirst(int linkNo);
-void _psListDelete(_psParticle *particle, _psParticle *previous);
-_psParticle *_psListNew(_psParticle *previous, int linkNo);
+void _psListDelete(_psParticle *pp, _psParticle *parent);
+_psParticle *_psListNew(_psParticle *parent, int linkNo);
 void _psListClear(void);
 int _psLinkInit(int count);
 

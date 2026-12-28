@@ -4474,11 +4474,6 @@ progress_category = "game"
 cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
-completed = false
-
-
-[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisp.c"
 completed = true
 
@@ -5538,6 +5533,18 @@ cflags_extra = ["-str reuse,readonly", "-inline auto,deferred"]
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/baselib/texp.c"
+completed = true
+
+
+[[lib]]
+name = "hsdparticle_gs_pslist_deferred"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-str reuse,readonly", "-inline auto,deferred"]
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
 completed = true
 
 

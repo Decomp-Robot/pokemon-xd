@@ -3,22 +3,30 @@
 #include <hsd/assert.h>
 #include <string.h>
 
-static _psParticle *activeParticle[PS_NUM_LINK];
-static int sortDirty[PS_NUM_LINK];
-static _psParticle *activeParticleXLU[PS_NUM_LINK];
-static _psParticle *freeParticle;
+#define PS_SORT_BUCKET(flags) \
+    ((((flags) >> PS_SORT_ORDER_SHIFT) & \
+      (PS_SORT_ORDER_MASK >> PS_SORT_ORDER_SHIFT)) + \
+     ((((flags) & PS_FLAG_Z_WRITE) >> PS_Z_WRITE_SHIFT) ^ 1) * PS_SORT_ORDER_COUNT)
+
+_psParticle *activeParticle[PS_NUM_LINK];
+BOOL sortDirty[PS_NUM_LINK];
+_psParticle *activeParticleXLU[PS_NUM_LINK];
+_psParticle *freeParticle;
 
 int _psLinkInit(int count)
 {
-    int i;
+    int linkNo;
+    int remaining;
     _psParticle *pp;
-    for (i = 0; i < PS_NUM_LINK; i++) {
-        activeParticle[i] = NULL;
-        sortDirty[i] = 0;
-        activeParticleXLU[i] = NULL;
+
+    for (linkNo = 0; linkNo < PS_NUM_LINK; linkNo++) {
+        activeParticle[linkNo] = NULL;
+        sortDirty[linkNo] = FALSE;
+        activeParticleXLU[linkNo] = NULL;
     }
     freeParticle = NULL;
-    for (i = count - 1; i >= 0; i--) {
+
+    for (remaining = count - 1; remaining >= 0; remaining--) {
         pp = HSD_Alloc(sizeof(_psParticle));
         memset(pp, 0, sizeof(_psParticle));
         if (pp == NULL)
@@ -26,32 +34,35 @@ int _psLinkInit(int count)
         pp->next = freeParticle;
         freeParticle = pp;
     }
-    return i;
+    return remaining;
 }
 
 void _psListClear(void)
 {
     _psParticle *pp, *next;
-    int i;
+    int linkNo;
+
     for (pp = freeParticle; pp != NULL; pp = next) {
         next = pp->next;
         HSD_Free(pp);
     }
     freeParticle = NULL;
-    for (i = 0; i < PS_NUM_LINK; i++) {
-        for (pp = activeParticle[i]; pp != NULL; pp = next) {
+
+    for (linkNo = 0; linkNo < PS_NUM_LINK; linkNo++) {
+        for (pp = activeParticle[linkNo]; pp != NULL; pp = next) {
             next = pp->next;
             HSD_Free(pp);
         }
-        activeParticle[i] = NULL;
-        sortDirty[i] = 0;
-        activeParticleXLU[i] = NULL;
+        activeParticle[linkNo] = NULL;
+        sortDirty[linkNo] = FALSE;
+        activeParticleXLU[linkNo] = NULL;
     }
 }
 
 _psParticle *_psListNew(_psParticle *parent, int linkNo)
 {
     _psParticle *pp;
+
     if (freeParticle == NULL) {
         freeParticle = HSD_Alloc(sizeof(_psParticle));
         memset(freeParticle, 0, sizeof(_psParticle));
@@ -59,6 +70,7 @@ _psParticle *_psListNew(_psParticle *parent, int linkNo)
     pp = freeParticle;
     if (pp == NULL)
         return NULL;
+
     numActiveParticles++;
     if (numActiveParticles > numPeakParticles)
         numPeakParticles = numActiveParticles;
@@ -70,13 +82,13 @@ _psParticle *_psListNew(_psParticle *parent, int linkNo)
         pp->next = parent->next;
         parent->next = pp;
     }
-    sortDirty[linkNo] = 1;
+    sortDirty[linkNo] = TRUE;
     return pp;
 }
 
 void _psListDelete(_psParticle *pp, _psParticle *parent)
 {
-    sortDirty[pp->linkNo] = 1;
+    sortDirty[pp->linkNo] = TRUE;
     if (parent == NULL) {
         HSD_ASSERTLINE(136, activeParticle[pp->linkNo] == pp);
         activeParticle[pp->linkNo] = pp->next;
@@ -104,8 +116,8 @@ _psParticle *particleSort(int linkNo, _psParticle **zWriteHead,
     } bucket[2 * PS_SORT_ORDER_COUNT];
     _psParticle *pp = activeParticle[linkNo];
     _psParticle *next;
-    _psParticle *head, *zHead, *xHead, *zTail, *xTail;
-    int index, i;
+    _psParticle *head, *zWriteFirst, *xluFirst, *zWriteLast, *xluLast;
+    int bucketIndex, order;
 
     if (!sortDirty[linkNo]) {
         if (pp == NULL) {
@@ -120,67 +132,67 @@ _psParticle *particleSort(int linkNo, _psParticle **zWriteHead,
         *xluHead = activeParticleXLU[linkNo];
         return pp;
     }
-    sortDirty[linkNo] = 0;
+    sortDirty[linkNo] = FALSE;
     if (pp == NULL) {
         activeParticleXLU[linkNo] = NULL;
         *zWriteHead = NULL;
         *xluHead = NULL;
         return NULL;
     }
-    /* Keep equal-order runs together, preserving their order within a bucket. */
+
+    /* Append runs with the same bucket key without changing their order. */
     memset(bucket, 0, sizeof(bucket));
-    index = ((pp->flags >> PS_SORT_ORDER_SHIFT) & (PS_SORT_ORDER_MASK >> PS_SORT_ORDER_SHIFT)) +
-            ((((pp->flags & PS_FLAG_Z_WRITE) >> PS_Z_WRITE_SHIFT) ^ 1) * PS_SORT_ORDER_COUNT);
-    bucket[index].head = pp;
+    bucketIndex = PS_SORT_BUCKET(pp->flags);
+    bucket[bucketIndex].head = pp;
     for (next = pp->next; next != NULL; next = next->next) {
         if ((pp->flags ^ next->flags) & (PS_SORT_ORDER_MASK | PS_FLAG_Z_WRITE)) {
-            bucket[index].tail = pp;
-            index = ((next->flags >> PS_SORT_ORDER_SHIFT) & (PS_SORT_ORDER_MASK >> PS_SORT_ORDER_SHIFT)) +
-                    ((((next->flags & PS_FLAG_Z_WRITE) >> PS_Z_WRITE_SHIFT) ^ 1) * PS_SORT_ORDER_COUNT);
-            if (bucket[index].head == NULL)
-                bucket[index].head = next;
+            bucket[bucketIndex].tail = pp;
+            bucketIndex = PS_SORT_BUCKET(next->flags);
+            if (bucket[bucketIndex].head == NULL)
+                bucket[bucketIndex].head = next;
             else
-                bucket[index].tail->next = next;
+                bucket[bucketIndex].tail->next = next;
         }
         pp = next;
     }
-    bucket[index].tail = pp;
-    zTail = NULL;
-    zHead = NULL;
-    xTail = NULL;
-    xHead = NULL;
-    for (i = 0; i < PS_SORT_ORDER_COUNT; i++) {
-        if (bucket[i].head != NULL) {
-            if (zHead == NULL)
-                zHead = bucket[i].head;
+    bucket[bucketIndex].tail = pp;
+
+    zWriteLast = NULL;
+    zWriteFirst = NULL;
+    xluLast = NULL;
+    xluFirst = NULL;
+    for (order = 0; order < PS_SORT_ORDER_COUNT; order++) {
+        if (bucket[order].head != NULL) {
+            if (zWriteFirst == NULL)
+                zWriteFirst = bucket[order].head;
             else
-                zTail->next = bucket[i].head;
-            zTail = bucket[i].tail;
+                zWriteLast->next = bucket[order].head;
+            zWriteLast = bucket[order].tail;
         }
     }
-    for (i = PS_SORT_ORDER_COUNT; i < 2 * PS_SORT_ORDER_COUNT; i++) {
-        if (bucket[i].head != NULL) {
-            if (xHead == NULL)
-                xHead = bucket[i].head;
+    for (order = PS_SORT_ORDER_COUNT; order < 2 * PS_SORT_ORDER_COUNT; order++) {
+        if (bucket[order].head != NULL) {
+            if (xluFirst == NULL)
+                xluFirst = bucket[order].head;
             else
-                xTail->next = bucket[i].head;
-            xTail = bucket[i].tail;
+                xluLast->next = bucket[order].head;
+            xluLast = bucket[order].tail;
         }
     }
+
     head = NULL;
-    /* The Z-write group leads into the XLU suffix of the same list. */
-    if (zTail != NULL) {
-        head = zHead;
-        zTail->next = xHead;
+    if (zWriteLast != NULL) {
+        head = zWriteFirst;
+        zWriteLast->next = xluFirst;
     }
-    if (xTail != NULL) {
+    if (xluLast != NULL) {
         if (head == NULL)
-            head = xHead;
-        xTail->next = NULL;
+            head = xluFirst;
+        xluLast->next = NULL;
     }
     activeParticle[linkNo] = head;
-    activeParticleXLU[linkNo] = xHead;
-    *zWriteHead = zHead;
-    *xluHead = xHead;
+    activeParticleXLU[linkNo] = xluFirst;
+    *zWriteHead = zWriteFirst;
+    *xluHead = xluFirst;
     return head;
 }
