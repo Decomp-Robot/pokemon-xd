@@ -174,7 +174,7 @@ struct tigaVariant {
         tigaErrMessage("pokemon not access");
         return 0;
     }
-    void setPeople(GSresID* people);
+    inline void setPeople(GSresID* people);
     void setSingle(float single)
     {
         kind = VariantSingle;

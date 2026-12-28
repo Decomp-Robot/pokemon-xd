@@ -6,6 +6,7 @@ extern "C" {
 #include <types.h>
 #include <GSgfx.h>
 #include <AppScript.h>
+#include <GSAPI/GSscript/tvariant.inl>
 #include <Pokemon.h>
 #include <pokemonBios.h>
 #include <menuUseItem.h>
@@ -433,7 +434,7 @@ int AppScript::getExtendVariable(GSscript::tigaVariant* value, int variable, int
         if (array >= 0 && array < mArrayCount) {
             SetArray(value, mArrays[array]);
         } else {
-            (value)->setInteger(0);
+            value->setInteger(0);
         }
         return 1;
     }
@@ -457,14 +458,14 @@ int AppScript::fncPrintf(GSscript::tigaVariant* args)
             ++format;
             if (*format == 'd' || *format == 'D') {
                 if (args[argument].kind == GSscript::VariantInteger)
-                    length = sprintf(buffer, "%s%d", buffer, (&args[argument])->getInteger());
+                    length = sprintf(buffer, "%s%d", buffer, args[argument].getInteger());
                 else {
                     GSlogWrite("script error line[%d] : printf argument %d error \n", GSscript::Tiga::m_cpCurrentObject->mCurrentThread->lineNumber, argument);
                     return 0;
                 }
             } else if (*format == 'f' || *format == 'F') {
                 if (args[argument].kind == GSscript::VariantSingle)
-                    length = sprintf(buffer, "%s%f", buffer, (&args[argument])->getSingle());
+                    length = sprintf(buffer, "%s%f", buffer, args[argument].getSingle());
                 else {
                     GSlogWrite("script error line[%d] : printf argument %d error \n", GSscript::Tiga::m_cpCurrentObject->mCurrentThread->lineNumber, argument);
                     return 0;
@@ -485,7 +486,7 @@ int AppScript::fncPrintf(GSscript::tigaVariant* args)
                 }
             } else if (*format == 'v' || *format == 'V') {
                 if (args[argument].kind == GSscript::VariantVector) {
-                    GSvec* vector = (&args[argument])->getVector();
+                    GSvec* vector = args[argument].getVector();
                     length = sprintf(buffer, "%s x:%f y:%f z:%f", buffer, vector->x, vector->y, vector->z);
                 } else {
                     GSlogWrite("script error line[%d] : printf argument %d error \n", GSscript::Tiga::m_cpCurrentObject->mCurrentThread->lineNumber, argument);
@@ -493,7 +494,7 @@ int AppScript::fncPrintf(GSscript::tigaVariant* args)
                 }
             } else if (*format == 'p' || *format == 'P') {
                 if (args[argument].kind == GSscript::VariantPeople) {
-                    GSresID* people = (&args[argument])->getPeople();
+                    GSresID* people = args[argument].getPeople();
                     length = sprintf(buffer, "%s grpID:%d resID:%d", buffer, people->groupId, people->resourceId);
                 } else {
                     GSlogWrite("script error line[%d] : printf argument %d error \n", GSscript::Tiga::m_cpCurrentObject->mCurrentThread->lineNumber, argument);

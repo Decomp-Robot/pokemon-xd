@@ -151,8 +151,4 @@ int floorGetScriptMode(int scriptID)
     return ScriptModeFloor;
 }
 
-void GSscript::tigaVariant::setPeople(GSresID* people)
-{
-    kind = VariantPeople;
-    this->people = people;
-}
+#include <GSAPI/GSscript/tvariant.inl>
