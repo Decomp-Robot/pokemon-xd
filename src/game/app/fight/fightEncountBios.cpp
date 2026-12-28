@@ -123,7 +123,7 @@ extern "C" void fightEncountDataBiosSetFightTrainerDataId(FightEncountRecord *da
         return;
     }
     trainerInfo->mDeckGrpAndTrainerDataId =
-        (trainerInfo->mDeckGrpAndTrainerDataId & 0xFFFF0000) | trainerDataId;
+        (trainerInfo->mDeckGrpAndTrainerDataId & ~FIGHT_TRAINER_DATA_ID_INDEX_MASK) | trainerDataId;
 }
 
 extern "C" void fightEncountDataBiosSetFightFloorDataId(FightEncountRecord *data, u16 value)
@@ -225,7 +225,7 @@ extern "C" u16 fightEncountDataBiosGetFightDeckGrpId(FightEncountRecord *data, u
         return 0;
     }
     if (data->mDiskId == 0) {
-        return trainerInfo->mDeckGrpAndTrainerDataId >> 16;
+        return trainerInfo->mDeckGrpAndTrainerDataId >> FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT;
     }
     return FIGHT_DECK_GRP_ID_BATTLE_DISK;
 }

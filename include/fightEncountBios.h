@@ -87,6 +87,11 @@ enum FIGHT_DECK_GRP_ID {
     FIGHT_DECK_GRP_ID_SAMPLE = 7
 };
 
+#define FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT 16
+#define FIGHT_TRAINER_DATA_ID_INDEX_MASK 0xFFFFUL
+#define FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE \
+    ((u32)FIGHT_DECK_GRP_ID_COLOSSEUM << FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT)
+
 /* Fight type an encounter record is reported as when no fight type record
  * matches its trainer, fightout and entry Pokemon counts. */
 enum FIGHT_TYPE_ID {

@@ -543,6 +543,10 @@ u32 pokemonDB_GetTukamaetaFlag(u16 species);
 u16 pokemonDB_GetWeight(u16 species);
 u16 pokemonDB_GetGetWazaDataId(u16 species, u16 index);
 u8 pokemonDB_GetGetWazaLevel(u16 species, u16 index);
+enum PokemonHeldItemSlot {
+    POKEMON_HELD_ITEM_COMMON,
+    POKEMON_HELD_ITEM_RARE
+};
 u16 pokemonDB_GetItemDataId(u16 species, u16 index);
 u16 pokemonDB_GetInitFriend(u16 species);
 u8 pokemonDB_GetSexRatio(u16 species);

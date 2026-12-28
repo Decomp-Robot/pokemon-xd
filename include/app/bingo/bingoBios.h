@@ -12,6 +12,23 @@ enum {
     BINGO_HOSEI_KIND_SHIFT = 12
 };
 
+enum BingoSideIndex {
+    BINGO_SIDE_INDEX_PLAYER,
+    BINGO_SIDE_INDEX_OPPONENT,
+    BINGO_SIDE_INDEX_COUNT
+};
+
+enum BingoCorrectionKind {
+    BINGO_CORRECTION_KIND_NONE,
+    BINGO_CORRECTION_KIND_HP,
+    BINGO_CORRECTION_KIND_ATTACK,
+    BINGO_CORRECTION_KIND_DEFENSE,
+    BINGO_CORRECTION_KIND_SP_ATTACK,
+    BINGO_CORRECTION_KIND_SP_DEFENSE,
+    BINGO_CORRECTION_KIND_SPEED,
+    BINGO_CORRECTION_KIND_COUNT
+};
+
 enum BingoCardId {
     BINGO_CARD_REGULAR_START = 3,
     BINGO_CARD_EXPERT_START = 6,
@@ -79,7 +96,7 @@ public:
     u8 getNo(BINGO_DATA_dd_* sheet);
 
     static u8 getStaticIdx(u8 index);
-    static void setStaticIdx(u8 idx0, u8 idx1);
+    static void setStaticIdx(u8 playerPanel, u8 opponentPanel);
     static u8 getStaticResult();
     static void setStaticResult(u8 result);
     static void decStaticBall();
@@ -89,10 +106,9 @@ public:
     static void setStaticNo(u8 no);
 
 private:
-    static const u32 STATIC_IDX_COUNT = 2;
     static u8 mStaticNo;
     static u8 mStaticBall;
-    static u8 mStaticIdx[STATIC_IDX_COUNT];
+    static u8 mStaticIdx[BINGO_SIDE_INDEX_COUNT];
     static u8 mStaticResult;
 };
 

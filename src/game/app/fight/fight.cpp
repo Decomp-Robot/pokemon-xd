@@ -42,11 +42,6 @@ enum {
     FIGHT_SOUND_VOLUME_MAX = 255
 };
 
-static const u32 FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT = 16;
-static const u32 FIGHT_TRAINER_DATA_ID_INDEX_MASK = 0xFFFF;
-static const u32 FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE =
-    FIGHT_DECK_GRP_ID_COLOSSEUM << FIGHT_TRAINER_DATA_ID_DECK_GRP_SHIFT;
-
 struct FIGHT_ACTION_WORK : FIGHT_ACTION {
     FIGHT_ACTION_WORK() {}
 };
@@ -59,7 +54,7 @@ Hero _menuCtrlHero;
 
 GSthread *_gsthread_ptr_fight_main;
 
-s8 fightColosseumTrainerIndex = -1;
+s8 fightColosseumTrainerIndex = FIGHT_COLOSSEUM_TRAINER_INDEX_UNSET;
 
 static u8 _fightFlag;
 
@@ -117,43 +112,43 @@ void fightDataRewrite(void)
         fightEncountDataBiosSetFightFloorDataId(encountData, virtualDeck->fightFloorDataId);
     }
     if (encountDataId == FIGHT_ENCOUNT_ID_UNDERTAKER_COLOSSEUM) {
-        if (fightColosseumTrainerIndex == -1) {
-            fightColosseumTrainerIndex = (u16)HSD_Rand() % 4;
+        if (fightColosseumTrainerIndex == FIGHT_COLOSSEUM_TRAINER_INDEX_UNSET) {
+            fightColosseumTrainerIndex = (u16)HSD_Rand() % FIGHT_COLOSSEUM_TRAINER_INDEX_COUNT;
         }
         if (fightEncountDataBiosGetFightFloorDataId(encountData) == FIGHT_FLOOR_DATA_ID_PYRITE_COLOSSEUM) {
             switch (fightColosseumTrainerIndex) {
-            case 0:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_FIRST:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_1;
                 break;
-            case 1:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_SECOND:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_2;
                 break;
-            case 2:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_THIRD:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_3;
                 break;
-            case 3:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_FOURTH:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_PYRITE_4;
                 break;
             }
         } else if (fightEncountDataBiosGetFightFloorDataId(encountData) == FIGHT_FLOOR_DATA_ID_REALGAM_TOWER_COLOSSEUM) {
             switch (fightColosseumTrainerIndex) {
-            case 0:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_FIRST:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_1;
                 break;
-            case 1:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_SECOND:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_2;
                 break;
-            case 2:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_THIRD:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_3;
                 break;
-            case 3:
+            case FIGHT_COLOSSEUM_TRAINER_INDEX_FOURTH:
                 packedColosseumTrainerId =
                     FIGHT_COLOSSEUM_TRAINER_DATA_ID_BASE | DECK_COLOSSEUM_TRAINER_ID_MIROR_B_REALGAM_4;
                 break;
@@ -166,8 +161,8 @@ void fightDataRewrite(void)
         fightEncountDataBiosSetFightFloorDataId(encountData, field);
     }
     switch (fightMode) {
-    case FIGHT_MODE_UNK_2:
-        fightEncountDataBiosSetFightKind(encountData, FIGHT_BATTLE_KIND_UNK_16);
+    case FIGHT_MODE_UNDERTAKER:
+        fightEncountDataBiosSetFightKind(encountData, FIGHT_BATTLE_KIND_UNDERTAKER);
         break;
     case FIGHT_MODE_WILD_POKEMON:
         fightEncountDataBiosSetFightKind(encountData, FIGHT_BATTLE_KIND_WILD_POKEMON);

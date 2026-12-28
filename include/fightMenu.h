@@ -44,8 +44,8 @@ void fightMenuFightOutPokemonOpenStatusMenuStart(FightOutPokemon *pokemon, u16 f
 void fightMenuFightStatusStartAnimHP(u32 menuId, s16 hp);
 void fightMenuFightOutPokemonSetStatusMenuActiveFlag(FightOutPokemon *pokemon, u16 fightType, bool active);
 void fightMenuFightOutPokemonCloseStatusMenuAnotherMine(u32 statusMenuId, FightOutPokemon *pokemon, u16 fightType, bool waitForClose, bool unusedLookupFlag);
-u8 fightMenuFightTrainerGcHeroOpenMenu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u8 operateAll);
-u8 fightMenuFightTrainerAgbHeroOpenMenu(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightMenuFightTrainerGcHeroOpenMenu(FIGHT_TRAINER *trainer, u16 fightType, u8 operateAll);
+u8 fightMenuFightTrainerAgbHeroOpenMenu(FIGHT_TRAINER *trainer, u16 fightType);
 s16 fightMenuFightTrainerGcHeroSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType, u8 allowCancel, u8 flag);
 s16 fightMenuFightTrainerAgbHeroSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, u8 allowCancel, FightOutPokemon *pokemon);
 

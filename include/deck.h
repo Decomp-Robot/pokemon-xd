@@ -175,6 +175,8 @@ enum FIGHT_AI_FIX_ACT_ID {
     FIGHT_AI_FIX_ACT_ID_COUNT
 };
 
+static const u8 TRAINER_ITEM_SLOT_COUNT = 4;
+
 /*
  * A trainer's authored battle-deck record: the party slots, AI selector,
  * combo settings and presentation data used when that trainer appears.
@@ -222,7 +224,7 @@ private:
     u8 mDarkPokemonSlotMask;
     u8 mTrainerKind;
     u16 mTrainerName;
-    u16 mTrainerItem[4];
+    u16 mTrainerItem[TRAINER_ITEM_SLOT_COUNT];
     u16 mTrainerPKX;
     u16 mIntroWZX;
     u16 mTrainerMsg[4];
@@ -373,7 +375,15 @@ private:
     u8 mReserved[2];
 };
 
-static const u8 DECK_POKEMON_STAT_COUNT = 6;
+enum DeckPokemonStat {
+    DECK_POKEMON_STAT_HP,
+    DECK_POKEMON_STAT_ATTACK,
+    DECK_POKEMON_STAT_DEFENSE,
+    DECK_POKEMON_STAT_SP_ATTACK,
+    DECK_POKEMON_STAT_SP_DEFENSE,
+    DECK_POKEMON_STAT_SPEED,
+    DECK_POKEMON_STAT_COUNT
+};
 
 /* A Pokemon's battle-deck settings, including its authored stats and moves. */
 class DeckPokemon {
@@ -390,7 +400,7 @@ public:
     u8 getRole() const;
     u16 getHoldItem() const;
     u8 getFriendLevel() const;
-    u8 getLevel() const;
+    int getLevel() const;
     u16 getPokemonID() const;
 
     void setPokemonID(u16 id)
@@ -480,7 +490,7 @@ struct DeckDarkPokemon *deckGetDeckDarkPokemon(u32 darkID);
 
 #ifdef __cplusplus
 DeckPokemon *getDeckPokemonObj(u32 index);
-void deckCreate(u32 index, u16 pokemonId, Pokemon *pokemon);
+void deckCreate(u16 pokemonDataId, u16 pokemonId, Pokemon *pokemon);
 void deckRegister(u32 group, u32 resId);
 void deckUnRegister(u32 group, u32 resId);
 }

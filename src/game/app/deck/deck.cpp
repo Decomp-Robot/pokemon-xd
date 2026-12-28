@@ -27,9 +27,9 @@ char *getDeckMsgID(u16 encounterId, u8 trainerSlot)
     return _deckIDNameStr + trainer->getIDNameOffset();
 }
 
-void deckCreate(u32 index, u16 pokemonId, Pokemon *pokemon)
+void deckCreate(u16 pokemonDataId, u16 pokemonId, Pokemon *pokemon)
 {
-    index = (u16)index;
+    u32 index = pokemonDataId;
     DeckPokemon *deckPokemon;
     if (_deckPokemonSize <= index)
         deckPokemon = NULL;
@@ -712,7 +712,7 @@ u8 DeckPokemon::getFriendLevel() const
     return mFriendLevel;
 }
 
-u8 DeckPokemon::getLevel() const
+int DeckPokemon::getLevel() const
 {
     if (this == NULL) return 0;
     return mLevel;
@@ -830,14 +830,14 @@ u16 DeckTrainer::getTrainerPKX() const
 void DeckTrainer::setTrainerItem(u8 index, u16 id)
 {
     if (this == NULL) return;
-    if (index >= 4) return;
+    if (index >= TRAINER_ITEM_SLOT_COUNT) return;
     mTrainerItem[index] = id;
 }
 
 u16 DeckTrainer::getTrainerItem(u8 index) const
 {
     if (this == NULL) return 0;
-    if (index >= 4) return 0;
+    if (index >= TRAINER_ITEM_SLOT_COUNT) return 0;
     return mTrainerItem[index];
 }
 

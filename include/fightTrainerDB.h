@@ -96,7 +96,7 @@ u8 fightTrainerPokemonDB_GetSexDataId(u16 index);
 void fightTrainerPokemonDB_SetFriend(u16 index, u8 friendLevel);
 u8 fightTrainerPokemonDB_GetFriend(u16 index);
 void fightTrainerPokemonDB_SetLevel(u16 index, u8 level);
-u8 fightTrainerPokemonDB_GetLevel(u16 index);
+int fightTrainerPokemonDB_GetLevel(u16 index);
 void fightTrainerPokemonDB_SetPokemonDataId(u16 index, u16 pokemonDataId);
 u16 fightTrainerPokemonDB_GetPokemonDataId(u16 index);
 

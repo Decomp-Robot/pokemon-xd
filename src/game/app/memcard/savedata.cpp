@@ -21,7 +21,6 @@
 #include <pokecolo.h>
 #include <app/pcbox/pcbox.h>
 
-extern "C" void heroCreate(Hero *hero, u16 *name, u8 sex);
 extern "C" void heroInit(Hero *hero);
 extern "C" void darkpokemonValInit(void *save);
 

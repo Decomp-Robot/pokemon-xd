@@ -270,6 +270,7 @@ void heroSetStatus(Hero* hero, u16 statusID, u32 value);
 u16* heroBiosGetNamePtr(Hero* hero);
 Pokemon* heroBiosGetPokemonPtr(Hero* hero, u16 slot);
 void heroSetFollowerWithID(u8 followerID, u8 modelLevel);
+void heroCreate(Hero *hero, u16 *name, u8 sex);
 u32 heroCreateRnd(void);
 void heroSetFollower(u32 groupID, u32 resourceID, u32 objectID);
 
@@ -277,7 +278,7 @@ void heroSetFollower(u32 groupID, u32 resourceID, u32 objectID);
 bool heroIsPlayerPeople(u32 groupID, u32 resourceID);
 #endif
 s16 heroGetPokemon(Hero *hero, const Pokemon *pokemon, bool usePcbox);
-s16 heroCatchPokemon(Hero *hero, const Pokemon *pokemon, u32 catchFloorID, u32 catchBallID, bool usePcbox);
+s16 heroCatchPokemon(Hero *hero, const Pokemon *pokemon, u32 catchFloorID, u16 catchBallID, bool usePcbox);
 ItemSlot *heroItemGetItemKindToItemAryPtr(Hero *hero, u8 kind, u16 *count, u16 *maxQuantity, u8 *sortMode, u8 *insertionMode);
 ItemSlot *heroItemGetItemDataIdToItemAryPtr(Hero *hero, u16 itemID, u16 *num, u16 *max, u8 *sortMode, u8 *insertionMode);
 

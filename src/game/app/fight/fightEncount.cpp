@@ -98,7 +98,7 @@ u16 fightEncount(u16 encountId)
     fightSetFightResultId(0);
     GSflagOff(GSFLAG_BATTLE_RETURN_FIELD_AUDIO);
     fightSetFightEncountDataId(encountId);
-    fightColosseumTrainerIndex = -1;
+    fightColosseumTrainerIndex = FIGHT_COLOSSEUM_TRAINER_INDEX_UNSET;
     fightDataRewrite();
     encountFloor = GSfloorGetCurrent();
     fightFloor_SetEncountFloorId(0, encountFloor);

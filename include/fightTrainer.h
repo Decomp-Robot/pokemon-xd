@@ -196,6 +196,8 @@ u8 fightTrainerIsUsedItem(FIGHT_TRAINER *trainer);
 FightPokemon *fightTrainerSearchInvalidFightPokemonPtr(FIGHT_TRAINER *trainer,
                                                        u16 entryPokemonNum);
 void fightTrainerCreateFightTrainerDataIdToHero(u16 trainerDataId, s32 controllerId, Hero *hero, u16 battleId);
+u8 fightTrainerCreateFightTrainerPokemonDataIdToPokemon(u16 pokemonDataId, Pokemon *pokemon, u32 trainerRnd, u16 darkPokemonId, u16 battleId);
+u8 fightTrainerCheckTrainerDataIdValid(u16 trainerDataId, s32 controllerId);
 u8 fightTrainerIsSelectedItemBall(FIGHT_TRAINER *trainer);
 u8 fightTrainerIsGcHero(FIGHT_TRAINER *trainer);
 extern u32 *fight_trainer_pokemon_part_data_number;
@@ -347,7 +349,7 @@ struct ModelSequence *fightTrainerCreateSequence(u16 trainerDataId);
 bool fightTrainerIsMineFightPokemon(FIGHT_TRAINER *trainer, FightPokemon *pokemon);
 bool fightTrainerIsMinePokemon(FIGHT_TRAINER *trainer, Pokemon *pokemon);
 void fightTrainerTimeOutSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
-u8 fightTrainerSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
+u8 fightTrainerSelectFightAction(FIGHT_TRAINER *trainer, u16 fightType);
 s16 fightTrainerTimeOutSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType);
 
 enum FightTrainerIrekaeSelectStatus {
@@ -359,10 +361,10 @@ s16 fightTrainerSelectIrekaeFightPokemon(FIGHT_TRAINER *trainer, u16 fightType, 
 void fightTrainerAllInitFightActionBuff(FIGHT_TRAINER *trainer);
 s32 fightTrainerGetDoFightOutFightOutPokemonCount(FIGHT_TRAINER *trainer);
 s32 fightTrainerGetDoFightOutFightPokemonCount(FIGHT_TRAINER *trainer);
-void fightTrainerSortFightTrainerDataIdToHeroTemotiPokemon(FIGHT_TRAINER *trainer, u16 count, u8 flag);
+void fightTrainerSortFightTrainerDataIdToHeroTemotiPokemon(FIGHT_TRAINER *trainer, u16 count, u16 fightoutPokemonCount);
 void fightTrainerInitFightActionBuff(FIGHT_TRAINER *trainer);
-void fightTrainerAiSelectFightAction(FIGHT_TRAINER *trainer, FightOutPokemon *pokemon);
-void fightTrainerAiSortFirstSelectPokemonAry(FIGHT_TRAINER *trainer, Hero *hero, Pokemon **pokemonAry, u16 count, u8 flag);
+void fightTrainerAiSelectFightAction(FIGHT_TRAINER *trainer, u16 fightType);
+void fightTrainerAiSortFirstSelectPokemonAry(FIGHT_TRAINER *trainer, Hero *hero, Pokemon **pokemonAry, u16 count, u16 fightoutPokemonCount);
 
 #ifdef __cplusplus
 }

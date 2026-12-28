@@ -551,7 +551,7 @@ void pokemonAllKaihuku(Pokemon *pokemon);
 void pokemonResetBasisStatus(Pokemon *pokemon);
 // Stores the total experience, then recomputes the basis status for the level it gives.
 void pokemonGrowBasisStatus(Pokemon *pokemon, u32 exp);
-void pokemonSetCatchStatus(Pokemon *pokemon, u32 catchFloorId, u8 catchLevel, u32 catchBallId,
+void pokemonSetCatchStatus(Pokemon *pokemon, u32 catchFloorId, u8 catchLevel, u16 catchBallId,
                           u8 sexDataId, u32 trainerId, const u16 *name);
 void pokemonBiosCopy(Pokemon *pokemon, const Pokemon *src);
 void pokemonInitAry(Pokemon* pokemon, u16 count);
@@ -596,6 +596,9 @@ enum POKEMON_RARE_FIT {
     POKEMON_RARE_FIT_RARE = 1       // require a rare personality.
 };
 
+#define POKEMON_SEX_FIT_ANY (-1)
+#define POKEMON_NATURE_FIT_ANY (-1)
+
 u32 pokemonCreateRnd(void);
 u32 pokemonCreateRndFit(Pokemon *pokemon, s8 sex, s8 nature, s8 rare, u32 trainerRnd);
 struct NullSequence *pokemonCreateSequence(struct FightPokemon *pokemon);
@@ -633,6 +636,7 @@ u8 pokemonGetDarkPokemonHyperJoutaiKakuritu(Pokemon *pokemon);
 void pokemonAddDp(Pokemon *pokemon, f32 change);
 u8 pokemonGetDarkPokemonLevel(Pokemon *pokemon);
 
+bool pokemonCheckRareRnd(u32 trainerRnd, u32 pokemonRnd);
 u8 pokemonCheckRare2(Pokemon *pokemon);
 
 void pokemonPlayVoice(Pokemon *pokemon);

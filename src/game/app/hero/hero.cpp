@@ -344,7 +344,7 @@ s16 heroGetPokemon(Hero* hero, const Pokemon* pokemon, bool usePcbox)
     return slot;
 }
 
-s16 heroCatchPokemon(Hero* hero, const Pokemon* pokemon, u32 catchFloorID, u32 catchBallID,
+s16 heroCatchPokemon(Hero* hero, const Pokemon* pokemon, u32 catchFloorID, u16 catchBallID,
     bool usePcbox)
 {
     Pokemon temp;

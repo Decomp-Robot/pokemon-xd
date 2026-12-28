@@ -1245,7 +1245,6 @@ bool fightTrainerAiDB_GetPokemonSelectRandomFlag(u16 aiDataId)
 }
 
 static const u8 POKEMON_PART_WAZA_TYPE_REVISE_COUNT = 14;
-static const u8 TRAINER_ITEM_SLOT_COUNT = 4;
 static const u8 TRAINER_MESSAGE_SLOT_COUNT = 4;
 
 void fightTrainerPokemonPartDB_SetWazaTypeRevise(u16 partDataId, u8 index, u8 value)
@@ -1577,7 +1576,7 @@ void fightTrainerPokemonDB_SetLevel(u16 index, u8 level)
     pokemon->mLevel = level;
 }
 
-u8 fightTrainerPokemonDB_GetLevel(u16 index)
+int fightTrainerPokemonDB_GetLevel(u16 index)
 {
     DeckPokemon *pokemon;
 

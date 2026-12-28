@@ -18,7 +18,7 @@ const s32 BINGO_CARD_FLAG_STRIDE = 2;
 
 u8 bingo_bios::mStaticNo;
 u8 bingo_bios::mStaticBall;
-u8 bingo_bios::mStaticIdx[STATIC_IDX_COUNT];
+u8 bingo_bios::mStaticIdx[BINGO_SIDE_INDEX_COUNT];
 u8 bingo_bios::mStaticResult;
 
 u8 bingo_bios::isClearPlus(u32 index)
@@ -237,16 +237,16 @@ u8 bingo_bios::getNo(BINGO_DATA_dd_* sheet)
 
 u8 bingo_bios::getStaticIdx(u8 index)
 {
-    if (index >= STATIC_IDX_COUNT) {
+    if (index >= BINGO_SIDE_INDEX_COUNT) {
         return 0;
     }
     return mStaticIdx[index];
 }
 
-void bingo_bios::setStaticIdx(u8 idx0, u8 idx1)
+void bingo_bios::setStaticIdx(u8 playerPanel, u8 opponentPanel)
 {
-    mStaticIdx[0] = idx0;
-    mStaticIdx[1] = idx1;
+    mStaticIdx[BINGO_SIDE_INDEX_PLAYER] = playerPanel;
+    mStaticIdx[BINGO_SIDE_INDEX_OPPONENT] = opponentPanel;
 }
 
 u8 bingo_bios::getStaticResult()

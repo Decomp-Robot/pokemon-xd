@@ -16,30 +16,6 @@
 #include <menu.h>
 #include <menuScript.h>
 
-// Pokemon that can appear at a Poke Spot.
-struct EsabaPokemonData {
-    u16 unknown;
-    u16 species;
-    u32 rate;        // appearance chance, in percent
-    u32 digestSteps; // steps the pokemon needs to eat one snack
-};
-
-struct EsabaPokemonTable {
-    u32 *number; // entry count
-    EsabaPokemonData *data;
-};
-
-// One Poke Spot; every field but the table is a GS flag ID.
-struct EsabaData {
-    s32 esaFlag;     // snacks left in the spot
-    s32 appearFlag;  // steps walked toward the next arrival
-    s32 stepFlag;    // steps toward the next retry / snack eaten
-    s32 pokemonFlag; // species at the spot, 0 when empty
-    s32 rndFlag;     // personality value of that pokemon
-    s32 stopFlag;    // set while the spot is suspended
-    EsabaPokemonTable **pokemonTable;
-};
-
 // Arrival settings shared by every spot.
 struct EsabaAppData {
     u16 appearStepMin;  // steps before arrivals are rolled
@@ -54,7 +30,6 @@ struct EsabaAppData {
 };
 
 extern "C" {
-extern EsabaData *esabadata;
 extern EsabaPokemonData *esabapokemondata_EX;
 extern EsabaAppData *esabaappdata;
 }
@@ -95,23 +70,6 @@ static inline bool _esabaIsMiraboPlace(int place)
 }
 
 void _esabaCallBackFunc(long context, FootStepCounter counter, long steps);
-
-static inline EsabaPokemonTable *_esabaGetPokemonTable(u32 place)
-{
-    if (place >= *esabadata_number) {
-        return NULL;
-    }
-    return *esabadata[place].pokemonTable;
-}
-
-static inline u16 _esabaGetPokemonSpecies(u32 place, int index)
-{
-    EsabaPokemonTable *table = _esabaGetPokemonTable(place);
-    if (table) {
-        return table->data[index].species;
-    }
-    return 0;
-}
 
 static inline u32 _esabaGetPokemonRate(u32 place, int index)
 {

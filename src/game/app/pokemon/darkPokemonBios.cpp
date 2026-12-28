@@ -92,7 +92,7 @@ s32 darkPokemonBiosGetStatusRnd(u16 darkID, u16 status)
     return 0;
 }
 
-void darkPokemonBiosSetStatusRnd(u16 darkID, u16 status, u16 rnd)
+void darkPokemonBiosSetStatusRnd(u16 darkID, u16 status, s8 rnd)
 {
     DarkPokemon *darkPokemon = darkPokemonGetDarkPokemon(darkID);
     if (darkPokemon == 0) {
