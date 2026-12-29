@@ -2693,6 +2693,7 @@ game/app/dbgMenu/dbgMenu.cpp:
 
 game/app/pcbox/pcbox.cpp:
 	.text       start:0x801560EC end:0x801576DC
+	.sbss       start:0x804EB2E8 end:0x804EB2F0
 	.sdata2     start:0x804EDC78 end:0x804EDC84
 
 game/app/gamedata/gamedatasaveBios.cpp:

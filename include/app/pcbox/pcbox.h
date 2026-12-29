@@ -32,6 +32,7 @@ public:
     static const int ItemSlotCount = PCStorageRecord::ItemSlotCount;
 
     static PCBOX* getPointer();
+    void setLastScrolledBox(signed char box);
     void init();
     void debugPokemonSetup();
     void debugPokemonSetupFull();
@@ -47,8 +48,14 @@ public:
 
 private:
     void initBoxes();
+    static signed char sLastScrolledBox;
     PCStorageRecord mStorage;
 };
+
+inline void PCBOX::setLastScrolledBox(signed char box)
+{
+    sLastScrolledBox = box;
+}
 
 extern "C" {
 void pcboxDebugPokemonSetupFull(void);

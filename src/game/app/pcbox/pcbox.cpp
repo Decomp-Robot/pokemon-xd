@@ -479,6 +479,8 @@ extern "C" void pcboxDebugPokemonSetupFull(void)
     pcbox->debugPokemonSetupFull();
 }
 
+signed char PCBOX::sLastScrolledBox;
+
 PCBOX* PCBOX::getPointer()
 {
     return (PCBOX*)savedataGetStatus(NULL, SAVE_DATA_PCBOX);
