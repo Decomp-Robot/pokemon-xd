@@ -1,0 +1,64 @@
+#ifndef APP_WAZASEQUENCE_WAZAWZXDATA_H
+#define APP_WAZASEQUENCE_WAZAWZXDATA_H
+
+#include <types.h>
+#include <wazaResourceIds.h>
+
+enum WazaSequenceCategory {
+    WAZA_SEQUENCE_CATEGORY_NONE,
+    WAZA_SEQUENCE_CATEGORY_ATTACK,
+    WAZA_SEQUENCE_CATEGORY_DEFENSE,
+    WAZA_SEQUENCE_CATEGORY_SPECIAL,
+    WAZA_SEQUENCE_CATEGORY_GENERIC
+};
+
+enum WazaSequenceVariation {
+    WAZA_SEQUENCE_VARIATION_DEFAULT,
+    WAZA_SEQUENCE_VARIATION_EXT1,
+    WAZA_SEQUENCE_VARIATION_EXT2,
+    WAZA_SEQUENCE_VARIATION_EXT3,
+    WAZA_SEQUENCE_VARIATION_EXT4,
+    WAZA_SEQUENCE_VARIATION_EXT5
+};
+
+static const int WAZA_WZX_MOVE_CATEGORIES = WAZA_SEQUENCE_CATEGORY_GENERIC - WAZA_SEQUENCE_CATEGORY_ATTACK;
+
+struct WazaExtWzxData {
+    u8 variation;
+    u16 wazaWzxId;
+    u16 resourceIndices[WAZA_WZX_MOVE_CATEGORIES];
+};
+
+struct PokemonWazaWzxData {
+    u8 variation;
+    u16 pkxDataId;
+    u16 wazaWzxId;
+    u16 resourceIndex;
+};
+
+enum PokemonWazaWzxIndex {
+    POKEMON_WAZA_WZX_ATTACK_BEGIN = 1,
+    POKEMON_WAZA_WZX_ATTACK_END = 566,
+    POKEMON_WAZA_WZX_DEFENSE_BEGIN = 568,
+    POKEMON_WAZA_WZX_DEFENSE_END = 683,
+    POKEMON_WAZA_WZX_SPECIAL_BEGIN = 685,
+    POKEMON_WAZA_WZX_SPECIAL_END = 824,
+    POKEMON_WAZA_WZX_GENERIC_BEGIN = 826,
+    POKEMON_WAZA_WZX_GENERIC_END = POKEMON_WAZA_WZX_GENERIC_BEGIN,
+    POKEMON_WAZA_WZX_EXT_ATTACK_BEGIN = 828,
+    POKEMON_WAZA_WZX_EXT_ATTACK_END = 857,
+    POKEMON_WAZA_WZX_EXT_DEFENSE_BEGIN = 859,
+    POKEMON_WAZA_WZX_EXT_DEFENSE_END = POKEMON_WAZA_WZX_EXT_DEFENSE_BEGIN,
+    POKEMON_WAZA_WZX_EXT_SPECIAL_BEGIN = 861,
+    POKEMON_WAZA_WZX_EXT_SPECIAL_END = 865
+};
+
+extern u16 waza_wzx_data[][WAZA_WZX_MOVE_CATEGORIES];
+extern u32 waza_wzx_data_number;
+extern u16 waza_generic_wzx_data[];
+extern u32 waza_generic_wzx_data_number;
+extern WazaExtWzxData waza_ext_wzx_data[];
+extern u32 waza_ext_wzx_data_number;
+extern PokemonWazaWzxData pokemon_waza_wzx_data[];
+
+#endif

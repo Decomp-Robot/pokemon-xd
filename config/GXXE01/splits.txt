@@ -3532,6 +3532,37 @@ game/app/mail/mailMain.cpp:
 	.bss        start:0x804A14F0 end:0x804A1500
 	.sdata2     start:0x804EE7E0 end:0x804EE7F8
 
+game/app/wazaSequence/wazaWZXData.cpp:
+	.data       start:0x8040C5C8 end:0x8040CE88
+	.sdata      start:0x804E84E8 end:0x804E84F0
+
+game/app/wazaSequence/trainerPKXData.cpp:
+	.data       start:0x8040CE88 end:0x8040D0A8
+	.sdata      start:0x804E84F0 end:0x804E84F8
+
+game/app/wazaSequence/pokemonPKXData.cpp:
+	.data       start:0x8040D0A8 end:0x8040DDC0
+	.sdata      start:0x804E84F8 end:0x804E8500
+
+game/app/wazaSequence/wazaGenericWZXData.cpp:
+	.data       start:0x8040DDC0 end:0x8040E048
+	.sdata      start:0x804E8500 end:0x804E8508
+
+game/app/wazaSequence/wazaExtWZXData.cpp:
+	.data       start:0x8040E048 end:0x8040E1F8
+	.sdata      start:0x804E8508 end:0x804E8510
+
+game/app/wazaSequence/pokemonWazaWZXData.cpp:
+	.data       start:0x8040E1F8 end:0x8040FD08
+
+game/app/wazaSequence/unknownPokemonPKXData.cpp:
+	.data       start:0x8040FD08 end:0x8040FDE8
+	.sdata      start:0x804E8510 end:0x804E8518
+
+game/app/wazaSequence/rarePokemonPKXData.cpp:
+	.data       start:0x8040FDE8 end:0x8040FF90
+	.sdata      start:0x804E8518 end:0x804E8520
+
 game/app/mail/mail.cpp:
 	.text       start:0x801CFCA8 end:0x801D0230
 
@@ -3552,6 +3583,14 @@ game/app/wazaSequence/nullSequence.cpp:
 	.text       start:0x801D9DFC end:0x801DA28C
 	.data       start:0x804100C0 end:0x804100F0
 	.sdata2     start:0x804EE890 end:0x804EE898
+
+game/app/wazaSequence/deoxyspokemonPKXData.cpp:
+	.data       start:0x80412F60 end:0x80412F80
+	.sdata      start:0x804E8520 end:0x804E8528
+
+game/app/wazaSequence/rareDeoxysPokemonPKXData.cpp:
+	.data       start:0x80412F80 end:0x80412FA0
+	.sdata      start:0x804E8528 end:0x804E8530
 
 game/app/wazaSequence/wazaSequenceEntry.cpp:
 	.text       start:0x801DA3CC end:0x801DA8A8

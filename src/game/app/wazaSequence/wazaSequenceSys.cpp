@@ -2,6 +2,8 @@
 #include <NullSequence.h>
 #include <sequence.h>
 #include <wazaSequence.h>
+#include <genericWzxIds.h>
+#include <wazaWzxIds.h>
 #include <dolphin/os/OSFastCast.h>
 #include <GSmodel.h>
 #include <GSsnd.h>
@@ -502,131 +504,106 @@ NullSequence *Sequence_CreateNull(void)
 // Resource group holding the ice and sleep status particles.
 #define STATUS_PARTICLE_RESOURCE_GROUP 1783
 
-
-// Per-sequence move resources: one entry per sequence and move.
-struct PokemonWazaResourceEntry {
-    /* 0x00 */ u8 variation;
-    u8 _01;
-    /* 0x02 */ u16 sequenceID;
-    /* 0x04 */ u16 moveID;
-    /* 0x06 */ u16 resourceID;
-};
-
-// Move resources selected by variation: the resource of every camera category
-// for one (move, variation) pair.
-struct GenericWazaResourceEntry {
-    /* 0x00 */ u8 variation;
-    u8 _01;
-    /* 0x02 */ u16 moveID;
-    /* 0x04 */ u16 resourceIDs[3];
-};
-
-extern u16 wazaCameraResourceTable[][3];
-extern u16 wazaCategory4ResourceTable[];
-extern PokemonWazaResourceEntry pokemon_waza_wzx_data[];
-extern GenericWazaResourceEntry wazaVariationResourceData[];
-extern u32 wazaCameraResourceCount;
-extern u32 wazaCategory4ResourceCount;
-extern u32 wazaVariationResourceCount;
-
 void _wazaSequenceSysCameraShakeInit(void);
 
-extern "C" u32 wazaSequenceSysGetWazaGroupID(u16 moveID, u16 category)
+extern "C" u32 wazaSequenceSysGetWazaGroupID(u16 wzxId, u16 category)
 {
-    u16 resourceID = wazaSequenceSysGetResourceID(NULL, moveID, category, 0);
-    return resourceID != 0 ? waza_resource_data[resourceID].groupID : 0;
+    u16 resourceIndex = wazaSequenceSysGetResourceID(NULL, wzxId, category, WAZA_SEQUENCE_VARIATION_DEFAULT);
+    return resourceIndex != WAZA_RESOURCE_INDEX_NONE ? waza_resource_data[resourceIndex].groupID : 0;
 }
 
-u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 moveID, u16 category, u8 variation)
+u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 wzxId, u16 category, u8 variation)
 {
     u16 start;
     u16 index;
-    PokemonWazaResourceEntry *entry;
+    PokemonWazaWzxData *entry;
 
-    if (category == 0 || category > 4) {
-        return 0;
+    if (category == WAZA_SEQUENCE_CATEGORY_NONE || category > WAZA_SEQUENCE_CATEGORY_GENERIC) {
+        return WAZA_RESOURCE_INDEX_NONE;
     }
 
     if (sequence != NULL && sequence->useExtendedWazaCameraShots != 0) {
-        int sequenceID = sequence->modelID;
-        int end;
-        if (variation != 0 && variation < WazaSequence::GetNumVariations(moveID, category)) {
+        int pkxDataId = sequence->modelID;
+        u16 end;
+        if (variation != WAZA_SEQUENCE_VARIATION_DEFAULT &&
+            variation < WazaSequence::GetNumVariations(wzxId, category)) {
             switch (category) {
-            case 1:
-                start = 828;
-                end = 857;
+            case WAZA_SEQUENCE_CATEGORY_ATTACK:
+                start = POKEMON_WAZA_WZX_EXT_ATTACK_BEGIN;
+                end = POKEMON_WAZA_WZX_EXT_ATTACK_END;
                 break;
-            case 2:
-                start = 859;
-                end = 859;
+            case WAZA_SEQUENCE_CATEGORY_DEFENSE:
+                start = POKEMON_WAZA_WZX_EXT_DEFENSE_BEGIN;
+                end = POKEMON_WAZA_WZX_EXT_DEFENSE_END;
                 break;
-            case 3:
-                start = 861;
-                end = 865;
+            case WAZA_SEQUENCE_CATEGORY_SPECIAL:
+                start = POKEMON_WAZA_WZX_EXT_SPECIAL_BEGIN;
+                end = POKEMON_WAZA_WZX_EXT_SPECIAL_END;
                 break;
-            case 4:
-                start = 826;
-                end = 826;
-                variation = 0;
+            case WAZA_SEQUENCE_CATEGORY_GENERIC:
+                start = POKEMON_WAZA_WZX_GENERIC_BEGIN;
+                end = POKEMON_WAZA_WZX_GENERIC_END;
+                variation = WAZA_SEQUENCE_VARIATION_DEFAULT;
                 break;
             }
         } else {
             switch (category) {
-            case 1:
-                start = 1;
-                end = 566;
+            case WAZA_SEQUENCE_CATEGORY_ATTACK:
+                start = POKEMON_WAZA_WZX_ATTACK_BEGIN;
+                end = POKEMON_WAZA_WZX_ATTACK_END;
                 break;
-            case 2:
-                start = 568;
-                end = 683;
+            case WAZA_SEQUENCE_CATEGORY_DEFENSE:
+                start = POKEMON_WAZA_WZX_DEFENSE_BEGIN;
+                end = POKEMON_WAZA_WZX_DEFENSE_END;
                 break;
-            case 3:
-                start = 685;
-                end = 824;
+            case WAZA_SEQUENCE_CATEGORY_SPECIAL:
+                start = POKEMON_WAZA_WZX_SPECIAL_BEGIN;
+                end = POKEMON_WAZA_WZX_SPECIAL_END;
                 break;
-            case 4:
-                start = 826;
-                end = 826;
+            case WAZA_SEQUENCE_CATEGORY_GENERIC:
+                start = POKEMON_WAZA_WZX_GENERIC_BEGIN;
+                end = POKEMON_WAZA_WZX_GENERIC_END;
                 break;
             }
         }
 
         index = start;
         entry = &pokemon_waza_wzx_data[start];
-        for (; index < (u16)end; index++, entry++) {
-            if (entry->sequenceID == sequenceID && entry->moveID == moveID && entry->variation == variation) {
-                return entry->resourceID;
+        for (; index < end; index++, entry++) {
+            if (entry->pkxDataId == pkxDataId && entry->wazaWzxId == wzxId &&
+                entry->variation == variation) {
+                return entry->resourceIndex;
             }
         }
     }
 
-    if (category == 4) {
-        if (moveID == 0 || moveID >= wazaCategory4ResourceCount) {
-            return 0;
+    if (category == WAZA_SEQUENCE_CATEGORY_GENERIC) {
+        if (wzxId == GENERIC_WZX_ID_NONE || wzxId >= waza_generic_wzx_data_number) {
+            return WAZA_RESOURCE_INDEX_NONE;
         }
-        return wazaCategory4ResourceTable[moveID];
+        return waza_generic_wzx_data[wzxId];
     }
 
-    u16 categoryIndex = category - 1;
-    if (moveID == 0 || moveID >= wazaCameraResourceCount) {
-        return 0;
+    u16 categoryIndex = category - WAZA_SEQUENCE_CATEGORY_ATTACK;
+    if (wzxId == WAZA_WZX_ID_NONE || wzxId >= waza_wzx_data_number) {
+        return WAZA_RESOURCE_INDEX_NONE;
     }
 
-    u16 resourceID = wazaCameraResourceTable[moveID][categoryIndex];
-    if (variation != 0) {
+    u16 resourceIndex = waza_wzx_data[wzxId][categoryIndex];
+    if (variation != WAZA_SEQUENCE_VARIATION_DEFAULT) {
         u16 index = 0;
-        GenericWazaResourceEntry *entry = &wazaVariationResourceData[0];
-        for (; index < wazaVariationResourceCount; index++, entry++) {
-            if (entry->moveID == moveID && entry->variation == variation) {
-                u16 specificID = entry->resourceIDs[categoryIndex];
-                if (specificID != 0) {
-                    return specificID;
+        WazaExtWzxData *entry = &waza_ext_wzx_data[0];
+        for (; index < waza_ext_wzx_data_number; index++, entry++) {
+            if (entry->wazaWzxId == wzxId && entry->variation == variation) {
+                u16 specificIndex = entry->resourceIndices[categoryIndex];
+                if (specificIndex != WAZA_RESOURCE_INDEX_NONE) {
+                    return specificIndex;
                 }
-                return resourceID;
+                return resourceIndex;
             }
         }
     }
-    return resourceID;
+    return resourceIndex;
 }
 
 static inline f32 Unsigned16ToFloat(u16 value)

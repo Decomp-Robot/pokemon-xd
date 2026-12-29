@@ -5,6 +5,7 @@
 #include <sequence.h>
 #include <NullSequence.h>
 #include <ModelSequence.h>
+#include <app/wazaSequence/wazaWZXData.h>
 
 class SequenceEntry;
 
@@ -18,16 +19,6 @@ enum WazaImpactPoint {
     WAZA_IMPACT_POINT_LAST,
     WAZA_IMPACT_POINT_STOPPED
 };
-
-enum WazaSequenceCategory {
-    WAZA_SEQUENCE_CATEGORY_NONE,
-    WAZA_SEQUENCE_CATEGORY_ATTACK,
-    WAZA_SEQUENCE_CATEGORY_DEFENSE,
-    WAZA_SEQUENCE_CATEGORY_SPECIAL,
-    WAZA_SEQUENCE_CATEGORY_GENERIC
-};
-
-static const u8 WAZA_SEQUENCE_VARIATION_DEFAULT = 0;
 
 enum WazaSequenceFlags {
     WAZA_SEQUENCE_FLAG_ZERO_OFFSET = 0x00000004,
@@ -91,10 +82,7 @@ public:
     WazaSequence *prev;       // previous sequence of the stage.
 };
 
-static const u16 WAZA_RESOURCE_INDEX_NONE = 0;
-
-u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 wazaDataId, u16 category,
-                               u8 variation);
+u16 wazaSequenceSysGetResourceID(ModelSequence *sequence, u16 wzxId, u16 category, u8 variation);
 
 struct WazaResourceData {
     u32 groupID;

@@ -4778,6 +4778,46 @@ progress_category = "game"
 cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
+name = "game/app/wazaSequence/wazaWZXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/trainerPKXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/pokemonPKXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaGenericWZXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/wazaExtWZXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/pokemonWazaWZXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/unknownPokemonPKXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/rarePokemonPKXData.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/wazaSequence/wazaSequence.cpp"
 completed = true
 
@@ -4789,6 +4829,16 @@ completed = true
 
 [[lib.object]]
 name = "game/app/wazaSequence/wazaSequenceSys.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/deoxyspokemonPKXData.cpp"
+completed = true
+
+
+[[lib.object]]
+name = "game/app/wazaSequence/rareDeoxysPokemonPKXData.cpp"
 completed = true
 
 
