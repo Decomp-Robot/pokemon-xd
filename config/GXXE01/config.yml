@@ -731,6 +731,21 @@ block_relocations:
   - source: ".data:0x803000D0"
   # UTF-16 text, not a pointer into _menu_seq.
   - source: ".data:0x8039F7AC"
+  # Retained video.o routines retain the original SDA2 displacements of the
+  # compiler-local 0.0f, 0.5f and conversion double literals supplied by
+  # video.cpp.
+  - source: ".text:0x802AE5F8"
+  - source: ".text:0x802AE824"
+  - source: ".text:0x802AE858"
+  - source: ".text:0x802AE9F8"
+  - source: ".text:0x802AF124"
+  - source: ".text:0x802AF12C"
+  - source: ".text:0x802AF1BC"
+  - source: ".text:0x802AF26C"
+  - source: ".text:0x802AF27C"
+  - source: ".text:0x802AF2A0"
+  - source: ".text:0x802AF3A4"
+  - source: ".text:0x802AF3C8"
 add_relocations:
   - source: .text:0x8018A3A8
     type: ha

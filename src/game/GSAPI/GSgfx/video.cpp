@@ -47,6 +47,8 @@ struct GSgfxVideoState {
 GSgfxVideoState _videoState;
 f32 _viewport[6];
 
+void _videoUpdateViewport(bool ignoreScreenshotOffset);
+
 static inline GSgfxVideoXFB *_videoFindXFB(void *xfb)
 {
     s32 i;
@@ -107,4 +109,21 @@ GXRenderModeObj *GSgfxVideoGetRenderMode(void)
 f32 *GSgfxVideoGetViewport(void)
 {
     return _viewport;
+}
+
+void GSgfxVideoResetViewport(bool ignoreScreenshotOffset)
+{
+    GSgfxVideoSetViewport(0.0f, 0.0f, _videoState.renderMode.fbWidth * 0.5f,
+                          _videoState.renderMode.efbHeight * 0.5f, ignoreScreenshotOffset);
+}
+
+void GSgfxVideoSetViewport(f32 left, f32 top, f32 centerX, f32 centerY, bool ignoreScreenshotOffset)
+{
+    _viewport[0] = left;
+    _viewport[1] = top;
+    _viewport[2] = (centerX - left) * 2.0f;
+    _viewport[3] = (centerY - top) * 2.0f;
+    _viewport[4] = 0.0f;
+    _viewport[5] = 1.0f;
+    _videoUpdateViewport(ignoreScreenshotOffset);
 }
