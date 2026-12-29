@@ -3,6 +3,7 @@
 
 #include <types.h>
 #include <darkPokemon.h>
+#include <messageIds.h>
 
 #ifdef __cplusplus
 #include <Pokemon.h>
@@ -131,7 +132,7 @@ char *getDeckMsgID(u16 encounterId, u8 trainerSlot);
 void deckInitDarkPokemon(DarkPokemon *pokemon);
 
 extern u32 deck_group_data_number;
-extern u32 deck_group_data[];
+extern enum MessageId deck_group_data[];
 
 #ifdef __cplusplus
 }

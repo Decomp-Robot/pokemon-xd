@@ -1,0 +1,14 @@
+#include <deck.h>
+
+MessageId deck_group_data[] = {
+    /* FIGHT_DECK_GRP_ID_NONE */ MSG_DECK_GROUP_NONE,
+    /* FIGHT_DECK_GRP_ID_STORY */ MSG_DECK_GROUP_STORY,
+    /* FIGHT_DECK_GRP_ID_HUNDRED */ MSG_DECK_GROUP_HUNDRED,
+    /* FIGHT_DECK_GRP_ID_IMASUGU */ MSG_DECK_GROUP_IMASUGU,
+    /* FIGHT_DECK_GRP_ID_VIRTUAL */ MSG_DECK_GROUP_VIRTUAL,
+    /* FIGHT_DECK_GRP_ID_BINGO */ MSG_DECK_GROUP_BINGO,
+    /* FIGHT_DECK_GRP_ID_COLOSSEUM */ MSG_DECK_GROUP_COLOSSEUM,
+    /* FIGHT_DECK_GRP_ID_SAMPLE */ MSG_DECK_GROUP_SAMPLE,
+};
+
+u32 deck_group_data_number = sizeof(deck_group_data) / sizeof(deck_group_data[0]);
