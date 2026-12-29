@@ -29,7 +29,10 @@ struct MenuSpriteValue {
     u32 mDrawValue; // SpriteDrawId for primitives; otherwise a texture or Flash value.
 };
 
+#define MENU_SPRITE_CHAIN_NONE (-1)
+
 enum MenuSpriteValueType {
+    MENU_SPRITE_VALUE_NONE = 0,
     MENU_SPRITE_VALUE_TEXTURE = 1,
     MENU_SPRITE_VALUE_PRIMITIVE = 2,
     MENU_SPRITE_VALUE_FLASH = 3
@@ -44,15 +47,16 @@ struct MenuSpriteData {
     s8 mOffsetX;
     s8 mOffsetY;
     u8 mAlpha;
-    u8 mReservedAfterAlpha[2];
     struct MenuSpriteValue mValue[5];
     s16 mNextID;
-    u8 _46[2];
 };
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern u32 _menu_sprite_number;
+extern struct MenuSpriteData _menu_sprite[];
 
 struct MenuSpriteData *menuSpriteBiosGetPtr(u32 spriteID);
 struct MenuSpriteValue *menuSpriteBiosGetValPtr(struct MenuSpriteData *data);
