@@ -380,7 +380,7 @@ void CObjForeachAnim(HSD_CObj *cobj, HSD_TypeMask mask, void (*func)(), AObjArgT
     if ((mask & COBJ_MASK) && cobj->mAObj) {
         callbackForeachFunc(cobj->mAObj, cobj, COBJ_TYPE, func, arg_type, arg);
     }
-    WObjForeachAnim(cobj->eye, mask, func, arg_type, arg);
+    WObjForeachAnim(cobj->eyepos, mask, func, arg_type, arg);
     WObjForeachAnim(cobj->interest, mask, func, arg_type, arg);
 }
 

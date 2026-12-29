@@ -5,8 +5,12 @@
 #include <msl/math_api.h>
 #include <msl/math_special.h>
 
+#ifdef __cplusplus
 namespace std {
 extern inline float sqrtf(float value)
+#else
+static inline float sqrtf(float value)
+#endif
 {
     const double half = 0.5;
     const double three = 3.0;
@@ -25,6 +29,8 @@ extern inline float sqrtf(float value)
         return value;
     }
 }
+#ifdef __cplusplus
 }
+#endif
 
 #endif

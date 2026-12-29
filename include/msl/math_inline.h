@@ -32,6 +32,13 @@ __declspec(weak) float sinf(float angle)
 }
 }
 
+#elif defined(__MWERKS__) && !defined(MSL_MATH_IMPLEMENTATION)
+#if !__option(dont_inline)
+extern inline double fabs(double value)
+{
+    return __fabs(value);
+}
+#endif
 #endif
 
 #endif

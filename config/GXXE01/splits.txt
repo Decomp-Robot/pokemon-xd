@@ -4043,9 +4043,11 @@ game/GSAPI/GSsysdolphin_baselib/baselib/class.c:
 	.sdata2     start:0x804EEDF8 end:0x804EEE00
 
 game/GSAPI/GSsysdolphin_baselib/baselib/cobj.c:
-	.text       start:0x802460E8 end:0x802462DC
+	.text       start:0x80245AB8 end:0x80247778
+	.rodata     start:0x802F9930 end:0x802F9988
+	.data       start:0x80418B90 end:0x80418BF8
 	.sbss       start:0x804EB9F0 end:0x804EB9F8
-	.sdata2     start:0x804EEE20 end:0x804EEE24
+	.sdata2     start:0x804EEE00 end:0x804EEE60
 
 game/GSAPI/GSsysdolphin_baselib/baselib/debug.c:
 	.text       start:0x80247D08 end:0x80247EDC

@@ -526,10 +526,10 @@ extern "C" void GScameraSetScissor(_GScamera *camera, u8 enabled,
 {
     if (camera == 0 || !camera->mValid) return;
 
-    camera->mCObj->scissorLeft = left;
-    camera->mCObj->scissorTop = top;
-    camera->mCObj->scissorRight = left + width;
-    camera->mCObj->scissorBottom = top + height;
+    camera->mCObj->scissor.left = left;
+    camera->mCObj->scissor.top = top;
+    camera->mCObj->scissor.right = left + width;
+    camera->mCObj->scissor.bottom = top + height;
     if (enabled) camera->mFlags |= GSCAMERA_CUSTOM_SCISSOR;
     else camera->mFlags &= ~GSCAMERA_CUSTOM_SCISSOR;
 }
@@ -629,7 +629,6 @@ void _cameraLoadCameraMatrix(_GScamera *camera, GSgfxLayerID layerID)
 
 
 extern "C" void GSgfxVideoGetEFBSize(u16 *width, u16 *height);
-extern "C" _HSD_CObj *HSD_CObjLoadDesc(_HSD_CObjDesc *desc);
 void GSgfxRenderModuleRegister(u8 priority, GSgfxRenderModule *module, void *argument);
 
 static inline void cameraLayerViewport(GSgfxLayer *layer, f32 left, f32 top,
@@ -666,10 +665,10 @@ static inline void cameraLayerScissor(GSgfxLayer *layer, u16 left, u16 top,
 static inline void cameraGetScissor(_HSD_CObj *cobj, u16 *left, u16 *right,
                                    u16 *top, u16 *bottom)
 {
-    *right = cobj->scissorRight;
-    *top = cobj->scissorTop;
-    *left = cobj->scissorLeft;
-    *bottom = cobj->scissorBottom;
+    *right = cobj->scissor.right;
+    *top = cobj->scissor.top;
+    *left = cobj->scissor.left;
+    *bottom = cobj->scissor.bottom;
 }
 
 void _cameraLoadClipping(_GScamera *camera, GSgfxLayer *layer)
@@ -815,17 +814,17 @@ extern "C" _GScamera *GScameraLoad(GScameraDesc *desc)
     u16 width, height;
     GSgfxVideoGetEFBSize(&width, &height);
     camera->mFlags = GSCAMERA_CLIPPING_ENABLED;
-    _HSD_CObjDesc *cdesc = &camera->mCameraDesc;
+    _HSD_CObjDesc *cdesc = &camera->mCameraDesc.common;
     if (cdesc->viewportLeft != 0 || cdesc->viewportTop != 0 ||
         cdesc->viewportRight != width || cdesc->viewportBottom != height)
         camera->mFlags |= GSCAMERA_CUSTOM_VIEWPORT;
-    if (cdesc->scissorLeft != 0 || cdesc->scissorTop != 0 ||
-        cdesc->scissorRight != width || cdesc->scissorBottom != height)
+    if (cdesc->scissor.left != 0 || cdesc->scissor.top != 0 ||
+        cdesc->scissor.right != width || cdesc->scissor.bottom != height)
         camera->mFlags |= GSCAMERA_CUSTOM_SCISSOR;
-    cdesc->scissorLeft = 0;
-    cdesc->scissorTop = 0;
-    cdesc->scissorRight = width;
-    cdesc->scissorBottom = height;
+    cdesc->scissor.left = 0;
+    cdesc->scissor.top = 0;
+    cdesc->scissor.right = width;
+    cdesc->scissor.bottom = height;
     camera->mValid = 1;
     camera->mLookAt = 0;
     HSD_CObjGetEyePosition(camera->mCObj, (Vec *)&camera->mPosition);
@@ -851,7 +850,7 @@ extern "C" _GScamera *GScameraCreate(void)
     camera->mInterestDesc.position.y = 0.0f;
     camera->mInterestDesc.position.z = 1.0f;
     camera->mInterestDesc.constraints = 0;
-    _HSD_CObjDesc *desc = &camera->mCameraDesc;
+    _HSD_CObjDesc *desc = &camera->mCameraDesc.common;
     desc->className = 0;
     desc->flags = 0;
     desc->projectionType = HSD_COBJ_PERSPECTIVE;
@@ -859,18 +858,18 @@ extern "C" _GScamera *GScameraCreate(void)
     desc->viewportTop = 0;
     desc->viewportRight = width;
     desc->viewportBottom = height;
-    desc->scissorLeft = 0;
-    desc->scissorTop = 0;
-    desc->scissorRight = width;
-    desc->scissorBottom = height;
+    desc->scissor.left = 0;
+    desc->scissor.top = 0;
+    desc->scissor.right = width;
+    desc->scissor.bottom = height;
     desc->eye = &camera->mEyeDesc;
     desc->interest = &camera->mInterestDesc;
     desc->roll = 0.0f;
     desc->up = 0;
     desc->nearPlane = 0.1f;
     desc->farPlane = 2000.0f;
-    desc->fov = 60.0f;
-    desc->aspect = 1.333333f;
+    camera->mCameraDesc.fov = 60.0f;
+    camera->mCameraDesc.aspect = 1.333333f;
     camera->mUp.x = 0.0f;
     camera->mUp.y = 1.0f;
     camera->mUp.z = 0.0f;

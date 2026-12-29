@@ -496,9 +496,9 @@ f32 generateParticle(_psGenerator *gen)
 
     if (gen->flags & PS_FLAG_BILLBOARD) {
         HSD_ASSERTLINE(626, psCamera);
-        lookDir.x = psCamera->eye->position.x - gen->mPosition.x;
-        lookDir.y = psCamera->eye->position.y - gen->mPosition.y;
-        lookDir.z = psCamera->eye->position.z - gen->mPosition.z;
+        lookDir.x = psCamera->eyepos->position.x - gen->mPosition.x;
+        lookDir.y = psCamera->eyepos->position.y - gen->mPosition.y;
+        lookDir.z = psCamera->eyepos->position.z - gen->mPosition.z;
         PSVECNormalize(&lookDir, &lookDir);
         HSD_CObjGetUpVector(psCamera, &up);
         PSVECNormalize(&up, &up);

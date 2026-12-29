@@ -8,20 +8,23 @@
 #include <hsd/class.h>
 #include <hsd/object.h>
 
+typedef struct _HSD_CObjInfo {
+    _HSD_ClassInfo parent;
+    int (*load)(_HSD_CObj *cobj, _HSD_CObjDesc *desc);
+    HSD_AnimUpdate update;
+} _HSD_CObjInfo;
+
 struct _HSD_CObj {
     _HSD_ClassInfo *classInfo; // 0x00
     u16 referenceCount;       // 0x04
-    u8 _06[0x02];
+    u16 individualReferenceCount;
     u32 flags;                 // 0x08
     f32 viewportLeft;           // 0x0C
     f32 viewportRight;          // 0x10
     f32 viewportTop;            // 0x14
     f32 viewportBottom;         // 0x18
-    u16 scissorLeft;            // 0x1C
-    u16 scissorRight;           // 0x1E
-    u16 scissorTop;             // 0x20
-    u16 scissorBottom;          // 0x22
-    _HSD_WObj *eye;             // 0x24
+    HSD_CObjScissor scissor;    // 0x1C
+    _HSD_WObj *eyepos;          // 0x24
     _HSD_WObj *interest;        // 0x28
     union {
         f32 roll;
@@ -50,10 +53,13 @@ struct _HSD_CObj {
     u8 projectionType;          // 0x50
     Mtx viewMtx;                // 0x54
     _HSD_AObj *mAObj;
+    Mtx *inverseViewMtx;
 };
 
 enum HSD_CObjFlag {
+    HSD_COBJ_USE_UP_VECTOR = 0x01,
     HSD_COBJ_USER_MATRIX = 0x02,
+    HSD_COBJ_VIEW_MATRIX_DIRTY = 0x40000000,
     HSD_COBJ_INV_VIEW_MATRIX_DIRTY = 0x80000000
 };
 
@@ -98,9 +104,15 @@ enum HSD_CObjProjectionType {
 #ifdef __cplusplus
 extern "C" {
 #endif
+extern _HSD_CObjInfo hsdCObj;
+_HSD_CObj *HSD_CObjAlloc(void);
 _HSD_CObj *HSD_CObjLoadDesc(_HSD_CObjDesc *desc);
 int HSD_CObjSetCurrent(_HSD_CObj *camera);
 _HSD_CObj *HSD_CObjGetCurrent(void);
+void HSD_CObjSetRoll(_HSD_CObj *camera, f32 roll);
+void HSD_CObjSetUpVector(_HSD_CObj *camera, Vec *up);
+void HSD_CObjSetMtxDirty(_HSD_CObj *camera);
+void HSD_CObjGetViewingMtx(_HSD_CObj *camera, Mtx view);
 MtxPtr HSD_CObjGetViewingMtxPtr(_HSD_CObj *camera);
 MtxPtr HSD_CObjGetInvViewingMtxPtrDirect(_HSD_CObj *camera);
 void HSD_CObjGetEyePosition(_HSD_CObj *camera, Vec *position);

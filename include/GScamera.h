@@ -31,7 +31,7 @@ struct _GScamera {
     _HSD_CObj *mCObj;           // 0x08
     _HSD_WObjDesc mEyeDesc;       // 0x0C
     _HSD_WObjDesc mInterestDesc; // 0x20
-    _HSD_CObjDesc mCameraDesc;   // 0x34
+    HSD_CObjPerspectiveDesc mCameraDesc; // 0x34
     GSvec mPosition;            // 0x6C
     GSvec mPreviousPosition;    // 0x78
     GSvec mRotation;            // 0x84
