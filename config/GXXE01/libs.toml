@@ -2921,7 +2921,7 @@ completed = false
 
 [[lib.object]]
 name = "game/menuPocketCologne.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

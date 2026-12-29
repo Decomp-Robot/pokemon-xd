@@ -15,6 +15,7 @@
 #include <menu.h>
 #include <menuPocket2.h>
 #include <menuPocketBattleDisk.h>
+#include <menuPocketCologne.h>
 #include <menuItemBios.h>
 #include <itemData.h>
 #include <winSprite.h>
@@ -208,7 +209,6 @@ enum PocketNumberWindowArgument {
 
 
 extern "C" void heroAddPokedoru(Hero *hero, u32 money);
-extern "C" u16 menuPocketCologne(int a);
 // The throw-away menu is handed to _actionMenuOpen as one table.
 struct SActionMenuTable {
     SActionMenuItem mItems[2];

@@ -1,3 +1,4 @@
+#include <menuPocketCologne.h>
 #include <menuSeqBios.h>
 #include <types.h>
 #include <item.h>
@@ -8,120 +9,193 @@
 #include <window.h>
 #include <winSprite.h>
 #include <menuItemBios.h>
-#include <menuItemMessages.h>
 #include <msgctrl.h>
 #include <menuSub.h>
 #include <menu.h>
 #include <menuIds.h>
+#include <menuItemMessages.h>
 
-enum PocketCologneMenuID {
+enum PocketCologneRow {
+    POCKET_COLOGNE_ROW_JOY,
+    POCKET_COLOGNE_ROW_EXCITE,
+    POCKET_COLOGNE_ROW_VIVID,
+    POCKET_COLOGNE_ROW_CANCEL,
+    POCKET_COLOGNE_ROW_COUNT
+};
+
+enum PocketCologneItemId {
     POCKET_COLOGNE_ITEM_TITLE = 295,
-    POCKET_COLOGNE_CURSOR_CANCEL = 297,
-    POCKET_COLOGNE_CURSOR_VIVID = 298,
-    POCKET_COLOGNE_CURSOR_EXCITE = 299,
-    POCKET_COLOGNE_CURSOR_JOY = 300,
-    POCKET_COLOGNE_ITEM_CANCEL = 301,
-    POCKET_COLOGNE_ITEM_VIVID = 302,
-    POCKET_COLOGNE_ITEM_EXCITE = 303,
-    POCKET_COLOGNE_ITEM_JOY = 304
+    POCKET_COLOGNE_ITEM_LINE_CURSOR,
+    POCKET_COLOGNE_ITEM_CANCEL_CURSOR,
+    POCKET_COLOGNE_ITEM_VIVID_CURSOR,
+    POCKET_COLOGNE_ITEM_EXCITE_CURSOR,
+    POCKET_COLOGNE_ITEM_JOY_CURSOR,
+    POCKET_COLOGNE_ITEM_CANCEL_TEXT,
+    POCKET_COLOGNE_ITEM_VIVID_TEXT,
+    POCKET_COLOGNE_ITEM_EXCITE_TEXT,
+    POCKET_COLOGNE_ITEM_JOY_TEXT,
 };
 
-enum PocketCologneMessageID {
+enum PocketCologneMessageId {
+    POCKET_COLOGNE_MSG_FORMAT_NUMBER = 17007,
     POCKET_COLOGNE_MSG_CANCEL = 17045,
-    POCKET_COLOGNE_MSG_NUMBER = 17007
 };
-
-enum { POCKET_COLOGNE_ROW_COUNT = 4 };
 
 f32 ActMenuCursorBlinkTime;
 
 struct PocketCologneItem {
     u16 mItemID;
-    u16 mUnknown;
+    u16 mReserved;
 };
 
 struct POCKET_COLOGNE_ARG {
-    u32 mUnknown00;
+    u32 mMenuParam;
     PocketCologneItem mItems[POCKET_COLOGNE_ROW_COUNT];
     s32 mItemCount;
 };
 
-int getItemNum(u16 itemID);
-int getStockMax(u16 itemID);
-int getItemName(u32 itemID);
-void makePocketCologneArg(POCKET_COLOGNE_ARG *arg, u32 initialSelection);
-extern "C" s32 menuPocketColognDrawLineCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 s32 getLineHeight(tagWINDOW_WORK *window);
-extern "C" s32 menuPocketColognDrawCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-extern "C" s32 menuPocketColognDrawItemText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
-extern "C" s32 menuPocketColognCursor(tagWINDOW_WORK *window);
 
-// Opens the cologne picker and returns the item the player chose, or zero for
-// cancel, an invalid row, or an item that is not in stock.
-extern "C" u16 menuPocketCologne(int initialSelection) {
-    static int first = 1;
-    if (first) {
-        first = 0;
-    }
+s32 getItemNum(u16 itemID) {
+    u16 slotCount;
+    ItemSlot *slot;
+    s32 i;
+    s32 count = 0;
 
-    POCKET_COLOGNE_ARG arg;
-    makePocketCologneArg(&arg, initialSelection);
-
-    s32 selected = menuOpenCustom(MENU_ID_POCKET_COLOGNE, windowGetActiveID(),
-                                  0, 0, true, 1, &arg);
-    menuClose(MENU_ID_POCKET_COLOGNE);
-    menuCloseSync(MENU_ID_POCKET_COLOGNE, true);
-
-    if (selected >= 0 && selected < arg.mItemCount) {
-        u16 itemID = arg.mItems[selected].mItemID;
-        if (getItemNum(itemID) != 0) {
-            return itemID;
-        }
+    slot = heroItemGetItemKindToItemAryPtr(NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)),
+                                         &slotCount, NULL, NULL, NULL);
+    if (slot == NULL) {
         return 0;
     }
+
+    for (i = 0; i < slotCount; i++, slot++) {
+        if (itemCheckValid(slot) && itemID == (u32)itemGetStatus(slot, ITEM_NONE, ITEM_STATUS_ITEM_DATA_ID, 0)) {
+            count += itemBiosGetNum(slot);
+        }
+    }
+
+    return count;
+}
+
+s32 getStockMax(u16 itemID) {
+    u16 stockMax;
+
+    heroItemGetItemKindToItemAryPtr(NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)),
+                                   NULL, &stockMax, NULL, NULL);
+    return stockMax;
+}
+
+u32 getItemName(u32 itemID) {
+    return itemDataBiosGetName(itemDataBiosGetPtr(itemID));
+}
+
+extern "C" s32 menuPocketColognDrawLineCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
+    tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(window->mMenuID, sprite->mItemID);
+    s32 offsetY = getLineHeight(window) * window->mCursor.y;
+
+    sprite->mY = item->mY + offsetY;
     return 0;
 }
 
-void makePocketCologneArg(POCKET_COLOGNE_ARG *arg, u32 initialSelection) {
-    arg->mUnknown00 = initialSelection;
-    arg->mItems[0].mItemID = ITEM_JOY_SCENT;
-    arg->mItems[1].mItemID = ITEM_EXCITE_SCENT;
-    arg->mItems[2].mItemID = ITEM_VIVID_SCENT;
-    arg->mItems[3].mItemID = 0;
-    arg->mItemCount = POCKET_COLOGNE_ROW_COUNT;
+s32 getLineHeight(tagWINDOW_WORK *window) {
+    tagMENU_ITEM_DATA *exciteCursor = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_EXCITE_CURSOR);
+    tagMENU_ITEM_DATA *joyCursor = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_JOY_CURSOR);
+    s32 height = exciteCursor->mY - joyCursor->mY;
+
+    return height < 0 ? -height : height;
 }
 
-// Window sequence callback: starts and advances the cursor animation while the
-// cologne menu is open, and plays the close sequence once on the way out.
-extern "C" s32 menuPocketColognCtrl(tagWINDOW_WORK *window) {
-    switch (window->mState) {
-    case WINDOW_SEQUENCE_OPEN:
-        if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_OPEN);
-            ActMenuCursorBlinkTime = 0.0f;
-            window->mFlag = 1;
-            menuSubCursorAnimeInit();
+static inline PocketCologneItem &getRowItem(POCKET_COLOGNE_ARG *arg, s32 row) {
+    return arg->mItems[row];
+}
+
+static inline s16 getMessageWidth(s32 message) {
+    return GSmsgGetMessageSize(message) >> 16;
+}
+
+template <typename Item, int Count>
+static inline void findItemRow(const Item (&items)[Count], s16 itemID, s32 &row) {
+    for (row = 0; row < Count; row++) {
+        if (itemID == items[row]) {
+            break;
         }
-        break;
-    case WINDOW_STATE_ACTIVE:
-        ActMenuCursorBlinkTime += 1.0f / 30.0f;
-        if (ActMenuCursorBlinkTime > 1.0f) {
-            ActMenuCursorBlinkTime = 0.0f;
-        }
-        menuSubCursorAnimeMain();
-        break;
-    case WINDOW_SEQUENCE_CLOSE:
-        if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_CLOSE);
-            window->mFlag = 1;
-        }
-        break;
+    }
+}
+
+extern "C" s32 menuPocketColognDrawItemText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
+    const PocketCologneItemId rowItems[POCKET_COLOGNE_ROW_COUNT] = {
+        POCKET_COLOGNE_ITEM_JOY_TEXT,
+        POCKET_COLOGNE_ITEM_EXCITE_TEXT,
+        POCKET_COLOGNE_ITEM_VIVID_TEXT,
+        POCKET_COLOGNE_ITEM_CANCEL_TEXT,
+    };
+    POCKET_COLOGNE_ARG *arg = (POCKET_COLOGNE_ARG *)window->mArgs[0];
+    s32 row;
+    u32 message;
+
+    if (sprite->mItemID == POCKET_COLOGNE_ITEM_TITLE) {
+        message = getItemName(ITEM_COLOGNE_CASE);
+        s32 width = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_TITLE)->mWidth;
+        s16 titleWidth = GSmsgGetMessageSize(message) >> 16;
+        GSmsgPrint2(winSpriteGetLayerID(window, sprite), (width - titleWidth) / 2,
+                    0, WINDOW_COLOR_WHITE, message);
+        return 0;
+    }
+
+    findItemRow(rowItems, sprite->mItemID, row);
+    if (row < 0 || row >= arg->mItemCount) {
+        return 0;
+    }
+
+    if (getRowItem(arg, row).mItemID == ITEM_NONE) {
+        message = POCKET_COLOGNE_MSG_CANCEL;
+    } else {
+        message = getItemName(getRowItem(arg, row).mItemID);
+    }
+    GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, WINDOW_COLOR_WHITE, message);
+    if (getRowItem(arg, row).mItemID != ITEM_NONE) {
+        s32 width = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_JOY_TEXT)->mWidth;
+        s32 stockMax = getStockMax(getRowItem(arg, row).mItemID);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, stockMax);
+        s16 columnWidth = getMessageWidth(POCKET_COLOGNE_MSG_FORMAT_NUMBER);
+        columnWidth += getMessageWidth(MSG_ITEM_QUANTITY_MARKER);
+        GSmsgPrint2(winSpriteGetLayerID(window, sprite), width - columnWidth,
+                    0, WINDOW_COLOR_WHITE, MSG_ITEM_QUANTITY_MARKER);
+        s32 itemCount = getItemNum(getRowItem(arg, row).mItemID);
+        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, itemCount);
+        s16 countWidth = getMessageWidth(POCKET_COLOGNE_MSG_FORMAT_NUMBER);
+        GSmsgPrint2(winSpriteGetLayerID(window, sprite), width - countWidth, 0,
+                    WINDOW_COLOR_WHITE, POCKET_COLOGNE_MSG_FORMAT_NUMBER);
     }
     return 0;
 }
 
-extern "C" s32 menuPocketColognCursor(tagWINDOW_WORK *window) {
-    POCKET_COLOGNE_ARG *arg = (POCKET_COLOGNE_ARG *)window->mArg;
+extern "C" {
+
+s32 menuPocketColognDrawCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
+    const PocketCologneItemId cursorItems[POCKET_COLOGNE_ROW_COUNT] = {
+        POCKET_COLOGNE_ITEM_JOY_CURSOR,
+        POCKET_COLOGNE_ITEM_EXCITE_CURSOR,
+        POCKET_COLOGNE_ITEM_VIVID_CURSOR,
+        POCKET_COLOGNE_ITEM_CANCEL_CURSOR,
+    };
+    s32 cursor = window->mCursor.y;
+
+    if (sprite->mItemID == cursorItems[cursor]) {
+        f32 cursorOffset[2] = { 0.0f, 0.0f };
+        s32 followingColor = WINDOW_COLOR_WHITE;
+        if (window->mMenuID == windowGetActiveID()) {
+            menuSubCursorAnimeValGet(cursorOffset, &followingColor);
+        }
+        windowDrawSpriteCursor(0, 0, WINDOW_COLOR_WHITE, window, TOOL_SPRITE_LIST_CURSOR, 0,
+                               winSpriteGetLayerID(window, sprite), cursorOffset, followingColor);
+    }
+    winSpriteSetDisp(sprite, false);
+    return 0;
+}
+
+s32 menuPocketColognCursor(tagWINDOW_WORK *window) {
+    const POCKET_COLOGNE_ARG *arg = (const POCKET_COLOGNE_ARG *)window->mArgs[0];
     s16 oldCursor;
     u16 keys = windowGetKeyRepeat();
     s32 count = arg->mItemCount;
@@ -147,126 +221,67 @@ extern "C" s32 menuPocketColognCursor(tagWINDOW_WORK *window) {
     return 0;
 }
 
-inline s16 getMessageWidth(s32 message) {
-    return GSmsgGetMessageSize(message) >> 16;
 }
-extern "C" s32 menuPocketColognDrawItemText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
-    s32 rowItems[POCKET_COLOGNE_ROW_COUNT] = {
-        POCKET_COLOGNE_ITEM_JOY, POCKET_COLOGNE_ITEM_EXCITE,
-        POCKET_COLOGNE_ITEM_VIVID, POCKET_COLOGNE_ITEM_CANCEL
-    };
-    void *arg = window->mArg;
-    s32 row;
-    s32 message;
 
-    if (sprite->mItemID == POCKET_COLOGNE_ITEM_TITLE) {
-        message = getItemName(ITEM_COLOGNE_CASE);
-        s32 width = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_TITLE)->mWidth;
-        s16 x = GSmsgGetMessageSize(message) >> 16;
-        GSmsgPrint2(winSpriteGetLayerID(window, sprite), (width - x) / 2, 0, (u32)-1, message);
-        return 0;
-    }
+extern "C" s32 menuPocketColognCtrl(tagWINDOW_WORK *window) {
+    const f32 blinkCycleFrames = 30.0f;
 
-    for (row = 0; row < POCKET_COLOGNE_ROW_COUNT; row++) {
-        if (sprite->mItemID == rowItems[row]) {
-            break;
+    switch (window->mState) {
+    case WINDOW_STATE_INIT:
+        if (window->mFlag == 0) {
+            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_OPEN);
+            ActMenuCursorBlinkTime = 0.0f;
+            window->mFlag = 1;
+            menuSubCursorAnimeInit();
         }
-    }
-    if (row < 0 || row >= ((POCKET_COLOGNE_ARG *)arg)->mItemCount) {
-        return 0;
-    }
-
-    if (((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID == 0) {
-        message = POCKET_COLOGNE_MSG_CANCEL;
-    } else {
-        message = getItemName(((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID);
-    }
-    GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, (u32)-1, message);
-    if (((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID != 0) {
-        s32 width = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_ITEM_JOY)->mWidth;
-        int stockMax = getStockMax(((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID);
-        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, stockMax);
-        s32 columnWidth = getMessageWidth(POCKET_COLOGNE_MSG_NUMBER);
-        columnWidth += getMessageWidth(MSG_ITEM_QUANTITY_MARKER);
-        GSmsgPrint2(winSpriteGetLayerID(window, sprite), width - (s16)columnWidth,
-                    0, (u32)-1, MSG_ITEM_QUANTITY_MARKER);
-        int itemCount = getItemNum(((POCKET_COLOGNE_ARG *)arg)->mItems[row].mItemID);
-        msgctrlSetValue(MSGCTRL_VALUE_NUMBER, itemCount);
-        s32 countWidth = getMessageWidth(POCKET_COLOGNE_MSG_NUMBER);
-        GSmsgPrint2(winSpriteGetLayerID(window, sprite), width - countWidth, 0,
-                    (u32)-1, POCKET_COLOGNE_MSG_NUMBER);
+        break;
+    case WINDOW_STATE_ACTIVE:
+        ActMenuCursorBlinkTime += 1.0f / blinkCycleFrames;
+        if (ActMenuCursorBlinkTime > 1.0f) {
+            ActMenuCursorBlinkTime = 0.0f;
+        }
+        menuSubCursorAnimeMain();
+        break;
+    case WINDOW_STATE_CLOSING:
+        if (window->mFlag == 0) {
+            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_CLOSE);
+            window->mFlag = 1;
+        }
+        break;
     }
     return 0;
 }
 
-extern "C" s32 menuPocketColognDrawCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
-    s32 cursorItems[POCKET_COLOGNE_ROW_COUNT] = {
-        POCKET_COLOGNE_CURSOR_JOY, POCKET_COLOGNE_CURSOR_EXCITE,
-        POCKET_COLOGNE_CURSOR_VIVID, POCKET_COLOGNE_CURSOR_CANCEL
-    };
-    s32 cursor = window->mCursor.y;
+void makePocketCologneArg(POCKET_COLOGNE_ARG *arg, u32 menuParam) {
+    arg->mMenuParam = menuParam;
+    arg->mItems[POCKET_COLOGNE_ROW_JOY].mItemID = ITEM_JOY_SCENT;
+    arg->mItems[POCKET_COLOGNE_ROW_EXCITE].mItemID = ITEM_EXCITE_SCENT;
+    arg->mItems[POCKET_COLOGNE_ROW_VIVID].mItemID = ITEM_VIVID_SCENT;
+    arg->mItems[POCKET_COLOGNE_ROW_CANCEL].mItemID = ITEM_NONE;
+    arg->mItemCount = POCKET_COLOGNE_ROW_COUNT;
+}
 
-    if (sprite->mItemID == cursorItems[cursor]) {
-        f32 cursorOffset[2] = { 0.0f, 0.0f };
-        s32 animation = -1;
-        if (window->mMenuID == windowGetActiveID()) {
-            menuSubCursorAnimeValGet(cursorOffset, &animation);
+extern "C" u16 menuPocketCologne(u32 menuParam) {
+    static int first = 1;
+
+    if (first) {
+        first = 0;
+    }
+
+    POCKET_COLOGNE_ARG arg;
+    makePocketCologneArg(&arg, menuParam);
+
+    s32 selectedRow = menuOpenCustom(MENU_ID_POCKET_COLOGNE, windowGetActiveID(),
+                                     NULL, MENU_OPEN_FLAGS_NONE, true, 1, &arg);
+    menuClose(MENU_ID_POCKET_COLOGNE);
+    menuCloseSync(MENU_ID_POCKET_COLOGNE, true);
+
+    if (selectedRow >= 0 && selectedRow < arg.mItemCount) {
+        u16 itemID = arg.mItems[selectedRow].mItemID;
+        if (getItemNum(itemID) != 0) {
+            return itemID;
         }
-        windowDrawSpriteCursor(0, 0, (u32)-1, window, MENU_LIST_CURSOR_TEXTURE, 0,
-                               winSpriteGetLayerID(window, sprite), cursorOffset,
-                               animation);
+        return ITEM_NONE;
     }
-    winSpriteSetDisp(sprite, false);
-    return 0;
-}
-
-s32 getLineHeight(tagWINDOW_WORK *window) {
-    tagMENU_ITEM_DATA *second = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_CURSOR_EXCITE);
-    tagMENU_ITEM_DATA *first = menuItemBiosGetPtr(window->mMenuID, POCKET_COLOGNE_CURSOR_JOY);
-    s32 height = second->mY - first->mY;
-
-    return height < 0 ? -height : height;
-}
-
-extern "C" s32 menuPocketColognDrawLineCursor(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite) {
-    tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(window->mMenuID, sprite->mItemID);
-    s32 lineHeight = getLineHeight(window);
-
-    s32 y = window->mCursor.y * lineHeight;
-    y = item->mY + y;
-    sprite->mY = y;
-    return 0;
-}
-
-int getItemName(u32 itemID) {
-    return itemDataBiosGetName(itemDataBiosGetPtr(itemID));
-}
-
-int getStockMax(u16 itemID) {
-    u16 stockMax;
-
-    heroItemGetItemKindToItemAryPtr(NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)),
-                                    NULL, &stockMax, NULL, NULL);
-    return stockMax;
-}
-
-int getItemNum(u16 itemID) {
-    u16 num;
-    ItemSlot *ary;
-    int i;
-    int count = 0;
-
-    ary = heroItemGetItemKindToItemAryPtr(NULL, itemDataBiosGetKind(itemDataBiosGetPtr(itemID)),
-                                          &num, NULL, NULL, NULL);
-    if (ary == NULL) {
-        return 0;
-    }
-
-    for (i = 0; i < num; i++, ary++) {
-        if (itemCheckValid(ary) && itemID == (u32)itemGetStatus(ary, 0, ITEM_STATUS_ITEM_DATA_ID, 0)) {
-            count += itemBiosGetNum(ary);
-        }
-    }
-
-    return count;
+    return ITEM_NONE;
 }
