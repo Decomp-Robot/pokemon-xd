@@ -9,15 +9,25 @@ enum MenuSeqCommand {
     MENU_SEQ_CMD_WAIT = 1,
     MENU_SEQ_CMD_DISP = 2,
     MENU_SEQ_CMD_MOVE = 3,
-    MENU_SEQ_CMD_UNK_4 = 4,
-    MENU_SEQ_CMD_UNK_5 = 5,
     MENU_SEQ_CMD_SCALE = 6,
     MENU_SEQ_CMD_COLOR = 7,
     MENU_SEQ_CMD_TEXTURE = 8,
-    MENU_SEQ_CMD_MOVE_ITEM = 9,
+    MENU_SEQ_CMD_MOVE_TO_ANCHOR = 9,
     MENU_SEQ_CMD_LOOP = 10,
-    MENU_SEQ_CMD_LOOP_FLAG = 11
+    MENU_SEQ_CMD_EXCLUDE_FROM_BUSY_CHECK = 11
 };
+
+enum MenuSeqMoveOption {
+    MENU_SEQ_MOVE_ABSOLUTE,
+    MENU_SEQ_MOVE_RELATIVE
+};
+
+enum MenuSeqLoopOption {
+    MENU_SEQ_LOOP_DECREMENT,
+    MENU_SEQ_LOOP_NO_DECREMENT
+};
+
+static const s32 MENU_SEQ_NORMAL_SCALE_PERCENT = 100;
 
 enum MenuSeqMoveCurve {
     MENU_SEQ_MOVE_CURVE_LINEAR = 0,
@@ -33,11 +43,10 @@ enum MenuSeqAxisHold {
     MENU_SEQ_AXIS_HOLD_Y = 2
 };
 
-// One command of a menu window sequence. The sequence player walks the records
-// by index, so each record is a command header followed by its two operands.
+// One command of a menu window sequence.
 typedef struct MenuSeqData {
     u8 mCommandOption : 1; // MOVE: relative coordinates. LOOP: do not decrement the repeat count.
-    u8 mMoveCurve : 2;     // MOVE and MOVE_ITEM: MenuSeqMoveCurve.
+    u8 mMoveCurve : 2;     // MOVE and MOVE_TO_ANCHOR: MenuSeqMoveCurve.
     u8 mAxisHold : 2;  // Commands 3 and 9: bits from MenuSeqAxisHold.
     u8 mReserved : 3;
     u8 mCommand;       // Command code, see MenuSeqCommand.
@@ -48,21 +57,40 @@ typedef struct MenuSeqData {
 } MenuSeqData;
 
 enum MenuSequenceId {
+    MENU_SEQ_FIGHT_WINDOW_OPEN = 32,
+    MENU_SEQ_FIGHT_WINDOW_CLOSE = 34,
+    MENU_SEQ_NAME_ENTRY_OPEN = 88,
+    MENU_SEQ_NAME_ENTRY_CLOSE = 92,
+    MENU_SEQ_POCKET_WINDOW_OPEN = 96,
+    MENU_SEQ_POCKET_WINDOW_CLOSE = 100,
+    MENU_SEQ_POCKET_ACTION_OPEN = 104,
+    MENU_SEQ_POCKET_ACTION_CLOSE = 108,
+    MENU_SEQ_QUANTITY_OPEN = 112,
+    MENU_SEQ_QUANTITY_CLOSE = 116,
     MENU_SEQ_SHOP_OPEN = 120,
     MENU_SEQ_SHOP_CLOSE = 124,
     MENU_SEQ_CURSOR_FOLLOW = 321,
+    MENU_SEQ_SAVE_WINDOW_OPEN = 383,
+    MENU_SEQ_SAVE_WINDOW_CLOSE = 389,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_OUT = 413,
     MENU_SEQ_FIGHT_STATUS_UP_RIGHT_OUT = 417,
     MENU_SEQ_FIGHT_STATUS_LEFT_DOWN_IN = 421,
     MENU_SEQ_FIGHT_STATUS_UP_RIGHT_IN = 425,
     MENU_SEQ_POKEMON_TRADE_SELECT_SLIDE_IN = 444,
     MENU_SEQ_PC_BOX_OPEN = 452,
-    MENU_SEQ_PC_BOX_CLOSE = 456
+    MENU_SEQ_PC_BOX_CLOSE = 456,
+    MENU_SEQ_BATTLE_DISK_POKEMON_LEFT_OPEN = 486,
+    MENU_SEQ_BATTLE_DISK_POKEMON_LEFT_CLOSE = 490,
+    MENU_SEQ_BATTLE_DISK_POKEMON_RIGHT_OPEN = 494,
+    MENU_SEQ_BATTLE_DISK_POKEMON_RIGHT_CLOSE = 498
 };
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern u32 _menu_seq_number;
+extern MenuSeqData _menu_seq[];
 
 MenuSeqData *menuSeqBiosGetPtr(u32 sequenceID);
 

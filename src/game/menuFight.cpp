@@ -59,11 +59,6 @@
 #include <fightEncountData.h>
 #include <menuBattleDisk.h>
 
-enum MenuFightWindowSequence {
-    MENU_SEQ_WINDOW_OPEN = 32,
-    MENU_SEQ_WINDOW_CLOSE = 34,
-};
-
 enum MenuFightSoundEffect {
     MENU_SE_COUNTDOWN_TICK = 1089,
 };
@@ -456,7 +451,7 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *re
     }
 
     while (true) {
-        winSeqSetMenu(menuId, MENU_SEQ_WINDOW_OPEN);
+        winSeqSetMenu(menuId, MENU_SEQ_FIGHT_WINDOW_OPEN);
         if (isImasugu()) {
             if (subMenuId != 0)
                 menuOpen(subMenuId, 0);
@@ -495,7 +490,7 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *re
         retry = true;
     }
 
-    winSeqSetMenu(menuId, MENU_SEQ_WINDOW_CLOSE);
+    winSeqSetMenu(menuId, MENU_SEQ_FIGHT_WINDOW_CLOSE);
     subMenuId = 0;
     for (i = 0; i < 4; i++) {
         if (chkWazaNew(status, (u8)i) != -1) {
@@ -537,9 +532,9 @@ extern "C" s32 menuFightOpenPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *out
     }
     else {
         while (true) {
-            winSeqSetMenu(MENU_ID_FIGHT_SECRET_SELECT, MENU_SEQ_WINDOW_OPEN);
+            winSeqSetMenu(MENU_ID_FIGHT_SECRET_SELECT, MENU_SEQ_FIGHT_WINDOW_OPEN);
             ret = menuOpenCustom(MENU_ID_FIGHT_SECRET_SELECT, 0, 0, 0, 1, 3, trainer, outgoing, battleSelection);
-            winSeqSetMenu(MENU_ID_FIGHT_SECRET_SELECT, MENU_SEQ_WINDOW_CLOSE);
+            winSeqSetMenu(MENU_ID_FIGHT_SECRET_SELECT, MENU_SEQ_FIGHT_WINDOW_CLOSE);
             if (ret == -1) {
                 menuCloseCustom(MENU_ID_FIGHT_SECRET_SELECT, 0, 1);
                 GSthreadSwitch();

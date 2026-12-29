@@ -433,11 +433,6 @@ enum ShopNumItemID {
 };
 const int SHOP_NUM_DIGIT_COUNT = 2;
 
-enum ShopNumSequenceID {
-    SHOP_NUM_SEQUENCE_OPEN = 112,
-    SHOP_NUM_SEQUENCE_CLOSE = 116
-};
-
 const int SHOP_NUM_UNUSED_CURSOR_SOUND = 1101;
 
 // Argument block the quantity window receives from inputBuyNum.
@@ -536,13 +531,13 @@ extern "C" s32 menuShopNumCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case WINDOW_SEQUENCE_OPEN:
         if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_SHOP_NUM, SHOP_NUM_SEQUENCE_OPEN);
+            winSeqSetMenu(MENU_ID_SHOP_NUM, MENU_SEQ_QUANTITY_OPEN);
             window->mFlag = 1;
         }
         break;
     case WINDOW_SEQUENCE_CLOSE:
         if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_SHOP_NUM, SHOP_NUM_SEQUENCE_CLOSE);
+            winSeqSetMenu(MENU_ID_SHOP_NUM, MENU_SEQ_QUANTITY_CLOSE);
             window->mFlag = 1;
         }
         break;

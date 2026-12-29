@@ -3315,6 +3315,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/menuSeq.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/menuPanel.cpp"
 completed = true
 

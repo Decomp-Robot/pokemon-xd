@@ -25,8 +25,6 @@ extern "C" s32 menuBiosGetCursorSize(tagWINDOW_WORK *window) {
 }
 
 extern "C" {
-extern u32 _menu_seq_number;
-extern MenuSeqData _menu_seq[];
 extern u32 _menu_sprite_number;
 extern MenuSpriteData _menu_sprite[];
 extern MenuData _menu_data[];

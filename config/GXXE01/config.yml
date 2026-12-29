@@ -704,6 +704,33 @@ block_relocations:
   - source: ".data:0x803D0714"
   - source: ".data:0x803D0784"
 
+  # Command records of the menu sequence table whose first word is a command with the
+  # option bit set; the value is a literal command word, not an address.
+  - source: ".data:0x802FEC9C"
+  - source: ".data:0x802FED20"
+  - source: ".data:0x802FED80"
+  - source: ".data:0x802FEDE0"
+  - source: ".data:0x802FEE28"
+  - source: ".data:0x802FF20C"
+  - source: ".data:0x802FF290"
+  - source: ".data:0x802FF314"
+  - source: ".data:0x802FF398"
+  - source: ".data:0x802FF428"
+  - source: ".data:0x802FF4C4"
+  - source: ".data:0x802FF560"
+  - source: ".data:0x802FF5FC"
+  - source: ".data:0x802FF6EC"
+  - source: ".data:0x802FF77C"
+  - source: ".data:0x802FF7A0"
+  - source: ".data:0x802FF860"
+  - source: ".data:0x802FFA70"
+  - source: ".data:0x802FFAD0"
+  - source: ".data:0x802FFAF4"
+  - source: ".data:0x802FFB30"
+  - source: ".data:0x802FFD64"
+  - source: ".data:0x803000D0"
+  # UTF-16 text, not a pointer into _menu_seq.
+  - source: ".data:0x8039F7AC"
 add_relocations:
   - source: .text:0x8018A3A8
     type: ha

@@ -1,3 +1,4 @@
+#include <menuSeqBios.h>
 #include <types.h>
 #include <item.h>
 #include <itemBios.h>
@@ -31,11 +32,6 @@ enum PocketCologneMessageID {
 };
 
 enum { POCKET_COLOGNE_ROW_COUNT = 4 };
-
-enum PocketCologneWindowSequence {
-    POCKET_COLOGNE_SEQUENCE_OPEN = 96,
-    POCKET_COLOGNE_SEQUENCE_CLOSE = 100
-};
 
 f32 ActMenuCursorBlinkTime;
 
@@ -101,7 +97,7 @@ extern "C" s32 menuPocketColognCtrl(tagWINDOW_WORK *window) {
     switch (window->mState) {
     case WINDOW_SEQUENCE_OPEN:
         if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, POCKET_COLOGNE_SEQUENCE_OPEN);
+            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_OPEN);
             ActMenuCursorBlinkTime = 0.0f;
             window->mFlag = 1;
             menuSubCursorAnimeInit();
@@ -116,7 +112,7 @@ extern "C" s32 menuPocketColognCtrl(tagWINDOW_WORK *window) {
         break;
     case WINDOW_SEQUENCE_CLOSE:
         if (window->mFlag == 0) {
-            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, POCKET_COLOGNE_SEQUENCE_CLOSE);
+            winSeqSetMenu(MENU_ID_POCKET_COLOGNE, MENU_SEQ_POCKET_WINDOW_CLOSE);
             window->mFlag = 1;
         }
         break;

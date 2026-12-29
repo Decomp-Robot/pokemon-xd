@@ -1,3 +1,5 @@
+#include <menuIds.h>
+#include <menuSeqBios.h>
 #include <menuPokemon.h>
 #include <libc/memory.h>
 #include <GSmsg.h>
@@ -146,8 +148,6 @@ ActMenuResizeEntry ActMenuResizeWork[7] = {
 
 // Window ids of the pocket menus.
 enum {
-    WIN_ID_SELECT_ITEM = 0x2C,
-    WIN_ID_ACTION_MENU = 0x2D,
     WIN_ID_NUMBER_ITEM_TWO_DIGITS = 0x2E,
     WIN_ID_NUMBER_ITEM_THREE_DIGITS = 0x2F,
     WIN_ID_NUMBER_PRICE_TWO_DIGITS = 0x30,
@@ -247,8 +247,6 @@ enum {
     POCKET_NUMBER_STATE_CLOSE = 3,
     POCKET_PRICE_MSG = 0x434F,
     POCKET_DIGIT_MSG = 0x4270,
-    POCKET_NUMBER_OPEN_SEQ = 0x70,
-    POCKET_NUMBER_CLOSE_SEQ = 0x74,
     POCKET_NUMBER_CURSOR_SOUND = 0x10,
     POCKET_NUMBER_UNUSED_CURSOR_SOUND = 0x44D,
     POCKET_KEY_UP = 1,
@@ -969,10 +967,10 @@ int _actionMenuOpen(const SActionMenuItem *menu, int num)
     param[0] = (u32)menu;
     param[1] = (u32)num;
 
-    int result = menuOpenCustom(WIN_ID_ACTION_MENU, windowGetActiveID(), 0, 0, 1, 1, param);
+    int result = menuOpenCustom(MENU_ID_POCKET_ACTION, windowGetActiveID(), 0, 0, 1, 1, param);
 
-    menuClose(WIN_ID_ACTION_MENU);
-    menuCloseSync(WIN_ID_ACTION_MENU, 1);
+    menuClose(MENU_ID_POCKET_ACTION);
+    menuCloseSync(MENU_ID_POCKET_ACTION, 1);
 
     if (result == -1) {
         return -1;
@@ -1177,7 +1175,7 @@ int _actSuteruNormal(int tab, int menuPos, int *num)
 // negative when it was left without handing the item over.
 int _openPokemonMenuForGiveItem(u16 itemID, u8 pocket, u8 menuItemIndex)
 {
-    menuCloseCustom(WIN_ID_SELECT_ITEM, 0, 1);
+    menuCloseCustom(MENU_ID_POCKET_SELECT_ITEM, 0, 1);
     Data.mCurrentSlotID = menuPokemonOpenItemGive(pocket, menuItemIndex, itemID, 0);
 
     menuOffScreenSetPriority(0);
@@ -1501,7 +1499,7 @@ u16 _selectItem(int &menuPos, long *slotID)
 {
     Data.mExchangeSlot = -1;
 
-    int tab = menuOpenCustom(WIN_ID_SELECT_ITEM, windowGetActiveID(), slotID, 0, 1, 0);
+    int tab = menuOpenCustom(MENU_ID_POCKET_SELECT_ITEM, windowGetActiveID(), slotID, 0, 1, 0);
 
     if (tab == -1) {
         return 0;
@@ -1576,7 +1574,7 @@ u16 _menuPocketLoop(void)
     }
 
 leave:
-    menuCloseCustom(WIN_ID_SELECT_ITEM, 0, 1);
+    menuCloseCustom(MENU_ID_POCKET_SELECT_ITEM, 0, 1);
 
     if (Data.mMode == POCKET_MODE_DEPOSIT) {
         fadeSet(3, pocketShopExitFadeTime);
@@ -1863,13 +1861,13 @@ extern "C" int menuPocket2NumCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case POCKET_NUMBER_STATE_OPEN:
         if (window->mFlag == 0) {
-            winSeqSetMenu(param[POCKET_NUMBER_ARG_WINDOW_ID], POCKET_NUMBER_OPEN_SEQ);
+            winSeqSetMenu(param[POCKET_NUMBER_ARG_WINDOW_ID], MENU_SEQ_QUANTITY_OPEN);
             window->mFlag = 1;
         }
         break;
     case POCKET_NUMBER_STATE_CLOSE:
         if (window->mFlag == 0) {
-            winSeqSetMenu(param[POCKET_NUMBER_ARG_WINDOW_ID], POCKET_NUMBER_CLOSE_SEQ);
+            winSeqSetMenu(param[POCKET_NUMBER_ARG_WINDOW_ID], MENU_SEQ_QUANTITY_CLOSE);
             window->mFlag = 1;
         }
         break;
@@ -1899,8 +1897,6 @@ enum {
     POCKET_ACTION_TEXT_ROW_1 = 0xDF,
     POCKET_ACTION_TEXT_ROW_2 = 0xDE,
     POCKET_ACTION_TEXT_ROW_3 = 0xDD,
-    POCKET_ACTION_OPEN_SEQUENCE = 0x68,
-    POCKET_ACTION_CLOSE_SEQUENCE = 0x6C,
     POCKET_LIST_SCISSOR_ITEM = 0xB6,
     POCKET_TITLE_SCISSOR_ITEM = 0xB7,
     POCKET_MAIN_LIST_CURSOR = 0xB1,
@@ -2028,7 +2024,7 @@ extern "C" int menuPocket2ActionCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case 0:
         if (window->mFlag == 0) {
-            winSeqSetMenu(WIN_ID_ACTION_MENU, POCKET_ACTION_OPEN_SEQUENCE);
+            winSeqSetMenu(MENU_ID_POCKET_ACTION, MENU_SEQ_POCKET_ACTION_OPEN);
             Data.mExchangeTime = 0.0f;
             window->mFlag = 1;
             menuSubCursorAnimeInit();
@@ -2036,7 +2032,7 @@ extern "C" int menuPocket2ActionCtrl(tagWINDOW_WORK *window)
         break;
     case 3:
         if (window->mFlag == 0) {
-            winSeqSetMenu(WIN_ID_ACTION_MENU, POCKET_ACTION_CLOSE_SEQUENCE);
+            winSeqSetMenu(MENU_ID_POCKET_ACTION, MENU_SEQ_POCKET_ACTION_CLOSE);
             window->mFlag = 1;
         }
         break;
@@ -2059,13 +2055,13 @@ extern "C" int menuPocket2PrintItemList(tagWINDOW_WORK *window, tagSPRITE_WORK *
             if (tab < 0) {
                 tab = POCKET_TAB_COUNT - 1;
             }
-            offset = Data.mTabScroll - menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
+            offset = Data.mTabScroll - menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
         } else {
             tab = window->mCursor.y + 1;
             if ((unsigned int)tab >= POCKET_TAB_COUNT) {
                 tab = 0;
             }
-            offset = Data.mTabScroll + menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
+            offset = Data.mTabScroll + menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
         }
         CURSOR neighbor = cursorBiosGetPos(lPocketTabData[tab].mCursorID);
         _printItemList(winSpriteGetLayerID(window, sprite), offset, tab, neighbor);
@@ -2093,13 +2089,13 @@ extern "C" int menuPocket2PrintItemKind(tagWINDOW_WORK *window, tagSPRITE_WORK *
             if (tab < 0) {
                 tab = POCKET_TAB_COUNT - 1;
             }
-            offset = Data.mTabScroll - menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
+            offset = Data.mTabScroll - menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
         } else {
             tab = window->mCursor.y + 1;
             if ((unsigned int)tab >= POCKET_TAB_COUNT) {
                 tab = 0;
             }
-            offset = Data.mTabScroll + menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
+            offset = Data.mTabScroll + menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_LIST_SCISSOR_ITEM)->mWidth;
         }
         message = lPocketTabData[tab].mTitleMsgID;
         nextWidth = (s16)(GSmsgGetMessageSize(message) >> 16);
@@ -2272,8 +2268,6 @@ enum {
     POCKET_MENU_FLOOR = 0x38F,
     POCKET_INITIAL_SLOT_LIMIT = 5,
     POCKET_VISIBLE_ROWS = 9,
-    POCKET_SEQUENCE_OPEN = 0x60,
-    POCKET_SEQUENCE_CLOSE = 0x64,
     POCKET_ITEM_TAB_LAYOUT = 0xB6,
     POCKET_INITIAL_WORK_SIZE = 0x4C
 };
@@ -2354,11 +2348,11 @@ extern "C" int menuPocket2Cursor(tagWINDOW_WORK *window)
     if (Data.mExchangeSlot < 0 && !moved) {
         if ((repeatKeys & POCKET_KEY_RIGHT) && Data.mMode != POCKET_MODE_SNATCH_ONLY_BATTLE) {
             if ((u32)++window->mCursor.y >= POCKET_TAB_COUNT) window->mCursor.y = 0;
-            Data.mTabScroll = menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_ITEM_TAB_LAYOUT)->mWidth;
+            Data.mTabScroll = menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_ITEM_TAB_LAYOUT)->mWidth;
             sound = POCKET_SFX_TAB;
         } else if ((repeatKeys & POCKET_KEY_LEFT) && Data.mMode != POCKET_MODE_SNATCH_ONLY_BATTLE) {
             if (--window->mCursor.y < 0) window->mCursor.y = POCKET_TAB_COUNT - 1;
-            Data.mTabScroll = -menuItemBiosGetPtr(WIN_ID_SELECT_ITEM, POCKET_ITEM_TAB_LAYOUT)->mWidth;
+            Data.mTabScroll = -menuItemBiosGetPtr(MENU_ID_POCKET_SELECT_ITEM, POCKET_ITEM_TAB_LAYOUT)->mWidth;
             sound = POCKET_SFX_TAB;
         } else if ((triggerKeys & POCKET_KEY_SORT) && _IsSortAble(window)) {
             sound = POCKET_SFX_CONFIRM;
@@ -2450,7 +2444,7 @@ extern "C" int menuPocket2Ctrl(tagWINDOW_WORK *window)
     case POCKET_STATE_OPEN:
         if (!window->mFlag) {
             menuPtPlaySe(POCKET_SFX_OPEN);
-            winSeqSetMenu(WIN_ID_SELECT_ITEM, POCKET_SEQUENCE_OPEN);
+            winSeqSetMenu(MENU_ID_POCKET_SELECT_ITEM, MENU_SEQ_POCKET_WINDOW_OPEN);
             CURSOR pos = cursorBiosGetPos(lPocketTabData[window->mCursor.y].mCursorID);
             _setExplanationMsgID(_getItemInstMsg(_getItemIDFromMenuPos(window->mCursor.y, pos.x + pos.y)));
             window->mFlag = 1;
@@ -2467,7 +2461,7 @@ extern "C" int menuPocket2Ctrl(tagWINDOW_WORK *window)
     case POCKET_STATE_CLOSE:
         if (!window->mFlag) {
             menuPtPlaySe(POCKET_SFX_CLOSE);
-            winSeqSetMenu(WIN_ID_SELECT_ITEM, POCKET_SEQUENCE_CLOSE);
+            winSeqSetMenu(MENU_ID_POCKET_SELECT_ITEM, MENU_SEQ_POCKET_WINDOW_CLOSE);
             window->mFlag = 1;
         }
         break;

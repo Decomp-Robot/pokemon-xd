@@ -1,3 +1,5 @@
+#include <menuIds.h>
+#include <menuSeqBios.h>
 #include <pcbox.h>
 #include <item.h>
 #include <itemBios.h>
@@ -105,7 +107,6 @@ s32 menuPocketInputNumber(tagWINDOW_WORK *window, s32 value, s32 max, u16 keys, 
 enum {
     WIN_ID_DOUGU_DRAWER = 0x8A,
     WIN_ID_DOUGU_HIKIDASHI = 0x8B,
-    WIN_ID_DOUGU_NUM = 0x8C,
     WIN_ID_DOUGU_CONFIRM = 0x8D,
     WIN_ID_DOUGU_DEBUG = 0x108,
 };
@@ -163,8 +164,6 @@ enum {
 
 // Window steps the menus run through.
 enum {
-    WIN_SEQ_NUM_DIGITS = 0x70,
-    WIN_SEQ_NUM_ACCEPT = 0x74,
     WIN_SEQ_HIKIDASHI_PREPARE = 0x90,
     WIN_SEQ_HIKIDASHI_LEAVE = 0x94,
 };
@@ -243,14 +242,14 @@ extern "C" s32 menuPcBoxDouguNumCtrl(tagWINDOW_WORK *window)
     switch (state) {
     case 0:
         if (window->mFlag == 0) {
-            winSeqSetMenu(WIN_ID_DOUGU_NUM, WIN_SEQ_NUM_DIGITS);
+            winSeqSetMenu(MENU_ID_PC_BOX_DOGU_NUM, MENU_SEQ_QUANTITY_OPEN);
             window->mFlag = 1;
         }
         break;
 
     case 3:
         if (window->mFlag == 0) {
-            winSeqSetMenu(WIN_ID_DOUGU_NUM, WIN_SEQ_NUM_ACCEPT);
+            winSeqSetMenu(MENU_ID_PC_BOX_DOGU_NUM, MENU_SEQ_QUANTITY_CLOSE);
             window->mFlag = 1;
         }
         break;
@@ -273,10 +272,10 @@ int menuPcBoxDouguNum(int value, int maxNum)
     arg.mMaxNum = maxNum;
 
     s32 result =
-        menuOpenCustom(WIN_ID_DOUGU_NUM, windowGetActiveID(), &startDigit, 0, 1, 1, &arg);
+        menuOpenCustom(MENU_ID_PC_BOX_DOGU_NUM, windowGetActiveID(), &startDigit, 0, 1, 1, &arg);
 
-    menuClose(WIN_ID_DOUGU_NUM);
-    menuCloseSync(WIN_ID_DOUGU_NUM, 1);
+    menuClose(MENU_ID_PC_BOX_DOGU_NUM);
+    menuCloseSync(MENU_ID_PC_BOX_DOGU_NUM, 1);
 
     if (result == -1 || sNumValue == 0) {
         return -1;

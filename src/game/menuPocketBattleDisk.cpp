@@ -1,4 +1,7 @@
+#include <menuIds.h>
+#include <menuSeqBios.h>
 #include <menuSystem.h>
+#include <winSeq.h>
 #include <sprite.h>
 #include <GSmsg.h>
 #include <GSvec.h>
@@ -15,7 +18,6 @@
 #include <menuSub.h>
 
 extern "C" void *memset(void *dst, int value, unsigned int size);
-extern "C" void winSeqSetMenu(long menuID, s32 sequence);
 
 u8 deckDataVirtualDB_GetFlagData(u16 index);
 
@@ -140,7 +142,7 @@ extern "C" s32 menuPocketBattleDiskCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case 0:
         if (window->mFlag == 0) {
-            winSeqSetMenu(0x3B, 0x60);
+            winSeqSetMenu(MENU_ID_POCKET_BATTLE_DISK, MENU_SEQ_POCKET_WINDOW_OPEN);
             window->mFlag = 1;
             menuSubCursorAnimeInit();
         }
@@ -156,7 +158,7 @@ extern "C" s32 menuPocketBattleDiskCtrl(tagWINDOW_WORK *window)
         break;
     case 3:
         if (window->mFlag == 0) {
-            winSeqSetMenu(0x3B, 0x64);
+            winSeqSetMenu(MENU_ID_POCKET_BATTLE_DISK, MENU_SEQ_POCKET_WINDOW_CLOSE);
             window->mFlag = 1;
         }
         break;
@@ -214,7 +216,7 @@ extern "C" u16 menuPocketBattleDiskMain(s32 unused, FIGHT_TRAINER *trainer, Hero
         menuBattleDiskCloseDoc();
     }
 
-    menuCloseCustom(0x3B, 0, 1);
+    menuCloseCustom(MENU_ID_POCKET_BATTLE_DISK, 0, 1);
     return itemID;
 }
 
@@ -360,7 +362,7 @@ void diskUsedMarkDisplay(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite, int y)
 namespace {
 u16 selectItem(void)
 {
-    if (menuOpenCustom(0x3B, windowGetActiveID(), 0, 0, 1, 0) == -1) {
+    if (menuOpenCustom(MENU_ID_POCKET_BATTLE_DISK, windowGetActiveID(), 0, 0, 1, 0) == -1) {
         return 0;
     }
     Data.mSelectedPosition = Data.mCursor.x + Data.mCursor.y;

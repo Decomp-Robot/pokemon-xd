@@ -1,3 +1,4 @@
+#include <menuSeqBios.h>
 #include <peopleInfoBios.h>
 #include <winMsg.h>
 #include <HSD_Rand.h>
@@ -983,7 +984,7 @@ int menuNameEntryCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case WINDOW_STATE_INIT:
         if (window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x58);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_NAME_ENTRY_OPEN);
             *arg->mTimer = 0.0f;
             window->mFlag = 1;
         }
@@ -1000,7 +1001,7 @@ int menuNameEntryCtrl(tagWINDOW_WORK *window)
     }
     case WINDOW_STATE_CLOSING:
         if (window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x5C);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_NAME_ENTRY_CLOSE);
             window->mFlag = 1;
         }
         break;
@@ -1150,13 +1151,13 @@ int menuNameEntrySelectCtrl(tagWINDOW_WORK *window)
     switch (window->mState) {
     case WINDOW_STATE_INIT:
         if (window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x58);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_NAME_ENTRY_OPEN);
             window->mFlag = 1;
         }
         break;
     case WINDOW_STATE_CLOSING:
         if (window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x5C);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_NAME_ENTRY_CLOSE);
             window->mFlag = 1;
         }
         break;

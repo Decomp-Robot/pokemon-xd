@@ -101,6 +101,10 @@ game/dbgMenuFightTrainer.c:
 	.text       start:0x8000C2C0 end:0x8000DBAC
 	.data       start:0x802FE870 end:0x802FEA1C
 
+game/menuSeq.cpp:
+	.data       start:0x802FEA20 end:0x803001A8
+	.sdata      start:0x804E7E50 end:0x804E7E58
+
 game/dbgMenuFightWaza.c:
 	.text       start:0x8000DBAC end:0x8000DEE8
 

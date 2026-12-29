@@ -1,3 +1,4 @@
+#include <menuSeqBios.h>
 #include <GSthread.h>
 #include <menuPdaSub.h>
 #include <menuSub.h>
@@ -53,10 +54,6 @@ static const long kMoveFaceTexture = 0x7B;
 enum BattleDiskMenuID {
     kMenuBattleDiskPokemonInfo = 0xEC,
     kSequencePokemonClose = 0x17B,
-    kSequenceEnemyInfoOpen = 0x1E6,
-    kSequenceEnemyInfoClose = 0x1EA,
-    kSequenceAllyInfoOpen = 0x1EE,
-    kSequenceAllyInfoClose = 0x1F2,
     kAllyInfoWindowX = 0x131,
     kItemPokemonPrimaryType = 0x78B,
     kItemPokemonSecondaryType = 0x78C,
@@ -375,9 +372,9 @@ extern "C" long menuBattleDiskPokemonInfoCtrl(tagWINDOW_WORK* window)
         }
         selectedIndex = gBDisk.mSelectedPokemonIndex;
         if (selectedIndex < heroGetPokeomCount(&gBDisk.mHeroes[0])) {
-            winSeqSetMenu(window->mMenuID, kSequenceAllyInfoOpen);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_BATTLE_DISK_POKEMON_RIGHT_OPEN);
         } else {
-            winSeqSetMenu(window->mMenuID, kSequenceEnemyInfoOpen);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_BATTLE_DISK_POKEMON_LEFT_OPEN);
         }
         window->mFlag = 1;
         break;
@@ -410,9 +407,9 @@ extern "C" long menuBattleDiskPokemonInfoCtrl(tagWINDOW_WORK* window)
         }
         selectedIndex = gBDisk.mSelectedPokemonIndex;
         if (selectedIndex < heroGetPokeomCount(&gBDisk.mHeroes[0])) {
-            winSeqSetMenu(window->mMenuID, kSequenceAllyInfoClose);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_BATTLE_DISK_POKEMON_RIGHT_CLOSE);
         } else {
-            winSeqSetMenu(window->mMenuID, kSequenceEnemyInfoClose);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_BATTLE_DISK_POKEMON_LEFT_CLOSE);
         }
         window->mFlag = 1;
         break;

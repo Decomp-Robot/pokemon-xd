@@ -661,17 +661,17 @@ void _winSeqMoveSub(SEQ_WORK_COMMON *common, tagSEQ_WORK *seq)
                 seq->mDelay = cmd->mCount;
                 break;
             case MENU_SEQ_CMD_MOVE:
-            case MENU_SEQ_CMD_MOVE_ITEM:
-                if (cmd->mCommand == MENU_SEQ_CMD_MOVE_ITEM) {
+            case MENU_SEQ_CMD_MOVE_TO_ANCHOR:
+                if (cmd->mCommand == MENU_SEQ_CMD_MOVE_TO_ANCHOR) {
                     seq->mMoveEndX = common->mAnchorX;
                     seq->mMoveEndY = common->mAnchorY;
                 } else {
                     switch (cmd->mCommandOption) {
-                    case 0:
+                    case MENU_SEQ_MOVE_ABSOLUTE:
                         seq->mMoveEndX = cmd->mOperands[0];
                         seq->mMoveEndY = cmd->mOperands[1];
                         break;
-                    case 1:
+                    case MENU_SEQ_MOVE_RELATIVE:
                         seq->mMoveEndX = (s16)(common->mX + cmd->mOperands[0]);
                         seq->mMoveEndY = (s16)(common->mY + cmd->mOperands[1]);
                         break;
@@ -729,7 +729,7 @@ void _winSeqMoveSub(SEQ_WORK_COMMON *common, tagSEQ_WORK *seq)
                 }
                 break;
             case MENU_SEQ_CMD_SCALE: {
-                const f32 scalePercentBase = 100.0f;
+                const f32 scalePercentBase = MENU_SEQ_NORMAL_SCALE_PERCENT;
                 seq->mScaleStartX = common->mScaleX;
                 seq->mScaleStartY = common->mScaleY;
                 seq->mScaleEndX = cmd->mOperands[0] / scalePercentBase;
@@ -751,11 +751,11 @@ void _winSeqMoveSub(SEQ_WORK_COMMON *common, tagSEQ_WORK *seq)
                     common->mFlags &= ~SEQ_WORK_FLAG_DISP;
                 }
                 break;
-            case MENU_SEQ_CMD_LOOP_FLAG:
+            case MENU_SEQ_CMD_EXCLUDE_FROM_BUSY_CHECK:
                 if (cmd->mOperands[0] != 0) {
-                    seq->mLoopFlag = 1;
+                    seq->mExcludeFromBusyCheck = 1;
                 } else {
-                    seq->mLoopFlag = 0;
+                    seq->mExcludeFromBusyCheck = 0;
                 }
                 break;
             case MENU_SEQ_CMD_LOOP:
@@ -763,7 +763,7 @@ void _winSeqMoveSub(SEQ_WORK_COMMON *common, tagSEQ_WORK *seq)
                     seq->mLoopInit = 1;
                     seq->mLoopCount = cmd->mCount;
                 }
-                if (cmd->mCommandOption == 0) {
+                if (cmd->mCommandOption == MENU_SEQ_LOOP_DECREMENT) {
                     seq->mLoopCount--;
                 }
                 if (seq->mLoopCount < 0) {
@@ -867,7 +867,7 @@ u8 winSeqCheckMove(s32 menuID)
     }
     tagSPRITE_WORK *sprite = window->mSpriteWork;
     while (sprite != NULL) {
-        if (sprite->mSeq.mData != NULL && sprite->mSeq.mLoopFlag == 0) {
+        if (sprite->mSeq.mData != NULL && sprite->mSeq.mExcludeFromBusyCheck == 0) {
             return 1;
         }
         sprite = sprite->mNext;

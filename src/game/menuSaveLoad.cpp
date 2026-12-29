@@ -1,3 +1,4 @@
+#include <menuSeqBios.h>
 #include <winMsg.h>
 #include <darkPokemon.h>
 #include <gamedata.h>
@@ -227,13 +228,13 @@ void menuSaveload::Ctrl(tagWINDOW_WORK *window)
     switch (state) {
     case WINDOW_STATE_INIT:
         if ((s8)window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x17F);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_SAVE_WINDOW_OPEN);
             window->mFlag = 1;
         }
         break;
     case WINDOW_STATE_CLOSING:
         if ((s8)window->mFlag == 0) {
-            winSeqSetMenu(window->mMenuID, 0x185);
+            winSeqSetMenu(window->mMenuID, MENU_SEQ_SAVE_WINDOW_CLOSE);
             window->mFlag = 1;
         }
         break;

@@ -102,7 +102,7 @@ typedef struct tagSEQ_WORK {
     s16 mScaleCounter;
     s16 mScaleDuration;
     s16 mLoopCount;         // Repeats left of command 10.
-    u8 mLoopFlag;           // Exclude this sprite sequence from winSeqCheckMove.
+    u8 mExcludeFromBusyCheck;           // Exclude this sprite sequence from winSeqCheckMove.
 } tagSEQ_WORK;
 
 typedef tagSEQ_WORK WINDOW_SEQUENCE;
