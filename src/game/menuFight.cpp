@@ -93,11 +93,11 @@ enum MenuFightBallSprite {
     MENU_FIGHT_BALL_SPRITE_FIGHT_OUT,
 };
 
-static u16 menuFightWazaDetailIDs[4] = {
-    BT_ITEM_WAZA_DETAIL_0,
-    BT_ITEM_WAZA_DETAIL_1,
-    BT_ITEM_WAZA_DETAIL_2,
-    BT_ITEM_WAZA_DETAIL_3,
+static u16 menuFightWazaNameIDs[4] = {
+    BT_ITEM_WAZA_NAME_0,
+    BT_ITEM_WAZA_NAME_1,
+    BT_ITEM_WAZA_NAME_2,
+    BT_ITEM_WAZA_NAME_3,
 };
 
 s32 menuFightWazaDetailSlot[3] = { -1, -1, 0 };
@@ -311,7 +311,7 @@ extern "C" s32 menuFightOpenTop(FIGHT_TRAINER *, FightMenuTopParam *param, s32 *
                     menuCloseCustom(MENU_ID_FIGHT_WAZA_DOC_GBA, 0, 1);
                 }
 
-                if (docResult != BT_ITEM_DOC_BATTLE) {
+                if (docResult != BT_ITEM_YES_CURSOR) {
                     fightMenuOpenInfoMenu(FIGHT_MENU_INFO_MENU_COUNTDOWN);
                     if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK))
                         menuOpen(MENU_ID_FIGHT_STATUS_BAR, 0);
@@ -828,47 +828,47 @@ extern "C" s32 menuFightMainCtrl(tagWINDOW_WORK *window)
 
         if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK) ||
             fightKind_CheckFightKind(FIGHT_BATTLE_KIND_VIRTUAL_TUTORIAL)) {
-            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_B);
-            sprite->mMsgID = MSG_FIGHT_COMMAND;
-            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_BALL, true);
+            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_GIVE_IN;
+            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT, true);
         }
         else if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO)) {
-            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_A);
-            sprite->mMsgID = MSG_FIGHT_COMMAND;
-            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_GBA);
+            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_UPPER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_GIVE_IN;
+            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_LEFT);
             sprite->mMsgID = MSG_FIGHT_COMMAND_BINGO;
-            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_B);
+            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_RIGHT);
             sprite->mMsgID = MSG_FIGHT_COMMAND_BATTLE_DISK;
-            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_BALL, true);
+            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT, true);
         }
         else if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_GBA_LINK) ||
                  fightKind_CheckFightKind(FIGHT_BATTLE_KIND_GBA_WIRELESS)) {
-            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_A);
-            sprite->mMsgID = MSG_FIGHT_COMMAND;
-            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_B);
+            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_UPPER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_GIVE_IN;
+            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_RIGHT);
             sprite->mMsgID = MSG_NONE;
-            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_BALL, false);
+            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT, false);
         }
         else if (work->mCanPlaySeq != 0) {
-            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_A);
-            sprite->mMsgID = MSG_FIGHT_COMMAND_TRAINER;
-            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_B);
-            sprite->mMsgID = MSG_FIGHT_COMMAND_LINK;
-            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_BALL, true);
+            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_UPPER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_ITEM;
+            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_CALL;
+            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT, true);
         }
         else {
-            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_A);
-            sprite->mMsgID = MSG_FIGHT_COMMAND;
-            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_B);
+            tagSPRITE_WORK *sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_UPPER_RIGHT);
+            sprite->mMsgID = MSG_FIGHT_COMMAND_GIVE_IN;
+            sprite = windowSearchItemID(window, BT_ITEM_COMMAND_LABEL_LOWER_RIGHT);
             sprite->mMsgID = MSG_NONE;
-            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_BALL, false);
+            menuItemBiosSetSelectFlag(window->mMenuID, BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT, false);
         }
     }
 
     FightMenuTopParam *work = (FightMenuTopParam *)windowGetAllocPtr(window);
     switch (menuGetCursorItemID(window->mMenuID)) {
-    case BT_ITEM_COMMAND_FIGHT: window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_FIGHT; break;
-    case BT_ITEM_COMMAND_POKEMON:
+    case BT_ITEM_COMMAND_CURSOR_UPPER_LEFT: window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_FIGHT; break;
+    case BT_ITEM_COMMAND_CURSOR_UPPER_RIGHT:
         if ((fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO) || work->mCanPlaySeq == 0) &&
             !fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK) &&
             !fightKind_CheckFightKind(FIGHT_BATTLE_KIND_VIRTUAL_TUTORIAL))
@@ -876,13 +876,13 @@ extern "C" s32 menuFightMainCtrl(tagWINDOW_WORK *window)
         else
             window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_POKEMON;
         break;
-    case BT_ITEM_COMMAND_BAG:
+    case BT_ITEM_COMMAND_CURSOR_LOWER_LEFT:
         if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO))
             window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_POKEMON;
         else
             window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_BAG;
         break;
-    case BT_ITEM_COMMAND_BALL:
+    case BT_ITEM_COMMAND_CURSOR_LOWER_RIGHT:
         window->mCursorIndex = MENU_FIGHT_COMMAND_RESULT_BALL;
         if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_BINGO))
             window->mCursorIndex = MENU_FIGHT_CURSOR_NONE;
@@ -917,22 +917,22 @@ extern "C" s32 menuFightWazaCtrl(tagWINDOW_WORK *window)
     status = (MENU_WAZA_STATUS *)windowGetAllocPtr(window);
     if (window->mState == WINDOW_STATE_DELETE) {
         for (i = 0; i < 4; i++)
-            menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaDetailIDs[i], true);
+            menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaNameIDs[i], true);
     }
     else {
         for (i = 0; i < 4; i++) {
             if (status->moves[i].moveName != 0)
-                menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaDetailIDs[i], true);
+                menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaNameIDs[i], true);
             else
-                menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaDetailIDs[i], false);
+                menuItemBiosSetSelectFlag(window->mMenuID, menuFightWazaNameIDs[i], false);
         }
     }
 
     switch (menuGetCursorItemID(window->mMenuID)) {
-    case BT_ITEM_WAZA_DETAIL_0: window->mCursorIndex = 0; break;
-    case BT_ITEM_WAZA_DETAIL_1: window->mCursorIndex = 1; break;
-    case BT_ITEM_WAZA_DETAIL_2: window->mCursorIndex = 2; break;
-    case BT_ITEM_WAZA_DETAIL_3: window->mCursorIndex = 3; break;
+    case BT_ITEM_WAZA_NAME_0: window->mCursorIndex = 0; break;
+    case BT_ITEM_WAZA_NAME_1: window->mCursorIndex = 1; break;
+    case BT_ITEM_WAZA_NAME_2: window->mCursorIndex = 2; break;
+    case BT_ITEM_WAZA_NAME_3: window->mCursorIndex = 3; break;
     default:    window->mCursorIndex = -1; break;
     }
     return 0;
@@ -1080,28 +1080,28 @@ extern "C" void menuFightDrawWaza(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
     s32 index = 0;
 
     switch (sprite->mItemID) {
-    case BT_ITEM_WAZA_DETAIL_0:
+    case BT_ITEM_WAZA_NAME_0:
         index = 0;
         break;
-    case BT_ITEM_WAZA_DETAIL_1:
+    case BT_ITEM_WAZA_NAME_1:
         index = 1;
         break;
-    case BT_ITEM_WAZA_DETAIL_2:
+    case BT_ITEM_WAZA_NAME_2:
         index = 2;
         break;
-    case BT_ITEM_WAZA_DETAIL_3:
+    case BT_ITEM_WAZA_NAME_3:
         index = 3;
         break;
-    case BT_ITEM_WAZA_NAME_0:
+    case BT_ITEM_WAZA_HIGHLIGHT_0:
         index = 4;
         break;
-    case BT_ITEM_WAZA_NAME_1:
+    case BT_ITEM_WAZA_HIGHLIGHT_1:
         index = 5;
         break;
-    case BT_ITEM_WAZA_NAME_2:
+    case BT_ITEM_WAZA_HIGHLIGHT_2:
         index = 6;
         break;
-    case BT_ITEM_WAZA_NAME_3:
+    case BT_ITEM_WAZA_HIGHLIGHT_3:
         index = 7;
         break;
     }
@@ -1345,22 +1345,22 @@ extern "C" void menuFightDrawBall(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite
     case BT_ITEM_BALL_SLOT_5_ALT_3:
         index = 5;
         break;
-    case BT_ITEM_BALL_STOCK_0:
+    case BT_ITEM_SNAG_STOCK_LABEL:
         winSpriteSetDisp(sprite, 0);
         if ((u8)fightFloor_GetStockPokemonNum(0) != 0)
             winSpriteSetDisp(sprite, 1);
         return;
-    case BT_ITEM_BALL_ALL:
+    case BT_ITEM_SNAG_STOCK_BALL_6:
         index = 0;
-    case BT_ITEM_BALL_STOCK_1:
+    case BT_ITEM_SNAG_STOCK_BALL_5:
         index++;
-    case BT_ITEM_BALL_STOCK_2:
+    case BT_ITEM_SNAG_STOCK_BALL_4:
         index++;
-    case BT_ITEM_BALL_STOCK_3:
+    case BT_ITEM_SNAG_STOCK_BALL_3:
         index++;
-    case BT_ITEM_BALL_STOCK_4:
+    case BT_ITEM_SNAG_STOCK_BALL_2:
         index++;
-    case BT_ITEM_BALL_STOCK_5:
+    case BT_ITEM_SNAG_STOCK_BALL_1:
         winSpriteSetDisp(sprite, 0);
         if (index + 2 <= (u8)fightFloor_GetStockPokemonNum(0))
             winSpriteSetDisp(sprite, 1);
@@ -1834,25 +1834,25 @@ extern "C" void menuFightDrawSecretWazaSelect(tagWINDOW_WORK *window, tagSPRITE_
     case BT_ITEM_SECRET_WAZA_NAME_0:
     case BT_ITEM_SECRET_WAZA_TYPE_0:
     case BT_ITEM_SECRET_WAZA_PP_0:
-    case BT_ITEM_SECRET_WAZA_SPARE_0:
+    case BT_ITEM_SECRET_WAZA_ARROW_0:
         index = 0;
         break;
     case BT_ITEM_SECRET_WAZA_NAME_1:
     case BT_ITEM_SECRET_WAZA_TYPE_1:
     case BT_ITEM_SECRET_WAZA_PP_1:
-    case BT_ITEM_SECRET_WAZA_SPARE_1:
+    case BT_ITEM_SECRET_WAZA_ARROW_1:
         index = 1;
         break;
     case BT_ITEM_SECRET_WAZA_NAME_2:
     case BT_ITEM_SECRET_WAZA_TYPE_2:
     case BT_ITEM_SECRET_WAZA_PP_2:
-    case BT_ITEM_SECRET_WAZA_SPARE_2:
+    case BT_ITEM_SECRET_WAZA_ARROW_2:
         index = 2;
         break;
     case BT_ITEM_SECRET_WAZA_NAME_3:
     case BT_ITEM_SECRET_WAZA_TYPE_3:
     case BT_ITEM_SECRET_WAZA_PP_3:
-    case BT_ITEM_SECRET_WAZA_SPARE_3:
+    case BT_ITEM_SECRET_WAZA_ARROW_3:
         index = 3;
         break;
     }
@@ -1904,10 +1904,10 @@ extern "C" void menuFightDrawSecretWazaSelect(tagWINDOW_WORK *window, tagSPRITE_
         GSmsgPrint2(winSpriteGetLayerID(window, sprite), 0, 0, color,
             MSG_POKEMON_NAME);
         break;
-    case BT_ITEM_SECRET_WAZA_SPARE_0:
-    case BT_ITEM_SECRET_WAZA_SPARE_1:
-    case BT_ITEM_SECRET_WAZA_SPARE_2:
-    case BT_ITEM_SECRET_WAZA_SPARE_3:
+    case BT_ITEM_SECRET_WAZA_ARROW_0:
+    case BT_ITEM_SECRET_WAZA_ARROW_1:
+    case BT_ITEM_SECRET_WAZA_ARROW_2:
+    case BT_ITEM_SECRET_WAZA_ARROW_3:
         break;
     }
 }
@@ -2067,8 +2067,8 @@ extern "C" void menuFightDrawSecretSelect(tagWINDOW_WORK *window, tagSPRITE_WORK
         }
     }
     switch (sprite->mItemID) {
-    case BT_ITEM_SECRET_SELECT_LABEL_0:
-    case BT_ITEM_SECRET_SELECT_LABEL_1:
+    case BT_ITEM_SECRET_SELECT_BUTTON_L:
+    case BT_ITEM_SECRET_SELECT_EXIT:
         winSpriteSetDisp(sprite, visible);
         break;
     }
@@ -2208,7 +2208,7 @@ extern "C" void menuFightDrawSecretPokemon(tagWINDOW_WORK *window, tagSPRITE_WOR
     unsigned long color = menuSubCalcColor(window, sprite);
 
     switch (sprite->mItemID) {
-    case BT_ITEM_SECRET_POKEMON_SPARE:
+    case BT_ITEM_SECRET_POKEMON_INFO:
         break;
 
     case BT_ITEM_SECRET_POKEMON_STATE_0: case BT_ITEM_SECRET_POKEMON_STATE_1: case BT_ITEM_SECRET_POKEMON_STATE_2: case BT_ITEM_SECRET_POKEMON_STATE_3: case BT_ITEM_SECRET_POKEMON_STATE_4: case BT_ITEM_SECRET_POKEMON_STATE_5: {
@@ -2964,10 +2964,10 @@ extern "C" void menuFightDrawIPokemonStatus(tagWINDOW_WORK *window, tagSPRITE_WO
             winSpriteSetDisp(sprite, false);
         }
         break;
-    case BT_ITEM_IPOKEMON_STATUS_TARGET_MARKER_0:
-    case BT_ITEM_IPOKEMON_STATUS_TARGET_MARKER_1:
-    case BT_ITEM_IPOKEMON_STATUS_TARGET_MARKER_0_B:
-    case BT_ITEM_IPOKEMON_STATUS_TARGET_MARKER_1_B:
+    case BT_ITEM_IPOKEMON_STATUS_CANCEL:
+    case BT_ITEM_IPOKEMON_STATUS_BUTTON_L:
+    case BT_ITEM_IPOKEMON_STATUS_CANCEL_B:
+    case BT_ITEM_IPOKEMON_STATUS_BUTTON_L_B:
         if (work->fightOutPokemon !=
             fightTargetGetPtr(FIGHT_TARGET_ID_OWN_SIDE_FIRST_POKEMON, work->fightOutPokemon,
                               fightFloor_GetFightType(0))) {
@@ -3165,10 +3165,10 @@ void menuFightDrawTimer(struct tagWINDOW_WORK *window, struct tagSPRITE_WORK *sp
     };
     static u16 buff[8];
     switch (sprite->mItemID) {
-    case BT_ITEM_TIMER_SEPARATOR_0:
-    case BT_ITEM_TIMER_SEPARATOR_1:
-    case BT_ITEM_TIMER_SEPARATOR_2:
-    case BT_ITEM_TIMER_SEPARATOR_3:
+    case BT_ITEM_TIMER_WAITING_TOP_LEFT:
+    case BT_ITEM_TIMER_WAITING_BOTTOM_LEFT:
+    case BT_ITEM_TIMER_WAITING_TOP_RIGHT:
+    case BT_ITEM_TIMER_WAITING_BOTTOM_RIGHT:
         winSpriteSetDisp(sprite, false);
         if (0.5f <= menuGetTotalTime()) {
             winSpriteSetDisp(sprite, true);

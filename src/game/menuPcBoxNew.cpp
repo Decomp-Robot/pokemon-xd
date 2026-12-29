@@ -87,9 +87,9 @@ struct PcBoxMenus {
 
 PcBoxMenus menuInfo = {
     { MENU_ID_PC_BOX_MAIN, MX_ITEM_PC_BOX_MAIN_TITLE, MSG_PCBOX_INFO,
-      { MSG_PCBOX_POKEMON, MSG_PCBOX_ITEMS, MSG_PCBOX_CLOSE } },
+      { MSG_PCBOX_POKEMON, MSG_PCBOX_ITEMS, MSG_EXIT } },
     { MENU_ID_PC_BOX_MAIN_ALT, MX_ITEM_PC_BOX_MAIN_TITLE, MSG_PCBOX_INFO,
-      { MSG_PCBOX_POKEMON, MSG_PCBOX_ITEMS, MSG_PCBOX_RELIVE_HALL, MSG_PCBOX_CLOSE } },
+      { MSG_PCBOX_POKEMON, MSG_PCBOX_ITEMS, MSG_PCBOX_RELIVE_HALL, MSG_EXIT } },
     { MENU_ID_PC_BOX_MAIN_ALT, MX_ITEM_PC_BOX_ITEMS_TITLE, MSG_PCBOX_ITEMS_INFO,
       { MSG_PCBOX_TAKE_ITEM, MSG_PCBOX_BAG, MSG_PCBOX_THROW_AWAY_ITEM, MSG_PCBOX_BACK } }
 };
@@ -324,7 +324,7 @@ void CmenuPcBox::loop()
                     case MSG_PCBOX_POKEMON: systemFadeOutSetAndWait(-1.0f); setState(PCBOX_POKEMON, work); break;
                     case MSG_PCBOX_ITEMS: setState(PCBOX_ITEM_MENU, work); break;
                     case MSG_PCBOX_RELIVE_HALL: systemFadeOutSetAndWait(-1.0f); setState(PCBOX_RELIVE_HALL, work); break;
-                    case MSG_PCBOX_CLOSE: setState(PCBOX_EXIT, work); break;
+                    case MSG_EXIT: setState(PCBOX_EXIT, work); break;
                     }
                 } else setState(PCBOX_EXIT, work);
             } else {

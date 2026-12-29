@@ -268,7 +268,7 @@ void winSpriteDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
             tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(window->mMenuID, sprite->mItemID);
             tagWINDOW_WORK *activeWindow = windowSearchID(windowGetActiveID());
 
-            if (item->mSpriteID == TOOL_SPRITE_DUEL_PANEL_01) {
+            if (item->mSpriteID == TOOL_SPRITE_CURSOR_BACK_VARIANT_PRIMITIVE) {
                 if (window == activeWindow) {
                     menuSubDrawCursorBack(layer->mLayerID, sprite->mX, sprite->mY,
                                           item->mWidth, item->mHeight, alpha,

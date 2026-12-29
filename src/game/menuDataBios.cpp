@@ -34,7 +34,6 @@ extern tagMENU_ITEM_DATA _menu_item[];
 extern tagMENU_ITEM_DATA _menu_itemmx[];
 extern tagMENU_ITEM_DATA _menu_item_tool[];
 extern tagMENU_ITEM_DATA _menu_item_pda[];
-extern tagMENU_ITEM_DATA _menu_itembt[];
 extern tagMENU_ITEM_DATA _menu_item_xd[];
 }
 
