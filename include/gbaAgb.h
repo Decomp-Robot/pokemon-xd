@@ -179,45 +179,6 @@ void AGB_FileBuffAlloc(void);
 // check that the GBA answers with it.
 extern unsigned long gbaGameId;
 
-// Name each stage reports to the link job list when it releases the channel,
-// kept in the string pool of the link library.
-extern char agbJobName01[];   // "_getpokemon_01"
-extern char agbJobName01s[];  // "_getpokemon_01s"
-extern char agbJobName02[];   // "_getpokemon_02"
-extern char agbJobName03[];   // "_getpokemon_03"
-extern char agbJobName04[];   // "_getpokemon_04"
-extern char agbJobName05[];   // "_getpokemon_05"
-extern char agbJobName05s[];  // "_getpokemon_05s"
-extern char agbJobName06[];   // "_getpokemon_06"
-extern char agbJobName07[];   // "_getpokemon_07"
-extern char agbJobName07s[];  // "_getpokemon_07s"
-extern char agbJobName08[];   // "_getpokemon_08"
-extern char agbJobName09[];   // "_getpokemon_09"
-extern char agbJobName09s[];  // "_getpokemon_09s"
-extern char agbJobName10[];   // "_getpokemon_10"
-extern char agbJobName11[];   // "_getpokemon_11"
-extern char agbJobNameGetPokemon[]; // "AGB_GetPokemon"
-
-extern char agbUploadJobName00s[];  // "_upload_00s"
-extern char agbUploadJobName03[];   // "_upload_03"
-extern char agbUploadJobName06[];   // "_upload_06"
-extern char agbUploadJobName07[];   // "_upload_07"
-extern char agbUploadJobName08[];   // "_upload_08"
-extern char agbUploadJobName09[];   // "_upload_09"
-extern char agbUploadJobName10[];   // "_upload_10"
-extern char agbUploadJobName11[];   // "_upload_11"
-extern char agbUploadJobName11s[];  // "_upload_11s"
-extern char agbUploadJobName12[];   // "_upload_12"
-extern char agbUploadJobName12s[];  // "_upload_12s"
-extern char agbUploadJobName13[];   // "_upload_13"
-extern char agbUploadJobName13s[];  // "_upload_13s"
-extern char agbUploadJobName14[];   // "_upload_14"
-extern char agbUploadJobName15[];   // "_upload_15"
-extern char agbUploadJobName16[];   // "_upload_16"
-extern char agbUploadJobName16s[];  // "_upload_16s"
-extern char agbUploadJobName16s0[]; // "_upload_16s0"
-extern char agbUploadJobName25[];   // "_upload_25"
-
 // Stages of the download job, each one hands the channel on to the stage that
 // follows it in the chain. The second argument is the result the link library
 // hands to its callback: 1 ends the job, anything else leaves the stage free to

@@ -1086,7 +1086,7 @@ void _upload_00s(long chan, long result)
     }
     if (OSGetTick() - AGBWorkArray[chan].pollTick
             >= AGBWorkArray[chan].pollTimeout) {
-        _job_type_clear(chan, agbUploadJobName00s);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_NO_ANSWER;
         return;
     }
@@ -1165,7 +1165,7 @@ transfer:
     if (OSGetTick() - AGBWorkArray[chan].pollTick < AGBWorkArray[chan].pollTimeout) {
         goto done;
     }
-    _job_type_clear(chan, agbUploadJobName03);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_NO_ANSWER;
     return;
 read:
@@ -1245,7 +1245,7 @@ transfer:
     AGBWorkArray[chan].result = GBAWriteAsync(chan, &AGBWorkArray[chan].packet,
         AGBWorkArray[chan].linkStatus, _upload_07);
     if (AGBWorkArray[chan].result == 2) {
-        _job_type_clear(chan, agbUploadJobName06);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         return;
     }
@@ -1270,7 +1270,7 @@ void _upload_07(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName07);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1293,7 +1293,7 @@ void _upload_08(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName08);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1327,7 +1327,7 @@ void _upload_09(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName09);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1362,7 +1362,7 @@ void _upload_10(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName10);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1385,7 +1385,7 @@ void _upload_11(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName11);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1446,7 +1446,7 @@ send:
     if (OSGetTick() - AGBWorkArray[chan].tick <= AGBWorkArray[chan].timeout) {
         goto send;
     }
-    _job_type_clear(chan, agbUploadJobName11s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
 }
 
@@ -1460,7 +1460,7 @@ void _upload_12(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName12);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1481,7 +1481,7 @@ void _upload_12s(long chan, long result)
     AGBWorkArray[chan].stage = STAGE_POLL_BASE + 12;
 retry:
     if (OSGetTick() - AGBWorkArray[chan].tick > AGBWorkArray[chan].timeout) {
-        _job_type_clear(chan, agbUploadJobName12s);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         return;
     }
@@ -1502,7 +1502,7 @@ void _upload_13(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName13);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1535,7 +1535,7 @@ void _upload_13s(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName13s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1557,7 +1557,7 @@ void _upload_14(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName14);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1591,7 +1591,7 @@ void _upload_15(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbUploadJobName15);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     return;
 transfer:
@@ -1624,7 +1624,7 @@ void _upload_16(long chan, long result)
     }
     AGBWorkArray[chan].stage = 16;
     if (result == 1) {
-        _job_type_clear(chan, agbUploadJobName16);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         return;
     }
@@ -1641,7 +1641,7 @@ void _upload_16s0(long chan, long result)
     AGBWorkArray[chan].stage = STAGE_POLL0_BASE + 16;
     AGBWorkArray[chan].idleStage = AGB_IDLE_NONE;
     if (OSGetTick() - AGBWorkArray[chan].tick > AGBWorkArray[chan].timeout) {
-        _job_type_clear(chan, agbUploadJobName16s0);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         return;
     }
@@ -1667,7 +1667,7 @@ void _upload_16s(long chan, long result)
     AGBWorkArray[chan].stage = STAGE_POLL_BASE + 16;
     AGBWorkArray[chan].idleStage = AGB_IDLE_NONE;
     if (OSGetTick() - AGBWorkArray[chan].resetTick > AGBWorkArray[chan].resetTimeout) {
-        _job_type_clear(chan, agbUploadJobName16s);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         return;
     }
@@ -1940,7 +1940,7 @@ transfer:
     if ((AGBWorkArray[chan].reply >> 24) != AGB_UPLOAD_COMMAND) {
         goto done;
     }
-    _job_type_clear(chan, agbUploadJobName25);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_COMPLETE;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
 }
@@ -1966,7 +1966,7 @@ long AGB_GetPokemon(long chan, void *record, unsigned long *dest)
 failed:
         // The job that could not start releases the channel the way every stage
         // releases it when it ends in error.
-        _job_type_clear(chan, agbJobNameGetPokemon);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         gbaCommandSetKeyState(port, GBA_KEY_COMMAND_READ);
         return 0;
@@ -1986,7 +1986,7 @@ void _getpokemon_01(long chan, long result)
     }
     AGBWorkArray[chan].stage = 1;
     if (result == 1) {
-        _job_type_clear(chan, agbJobName01);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = AGB_STATUS_ERROR;
         gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
         return;
@@ -2007,7 +2007,7 @@ void _getpokemon_01s(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName01s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2030,7 +2030,7 @@ void _getpokemon_02(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName02);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2061,7 +2061,7 @@ void _getpokemon_03(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName03);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = AGB_STATUS_ERROR;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2087,7 +2087,7 @@ void _getpokemon_04(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName04);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2108,7 +2108,7 @@ void _getpokemon_05(long chan, long result)
     }
     AGBWorkArray[chan].stage = 5;
     if (result == 1) {
-        _job_type_clear(chan, agbJobName05);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = 1;
         gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
         return;
@@ -2127,7 +2127,7 @@ void _getpokemon_05s(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName05s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2150,7 +2150,7 @@ void _getpokemon_06(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName06);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2177,7 +2177,7 @@ void _getpokemon_07(long chan, long result)
     }
     AGBWorkArray[chan].stage = 7;
     if (result == 1) {
-        _job_type_clear(chan, agbJobName07);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = 1;
         gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
         return;
@@ -2198,7 +2198,7 @@ void _getpokemon_07s(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName07s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2221,7 +2221,7 @@ void _getpokemon_08(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName08);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2252,7 +2252,7 @@ void _getpokemon_09(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName09);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2276,7 +2276,7 @@ void _getpokemon_09s(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName09s);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2299,7 +2299,7 @@ void _getpokemon_10(long chan, long result)
         goto transfer;
     }
 done:
-    _job_type_clear(chan, agbJobName10);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 1;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
     return;
@@ -2323,7 +2323,7 @@ void _getpokemon_11(long chan, long result)
     }
     AGBWorkArray[chan].stage = 11;
     if (result == 1) {
-        _job_type_clear(chan, agbJobName11);
+        _job_type_clear(chan, __FUNCTION__);
         AGBWorkArray[chan].status = 1;
         gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
         return;
@@ -2343,7 +2343,7 @@ void _getpokemon_11(long chan, long result)
         *AGBWorkArray[chan].dest =
             (packet[3] << 24) | (packet[2] << 16) | (packet[1] << 8) | packet[0];
     }
-    _job_type_clear(chan, agbJobName11);
+    _job_type_clear(chan, __FUNCTION__);
     AGBWorkArray[chan].status = 0;
     gbaCommandSetKeyState(chan + 1, GBA_KEY_COMMAND_READ);
 }

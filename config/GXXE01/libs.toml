@@ -2587,6 +2587,11 @@ completed = true
 extra_cflags = ["-i src/ext/dolphin_sdk/include/libc", "-i build/GXXE01/include", "-lang=c++"]
 
 
+[[lib.object]]
+name = "game/agbCommunication.cpp"
+completed = true
+
+
 [[lib]]
 name = "main"
 mw_version = "GC/2.6"
@@ -3072,11 +3077,6 @@ completed = true
 [[lib.object]]
 name = "game/gbaCommand.cpp"
 completed = true
-
-
-[[lib.object]]
-name = "game/agbCommunication.cpp"
-completed = false
 
 
 [[lib.object]]
