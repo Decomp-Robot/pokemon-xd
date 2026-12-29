@@ -41,7 +41,6 @@ enum MenuTopPhase {
 enum {
     MENU_TOP_SELECT_ID = 0x116,
     MENU_TOP_TITLE_ID = 0x11,
-    MENU_TOP_FIRST_ITEM = 0x44,
     MENU_TOP_ENTRY_COUNT = 5,
     MENU_TOP_NEW_GAME_ENTRY = 0,
     MENU_TOP_CONTINUE_ENTRY = 1,
@@ -58,11 +57,6 @@ enum {
     BATTLE_SELECT_LEFT = 0,
     BATTLE_SELECT_RIGHT = 1,
     BATTLE_SELECT_BACK = 2,
-    BATTLE_SELECT_LEFT_CURSOR = 0x70,
-    BATTLE_SELECT_RIGHT_CURSOR = 0x71,
-    BATTLE_SELECT_BACK_CURSOR = 0x72,
-    BATTLE_SELECT_LEFT_LABEL = 0x76,
-    BATTLE_SELECT_RIGHT_LABEL = 0x77,
     MSG_BATTLE_SELECT_LEFT = 0x445A,
     MSG_BATTLE_SELECT_RIGHT = 0x4459,
 };
@@ -101,7 +95,11 @@ MenuTopState _menuTopWork;
 MENU_MODEL _menuTopMenuModel;
 s32 _menuTopSelectCursor;
 extern const MenuTopBattleSelectFlashData menuTopBattleSelectFlashData = {
-    {0x44, 0x45, 0x46, 0x47, 0x48},
+    {XD_ITEM_TOP_SELECT_NEW_GAME_LABEL,
+     XD_ITEM_TOP_SELECT_CONTINUE_LABEL,
+     XD_ITEM_TOP_SELECT_BATTLE_LABEL,
+     XD_ITEM_TOP_SELECT_OPTIONS_LABEL,
+     XD_ITEM_TOP_SELECT_EXIT_LABEL},
     "top_start",
     "1back_start",
     "1back_end",
@@ -112,7 +110,6 @@ extern const MenuTopBattleSelectFlashData menuTopBattleSelectFlashData = {
 void menuTopInit(void);
 void menuTopExit(void);
 s32 menuTopGetBattleSelectMode(void);
-u8 menuItemBiosGetSelectFlag(s32 menuID, s32 itemID);
 void menuTitleSetSelect(s32 entry, s16 value);
 
 s32 menuTopRunBattleSelect(void);
@@ -242,7 +239,7 @@ void menuTopBattleSelectHook(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
     CURSOR cursor = window->mCursor;
 
     switch (itemID) {
-    case BATTLE_SELECT_LEFT_CURSOR:
+    case XD_ITEM_BATTLE_SELECT_QUICK_BATTLE_CURSOR:
         if (cursor.y == BATTLE_SELECT_LEFT) {
             menuTitleCursorAnime(window, sprite);
             winSpriteSetDisp(sprite, 1);
@@ -251,7 +248,7 @@ void menuTopBattleSelectHook(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
         }
         break;
 
-    case BATTLE_SELECT_RIGHT_CURSOR:
+    case XD_ITEM_BATTLE_SELECT_GROUP_BATTLE_CURSOR:
         if (cursor.y == BATTLE_SELECT_RIGHT) {
             menuTitleCursorAnime(window, sprite);
             winSpriteSetDisp(sprite, 1);
@@ -260,7 +257,7 @@ void menuTopBattleSelectHook(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
         }
         break;
 
-    case BATTLE_SELECT_BACK_CURSOR:
+    case XD_ITEM_BATTLE_SELECT_CANCEL_CURSOR:
         if (cursor.y == BATTLE_SELECT_BACK) {
             menuTitleCursorAnime(window, sprite);
             winSpriteSetDisp(sprite, 1);
@@ -269,11 +266,11 @@ void menuTopBattleSelectHook(tagWINDOW_WORK* window, tagSPRITE_WORK* sprite)
         }
         break;
 
-    case BATTLE_SELECT_LEFT_LABEL:
+    case XD_ITEM_BATTLE_SELECT_QUICK_BATTLE_LABEL:
         menuTopPrintItemMessage(window, sprite, MSG_BATTLE_SELECT_LEFT);
         break;
 
-    case BATTLE_SELECT_RIGHT_LABEL:
+    case XD_ITEM_BATTLE_SELECT_GROUP_BATTLE_LABEL:
         menuTopPrintItemMessage(window, sprite, MSG_BATTLE_SELECT_RIGHT);
         break;
     }
@@ -322,9 +319,9 @@ extern "C" s32 menuTopSelect(void)
             }
 
             if (pokecoloGetRomVersion() == MENU_TOP_DEMO_ROM) {
-                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, MENU_TOP_FIRST_ITEM, 0);
-                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, MENU_TOP_FIRST_ITEM + 2, 0);
-                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, MENU_TOP_FIRST_ITEM + 3, 0);
+                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, XD_ITEM_TOP_SELECT_NEW_GAME_LABEL, 0);
+                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, XD_ITEM_TOP_SELECT_BATTLE_LABEL, 0);
+                menuItemBiosSetSelectFlag(MENU_TOP_SELECT_ID, XD_ITEM_TOP_SELECT_OPTIONS_LABEL, 0);
             }
 
             s16 visibleEntry = 0;

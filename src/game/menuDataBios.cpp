@@ -17,7 +17,7 @@ extern "C" s32 menuBiosGetCursorSize(tagWINDOW_WORK *window) {
     s32 size = 0;
     switch (item->mCursorSpriteID) {
     case TOOL_SPRITE_VS_START_CURSOR:
-    case TOOL_SPRITE_UNK_190: size = 327; break;
+    case TOOL_SPRITE_COLOSSEUM_CURSOR: size = 327; break;
     case TOOL_SPRITE_UNK_193:
     case TOOL_SPRITE_LIST_CURSOR: size = 333; break;
     }
@@ -32,7 +32,6 @@ extern tagMENU_ITEM_DATA _menu_item[];
 extern tagMENU_ITEM_DATA _menu_itemmx[];
 extern tagMENU_ITEM_DATA _menu_item_tool[];
 extern tagMENU_ITEM_DATA _menu_item_pda[];
-extern tagMENU_ITEM_DATA _menu_item_xd[];
 }
 
 // Sprite value blocks are stored per language in the order reported by
@@ -98,14 +97,14 @@ extern "C" void menuItemBiosSetXY(s32 dataID, s32 itemID, s16 x, s16 y) {
 
 extern "C" u8 menuItemBiosGetSelectFlag(s32 dataID, s32 itemID) {
     tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(dataID, itemID);
-    if (item != 0) return item->mShownFlag != 0;
+    if (item != 0) return item->mSelectFlag != 0;
     return 0;
 }
 
 extern "C" void menuItemBiosSetSelectFlag(s32 dataID, s32 itemID, bool flag) {
     tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(dataID, itemID);
     if (item != 0) {
-        item->mShownFlag = flag;
+        item->mSelectFlag = flag;
     }
 }
 

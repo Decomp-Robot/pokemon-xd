@@ -511,7 +511,30 @@ block_relocations:
   - source: ".data:0x803CC77C"
   - source: ".data:0x803CCA1C"
   - source: ".data:0x803CCA38"
-  # Debug menu item rows whose shown/alpha bytes 0x8000FF00 decode as an
+  # XD menu item rows whose selection/alpha bytes 0x8000FF00 decode as an
+  # address inside menuFlashTestSpriteControl; these are plain row data.
+  - source: ".data:0x803CD9BC"
+  - source: ".data:0x803CDA48"
+  - source: ".data:0x803CDAB8"
+  - source: ".data:0x803CDAD4"
+  - source: ".data:0x803CDC78"
+  - source: ".data:0x803CDC94"
+  - source: ".data:0x803CDCB0"
+  - source: ".data:0x803CDCCC"
+  - source: ".data:0x803CDCE8"
+  - source: ".data:0x803CDE70"
+  - source: ".data:0x803CDE8C"
+  - source: ".data:0x803CDEA8"
+  - source: ".data:0x803CE148"
+  - source: ".data:0x803CE164"
+  - source: ".data:0x803CE180"
+  - source: ".data:0x803CE394"
+  - source: ".data:0x803CE3B0"
+  - source: ".data:0x803CE3CC"
+  - source: ".data:0x803CE3E8"
+  - source: ".data:0x803CE688"
+  - source: ".data:0x803CE6A4"
+  # Debug menu item rows whose selection/alpha bytes 0x8000FF00 decode as an
   # address inside menuFlashTestSpriteControl; these are plain row data.
   - source: ".data:0x803CE98C"
   - source: ".data:0x803CE9C4"

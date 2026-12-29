@@ -317,8 +317,8 @@ tagWINDOW_WORK *windowOpen(s32 *cursor, s32 menuID, s32 parentID, u32 flags,
         window->mItemTable = menu->mItemTable;
         MENU_ITEM_dd_ *item = menuItemBiosGetPtr(menuID, menu->mFirstItemID);
         while (true) {
-            if (item->mShownFlag) {
-                window->mShownItemCount++;
+            if (item->mSelectFlag) {
+                window->mSelectableItemCount++;
             }
             if (item->mChainEndFlag) {
                 break;
@@ -448,7 +448,7 @@ s32 _windowCreateItemSprite(tagWINDOW_WORK *window)
         sprite->mHeight = item->mHeight;
         sprite->mRgba.mAlpha = item->mAlpha;
         sprite->mAlphaMode = item->mAlphaMode;
-        sprite->mUseFloorMenuLayer = item->mLayer;
+        sprite->mUseFloorMenuLayer = item->mUseFloorMenuLayer;
         sprite->mAlignMode = item->mAlignMode;
         if (item->mSpriteID) {
             MenuSpriteData *data = menuSpriteBiosGetPtr(item->mSpriteID);
@@ -635,7 +635,7 @@ tagMENU_ITEM_DATA *windowGetCursorToItem(tagWINDOW_WORK *window)
     tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(window->mMenuID, data->mFirstItemID);
     s32 index = 0;
     while (true) {
-        if (item->mShownFlag) {
+        if (item->mSelectFlag) {
             if (window->mCursor.y == index) return item;
             ++index;
         }

@@ -1538,7 +1538,7 @@ long CMenuPokemonChange::selectPokemonMenuOpen()
         else
             hero = &mGbaHero;
         for (long slot = 0; slot < CHANGE_PARTY_CAPACITY; ++slot) {
-            item->mShownFlag = _isPokemonValid(hero->getPokemon(slot), player);
+            item->mSelectFlag = _isPokemonValid(hero->getPokemon(slot), player);
             item = menuItemBiosGetPtr(MENU_ID_POKEMON_CHANGE_HOOK, item->mNextID);
         }
     }

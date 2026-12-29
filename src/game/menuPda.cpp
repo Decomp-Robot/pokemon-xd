@@ -276,7 +276,7 @@ s32 menuPdaCursorCtrl(tagWINDOW_WORK *window)
         item = menuItemBiosGetPtr(window->mMenuID, menuData->mFirstItemID);
         if (up != 0) {
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     count++;
                 }
                 if (item->mChainEndFlag) {
@@ -293,7 +293,7 @@ s32 menuPdaCursorCtrl(tagWINDOW_WORK *window)
             }
         } else if (down != 0) {
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     count++;
                 }
                 if (item->mChainEndFlag) {

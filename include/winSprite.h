@@ -133,7 +133,7 @@ struct tagWINDOW_WORK {
     tagWINDOW_WORK *mNext;       // next window in the window list.
     tagWINDOW_WORK *mPrevious;
     u8 mInactive;
-    s8 mShownItemCount;
+    s8 mSelectableItemCount;
     u8 mCursorMode;
     u8 mOpenFlags;
     GSgfxLayerID mLayerID;               // GSgfx layer the window draws on.

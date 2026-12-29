@@ -1,3 +1,4 @@
+#include <menuItemBios.h>
 #include <menu.h>
 #include <window.h>
 #include <winSprite.h>
@@ -47,19 +48,6 @@ enum {
 enum {
     TITLE_OPTION_STEP_OPEN = 0,
     TITLE_OPTION_STEP_SAVE = 100,
-};
-
-/* Menu items the option rows are built out of. */
-enum {
-    TITLE_OPTION_ITEM_ROW_OUTPUT_MODE = 86,
-    TITLE_OPTION_ITEM_ROW_VIBRATION = 87,
-    TITLE_OPTION_ITEM_ROW_BUTTON = 88,
-    TITLE_OPTION_ITEM_STEREO = 91,
-    TITLE_OPTION_ITEM_MONO = 92,
-    TITLE_OPTION_ITEM_VIBRATION_ON = 93,
-    TITLE_OPTION_ITEM_VIBRATION_OFF = 94,
-    TITLE_OPTION_ITEM_BUTTON_CURSOR = 95,
-    TITLE_OPTION_ITEM_DESCRIPTION = 104,
 };
 
 /*
@@ -219,7 +207,7 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
     }
 
     switch (sprite->mItemID) {
-    case TITLE_OPTION_ITEM_STEREO:
+    case XD_ITEM_TITLE_OPTION_STEREO_CURSOR:
         if (GSsndGetOutputMode() != (u32)GSSND_OUTPUTMODE_MONO) {
             winSpriteSetDisp(sprite, true);
             if (cursor.y == TITLE_OPTION_ROW_OUTPUT_MODE) {
@@ -231,7 +219,7 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
             winSpriteSetDisp(sprite, false);
         }
         break;
-    case TITLE_OPTION_ITEM_MONO:
+    case XD_ITEM_TITLE_OPTION_MONO_CURSOR:
         if (GSsndGetOutputMode() != (u32)GSSND_OUTPUTMODE_MONO) {
             winSpriteSetDisp(sprite, false);
         } else {
@@ -243,7 +231,7 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
             }
         }
         break;
-    case TITLE_OPTION_ITEM_VIBRATION_ON:
+    case XD_ITEM_TITLE_OPTION_RUMBLE_ON_CURSOR:
         if ((s32)gamedatasaveGetStatus(NULL, GAMEDATASAVE_FIELD_OPTION_NO_VIBRATION) != 1) {
             winSpriteSetDisp(sprite, true);
             if (cursor.y == TITLE_OPTION_ROW_VIBRATION) {
@@ -255,7 +243,7 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
             winSpriteSetDisp(sprite, false);
         }
         break;
-    case TITLE_OPTION_ITEM_VIBRATION_OFF:
+    case XD_ITEM_TITLE_OPTION_RUMBLE_OFF_CURSOR:
         if ((s32)gamedatasaveGetStatus(NULL, GAMEDATASAVE_FIELD_OPTION_NO_VIBRATION) != 1) {
             winSpriteSetDisp(sprite, false);
         } else {
@@ -267,7 +255,7 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
             }
         }
         break;
-    case TITLE_OPTION_ITEM_BUTTON_CURSOR:
+    case XD_ITEM_TITLE_OPTION_EXIT_CURSOR:
         if (cursor.y == TITLE_OPTION_NORMAL_BUTTON_ROW) {
             winSpriteSetDisp(sprite, true);
             menuTitleCursorAnime(window, sprite);
@@ -275,16 +263,16 @@ extern "C" void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *spri
             winSpriteSetDisp(sprite, false);
         }
         break;
-    case TITLE_OPTION_ITEM_ROW_OUTPUT_MODE:
+    case XD_ITEM_TITLE_OPTION_SOUND_ROW:
         sprite->mRgba.mAlpha = _atable[0];
         break;
-    case TITLE_OPTION_ITEM_ROW_VIBRATION:
+    case XD_ITEM_TITLE_OPTION_RUMBLE_ROW:
         sprite->mRgba.mAlpha = _atable[1];
         break;
-    case TITLE_OPTION_ITEM_ROW_BUTTON:
+    case XD_ITEM_TITLE_OPTION_EXIT_ROW:
         sprite->mRgba.mAlpha = _atable[2];
         break;
-    case TITLE_OPTION_ITEM_DESCRIPTION:
+    case XD_ITEM_TITLE_OPTION_DESCRIPTION:
         if (cursor.y >= 0) {
             GSmsgPrint2(window->mLayerID, 0, -8,
                         0xFFFFFF00 | window->mRgba.mColorA,

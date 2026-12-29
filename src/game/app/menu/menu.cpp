@@ -112,7 +112,7 @@ s32 menuGetSelectItemNum(s32 menuID)
     s16 itemID = data->mFirstItemID;
     while (true) {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(menuID, itemID);
-        if (item->mShownFlag) {
+        if (item->mSelectFlag) {
             count++;
         }
         if (item->mChainEndFlag) {
@@ -137,12 +137,12 @@ s32 menuGetCursorFromItemID(s32 menuID, s32 itemID)
     while (true) {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(menuID, currentID);
         if ((u32)currentID == (u32)itemID) {
-            if (item->mShownFlag) {
+            if (item->mSelectFlag) {
                 return cursor;
             }
             return MENU_RESULT_INVALID;
         }
-        if (item->mShownFlag) {
+        if (item->mSelectFlag) {
             cursor++;
         }
         if (item->mChainEndFlag) {
@@ -192,7 +192,7 @@ s32 menuGetCursorItemID(s32 menuID)
     itemID = data->mFirstItemID;
     while (true) {
         tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(menuID, itemID);
-        if (item->mShownFlag) {
+        if (item->mSelectFlag) {
             if (index == cursor) {
                 return (u32)itemID;
             }
@@ -415,7 +415,7 @@ void menuDaemon(void)
                 switch (window->mState) {
                 case WINDOW_STATE_ACTIVE:
                     window->mPreviousCursor = window->mCursor;
-                    if (window->mShownItemCount > 0) {
+                    if (window->mSelectableItemCount > 0) {
                         switch (window->mCursorMode) {
                         case MENU_DATA_MODE_NORMAL:
                         case MENU_DATA_MODE_WRAP:
@@ -579,7 +579,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         if (keyRepeat & WINDOW_KEY_UP) {
             bestDistance = cursorRangeY;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = currentItem->mY - item->mY;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mX - item->mX;
@@ -601,7 +601,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_DOWN) {
             bestDistance = cursorRangeY;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = item->mY - currentItem->mY;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mX - item->mX;
@@ -623,7 +623,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_LEFT) {
             bestDistance = cursorRangeX;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = currentItem->mX - item->mX;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mY - item->mY;
@@ -645,7 +645,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_RIGHT) {
             bestDistance = cursorRangeX;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = item->mX - currentItem->mX;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mY - item->mY;
@@ -692,7 +692,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         if (keyRepeat & WINDOW_KEY_UP) {
             bestDistance = 0;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = item->mY - currentItem->mY;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mX - item->mX;
@@ -714,7 +714,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_DOWN) {
             bestDistance = 0;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = currentItem->mY - item->mY;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mX - item->mX;
@@ -736,7 +736,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_LEFT) {
             bestDistance = 0;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = item->mX - currentItem->mX;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mY - item->mY;
@@ -758,7 +758,7 @@ void menuCursorNormal(tagWINDOW_WORK *window, bool useSubStick)
         } else if (keyRepeat & WINDOW_KEY_RIGHT) {
             bestDistance = 0;
             while (true) {
-                if (item->mShownFlag) {
+                if (item->mSelectFlag) {
                     s32 distance = currentItem->mX - item->mX;
                     if (distance > 0) {
                         s32 crossAxisOffset = currentItem->mY - item->mY;

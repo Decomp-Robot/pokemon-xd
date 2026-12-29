@@ -240,7 +240,7 @@ extern "C" void menuBattleDiskPokemonCursorMove(tagWINDOW_WORK* window, u8 move)
         if (searchUp) {
             closestDistance = kCursorLimitUpDown;
             while (true) {
-                if (traversal.current->mShownFlag) {
+                if (traversal.current->mSelectFlag) {
                     s32 dy = traversal.origin->mY - traversal.current->mY;
                     if (dy > 0) {
                         s32 dx = traversal.origin->mX - traversal.current->mX;
@@ -262,7 +262,7 @@ extern "C" void menuBattleDiskPokemonCursorMove(tagWINDOW_WORK* window, u8 move)
         } else if (searchDown) {
             closestDistance = kCursorLimitUpDown;
             while (true) {
-                if (traversal.current->mShownFlag) {
+                if (traversal.current->mSelectFlag) {
                     s32 dy = traversal.current->mY - traversal.origin->mY;
                     if (dy > 0) {
                         s32 dx = traversal.origin->mX - traversal.current->mX;
@@ -284,7 +284,7 @@ extern "C" void menuBattleDiskPokemonCursorMove(tagWINDOW_WORK* window, u8 move)
         } else if (searchLeft) {
             closestDistance = kCursorLimitLeftRight;
             while (true) {
-                if (traversal.current->mShownFlag) {
+                if (traversal.current->mSelectFlag) {
                     s32 dx = traversal.origin->mX - traversal.current->mX;
                     if (dx > kMinimumHorizontalSeparation) {
                         s32 dy = traversal.origin->mY - traversal.current->mY;
@@ -306,7 +306,7 @@ extern "C" void menuBattleDiskPokemonCursorMove(tagWINDOW_WORK* window, u8 move)
         } else if (searchRight) {
             closestDistance = kCursorLimitLeftRight;
             while (true) {
-                if (traversal.current->mShownFlag) {
+                if (traversal.current->mSelectFlag) {
                     s32 dx = traversal.current->mX - traversal.origin->mX;
                     if (dx > kMinimumHorizontalSeparation) {
                         s32 dy = traversal.origin->mY - traversal.current->mY;

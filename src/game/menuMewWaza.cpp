@@ -1,3 +1,4 @@
+#include <menuItemBios.h>
 #include "GSgfx.h"
 #include <menuIds.h>
 #include "winSprite.h"
@@ -9,15 +10,6 @@
 #include "menuMewWaza.h"
 #include "mewwaza.h"
 #include "waza.h"
-
-// Item ids of the move rows, in the order the list shows the four generated moves.
-enum {
-    MENU_ITEM_MOVE_NAME_0 = 0x2C,
-    MENU_ITEM_MOVE_NAME_1 = 0x2D,
-    MENU_ITEM_MOVE_NAME_2 = 0x2E,
-    MENU_ITEM_MOVE_NAME_3 = 0x2F,
-    MENU_ITEM_MOVE_LIST = 0x2B,
-};
 
 enum {
     MSG_MOVE_NAME_0 = 0xC72D,
@@ -49,32 +41,32 @@ extern "C" long menuMewWazaDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
     spriteSetEnv(layer);
 
     switch (sprite->mItemID) {
-    case MENU_ITEM_MOVE_NAME_0: {
+    case XD_ITEM_MEW_MOVE_NAME_1: {
         u32 name = (u32)GSmsgGetStringPtr(_GetMewWazaName(0));
         msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING, name);
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_0);
         break;
     }
-    case MENU_ITEM_MOVE_NAME_1:
+    case XD_ITEM_MEW_MOVE_NAME_2:
         msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(1)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_1);
         break;
-    case MENU_ITEM_MOVE_NAME_2:
+    case XD_ITEM_MEW_MOVE_NAME_3:
         msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(2)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_2);
         break;
-    case MENU_ITEM_MOVE_NAME_3:
+    case XD_ITEM_MEW_MOVE_NAME_4:
         msgctrlSetValue(MSGCTRL_VALUE_MESSAGE_STRING,
                         (u32)GSmsgGetStringPtr(_GetMewWazaName(3)));
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,
                     MSG_MOVE_NAME_3);
         break;
-    case MENU_ITEM_MOVE_LIST:
+    case XD_ITEM_MEW_MOVE_WINDOW:
         menuSubDrawMsgWindow2(layer, 0, -2, width, height,
                               window->mRgba.mColorA, 1);
         GSmsgPrint2(layer, 0, 0, window->mRgba.mColorA | 0xFFFFFF00,

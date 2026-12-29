@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 
+void menuTitleHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
+void menuTitleOptionHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuTitleReadWazaSelectMenu(void);
 void menuTitleBattleSelectFree(void);
 void menuTitleUnloadMapModels(void);

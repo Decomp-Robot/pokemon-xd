@@ -1,3 +1,4 @@
+#include <menuItemBios.h>
 #include <menuDataBios.h>
 #include <menuTop.h>
 #include <menuTitle.h>
@@ -156,7 +157,6 @@ void menuTitleCursorAnime(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuTitleCursorShowSelected(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuTitleFunc(void);
 void menuTitleButton(tagWINDOW_WORK *window);
-void menuTitleHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuTitleBattlePreReadCheck(void);
 void menuTitleSetStartStatus(s32 entry);
 
@@ -319,20 +319,20 @@ extern "C" void menuTitleCursorAnimeMain(void)
     _titleCursorTimer = (s16)(frame % 1000);
 }
 
-/* Cursor hook of the press-start entries (item ids 61-63, 66, 67):
+/* Cursor hook of the press-start entries:
  * pulse and select-highlight the entry sprites. */
 extern "C" void menuTitleHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     s32 itemID = sprite->mItemID;
 
-    if (itemID < 66) {
-        if (itemID >= 64) {
+    if (itemID < XD_ITEM_TOP_SELECT_OPTIONS_CURSOR) {
+        if (itemID >= XD_ITEM_TOP_SELECT_EXIT_BUTTON) {
             return;
         }
-        if (itemID < 61) {
+        if (itemID < XD_ITEM_TOP_SELECT_NEW_GAME_CURSOR) {
             return;
         }
-    } else if (itemID >= 68) {
+    } else if (itemID >= XD_ITEM_TOP_SELECT_NEW_GAME_LABEL) {
         return;
     }
     menuTitleCursorAnime(window, sprite);
@@ -342,7 +342,13 @@ extern "C" void menuTitleHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 /* Show the entry the select cursor sits on, hide the others. */
 extern "C" void menuTitleCursorShowSelected(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
-    s32 ids[5] = {61, 62, 63, 66, 67};
+    s32 ids[5] = {
+        XD_ITEM_TOP_SELECT_NEW_GAME_CURSOR,
+        XD_ITEM_TOP_SELECT_CONTINUE_CURSOR,
+        XD_ITEM_TOP_SELECT_BATTLE_CURSOR,
+        XD_ITEM_TOP_SELECT_OPTIONS_CURSOR,
+        XD_ITEM_TOP_SELECT_EXIT_CURSOR,
+    };
     s16 cur = window->mCursor.y;
     s32 entry;
 
