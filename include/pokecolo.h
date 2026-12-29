@@ -24,6 +24,7 @@ enum PokeColoLanguage {
    floors select the effect viewer. */
 enum PokeColoRomVersion {
     POKECOLO_ROM_VERSION_DEFAULT = 0,
+    POKECOLO_ROM_VERSION_DEMO,
     POKECOLO_ROM_VERSION_ENCOUNTERLESS_FIGHT = 2,
     POKECOLO_ROM_VERSION_EX = 4
 };

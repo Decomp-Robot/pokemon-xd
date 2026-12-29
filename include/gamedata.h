@@ -34,6 +34,7 @@ typedef struct GamedataSave {
     GamedataAttest attest;
     GamedataSaveMetadata metadata;
     GamedataPlayData playdata;
+    u32 reserved[16];
 } GamedataSave;
 
 enum {

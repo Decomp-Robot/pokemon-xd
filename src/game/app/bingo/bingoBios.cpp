@@ -28,7 +28,7 @@ u8 bingo_bios::isClearPlus(u32 index)
     if (index >= *bingo_data_number) {
         return 0;
     }
-    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     return (saveData->clearPlusFlags & (BINGO_CARD_CLEAR_PLUS_MASK << index)) != 0;
 }
 
@@ -39,7 +39,7 @@ void bingo_bios::setClearPlus(u32 index)
     if (index >= *bingo_data_number) {
         return;
     }
-    saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     saveData->clearPlusFlags |= BINGO_CARD_CLEAR_PLUS_MASK << index;
 }
 
@@ -50,13 +50,13 @@ void bingo_bios::setClear(u32 index)
     if (index >= *bingo_data_number) {
         return;
     }
-    saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     saveData->cardFlags |= BINGO_CARD_CLEAR_MASK << (index * BINGO_CARD_FLAG_STRIDE);
 }
 
 void bingo_bios::setSelect(u32 index)
 {
-    BingoSaveData *saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    BingoSaveData *saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
 
     saveData->cardFlags |= BINGO_CARD_SELECTABLE_MASK << (index * BINGO_CARD_FLAG_STRIDE);
 }
@@ -68,7 +68,7 @@ u8 bingo_bios::isSelect(u32 index)
     if (index >= *bingo_data_number) {
         return 0;
     }
-    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     return (saveData->cardFlags & (BINGO_CARD_SELECTABLE_MASK << (index * BINGO_CARD_FLAG_STRIDE))) != 0;
 }
 
@@ -79,13 +79,13 @@ u8 bingo_bios::isClear(u32 index)
     if (index >= *bingo_data_number) {
         return 0;
     }
-    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    saveData = (const BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     return (saveData->cardFlags & (BINGO_CARD_CLEAR_MASK << (index * BINGO_CARD_FLAG_STRIDE))) != 0;
 }
 
 u32 bingo_bios::getClearLv()
 {
-    BingoSaveData *saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    BingoSaveData *saveData = (BingoSaveData *)savedataGetStatus(0, SAVE_DATA_BINGO);
     s32 i;
     s32 highestClear = 0;
     s32 clearCount = 0;

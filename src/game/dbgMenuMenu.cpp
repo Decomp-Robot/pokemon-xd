@@ -894,7 +894,7 @@ extern "C" s32 dbgMenuMenuTestReliveHallMenu(void)
 
 extern "C" s32 dbgMenuMenuTestBingoClear(void)
 {
-    u32 *bingo = (u32 *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    u32 *bingo = (u32 *)savedataGetStatus(0, SAVE_DATA_BINGO);
 
     *bingo |= BINGO_ALL_CLEARED_FLAGS;
     return 0;
@@ -902,7 +902,7 @@ extern "C" s32 dbgMenuMenuTestBingoClear(void)
 
 extern "C" s32 dbgMenuMenuTestBingoSelect(void)
 {
-    u32 *bingo = (u32 *)savedataGetStatus(0, SAVE_DATA_SPARE);
+    u32 *bingo = (u32 *)savedataGetStatus(0, SAVE_DATA_BINGO);
 
     *bingo |= BINGO_ALL_SELECTED_FLAGS;
     return 0;

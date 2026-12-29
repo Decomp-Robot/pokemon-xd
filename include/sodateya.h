@@ -1,7 +1,13 @@
 #ifndef SODATEYA_H
 #define SODATEYA_H
 #include <Pokemon.h>
-typedef struct SodateyaSave SodateyaSave;
+typedef struct SodateyaSave {
+    u8 occupied;
+    u8 savedLevel;
+    u16 stepCount;
+    u32 savedDp;
+    Pokemon pokemon;
+} SodateyaSave;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -13,7 +19,7 @@ void sodateyaRaise(int);
 void sodateyaReclaim(int);
 int sodateyaCalcPrice(int);
 int sodateyaeChekcRais(void);
-Pokemon* sodateyaGetPokemonPtr(int);
+Pokemon* sodateyaGetPokemonPtr(SodateyaSave *save);
 #ifdef __cplusplus
 }
 #endif

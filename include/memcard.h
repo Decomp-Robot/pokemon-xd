@@ -1,16 +1,12 @@
 #ifndef MEMCARD_H
 #define MEMCARD_H
 
+#include <bool.h>
 #include <types.h>
 
-/* Requests memcardTaskCall() hands to the memcard task thread, and the
-   results it reports back once a task is done. The thread knows further
-   request codes for the same card work; a load request leaves the save data
-   in memory and reports MEMCARD_RESULT_LOADED, a write request writes the
-   current save block and reports MEMCARD_RESULT_WRITTEN, a save request
-   (debug-menu save) also writes through the task, and a delete request
-   removes the save file and leaves it deleted. */
-enum MemcardTaskRequest {
+#define MEMCARD_WINDOW_DEFAULT 0
+
+typedef enum MemcardTaskRequest {
     MEMCARD_TASK_NONE,
     MEMCARD_TASK_TITLE_LOAD,
     MEMCARD_TASK_LOAD,
@@ -24,10 +20,11 @@ enum MemcardTaskRequest {
     MEMCARD_TASK_UNK10,
     MEMCARD_TASK_SAVE,
     MEMCARD_TASK_DELETE,
-    MEMCARD_TASK_SAVE_RULES
-};
+    MEMCARD_TASK_SAVE_RULES,
+    MEMCARD_TASK_WRITE_WITHOUT_WORLD
+} MemcardTaskRequest;
 
-enum MemcardTaskResult {
+typedef enum MemcardTaskResult {
     MEMCARD_RESULT_FAILED = -1,
     MEMCARD_RESULT_PENDING,
     MEMCARD_RESULT_NO_SAVE_DATA,
@@ -35,23 +32,21 @@ enum MemcardTaskResult {
     MEMCARD_RESULT_LOADED,
     MEMCARD_RESULT_WRITTEN,
     MEMCARD_RESULT_CONTINUE_WITHOUT_SAVE
-};
+} MemcardTaskResult;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 void memcardInitialize(void);
-/* msgType is the window kind from <winMsg.h> the task opens its messages in;
-   the memcard message routine passes it through to winMsgOpen(). Zero selects
-   WINMSG_WINDOW_MENU. */
 u8 memcardIsMemCardValid(void);
-s32 memcardTaskCall(s32 task, s32 msgType, s32 argument);
-void memcardSetupTask(long task, long msgType, long argument);
-u8 memcardCheckTaskWaitGBA();
-void memcardUnlockWaitGBA(u8 abort);
-long memcardGetTaskResult();
-void memcardFinalizeTask();
-
+// Runs a card job to completion. WRITE_WITHOUT_WORLD runs WRITE without saving the world state.
+MemcardTaskResult memcardTaskCall(MemcardTaskRequest task, s32 windowKind, s32 channel);
+// Waits for the previous card job before starting a new one. MEMCARD_WINDOW_DEFAULT uses the menu window.
+void memcardSetupTask(MemcardTaskRequest task, s32 windowKind, s32 channel);
+bool memcardCheckTaskWaitGBA(void);
+void memcardUnlockWaitGBA(u8 resume);
+MemcardTaskResult memcardGetTaskResult(void);
+void memcardFinalizeTask(void);
 
 void *memcardMemAllocForSavedata(void);
 void *memcardMemFreeForSavedata(void *save);

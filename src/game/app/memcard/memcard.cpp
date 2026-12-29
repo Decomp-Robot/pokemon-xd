@@ -8,6 +8,12 @@
 #include <memcard.h>
 #include <gamedata.h>
 #include <savedata.h>
+#include <app/pcbox/pcbox.h>
+#include <relivehall.h>
+#include <mail.h>
+#include <memo.h>
+#include <sodateya.h>
+#include <exribbon.h>
 #include <hsdRandom.h>
 #include <floor.h>
 #include <floorManager.h>
@@ -16,7 +22,9 @@
 #include <GSAPI/GSgapp/GSgapp.h>
 #include <GSgfxC.h>
 #include <GSsndPlayback.h>
+#include <soundIds.h>
 #include <hero.h>
+#include <menuIds.h>
 #include <menuSub.h>
 #include <menuCBBios.h>
 #include <msgctrl.h>
@@ -63,6 +71,9 @@ static const s32 MEMCARD_TRADE_END_POLL_THRESHOLD = 3;
 static const u32 MEMCARD_SYSTEM_AREA_ADDRESS = 0x80001800;
 static const u32 MEMCARD_SYSTEM_AREA_SIZE = 6144;
 static const s32 MEMCARD_RANDOM_TAIL_SIZE = 40;
+static const s32 MEMCARD_STATUS_RANDOM_RANGE = 256;
+static const u32 MEMCARD_STATUS_ALIGNMENT = 8;
+static const s32 MEMCARD_GBA_WAIT_RANGE = 60;
 
 enum MemcardPhase {
     MEMCARD_PHASE_START = 0,
@@ -189,18 +200,40 @@ typedef struct MemcardStatus {
     CARDStat cardStat;
 } MemcardStatus;
 
-static const u32 MEMCARD_PACK_GAME_SIZE = 136;
-static const u32 MEMCARD_PACK_HERO_SIZE = 2424;
-static const u32 MEMCARD_PACK_PCBOX_SIZE = 48208;
-static const u32 MEMCARD_PACK_MAIL_SIZE = 74;
-static const u32 MEMCARD_PACK_SODATEYA_SIZE = 204;
-static const u32 MEMCARD_PACK_MEMO_SIZE = 6004;
-static const u32 MEMCARD_PACK_FIGHT_RULE_SIZE = 868;
-static const u32 MEMCARD_PACK_DARK_POKEMON_SIZE = 9216;
-static const u32 MEMCARD_PACK_FLAG_SAVEDATA_SIZE = 1716;
-static const u32 MEMCARD_PACK_EXRIBBON_SIZE = 11;
-static const u32 MEMCARD_PACK_ANYWAY_SIZE = 51200;
-static const u32 MEMCARD_PACK_RELIVE_HALL_SIZE = 8856;
+static const u32 MEMCARD_MULTI_HEADER_SIZE = 160;
+static const s32 MEMCARD_SAVE_BLOCKS = MEMCARD_SAVE_FILE_SIZE / MEMCARD_CARD_SECTOR_SIZE;
+static const int MEMCARD_OFFSET_HIGH_SHIFT = 16;
+static const int MEMCARD_PROMPT_X = 60;
+static const int MEMCARD_PROMPT_Y = 170;
+
+typedef struct ExribbonData {
+    u8 numbers[EXRIBBON_COUNT];
+} ExribbonData;
+
+typedef struct DarkPokemonSave {
+    DarkPokemon entries[DARK_POKEMON_MAX];
+} DarkPokemonSave;
+
+typedef struct FlagSavedata {
+    u32 flagLevel0[SAVE_DATA_FLAG_LEVEL_0_WORDS];
+    u32 flagLevel1[SAVE_DATA_FLAG_LEVEL_1_WORDS];
+    u32 flagLevel2[SAVE_DATA_FLAG_LEVEL_2_WORDS];
+    u32 diskSellOut[SAVE_DATA_DISK_SELL_OUT_FIELD_WORDS];
+    u32 bingoFlags[SAVE_DATA_BINGO_WORDS];
+    u32 reserved;
+} FlagSavedata;
+
+static const u32 MEMCARD_PACK_GAME_SIZE = sizeof(GamedataSave);
+static const u32 MEMCARD_PACK_HERO_SIZE = sizeof(Hero);
+static const u32 MEMCARD_PACK_PCBOX_SIZE = sizeof(PCStorageRecord);
+static const u32 MEMCARD_PACK_MAIL_SIZE = sizeof(MailSaveData);
+static const u32 MEMCARD_PACK_SODATEYA_SIZE = sizeof(SodateyaSave);
+static const u32 MEMCARD_PACK_MEMO_SIZE = sizeof(MemoData);
+static const u32 MEMCARD_PACK_FIGHT_RULE_SIZE = sizeof(_TOOL_SAVEDATA);
+static const u32 MEMCARD_PACK_DARK_POKEMON_SIZE = sizeof(DarkPokemonSave);
+static const u32 MEMCARD_PACK_FLAG_SAVEDATA_SIZE = sizeof(FlagSavedata);
+static const u32 MEMCARD_PACK_EXRIBBON_SIZE = sizeof(ExribbonData);
+static const u32 MEMCARD_PACK_RELIVE_HALL_SIZE = sizeof(CReliveHall);
 
 typedef struct MemcardMultiSaveHeader {
     u16 memcardID[4];
@@ -256,7 +289,7 @@ typedef struct MemcardMultiSaveHeader {
     u16 flagLevelSize[3];
     u16 diskSellOutSize;
     u16 pcboxSizeHigh;
-    u16 spareSize;
+    u16 bingoSize;
 } MemcardMultiSaveHeader;
 
 const u8 _memcardBannerImage[MEMCARD_BANNER_SIZE] = {
@@ -1193,6 +1226,7 @@ const u8 _memcardIconImage[MEMCARD_ICON_SIZE] = {
     0xe3, 0xbf, 0xe7, 0xdf, 0xe7, 0xdf, 0xe7, 0xdf, 0xeb, 0xdf, 0xeb, 0xdf, 0xeb, 0xff, 0xeb, 0xff,
 };
 
+u8 _memcardStatusBuf[sizeof(MemcardStatus) + MEMCARD_STATUS_RANDOM_RANGE];
 u16 _memcard_encrypt_key[4];
 u8 memcardInitialized;
 u8 _memcardSaveImageBusy;
@@ -1217,11 +1251,19 @@ MemcardPhase _memcardMakeBannerFile(void);
 MemcardPhase _memcardCheckSaveFile(void);
 }
 
+static inline u32 memcardRandom(void)
+{
+    u32 low = HSD_Rand();
+    u32 high = HSD_Rand();
+
+    return (high << 16) | low;
+}
+
 static inline void memcardUpdateKey(u16 *encKey)
 {
     u32 inc[4] = { 67, 41, 23, 19 };
     u16 key[4];
-    int i;
+    s32 i;
 
     for (i = 0; i < 4; i++) {
         key[i] = encKey[i];
@@ -1281,7 +1323,7 @@ static inline void memcardFinishTask(void)
     _memcardStatusPtr->task = MEMCARD_TASK_NONE;
 }
 
-static inline void memcardStartTask(MemcardTaskRequest task, s32 messageWindowKind, s32 chan)
+static inline void memcardWaitTask(void)
 {
     if (_memcardStatusPtr->task != MEMCARD_TASK_NONE) {
         do {
@@ -1289,7 +1331,12 @@ static inline void memcardStartTask(MemcardTaskRequest task, s32 messageWindowKi
         } while (memcardPollTask() == MEMCARD_RESULT_PENDING);
         memcardFinishTask();
     }
-    if (messageWindowKind == 0) {
+}
+
+static inline void memcardStartTask(MemcardTaskRequest task, s32 messageWindowKind, s32 chan)
+{
+    memcardWaitTask();
+    if (messageWindowKind == MEMCARD_WINDOW_DEFAULT) {
         messageWindowKind = WINMSG_WINDOW_MENU;
     }
     _memcardStatusPtr->task = task;
@@ -2999,16 +3046,16 @@ void _memcardStoreSaveData_multi(void *save)
     }
     memcpy(region, pack, size);
 
-    pack = _memcardGetMultiSaveDataToSTRUCT(save, SAVEDATA_BLOCK_SODATEYA);
-    region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVEDATA_BLOCK_SODATEYA);
+    pack = _memcardGetMultiSaveDataToSTRUCT(save, SAVE_DATA_SODATEYA);
+    region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_SODATEYA);
     size = header->sodateyaSize;
     if (size > MEMCARD_PACK_SODATEYA_SIZE) {
         size = MEMCARD_PACK_SODATEYA_SIZE;
     }
     memcpy(region, pack, size);
 
-    pack = _memcardGetMultiSaveDataToSTRUCT(save, SAVEDATA_BLOCK_MEMO);
-    region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVEDATA_BLOCK_MEMO);
+    pack = _memcardGetMultiSaveDataToSTRUCT(save, SAVE_DATA_MEMO);
+    region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_MEMO);
     size = header->memoSize;
     if (size > MEMCARD_PACK_MEMO_SIZE) {
         size = MEMCARD_PACK_MEMO_SIZE;
@@ -3046,8 +3093,8 @@ void _memcardStoreSaveData_multi(void *save)
         region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_DISK_SELL_OUT);
         memcpy(region, flagPack, header->diskSellOutSize);
         flagPack += header->diskSellOutSize;
-        region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_SPARE);
-        memcpy(region, flagPack, header->spareSize);
+        region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_BINGO);
+        memcpy(region, flagPack, header->bingoSize);
     } else {
         region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_FLAG_SAVEDATA);
         memcpy(region, flagPack, size);
@@ -3066,8 +3113,8 @@ void _memcardStoreSaveData_multi(void *save)
 
     region = (u8 *)savedataGetStatus(_memcardStatusPtr->saveDataImage, SAVE_DATA_ANYWAY);
     size = header->anywaySize;
-    if (size > MEMCARD_PACK_ANYWAY_SIZE) {
-        size = MEMCARD_PACK_ANYWAY_SIZE;
+    if (size > SAVE_DATA_ANYWAY_SIZE) {
+        size = SAVE_DATA_ANYWAY_SIZE;
     }
     memcpy(region, anywayPack, size);
 
@@ -3084,4 +3131,581 @@ void _memcardStoreSaveData_multi(void *save)
     _memcardGetMultiSaveDataToSTRUCT(save, SAVE_DATA_YOBI_2);
     _memcardGetMultiSaveDataToSTRUCT(save, SAVE_DATA_YOBI_3);
     _memcardGetMultiSaveDataToSTRUCT(save, SAVE_DATA_YOBI_4);
+}
+
+static const u32 MEMCARD_PACK_SECTION_ALIGNMENT = 16;
+static const u32 MEMCARD_PACK_YOBI1_SIZE = 1024;
+static const u32 MEMCARD_PACK_YOBI2_SIZE = 2048;
+static const u32 MEMCARD_PACK_YOBI3_SIZE = 4096;
+static const u32 MEMCARD_PACK_YOBI4_SIZE = 8192;
+
+static inline u32 memcardPackSpan(u32 size)
+{
+    return ((size + MEMCARD_PACK_SECTION_ALIGNMENT - 1) & ~(MEMCARD_PACK_SECTION_ALIGNMENT - 1)) + MEMCARD_PACK_SECTION_ALIGNMENT;
+}
+
+enum MemcardPackSection {
+    MEMCARD_PACK_GAME,
+    MEMCARD_PACK_HERO,
+    MEMCARD_PACK_PCBOX,
+    MEMCARD_PACK_MAIL,
+    MEMCARD_PACK_SODATEYA,
+    MEMCARD_PACK_MEMO,
+    MEMCARD_PACK_FIGHT_RULE,
+    MEMCARD_PACK_DARK_POKEMON,
+    MEMCARD_PACK_FLAG_SAVEDATA,
+    MEMCARD_PACK_EXRIBBON,
+    MEMCARD_PACK_YOBI_1,
+    MEMCARD_PACK_YOBI_2,
+    MEMCARD_PACK_YOBI_3,
+    MEMCARD_PACK_YOBI_4,
+    MEMCARD_PACK_RELIVE_HALL,
+    MEMCARD_PACK_ANYWAY,
+    MEMCARD_PACK_SECTION_COUNT,
+    MEMCARD_PACK_NONE = -1
+};
+
+template <class T>
+static inline void memcardPackSection(u8 *region, u32 offset, u16 section)
+{
+    region += MEMCARD_MULTI_HEADER_SIZE;
+    region += offset;
+    T *dst = (T *)region;
+    *dst = *(const T *)savedataGetStatus(NULL, section);
+}
+
+void _memcardDuplicateSaveData_multi(void *save)
+{
+    MemcardMultiSaveHeader *header = (MemcardMultiSaveHeader *)save;
+    u16 *data = (u16 *)save;
+    u8 *region;
+    u32 floorSize;
+    u8 *floorData;
+    s8 order[MEMCARD_PACK_SECTION_COUNT];
+    s16 pick;
+    u32 offset;
+    s32 i;
+
+    if (_memcardStatusPtr->task == MEMCARD_TASK_SAVE) {
+        s32 floorID = floorGetNextFloorID();
+
+        gamedatasaveSetStatus(NULL, GAMEDATASAVE_FIELD_WORLD_MAP_FLOOR, floorID);
+    }
+
+    const s32 keyWords = sizeof(_memcard_encrypt_key) / sizeof(u16);
+    s32 dataWords = SAVE_DATA_IMAGE_SIZE / sizeof(u16);
+    for (i = 0; i < keyWords; i++) {
+        _memcard_encrypt_key[i] = HSD_Rand();
+    }
+    for (i = 0; i < dataWords; i += keyWords) {
+        for (s32 lane = 0; lane < keyWords; lane++) {
+            data[i + lane] += _memcard_encrypt_key[lane];
+        }
+        memcardUpdateKey(_memcard_encrypt_key);
+    }
+
+    header->gameSize = MEMCARD_PACK_GAME_SIZE;
+    header->heroSize = MEMCARD_PACK_HERO_SIZE;
+    header->pcboxSizeLow = MEMCARD_PACK_PCBOX_SIZE;
+    header->pcboxSizeHigh = 0;
+    header->mailSize = MEMCARD_PACK_MAIL_SIZE;
+    header->sodateyaSize = MEMCARD_PACK_SODATEYA_SIZE;
+    header->memoSize = MEMCARD_PACK_MEMO_SIZE;
+    header->fightRuleSize = MEMCARD_PACK_FIGHT_RULE_SIZE;
+    header->darkPokemonSize = MEMCARD_PACK_DARK_POKEMON_SIZE;
+    header->flagSavedataSize = MEMCARD_PACK_FLAG_SAVEDATA_SIZE;
+    header->exribbonSize = MEMCARD_PACK_EXRIBBON_SIZE;
+    header->anywaySize = SAVE_DATA_ANYWAY_SIZE;
+    header->yobi1Size = MEMCARD_PACK_YOBI1_SIZE;
+    header->yobi2Size = MEMCARD_PACK_YOBI2_SIZE;
+    header->yobi3Size = MEMCARD_PACK_YOBI3_SIZE;
+    header->yobi4Size = MEMCARD_PACK_YOBI4_SIZE;
+    header->reliveHallSize = MEMCARD_PACK_RELIVE_HALL_SIZE;
+
+    header->memcardID[0] = HSD_Rand();
+    header->memcardID[1] = HSD_Rand();
+    header->memcardID[2] = HSD_Rand();
+    header->memcardID[3] = HSD_Rand();
+
+    s16 sectionCount;
+    for (sectionCount = 0; sectionCount < MEMCARD_PACK_SECTION_COUNT - 1; sectionCount++) {
+        order[sectionCount] = sectionCount + MEMCARD_PACK_HERO;
+    }
+    order[MEMCARD_PACK_SECTION_COUNT - 1] = MEMCARD_PACK_NONE;
+
+    header->gameOffsetLow = 0;
+    header->gameOffsetHigh = 0;
+    memcardPackSection<GamedataSave>((u8 *)save, 0, SAVE_DATA_GAME);
+    offset = memcardPackSpan(MEMCARD_PACK_GAME_SIZE);
+    for (sectionCount = MEMCARD_PACK_SECTION_COUNT - 1; sectionCount != 0; sectionCount--) {
+        pick = (u16)HSD_Rand() % sectionCount;
+        switch (order[pick]) {
+        case MEMCARD_PACK_HERO:
+            if (_memcardStatusPtr->task != MEMCARD_TASK_TRADE_SAVE &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_RULES &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_OPTIONS &&
+                !memcardSkipWorldSave) {
+                Hero::getHeroPtr()->setRestertPos();
+            }
+            header->heroOffsetLow = offset;
+            header->heroOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            region = (u8 *)save;
+            region += MEMCARD_MULTI_HEADER_SIZE;
+            region += offset;
+            memcpy(region, savedataGetStatus(NULL, SAVE_DATA_HERO), MEMCARD_PACK_HERO_SIZE);
+            offset += memcardPackSpan(MEMCARD_PACK_HERO_SIZE);
+            break;
+        case MEMCARD_PACK_PCBOX:
+            header->pcboxOffsetLow = offset;
+            header->pcboxOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<PCStorageRecord>((u8 *)save, offset, SAVE_DATA_PCBOX);
+            offset += memcardPackSpan(MEMCARD_PACK_PCBOX_SIZE);
+            break;
+        case MEMCARD_PACK_MAIL:
+            header->mailOffsetLow = offset;
+            header->mailOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<MailSaveData>((u8 *)save, offset, SAVE_DATA_MAIL);
+            offset += memcardPackSpan(MEMCARD_PACK_MAIL_SIZE);
+            break;
+        case MEMCARD_PACK_SODATEYA:
+            header->sodateyaOffsetLow = offset;
+            header->sodateyaOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<SodateyaSave>((u8 *)save, offset, SAVE_DATA_SODATEYA);
+            offset += memcardPackSpan(MEMCARD_PACK_SODATEYA_SIZE);
+            break;
+        case MEMCARD_PACK_MEMO:
+            header->memoOffsetLow = offset;
+            header->memoOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            region = (u8 *)save;
+            region += MEMCARD_MULTI_HEADER_SIZE;
+            region += offset;
+            {
+                void *source = savedataGetStatus(NULL, SAVE_DATA_MEMO);
+                MemoData *dst = (MemoData *)region;
+                const MemoData *src = (const MemoData *)source;
+
+                *dst = *src;
+            }
+            offset += memcardPackSpan(MEMCARD_PACK_MEMO_SIZE);
+            break;
+        case MEMCARD_PACK_FIGHT_RULE:
+            header->fightRuleOffsetLow = offset;
+            header->fightRuleOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<_TOOL_SAVEDATA>((u8 *)save, offset, SAVE_DATA_FIGHT_RULE);
+            offset += memcardPackSpan(MEMCARD_PACK_FIGHT_RULE_SIZE);
+            break;
+        case MEMCARD_PACK_DARK_POKEMON:
+            header->darkPokemonOffsetLow = offset;
+            header->darkPokemonOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<DarkPokemonSave>((u8 *)save, offset, SAVE_DATA_DARK_POKEMON);
+            offset += memcardPackSpan(MEMCARD_PACK_DARK_POKEMON_SIZE);
+            break;
+        case MEMCARD_PACK_FLAG_SAVEDATA:
+            header->flagSavedataOffsetLow = offset;
+            header->flagSavedataOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            header->flagLevelSize[0] = (u32)savedataGetStatus(NULL, SAVE_DATA_FLAG_LEVEL_0_WORD_COUNT) * sizeof(u32);
+            header->flagLevelSize[1] = (u32)savedataGetStatus(NULL, SAVE_DATA_FLAG_LEVEL_1_WORD_COUNT) * sizeof(u32);
+            header->flagLevelSize[2] = (u32)savedataGetStatus(NULL, SAVE_DATA_FLAG_LEVEL_2_WORD_COUNT) * sizeof(u32);
+            header->diskSellOutSize = (u32)savedataGetStatus(NULL, SAVE_DATA_DISK_SELL_OUT_WORD_COUNT) * sizeof(u32);
+            header->bingoSize = (u32)savedataGetStatus(NULL, SAVE_DATA_BINGO_WORD_COUNT) * sizeof(u32);
+            memcardPackSection<FlagSavedata>((u8 *)save, offset, SAVE_DATA_FLAG_SAVEDATA);
+            offset += memcardPackSpan(MEMCARD_PACK_FLAG_SAVEDATA_SIZE);
+            break;
+        case MEMCARD_PACK_EXRIBBON:
+            header->exribbonOffsetLow = offset;
+            header->exribbonOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<ExribbonData>((u8 *)save, offset, SAVE_DATA_EXRIBBON);
+            offset += memcardPackSpan(MEMCARD_PACK_EXRIBBON_SIZE);
+            break;
+        case MEMCARD_PACK_ANYWAY: {
+            void *source;
+            if (_memcardStatusPtr->task != MEMCARD_TASK_TRADE_SAVE &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_RULES &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_OPTIONS &&
+                !memcardSkipWorldSave) {
+                floorMakeSaveData(&floorData, &floorSize);
+            }
+            header->anywayOffsetLow = offset;
+            header->anywayOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            u8 *dst = (u8 *)save;
+            dst += MEMCARD_MULTI_HEADER_SIZE;
+            dst += offset;
+            source = savedataGetStatus(NULL, SAVE_DATA_ANYWAY);
+            if (_memcardStatusPtr->task != MEMCARD_TASK_TRADE_SAVE &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_RULES &&
+                _memcardStatusPtr->task != MEMCARD_TASK_SAVE_OPTIONS &&
+                !memcardSkipWorldSave) {
+                memcpy(source, floorData, floorSize);
+                GSmemFree(floorData);
+            }
+            if (!memcardSkipWorldSave) {
+                memcpy(dst, source, SAVE_DATA_ANYWAY_SIZE);
+            } else {
+                memset(dst, 0, SAVE_DATA_ANYWAY_SIZE);
+            }
+            offset += memcardPackSpan(SAVE_DATA_ANYWAY_SIZE);
+            break;
+        }
+        case MEMCARD_PACK_YOBI_1:
+            header->yobi1OffsetLow = offset;
+            header->yobi1OffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            offset += memcardPackSpan(MEMCARD_PACK_YOBI1_SIZE);
+            break;
+        case MEMCARD_PACK_YOBI_2:
+            header->yobi2OffsetLow = offset;
+            header->yobi2OffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            offset += memcardPackSpan(MEMCARD_PACK_YOBI2_SIZE);
+            break;
+        case MEMCARD_PACK_YOBI_3:
+            header->yobi3OffsetLow = offset;
+            header->yobi3OffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            offset += memcardPackSpan(MEMCARD_PACK_YOBI3_SIZE);
+            break;
+        case MEMCARD_PACK_YOBI_4:
+            header->yobi4OffsetLow = offset;
+            header->yobi4OffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            offset += memcardPackSpan(MEMCARD_PACK_YOBI4_SIZE);
+            break;
+        case MEMCARD_PACK_RELIVE_HALL:
+            header->reliveHallOffsetLow = offset;
+            header->reliveHallOffsetHigh = offset >> MEMCARD_OFFSET_HIGH_SHIFT;
+            memcardPackSection<CReliveHall>((u8 *)save, offset, SAVE_DATA_RELIVE_HALL);
+            offset += memcardPackSpan(MEMCARD_PACK_RELIVE_HALL_SIZE);
+            break;
+        }
+        for (; pick < sectionCount; pick++) {
+            order[pick] = order[pick + 1];
+        }
+    }
+}
+
+u8 *_memcardGetMultiSaveDataToSTRUCT(void *save, long region)
+{
+    MemcardMultiSaveHeader *header = (MemcardMultiSaveHeader *)save;
+    u8 *data = (u8 *)save + MEMCARD_MULTI_HEADER_SIZE;
+
+    switch (region) {
+    case SAVE_DATA_GAME:
+        data += header->gameOffsetLow + ((u32)header->gameOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_HERO:
+        data += header->heroOffsetLow + ((u32)header->heroOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_PCBOX:
+        data += header->pcboxOffsetLow + ((u32)header->pcboxOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_FLAG_SAVEDATA:
+        data += header->flagSavedataOffsetLow + ((u32)header->flagSavedataOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_MAIL:
+        data += header->mailOffsetLow + ((u32)header->mailOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_SODATEYA:
+        data += header->sodateyaOffsetLow + ((u32)header->sodateyaOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_MEMO:
+        data += header->memoOffsetLow + ((u32)header->memoOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_FIGHT_RULE:
+        data += header->fightRuleOffsetLow + ((u32)header->fightRuleOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_DARK_POKEMON:
+        data += header->darkPokemonOffsetLow + ((u32)header->darkPokemonOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_EXRIBBON:
+        data += header->exribbonOffsetLow + ((u32)header->exribbonOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_ANYWAY:
+        data += header->anywayOffsetLow + ((u32)header->anywayOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_YOBI_1:
+        data += header->yobi1OffsetLow + ((u32)header->yobi1OffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_YOBI_2:
+        data += header->yobi2OffsetLow + ((u32)header->yobi2OffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_YOBI_3:
+        data += header->yobi3OffsetLow + ((u32)header->yobi3OffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_YOBI_4:
+        data += header->yobi4OffsetLow + ((u32)header->yobi4OffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    case SAVE_DATA_RELIVE_HALL:
+        data += header->reliveHallOffsetLow + ((u32)header->reliveHallOffsetHigh << MEMCARD_OFFSET_HIGH_SHIFT);
+        break;
+    }
+    return data;
+}
+
+bool _memcardMsgOpen(MEMCARD_MSGTYPE msgType)
+{
+    SystemMessageId message;
+    bool prompt = false;
+    bool confirmErase = false;
+    MenuSubYesNoResult defaultAnswer;
+
+    switch (msgType) {
+    case MEMCARD_MSG_READY:
+        return false;
+    case MEMCARD_MSG_READING:
+        message = MSG_MEMCARD_SLOT_A_READING;
+        break;
+    case MEMCARD_MSG_SAVING:
+        switch (_memcardStatusPtr->task) {
+        case MEMCARD_TASK_UNK5:
+        case MEMCARD_TASK_UNK6:
+        case MEMCARD_TASK_SAVE_OPTIONS:
+        case MEMCARD_TASK_SAVE_RULES:
+            message = MSG_MEMCARD_SLOT_A_SAVING;
+            break;
+        default:
+            message = MSG_MEMCARD_SLOT_A_SAVING_PROGRESS;
+            break;
+        }
+        break;
+    case MEMCARD_MSG_CREATING_SAVE:
+        message = MSG_MEMCARD_SLOT_A_CREATING_SAVE;
+        break;
+    case MEMCARD_MSG_FORMATTING:
+        message = MSG_MEMCARD_SLOT_A_FORMATTING;
+        break;
+    case MEMCARD_MSG_RESTORING_SAVE:
+        message = MSG_MEMCARD_SLOT_A_RESTORING_SAVE;
+        break;
+    case MEMCARD_MSG_CREATE_PROMPT:
+        message = MSG_MEMCARD_SLOT_A_CREATE_PROMPT;
+        prompt = true;
+        defaultAnswer = MENU_SUB_YES_NO_YES;
+        break;
+    case MEMCARD_MSG_FORMAT_PROMPT:
+        message = MSG_MEMCARD_SLOT_A_FORMAT_PROMPT;
+        prompt = true;
+        defaultAnswer = MENU_SUB_YES_NO_YES;
+        confirmErase = true;
+        break;
+    case MEMCARD_MSG_CONTINUE_PROMPT:
+        message = MSG_MEMCARD_SLOT_A_CONTINUE_WITHOUT_SAVE;
+        prompt = true;
+        defaultAnswer = MENU_SUB_YES_NO_NO;
+        break;
+    case MEMCARD_MSG_FORMATTED:
+        message = MSG_MEMCARD_SLOT_A_FORMATTED;
+        break;
+    case MEMCARD_MSG_SAVED:
+        switch (_memcardStatusPtr->task) {
+        case MEMCARD_TASK_UNK5:
+        case MEMCARD_TASK_UNK6:
+        case MEMCARD_TASK_SAVE_OPTIONS:
+        case MEMCARD_TASK_SAVE_RULES:
+            message = MSG_MEMCARD_SLOT_A_SAVED;
+            break;
+        default:
+            message = MSG_MEMCARD_PROGRESS_SAVED;
+            break;
+        }
+        GSsndPlay(SOUND_SE_NAME_CONFIRM_PROMPT, 0, 0);
+        break;
+    case MEMCARD_MSG_SAVE_CREATED:
+        message = MSG_MEMCARD_SLOT_A_SAVE_CREATED;
+        break;
+    case MEMCARD_MSG_READ_COMPLETE:
+        message = MSG_MEMCARD_SLOT_A_READ_COMPLETE;
+        GSsndPlay(SOUND_SE_NAME_CONFIRM_PROMPT, 0, 0);
+        break;
+    case MEMCARD_MSG_NOT_FORMATTED:
+        message = MSG_MEMCARD_SLOT_A_NOT_FORMATTED;
+        break;
+    case MEMCARD_MSG_NOT_SAVED:
+        message = MSG_MEMCARD_SLOT_A_NOT_SAVED;
+        break;
+    case MEMCARD_MSG_SAVE_FAILED:
+        switch (_memcardStatusPtr->task) {
+        case MEMCARD_TASK_UNK5:
+        case MEMCARD_TASK_UNK6:
+        case MEMCARD_TASK_SAVE_OPTIONS:
+        case MEMCARD_TASK_SAVE_RULES:
+            message = MSG_MEMCARD_SLOT_A_NOT_SAVED;
+            break;
+        default:
+            message = MSG_MEMCARD_SAVE_FAILED;
+            break;
+        }
+        break;
+    case MEMCARD_MSG_WRONG_CARD:
+        message = MSG_MEMCARD_SLOT_A_WRONG_CARD;
+        break;
+    case MEMCARD_MSG_RESTORE_FAILED:
+        message = MSG_MEMCARD_SLOT_A_RESTORE_FAILED;
+        if (_memcardStatusPtr->task != MEMCARD_TASK_LOAD) {
+            winMsgOpen(_memcardStatusPtr->messageWindowKind, message, 1, 1);
+            message = MSG_MEMCARD_SLOT_A_DELETE_CORRUPT_SAVE;
+        }
+        break;
+    case MEMCARD_MSG_SAVE_RESTORED:
+        message = MSG_MEMCARD_SLOT_A_SAVE_RESTORED;
+        break;
+    case MEMCARD_MSG_ERR_WRONGDEVICE:
+        message = MSG_MEMCARD_SLOT_A_UNSUPPORTED;
+        break;
+    case MEMCARD_MSG_ERR_NOCARD:
+        message = MSG_MEMCARD_SLOT_A_NO_CARD;
+        break;
+    case MEMCARD_MSG_ERR_NOFILE:
+        message = MSG_MEMCARD_SLOT_A_NO_SAVE;
+        break;
+    case MEMCARD_MSG_ERR_IOERROR:
+        message = MSG_MEMCARD_SLOT_A_DAMAGED;
+        break;
+    case MEMCARD_MSG_ERR_BROKEN:
+    case MEMCARD_MSG_ERR_ENCODING:
+        switch (_memcardStatusPtr->task) {
+        case MEMCARD_TASK_TITLE_LOAD:
+        case MEMCARD_TASK_LOAD:
+            message = MSG_MEMCARD_SLOT_A_SAVE_NOT_FOUND;
+            if (_memcardStatusPtr->msgKind == MEMCARD_MSG_NONE) {
+                break;
+            }
+            // Ask for the original card on retry.
+        default:
+            message = MSG_MEMCARD_SLOT_A_INSERT_ORIGINAL;
+            break;
+        }
+        break;
+    case MEMCARD_MSG_ERR_INSSPACE:
+    case MEMCARD_MSG_ERR_NOENT:
+        message = MSG_MEMCARD_SLOT_A_NO_SPACE;
+        msgctrlSetValue(MSGCTRL_VALUE_DIGIT, MEMCARD_SAVE_BLOCKS);
+        break;
+    case MEMCARD_MSG_CORRUPT_SAVE:
+        winMsgOpen(_memcardStatusPtr->messageWindowKind, MSG_MEMCARD_SLOT_A_RESTORE_FAILED, 1, 1);
+        message = MSG_MEMCARD_SLOT_A_DELETE_CORRUPT_SAVE;
+        break;
+    default:
+        message = MSG_MEMCARD_SLOT_A_INSERT_ORIGINAL;
+        break;
+    }
+
+    winMsgOpen(_memcardStatusPtr->messageWindowKind, message, 1, 1);
+    if (prompt) {
+        if (menuSubOpenYesNo(MENU_SUB_YES_NO_DIALOG, MEMCARD_PROMPT_X, MEMCARD_PROMPT_Y, defaultAnswer) != MENU_SUB_YES_NO_YES) {
+            prompt = false;
+        } else {
+            prompt = true;
+            if (confirmErase) {
+                winMsgOpen(_memcardStatusPtr->messageWindowKind, MSG_MEMCARD_FORMAT_ERASE_CONFIRM, 1, 1);
+                if (menuSubOpenYesNo(MENU_SUB_YES_NO_DIALOG, MEMCARD_PROMPT_X, MEMCARD_PROMPT_Y, MENU_SUB_YES_NO_NO) != MENU_SUB_YES_NO_YES) {
+                    prompt = false;
+                } else {
+                    prompt = true;
+                }
+            }
+        }
+    }
+    return prompt;
+}
+
+extern "C" {
+
+void *memcardMemFreeForSavedata(void *save)
+{
+    GSmemFree(save);
+    return NULL;
+}
+
+void *memcardMemAllocForSavedata(void)
+{
+    return GSmemAllocAlign(SAVE_DATA_IMAGE_SIZE, MEMCARD_BUFFER_ALIGNMENT);
+}
+
+void memcardFinalizeTask(void)
+{
+    memcardFinishTask();
+}
+
+void memcardUnlockWaitGBA(u8 resume)
+{
+    if (_memcardStatusPtr->phase == MEMCARD_PHASE_GBA_WAIT && resume) {
+        _memcardStatusPtr->phase = _memcardStatusPtr->nextPhase;
+        _memcardStatusPtr->gbaWait = memcardRandom() % MEMCARD_GBA_WAIT_RANGE;
+        _memcardStatusPtr->gbaWait += 1;
+        u16 extraWait = HSD_Rand();
+        _memcardStatusPtr->gbaWait += extraWait % MEMCARD_GBA_WAIT_RANGE;
+    } else {
+        _memcardStatusPtr->msgType = MEMCARD_MSG_SAVE_FAILED;
+        _memcardStatusPtr->phase = MEMCARD_PHASE_FAIL;
+    }
+}
+
+bool memcardCheckTaskWaitGBA(void)
+{
+    return _memcardStatusPtr->phase == MEMCARD_PHASE_GBA_WAIT;
+}
+
+u8 memcardIsMemCardValid(void)
+{
+    return _memcardStatusPtr->cardValid;
+}
+
+MemcardTaskResult memcardGetTaskResult(void)
+{
+    return memcardPollTask();
+}
+
+void memcardSetupTask(MemcardTaskRequest task, s32 windowKind, s32 channel)
+{
+    memcardWaitTask();
+    if (windowKind == MEMCARD_WINDOW_DEFAULT) {
+        windowKind = WINMSG_WINDOW_MENU;
+    }
+    _memcardStatusPtr->task = task;
+    _memcardStatusPtr->chan = channel;
+    _memcardStatusPtr->messageWindowKind = windowKind;
+    _memcardStatusPtr->status = MEMCARD_RESULT_PENDING;
+    _memcardStatusPtr->phase = MEMCARD_PHASE_START;
+    _memcardStatusPtr->msgType = MEMCARD_MSG_READY;
+    _memcardStatusPtr->cardOpened = 0;
+    _memcardStatusPtr->saveImage = (u8 *)GSmemAllocAlign(MEMCARD_SAVE_DATA_SIZE + MEMCARD_SLOT_COUNT * MEMCARD_SLOT_HEADER_SIZE,
+        MEMCARD_BUFFER_ALIGNMENT);
+    _memcardStatusPtr->cardWorkArea = GSmemAllocAlign(CARD_WORKAREA_SIZE, MEMCARD_BUFFER_ALIGNMENT);
+    _memcardStatusPtr->gappHandle = GSgappCreate(GSAPP_STATE_MAIN, MEMCARD_JOB_PRIORITY, 0, _memcardJobMain);
+    _memcardStatusPtr->saveDataImage = (u8 *)savedataGetStatus(NULL, SAVE_DATA_IMAGE);
+}
+
+MemcardTaskResult memcardTaskCall(MemcardTaskRequest task, s32 windowKind, s32 channel)
+{
+    MemcardTaskResult result;
+
+    if (task == MEMCARD_TASK_TITLE_LOAD) {
+        memset(savedataGetStatus(NULL, SAVE_DATA_IMAGE), 0, SAVE_DATA_IMAGE_SIZE);
+        menuCBBios_RuleEditSaveON(0);
+    }
+    if (task == MEMCARD_TASK_WRITE_WITHOUT_WORLD) {
+        memcardSkipWorldSave = 1;
+        task = MEMCARD_TASK_WRITE;
+    } else {
+        memcardSkipWorldSave = 0;
+    }
+    memcardStartTask(task, windowKind, channel);
+    do {
+        GSthreadSwitch();
+        result = memcardPollTask();
+    } while (result == MEMCARD_RESULT_PENDING);
+    memcardFinishTask();
+    return result;
+}
+
+void memcardInitialize(void)
+{
+    if (!memcardInitialized) {
+        CARDInit();
+        u8 offset = memcardRandom() & ~(MEMCARD_STATUS_ALIGNMENT - 1);
+        _memcardStatusPtr = (MemcardStatus *)&_memcardStatusBuf[offset];
+        _memcardStatusPtr->task = MEMCARD_TASK_NONE;
+        _memcardStatusPtr->saveImage = NULL;
+        _memcardStatusPtr->cardWorkArea = NULL;
+        _memcardStatusPtr->maxCounterOld = 0;
+        memcardInitialized = 1;
+    }
+}
+
 }

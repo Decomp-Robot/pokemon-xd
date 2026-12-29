@@ -17,18 +17,10 @@ static const int SODATEYA_PRICE_UNIT = 100;
 static const int SODATEYA_BASE_FEE = 100;
 static const int SODATEYA_NO_SAVED_LEVEL = 255;
 
-struct SodateyaSave {
-    u8 occupied;
-    u8 savedLevel;
-    u16 stepCount;
-    u32 savedDp;
-    Pokemon pokemon;
-};
-
 inline SodateyaSave *sodateyaGetSavePtr(SodateyaSave *save)
 {
     if (save == 0) {
-        save = (SodateyaSave *)savedataGetStatus(0, SAVEDATA_BLOCK_SODATEYA);
+        save = (SodateyaSave *)savedataGetStatus(0, SAVE_DATA_SODATEYA);
     }
     return save;
 }
@@ -98,7 +90,7 @@ void sodateyaReclaim(int index)
     Pokemon *pokemon;
 
     pokemon = heroBiosGetPokemonPtr((Hero *)savedataGetStatus(0, SAVE_DATA_HERO), (u16)index);
-    save = (SodateyaSave *)savedataGetStatus(0, SAVEDATA_BLOCK_SODATEYA);
+    save = (SodateyaSave *)savedataGetStatus(0, SAVE_DATA_SODATEYA);
 
     if (pokemon != 0) {
         deposited = &sodateyaGetSavePtr(save)->pokemon;
@@ -112,7 +104,7 @@ void sodateyaReclaim(int index)
                 dark->setPlace(DARK_POKEMON_WHERE_PARTY, 0);
             }
             if (save == 0) {
-                save = (SodateyaSave *)savedataGetStatus(0, SAVEDATA_BLOCK_SODATEYA);
+                save = (SodateyaSave *)savedataGetStatus(0, SAVE_DATA_SODATEYA);
             }
             if (save != 0) {
                 save->occupied = 0;
@@ -135,7 +127,7 @@ void sodateyaRaise(int index)
     hero = (Hero *)savedataGetStatus(0, SAVE_DATA_HERO);
     pokemon = heroBiosGetPokemonPtr(hero, (u16)index);
     count = heroGetPokeomCount(hero);
-    save = (SodateyaSave *)savedataGetStatus(0, SAVEDATA_BLOCK_SODATEYA);
+    save = (SodateyaSave *)savedataGetStatus(0, SAVE_DATA_SODATEYA);
 
     if (pokemon == 0) {
         raised = 0;
@@ -165,7 +157,7 @@ void sodateyaRaise(int index)
                 dark->setPlace(DARK_POKEMON_WHERE_SODATEYA, 0);
             }
             if (save == 0) {
-                save = (SodateyaSave *)savedataGetStatus(0, SAVEDATA_BLOCK_SODATEYA);
+                save = (SodateyaSave *)savedataGetStatus(0, SAVE_DATA_SODATEYA);
             }
             if (save != 0) {
                 save->occupied = 1;
@@ -222,9 +214,9 @@ inline void sodateyaSetStepCount(SodateyaSave *save, u16 steps)
     }
 }
 
-Pokemon *sodateyaGetPokemonPtr(int saveAddress)
+Pokemon *sodateyaGetPokemonPtr(SodateyaSave *save)
 {
-    return &sodateyaGetSavePtr((SodateyaSave *)saveAddress)->pokemon;
+    return &sodateyaGetSavePtr(save)->pokemon;
 }
 
 void sodateyaInit(SodateyaSave *save)

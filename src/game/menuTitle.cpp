@@ -2,6 +2,8 @@
 #include <menuDataBios.h>
 #include <menuTop.h>
 #include <menuTitle.h>
+#include <memcard.h>
+#include <pokecolo.h>
 #include <GSsnd.h>
 #include <GSthread.h>
 #include <winMsg.h>
@@ -120,10 +122,8 @@ extern "C" {
 void dbgMenuSetOpenFlag(s32 flag);
 f32 timeGetLastFrameSec(void);
 double sin(double x);
-s32 memcardTaskCall(s32 a, s32 b, s32 c);
 /* Records whether the mode select screen may keep running. */
 void menuTopSetInitCursor(s32 a);
-s32 pokecoloGetRomVersion(void);
 /* Sets the battle CD id on the encounter data the select screen hands on. */
 }
 
@@ -220,7 +220,7 @@ extern "C" void menuTitleFunc(void)
     if (state == TITLE_STATE_SELECT) {
         return;
     }
-    if (pokecoloGetRomVersion() == 1) {
+    if (pokecoloGetRomVersion() == POKECOLO_ROM_VERSION_DEMO) {
         return;
     }
     _menuTitleAutoDemoCount += _menuTitleFrameSec;
@@ -368,7 +368,7 @@ extern "C" void menuTitleCursorShowSelected(tagWINDOW_WORK *window, tagSPRITE_WO
 /* Main title state machine: intro flash, map fly-around, mode select. */
 extern "C" void menuTitleMainSub(void)
 {
-    s32 status;
+    MemcardTaskResult status;
     s32 running = 1;
 
     _menuTitleStatus = TITLE_STATE_0;
@@ -433,17 +433,17 @@ extern "C" void menuTitleMainSub(void)
             break;
 
         case TITLE_STATE_SELECT:
-            if (pokecoloGetRomVersion() == 1) {
-                status = 5;
+            if (pokecoloGetRomVersion() == POKECOLO_ROM_VERSION_DEMO) {
+                status = MEMCARD_RESULT_CONTINUE_WITHOUT_SAVE;
             } else {
-                status = memcardTaskCall(1, 2, 0);
+                status = memcardTaskCall(MEMCARD_TASK_TITLE_LOAD, WINMSG_WINDOW_MENU, 0);
             }
-            if (status == -1) {
+            if (status == MEMCARD_RESULT_FAILED) {
                 _menuTitleStatus = TITLE_STATE_WAIT_FLASH;
                 FlashSystemSetPlayFrameLabel(TITLE_FLASH, "back", "end");
                 FlashSystemSetNowFrameLabel(TITLE_FLASH, "back");
             } else {
-                if (status != 3) {
+                if (status != MEMCARD_RESULT_LOADED) {
                     savedataCreate(0, 0);
                 }
                 if (gamedatasaveGetStatus(0, 4) != 0U) {

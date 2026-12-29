@@ -33,10 +33,6 @@ unsigned long _PrevPlayTime;
 
 struct Pokemon;
 
-extern "C" {
-s32 memcardTaskCall(s32 task, s32 flag, s32 arg);
-}
-
 extern "C" u8 menuSaveLoadCanSave(void);
 
 void _SaveParameterSet(void);
@@ -144,7 +140,7 @@ void menuSaveload::Main()
             if (ComfirmOverwriting()) {
                 s32 floorID = floorGetNextFloorID();
                 gamedatasaveSetStatus(0, 5, floorID);
-                memcardTaskCall(4, 2, 0);
+                memcardTaskCall(MEMCARD_TASK_WRITE, WINMSG_WINDOW_MENU, 0);
             }
         }
         winMsgClose(1);
@@ -162,7 +158,7 @@ bool menuSaveload::ComfirmOverwriting()
     void *buffer = memcardMemAllocForSavedata();
 
     memcpy(buffer, savedataGetStatus(0, 0), 0x27FD0);
-    if (memcardTaskCall(3, 2, 0) == 3) {
+    if (memcardTaskCall(MEMCARD_TASK_CHECK_OVERWRITE, WINMSG_WINDOW_MENU, 0) == MEMCARD_RESULT_LOADED) {
         if (gamedatasaveGetStatus(0, 4) != 0) {
             u32 savedTrainerRnd = heroGetStatus((Hero *)savedataGetStatus(buffer, 2), HERO_STATUS_TRAINER_RND, 0);
             if (savedTrainerRnd == heroGetStatus(0, HERO_STATUS_TRAINER_RND, 0) || gamedatasaveGetStatus(buffer, 4) == 0) {

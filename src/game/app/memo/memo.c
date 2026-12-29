@@ -20,9 +20,6 @@
 // marks a Pokemon without one.
 #define MEMO_RND_LIMIT 0xFFFFFFFFu
 
-// Entries memoInit empties, which is as many Pokemon as the list can hold.
-#define MEMO_ENTRY_LIMIT 500
-
 // Blocks of species the debug menu fills the list with: the first block is the
 // species of the Pokespot Pokemon, the second the ones above them.
 #define MEMO_DEBUG_ID_FIRST 1
@@ -35,59 +32,45 @@
 #define MEMO_ID_MASK 0x3FFFu
 #define MEMO_ID_FLAG 0x8000u
 
-typedef struct MemoEntry {
-    /* 0x00 */ u16 id;          // species of the Pokemon, with the flags on top
-    /* 0x02 */ u16 pad;
-    /* 0x04 */ u32 trainerRnd; // random number of the trainer the Pokemon was caught for
-    /* 0x08 */ u32 pokemonRnd; // random number the Pokemon was shown with
-} MemoEntry;
-
-typedef struct MemoData {
-    /* 0x00 */ u16 count;   // number of Pokemon the list holds
-    /* 0x02 */ u16 pad;
-    /* 0x04 */ MemoEntry entries[]; // Pokemon of the list
-} MemoData;
-
-
 // Empty the memo list and give every entry a fresh random number.
-void memoInit(void *data) {
-    MemoData *memo = (MemoData *)data;
+void memoInit(MemoData *data) {
+    MemoData *memo = data;
     MemoEntry *entry;
     s32 i;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = (MemoData *)savedataGetStatus(0, SAVE_DATA_MEMO);
     }
 
     memo->count = 0;
     for (i = 0; i < MEMO_ENTRY_LIMIT; i++) {
         entry = (MemoEntry *)((char *)memo->entries + i * sizeof(MemoEntry));
-        entry->id = 0;
+        entry->idAndFlags = 0;
         entry->pokemonRnd = ((HSD_Rand() << 16) | HSD_Rand()) % MEMO_RND_LIMIT;
     }
 }
 
 // Add a Pokemon to the list; one of its species that is in the list already is
 // left alone.
-void memoDataSet(void *data, Pokemon *pokemon) {
-    MemoData *memo = (MemoData *)data;
+void memoDataSet(MemoData *data, Pokemon *pokemon) {
+    MemoData *memo = data;
     u16 entry;
     u16 species;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
     species = pokemonBiosGetPokemonDataId(pokemon);
 
     for (entry = 0; entry < memo->count; entry++) {
-        u16 entrySpecies = memo->entries[entry].id & MEMO_ID_MASK;
+        u16 entrySpecies = memo->entries[entry].idAndFlags & MEMO_ID_MASK;
 
         if (entrySpecies == species) {
             return;
         }
     }
 
-    memo->entries[memo->count].id = (u32)species | MEMO_ID_FLAG;
+    memo->entries[memo->count].idAndFlags = (u32)species | MEMO_ID_FLAG;
     memo->entries[memo->count].pokemonRnd = pokemonBiosGetRnd(pokemon);
     memo->entries[memo->count].trainerRnd = pokemonBiosGetCatchTrainerRnd(pokemon);
     memo->count++;
@@ -95,82 +78,79 @@ void memoDataSet(void *data, Pokemon *pokemon) {
 
 // Add the Pokemon of a species to the list with a fresh random number; a species
 // that is in the list already is left alone.
-void memoDataSetPokemonID(void *data, u16 id) {
-    MemoData *memo = (MemoData *)data;
+void memoDataSetPokemonID(MemoData *data, u16 id) {
+    MemoData *memo = data;
     u16 entry;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
 
     for (entry = 0; entry < memo->count; entry++) {
-        u16 entrySpecies = memo->entries[entry].id & MEMO_ID_MASK;
+        u16 entrySpecies = memo->entries[entry].idAndFlags & MEMO_ID_MASK;
 
         if (entrySpecies == id) {
             return;
         }
     }
 
-    memo->entries[memo->count].id = (u32)id | MEMO_ID_FLAG;
+    memo->entries[memo->count].idAndFlags = (u32)id | MEMO_ID_FLAG;
     memo->entries[memo->count].pokemonRnd = ((HSD_Rand() << 16) | HSD_Rand()) % MEMO_RND_LIMIT;
     memo->count++;
 }
 
 // Clear the memo flag from each entry and report whether any entry had it set.
-s32 memoDataSetMemoFlag(void *data) {
-    MemoData *memo = (MemoData *)data;
+s32 memoDataSetMemoFlag(MemoData *data) {
     s32 any = 0;
     u16 entry;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        data = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
 
-    for (entry = 0; entry < memo->count; entry++) {
-        if ((memo->entries[entry].id & MEMO_ID_FLAG) != 0) {
+    for (entry = 0; entry < data->count; entry++) {
+        if ((data->entries[entry].idAndFlags & MEMO_ID_FLAG) != 0) {
             any = 1;
         }
-        memo->entries[entry].id &= MEMO_ID_MASK;
+        data->entries[entry].idAndFlags &= MEMO_ID_MASK;
     }
     return any;
 }
 
 // Number of Pokemon the memo list holds.
-u16 memoDataGetCount(void *data) {
+u16 memoDataGetCount(MemoData *data) {
     if (data == 0) {
-        data = savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        data = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
-    return ((MemoData *)data)->count;
+    return data->count;
 }
 
 // Species of the Pokemon at an index into the list (0 while the list is empty).
-u16 memoDataGetPokemonID(void *data, u16 index) {
-    MemoData *memo = (MemoData *)data;
-
+u16 memoDataGetPokemonID(MemoData *data, u16 index) {
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        data = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
 
-    if (memo->count != 0) {
-        return memo->entries[index].id;
+    if (data->count != 0) {
+        return data->entries[index].idAndFlags;
     }
     return 0;
 }
 
 // Random number the Pokemon of a memo entry is shown with (0 when the list holds
 // no such Pokemon).
-u32 memoDataGetPokemonRndFromID(void *data, u16 id) {
-    MemoData *memo = (MemoData *)data;
+u32 memoDataGetPokemonRndFromID(MemoData *data, u16 id) {
+    MemoData *memo = data;
     u16 entry;
     u16 count;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
     count = memoDataGetCount(memo);
 
     for (entry = 0; entry < count; entry++) {
-        if ((s32)(memo->entries[entry].id & MEMO_ID_MASK) == id) {
+        if ((s32)(memo->entries[entry].idAndFlags & MEMO_ID_MASK) == id) {
             return memo->entries[entry].pokemonRnd;
         }
     }
@@ -179,18 +159,18 @@ u32 memoDataGetPokemonRndFromID(void *data, u16 id) {
 
 // Catch trainer random number of the memo entry of a species (0 when the list
 // holds no such Pokemon).
-u32 memoDataGetPokemonTrainerRndFromID(void *data, u16 id) {
-    MemoData *memo = (MemoData *)data;
+u32 memoDataGetPokemonTrainerRndFromID(MemoData *data, u16 id) {
+    MemoData *memo = data;
     u16 entry;
     u16 count;
 
     if (data == 0) {
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
     count = memoDataGetCount(memo);
 
     for (entry = 0; entry < count; entry++) {
-        if ((s32)(memo->entries[entry].id & MEMO_ID_MASK) == id) {
+        if ((s32)(memo->entries[entry].idAndFlags & MEMO_ID_MASK) == id) {
             return memo->entries[entry].trainerRnd;
         }
     }
@@ -200,28 +180,28 @@ u32 memoDataGetPokemonTrainerRndFromID(void *data, u16 id) {
 // Fill the list of the memo with one test Pokemon per species of the two debug
 // blocks; the debug menu hands the Pokemon to the Pokespot list with it. A
 // species the list holds already is left alone and the next one is taken.
-void memoInitDebug(void *data) {
+void memoInitDebug(MemoData *data) {
     MemoData *memo;
     u16 i;
 
     if (data == 0) {
-        data = savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        data = savedataGetStatus(0, SAVE_DATA_MEMO);
     }
 
     for (i = MEMO_DEBUG_ID_FIRST; i <= MEMO_DEBUG_ID_LAST; i++) {
         u16 entry;
         u16 count;
 
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = (MemoData *)savedataGetStatus(0, SAVE_DATA_MEMO);
         count = memo->count;
         for (entry = 0; entry < count; entry++) {
-            u16 entrySpecies = memo->entries[entry].id & MEMO_ID_MASK;
+            u16 entrySpecies = memo->entries[entry].idAndFlags & MEMO_ID_MASK;
 
             if (entrySpecies == i) {
                 goto nextLow;
             }
         }
-        memo->entries[count].id = (u32)i | MEMO_ID_FLAG;
+        memo->entries[count].idAndFlags = (u32)i | MEMO_ID_FLAG;
         memo->entries[memo->count].pokemonRnd = ((HSD_Rand() << 16) | HSD_Rand()) % MEMO_RND_LIMIT;
         memo->count++;
     nextLow:;
@@ -231,16 +211,16 @@ void memoInitDebug(void *data) {
         u16 entry;
         u16 count;
 
-        memo = (MemoData *)savedataGetStatus(0, SAVEDATA_BLOCK_MEMO);
+        memo = (MemoData *)savedataGetStatus(0, SAVE_DATA_MEMO);
         count = memo->count;
         for (entry = 0; entry < count; entry++) {
-            u16 entrySpecies = memo->entries[entry].id & MEMO_ID_MASK;
+            u16 entrySpecies = memo->entries[entry].idAndFlags & MEMO_ID_MASK;
 
             if (entrySpecies == i) {
                 goto nextHigh;
             }
         }
-        memo->entries[count].id = (u32)i | MEMO_ID_FLAG;
+        memo->entries[count].idAndFlags = (u32)i | MEMO_ID_FLAG;
         memo->entries[memo->count].pokemonRnd = ((HSD_Rand() << 16) | HSD_Rand()) % MEMO_RND_LIMIT;
         memo->count++;
     nextHigh:;

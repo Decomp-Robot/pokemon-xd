@@ -367,9 +367,3 @@ void toolentryTaisenEntryPokemon(s32 port)
         }
     }
 }
-
-Pokemon &Pokemon::operator=(const Pokemon &other)
-{
-    memcpy(this, &other, sizeof(Pokemon));
-    return *this;
-}

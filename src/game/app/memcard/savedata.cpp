@@ -1,7 +1,9 @@
 #include <types.h>
+#include <dolphin/types.h>
 #include <libc/memory.h>
 
 #include <savedata.h>
+#include <savedataBios.h>
 #include <gamedata.h>
 #include <hero.h>
 #include <heroBios.h>
@@ -10,6 +12,7 @@
 #include <pokemonBios.h>
 #include <waza.h>
 #include <GSflag.h>
+#include <flagIds.h>
 #include <GSmsg.h>
 #include <darkPokemon.h>
 #include <exribbon.h>
@@ -21,65 +24,16 @@
 #include <pokecolo.h>
 #include <app/pcbox/pcbox.h>
 
-extern "C" void heroInit(Hero *hero);
-extern "C" void darkpokemonValInit(void *save);
-
 // The whole save image; savedataBios hands out pointers into it.
-u8 pokecolo_savedata[0x287D0];
+u8 pokecolo_savedata[SAVE_DATA_BUFFER_SIZE] ATTRIBUTE_ALIGN(32);
 
 // Save image the game is currently using; null until a save is loaded.
 u8 *now_savedata_ptr;
 
-// Slots of the save image that only the save-data provider addresses. The
-// ones shared with other subsystems are the enumerators of SaveDataRegion.
-enum SaveDataSlot {
-    SAVE_SLOT_FLAG_LEVEL_0 = 4,
-    SAVE_SLOT_FLAG_LEVEL_1 = 5,
-    SAVE_SLOT_FLAG_LEVEL_2 = 6,
-    SAVE_SLOT_FLAG_LEVEL_0_WORDS = 7,
-    SAVE_SLOT_FLAG_LEVEL_1_WORDS = 8,
-    SAVE_SLOT_FLAG_LEVEL_2_WORDS = 9,
-    SAVE_SLOT_YOBI_1 = 17,
-    SAVE_SLOT_YOBI_2 = 18,
-    SAVE_SLOT_YOBI_3 = 19,
-    SAVE_SLOT_YOBI_4 = 20,
-    SAVE_SLOT_FLAG_SAVEDATA = 23,
-    SAVE_SLOT_DISK_SELL_OUT = 24,
-    SAVE_SLOT_DISK_SELL_OUT_WORDS = 25,
-    SAVE_SLOT_SPARE_SIZE = 26,
-    SAVE_SLOT_SPARE = 27,
-    SAVE_SLOT_SPARE_WORDS = 28
-};
-
-// Slot numbers the dispatch below has a table entry for; the save image ends
-// with the spare block.
-static const int SAVE_SLOT_MAX = 29;
-
-// Words in each of the three flag banks the dispatch hands out.
-enum SaveDataFlagBankWords {
-    SAVE_DATA_FLAG_LEVEL_0_WORDS = 8,
-    SAVE_DATA_FLAG_LEVEL_1_WORDS = 32,
-    SAVE_DATA_FLAG_LEVEL_2_WORDS = 384
-};
-
-// Bytes the spare block behind the Ex Ribbon flags can hold.
-static const u32 SAVE_DATA_SPARE_SIZE = 51200;
-
-// Battle disks one sell-out word records; one bit per disk.
 static const u32 SAVE_DATA_DISK_SELL_OUT_BITS = 32;
 
-// Byte offsets of the sell-out words and of the spare block behind the flags.
-enum SaveDataImageOffset {
-    SAVE_DATA_DISK_SELL_OUT_OFFSET = 0x10E30,
-    SAVE_DATA_SPARE_OFFSET = 0x10E38
-};
-
-// Regional builds pokecoloGetCountryCode() reports.
-enum CountryCode {
-    COUNTRY_JAPAN = 0,
-    COUNTRY_USA = 1,
-    COUNTRY_EUROPE = 2
-};
+static const u32 SAVE_DATA_DISK_SELL_OUT_OFFSET = SAVE_DATA_FLAG_LEVEL_2_OFFSET + SAVE_DATA_FLAG_LEVEL_2_WORDS * sizeof(u32);
+static const u32 SAVE_DATA_BINGO_OFFSET = SAVE_DATA_DISK_SELL_OUT_OFFSET + SAVE_DATA_DISK_SELL_OUT_FIELD_WORDS * sizeof(u32);
 
 // Floor a new trainer starts on, the floor recorded as the one they arrived
 // from, and the floor a demo game resumes on.
@@ -92,19 +46,8 @@ enum SavedataFloorId {
 // Position inside the starting floor a new trainer is placed at.
 static const int SAVEDATA_START_FLOOR_POSITION = 2;
 
-// Builds a new game is created for: the retail disc and the demo disc, whose
-// trainer starts with the four preset party records below.
-enum SavedataRomVersion {
-    SAVEDATA_ROM_VERSION_RETAIL = 0,
-    SAVEDATA_ROM_VERSION_DEMO = 1
-};
-
 // Experience a new trainer's starter is booked with.
 static const u32 SAVEDATA_STARTER_EXP = 1250;
-
-// Save flag the report menu tests before it lets the trainer record the game;
-// the etc-flag debug screen drives the same flag.
-static const s32 SAVEDATA_FLAG_ETC_SAVE_ENABLE = 990;
 
 // Let the inventory choose an available slot for each starting item.
 static const s16 ITEM_POSITION_AUTO = -1;
@@ -147,18 +90,18 @@ const SavedataPartyInitList sDemoStartingParty = { {
 
 // Marks the battle disk at index as sold out, so it cannot be sold again.
 void savedataSetBattleDiskSellOut(u32 index) {
-    u32 *sellOut = (u32 *)savedataGetStatus(NULL, SAVE_SLOT_DISK_SELL_OUT);
+    u32 *sellOut = (u32 *)savedataGetStatus(NULL, SAVE_DATA_DISK_SELL_OUT);
 
     sellOut[index / SAVE_DATA_DISK_SELL_OUT_BITS] |=
-        1 << (index % SAVE_DATA_DISK_SELL_OUT_BITS);
+        1u << (index % SAVE_DATA_DISK_SELL_OUT_BITS);
 }
 
 // Whether the battle disk at index was already sold out.
 u32 savedataGetBattleDiskSellOut(u32 index) {
-    u32 *sellOut = (u32 *)savedataGetStatus(NULL, SAVE_SLOT_DISK_SELL_OUT);
+    u32 *sellOut = (u32 *)savedataGetStatus(NULL, SAVE_DATA_DISK_SELL_OUT);
 
     return (sellOut[index / SAVE_DATA_DISK_SELL_OUT_BITS] &
-            (1 << (index % SAVE_DATA_DISK_SELL_OUT_BITS))) != 0;
+            (1u << (index % SAVE_DATA_DISK_SELL_OUT_BITS))) != 0;
 }
 
 // Fills the save image in saveData with a fresh trainer.
@@ -173,15 +116,15 @@ void savedataCreate(void *saveData, u16 *name) {
 
     gamedata = (GamedataSave *)savedataGetStatus(saveData, SAVE_DATA_GAME);
     switch (pokecoloGetCountryCode()) {
-    case COUNTRY_JAPAN:
+    case POKECOLO_COUNTRY_CODE_JAPAN:
         gamedataCreate(gamedata, GAMEDATA_ATTEST_VERSION, GAMEDATA_ATTEST_GENERATION,
                        GAMEDATA_ATTEST_AREA_JAPAN, GAMEDATA_ATTEST_LANGAREA_JAPANESE);
         break;
-    case COUNTRY_USA:
+    case POKECOLO_COUNTRY_CODE_USA:
         gamedataCreate(gamedata, GAMEDATA_ATTEST_VERSION, GAMEDATA_ATTEST_GENERATION,
                        GAMEDATA_ATTEST_AREA_USA, GAMEDATA_ATTEST_LANGAREA_ENGLISH);
         break;
-    case COUNTRY_EUROPE:
+    case POKECOLO_COUNTRY_CODE_EUROPE:
         gamedataCreate(gamedata, GAMEDATA_ATTEST_VERSION, GAMEDATA_ATTEST_GENERATION,
                        GAMEDATA_ATTEST_AREA_EUROPE, GAMEDATA_ATTEST_LANGAREA_EUROPE);
         break;
@@ -197,7 +140,7 @@ void savedataCreate(void *saveData, u16 *name) {
     }
     heroCreate(hero, name, 0);
 
-    if (pokecoloGetRomVersion() == SAVEDATA_ROM_VERSION_DEMO) {
+    if (pokecoloGetRomVersion() == POKECOLO_ROM_VERSION_DEMO) {
         SavedataPartyInitList party = sDemoStartingParty;
         int i;
         Pokemon *pokemon;
@@ -294,18 +237,18 @@ void savedataInit(void *saveData) {
         GSflagClear(GSFLAG_LEVEL_0);
         GSflagClear(GSFLAG_LEVEL_1);
         GSflagClear(GSFLAG_LEVEL_2);
-        GSflagOn(SAVEDATA_FLAG_ETC_SAVE_ENABLE);
+        GSflagOn(GSFLAG_SAVE_ENABLED);
     }
 
-    memset(savedataGetStatus(saveData, SAVE_SLOT_DISK_SELL_OUT), 0,
-           (u32)savedataGetStatus(saveData, SAVE_SLOT_DISK_SELL_OUT_WORDS) * sizeof(u32));
-    memset(savedataGetStatus(saveData, SAVE_SLOT_SPARE), 0,
-           (u32)savedataGetStatus(saveData, SAVE_SLOT_SPARE_WORDS) * sizeof(u32));
+    memset(savedataGetStatus(saveData, SAVE_DATA_DISK_SELL_OUT), 0,
+           (u32)savedataGetStatus(saveData, SAVE_DATA_DISK_SELL_OUT_WORD_COUNT) * sizeof(u32));
+    memset(savedataGetStatus(saveData, SAVE_DATA_BINGO), 0,
+           (u32)savedataGetStatus(saveData, SAVE_DATA_BINGO_WORD_COUNT) * sizeof(u32));
 
     mailInitMailbox((MailSaveData *)savedataGetStatus(saveData, SAVE_DATA_MAIL));
-    sodateyaInit((SodateyaSave *)savedataGetStatus(saveData, SAVEDATA_BLOCK_SODATEYA));
+    sodateyaInit((SodateyaSave *)savedataGetStatus(saveData, SAVE_DATA_SODATEYA));
     menuCB_RULE_INIT((_TOOL_SAVEDATA *)savedataGetStatus(saveData, SAVE_DATA_FIGHT_RULE));
-    memoInit(savedataGetStatus(saveData, SAVEDATA_BLOCK_MEMO));
+    memoInit((MemoData *)savedataGetStatus(saveData, SAVE_DATA_MEMO));
     darkpokemonValInit(savedataGetStatus(saveData, SAVE_DATA_DARK_POKEMON));
     exribbonInit((u8 *)savedataGetStatus(saveData, SAVE_DATA_EXRIBBON));
     ((CReliveHall *)savedataGetStatus(saveData, SAVE_DATA_RELIVE_HALL))->init();
@@ -313,7 +256,7 @@ void savedataInit(void *saveData) {
 
 // Resolves a slot of the save image to the address the caller works with.
 void *savedataGetStatus(void *saveData, u16 region) {
-    if (region >= SAVE_SLOT_MAX) {
+    if (region >= SAVE_DATA_REGION_COUNT) {
         return NULL;
     }
     if (saveData == NULL) {
@@ -332,31 +275,31 @@ void *savedataGetStatus(void *saveData, u16 region) {
         return savedataBiosGetHeroPtr(saveData);
     case SAVE_DATA_PCBOX:
         return savedataBiosGetPcboxPtr(saveData);
-    case SAVE_SLOT_FLAG_LEVEL_0:
+    case SAVE_DATA_FLAG_LEVEL_0:
         return savedataBiosGetFlagLevel0Ptr(saveData);
-    case SAVE_SLOT_FLAG_LEVEL_1:
+    case SAVE_DATA_FLAG_LEVEL_1:
         return savedataBiosGetFlagLevel1Ptr(saveData);
-    case SAVE_SLOT_FLAG_LEVEL_2:
+    case SAVE_DATA_FLAG_LEVEL_2:
         return savedataBiosGetFlagLevel2Ptr(saveData);
-    case SAVE_SLOT_DISK_SELL_OUT:
+    case SAVE_DATA_DISK_SELL_OUT:
         return (u8 *)saveData + SAVE_DATA_DISK_SELL_OUT_OFFSET;
-    case SAVE_SLOT_SPARE:
-        return (u8 *)saveData + SAVE_DATA_SPARE_OFFSET;
-    case SAVE_SLOT_FLAG_LEVEL_0_WORDS:
+    case SAVE_DATA_BINGO:
+        return (u8 *)saveData + SAVE_DATA_BINGO_OFFSET;
+    case SAVE_DATA_FLAG_LEVEL_0_WORD_COUNT:
         return (void *)SAVE_DATA_FLAG_LEVEL_0_WORDS;
-    case SAVE_SLOT_FLAG_LEVEL_1_WORDS:
+    case SAVE_DATA_FLAG_LEVEL_1_WORD_COUNT:
         return (void *)SAVE_DATA_FLAG_LEVEL_1_WORDS;
-    case SAVE_SLOT_FLAG_LEVEL_2_WORDS:
+    case SAVE_DATA_FLAG_LEVEL_2_WORD_COUNT:
         return (void *)SAVE_DATA_FLAG_LEVEL_2_WORDS;
-    case SAVE_SLOT_DISK_SELL_OUT_WORDS:
-        return (void *)2;
-    case SAVE_SLOT_SPARE_WORDS:
-        return (void *)2;
+    case SAVE_DATA_DISK_SELL_OUT_WORD_COUNT:
+        return (void *)SAVE_DATA_DISK_SELL_OUT_FIELD_WORDS;
+    case SAVE_DATA_BINGO_WORD_COUNT:
+        return (void *)SAVE_DATA_BINGO_WORDS;
     case SAVE_DATA_MAIL:
         return savedataBiosGetMailboxPtr(saveData);
-    case SAVEDATA_BLOCK_SODATEYA:
+    case SAVE_DATA_SODATEYA:
         return savedataBiosGetSodateyaPtr(saveData);
-    case SAVEDATA_BLOCK_MEMO:
+    case SAVE_DATA_MEMO:
         return savedataBiosGetMemoDataPtr(saveData);
     case SAVE_DATA_FIGHT_RULE:
         return savedataBiosGetToolPtr(saveData);
@@ -366,19 +309,19 @@ void *savedataGetStatus(void *saveData, u16 region) {
         return savedataBiosGetExRibbonPtr(saveData);
     case SAVE_DATA_ANYWAY:
         return savedataBiosGetAnywaySavePtr(saveData);
-    case SAVE_SLOT_SPARE_SIZE:
-        return (void *)SAVE_DATA_SPARE_SIZE;
-    case SAVE_SLOT_YOBI_1:
+    case SAVE_DATA_ANYWAY_BYTE_COUNT:
+        return (void *)SAVE_DATA_ANYWAY_SIZE;
+    case SAVE_DATA_YOBI_1:
         return savedataBiosGetYobi1Ptr(saveData);
-    case SAVE_SLOT_YOBI_2:
+    case SAVE_DATA_YOBI_2:
         return savedataBiosGetYobi2Ptr(saveData);
-    case SAVE_SLOT_YOBI_3:
+    case SAVE_DATA_YOBI_3:
         return savedataBiosGetYobi3Ptr(saveData);
-    case SAVE_SLOT_YOBI_4:
+    case SAVE_DATA_YOBI_4:
         return savedataBiosGetYobi4Ptr(saveData);
     case SAVE_DATA_RELIVE_HALL:
         return savedataBiosGetRelivePtr(saveData);
-    case SAVE_SLOT_FLAG_SAVEDATA:
+    case SAVE_DATA_FLAG_SAVEDATA:
         return savedataBiosGetFlagSavedataPtr(saveData);
     default:
         return NULL;

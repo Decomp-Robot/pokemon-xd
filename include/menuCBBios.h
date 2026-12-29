@@ -508,7 +508,6 @@ struct _MENUCBWORK {
 struct _TOOL_SAVEDATA {
     FightRuleData mRule[6];
     u8 mDirty;
-    u8 _361[3];
 };
 
 extern _MENUCBWORK _CB;

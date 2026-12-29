@@ -2,6 +2,7 @@
 #define POKEMON_H
 
 #include <types.h>
+#include <string.h>
 #include <gamedata.h>
 #include <darkPokemon.h>
 #include <pokemonNature.h>
@@ -151,7 +152,11 @@ struct Pokemon {
     u8 _BD[7];
 
 #ifdef __cplusplus
-    Pokemon &operator=(const Pokemon &other);
+    Pokemon &operator=(const Pokemon &other)
+    {
+        memcpy(this, &other, sizeof(Pokemon));
+        return *this;
+    }
     void setReversMode(bool enabled);
     bool isReversMode() const;
     bool isHatena() const;

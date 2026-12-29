@@ -6,25 +6,30 @@
 #include <types.h>
 
 struct PCStorageBox {
-    u16 name[10];
-    Pokemon pokemon[30];
+    static const int PokemonCount = 30;
+    static const int NameLength = 9;
+
+    u16 name[NameLength];
+    Pokemon pokemon[PokemonCount];
 };
 
 struct PCStorageRecord {
-    PCStorageBox boxes[8];
-    ItemSlot items[235];
+    static const int BoxCount = 8;
+    static const int ItemSlotCount = 235;
+
+    PCStorageBox boxes[BoxCount];
+    ItemSlot items[ItemSlotCount];
     u32 reserved;
+    u32 spare[16];
 };
 
 class PCBOX {
 public:
-    enum {
-        PokemonBoxCount = 8,
-        PokemonPerBox = 30,
-        BoxNameLength = 10,
-        BoxNameMaxLength = 8,
-        ItemSlotCount = 235
-    };
+    static const int PokemonBoxCount = PCStorageRecord::BoxCount;
+    static const int PokemonPerBox = PCStorageBox::PokemonCount;
+    static const int BoxNameLength = PCStorageBox::NameLength;
+    static const int BoxNameMaxLength = PCStorageBox::NameLength - 1;
+    static const int ItemSlotCount = PCStorageRecord::ItemSlotCount;
 
     static PCBOX* getPointer();
     void init();
