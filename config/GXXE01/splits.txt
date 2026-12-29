@@ -3808,7 +3808,7 @@ game/app/fight/fightAbicnt.cpp:
 game/app/fight/fight.cpp:
 	.text       start:0x8020C9B0 end:0x8020D858
 	.ctors      start:0x802E9FE0 end:0x802E9FE4
-	.rodata     start:0x802F8A98 end:0x802F8AF4
+	.rodata     start:0x802F8A98 end:0x802F8AF8
 	.data       start:0x80413780 end:0x804137C0
 	.bss        start:0x804B0048 end:0x804B0A20
 	.sdata      start:0x804E8558 end:0x804E8560
@@ -3869,6 +3869,7 @@ game/app/fight/fightTrainerAi_ComboId.cpp:
 
 game/app/fight/fightSeq/fightSeqWSWaza.cpp:
 	.text       start:0x8020D858 end:0x8020FD6C
+	.rodata     start:0x802F8AF8 end:0x802F8EF4
 
 game/app/fight/fightSeq/fightSeqBasis.cpp:
 	.text       start:0x8020FD6C end:0x80212AFC
