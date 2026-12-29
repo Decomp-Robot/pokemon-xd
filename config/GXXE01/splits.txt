@@ -3793,7 +3793,7 @@ game/app/fight/fightAction.cpp:
 	.sbss       start:0x804EB8E8 end:0x804EB8F0
 
 game/app/fight/fightActionFlow.cpp:
-	.text       start:0x80208C54 end:0x80209AC4
+	.text       start:0x80208C54 end:0x8020A0B8
 	.sbss       start:0x804EB8F0 end:0x804EB904
 	.sdata2     start:0x804EEAC0 end:0x804EEAC8
 

@@ -632,12 +632,12 @@ u8 fightSeqFightActionCreate(FIGHT_ACTION *action, FIGHT_ACTION_DATA_dd_ *curren
     return FIGHT_ACTION_RESULT_OK;
 }
 
-extern "C" void fightSeqPost(void) {
+extern "C" void fightSeqPost(FIGHT_ACTION *action) {
     ServerStatusFlag &= ~FIGHT_SEQ_FLAG_SKIP_DAMAGE_ACCOUNTING;
     fightSeqTurnCheck();
 }
 
-extern "C" void fightSeqPre(void)
+extern "C" void fightSeqPre(FIGHT_ACTION *action)
 {
     fightFloorLoopValidFightOutPokemon(0, _fightSeqPreSub, 0, 1);
     fightFloorLoopValidFightOutPokemon(0, fightSeqWazaOutBeforeCheckSub, 0, 1);
@@ -923,7 +923,7 @@ extern "C" void fightSeqSpecificationActionCounterInit(FightOutPokemon *pokemon)
     }
 }
 
-extern "C" void fightSeqWazaExec(FIGHT_ACTION *seqData, u16 waza)
+extern "C" void fightSeqWazaExec(FIGHT_ACTION *action, u16 waza)
 {
     FIGHT_SIDE *attackSide;
     u16 seqId;
@@ -1019,14 +1019,14 @@ extern "C" void fightSeqWazaExec(FIGHT_ACTION *seqData, u16 waza)
     seqId = wazaDB_GetSeqId(waza);
     fightSeqEndFlag = 0;
     fightMsgctrlSetValue(FIGHT_MSG_SLOT_MOVE_NAME, (u32)GSmsgGetStringPtr(wazaDB_GetName(waza)));
-    fightSeq_CallWazaSeqCustom(seqData, wazaSeqJumpTbl[seqId], 1);
+    fightSeq_CallWazaSeqCustom(action, wazaSeqJumpTbl[seqId], 1);
     wazaSequenceSysFreeAllWaza();
     fightMenuAllFightTrainerCloseStatusMenu(0);
     fightMenuAllFightOutPokemonCloseStatusMenu(0);
     fightMenuCloseMsg();
 }
 
-extern "C" void fightSeqCallExec(void)
+extern "C" void fightSeqCallExec(FIGHT_ACTION *action)
 {
     FightOutPokemon *attacker;
     FIGHT_TRAINER *trainer;
@@ -1140,14 +1140,14 @@ extern "C" void fightSeqCallExec(void)
     fightMenuCloseMsg();
 }
 
-extern "C" void fightSeqIrekaeExec(FIGHT_ACTION *sequence) {
+extern "C" void fightSeqIrekaeExec(FIGHT_ACTION *action) {
     FightOutPokemon *pokemon = fightFloor_GetIrekaePokemonPtr(0);
 
     fightFloor_SetAttackPokemonPtr(0, pokemon);
     fightMsgctrlSetValue(FIGHT_MSG_STATUS_NAME, (u32)fightOutPokemonGetNicknamePtr(pokemon));
     fightSeqEndFlag = 0;
     fightSeqSpecificationActionCounterInit(pokemon);
-    fightSeq_CallWazaSeqCustom(sequence, fightSeqIrekaeWazaSeq, 1);
+    fightSeq_CallWazaSeqCustom(action, fightSeqIrekaeWazaSeq, 1);
     wazaSequenceSysFreeAllWaza();
     fightMenuAllFightTrainerCloseStatusMenu(0);
     fightMenuAllFightOutPokemonCloseStatusMenu(0);

@@ -594,6 +594,12 @@ u8 fightSeqFightActionCreateAndFlowFifo(FIGHT_ACTION_DATA_dd_ *currentActionData
 void fightSeqTypeCheck(s32 modifyTypeDamage, s32 advanceSequence, s32 updateMoveResult,
                        s32 skipZeroPowerMoves, s32 scriptBytesToAdvance);
 void fightSeqExec(FIGHT_ACTION *action, u8 *sequence, u8 mode);
+void fightSeqWazaExec(FIGHT_ACTION *action, u16 waza);
+void fightSeqItemExec(FIGHT_ACTION *action, u16 itemID);
+void fightSeqCallExec(FIGHT_ACTION *action);
+void fightSeqIrekaeExec(FIGHT_ACTION *action);
+void fightSeqPre(FIGHT_ACTION *action);
+void fightSeqPost(FIGHT_ACTION *action);
 enum FightHensinCopyDirection {
     FIGHT_HENSIN_COPY_TO_ORIGINAL,
     FIGHT_HENSIN_COPY_TO_TRANSFORMED
