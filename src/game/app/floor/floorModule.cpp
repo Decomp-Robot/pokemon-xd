@@ -11,6 +11,113 @@ struct FloorPushModuleHeader {
 
 const unsigned long FLOOR_PUSH_MAGIC = 'FLOR';
 
+void FloorModuleList::dumpModule()
+{
+}
+
+void FloorModuleList::waitFloorScript(FloorState state)
+{
+    while (!executeIsDone(state)) {
+        GSthreadSwitch();
+    }
+}
+
+bool FloorModuleList::executeIsDone(FloorState state)
+{
+    FloorModuleEntry* entry;
+
+    for (entry = mHead; entry; entry = entry->getNext()) {
+        if (!entry->isBlock() && entry->isScriptRunning(state)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void FloorModuleList::executeAll(unsigned int floorID, FloorState state, FloorModuleType type,
+    FloorEnterMode enterMode, unsigned long groupID)
+{
+    FloorModuleEntry* entry;
+    FloorModuleEntry* prevEntry;
+    FloorModuleEntry* nextEntry;
+
+    if (state == FloorStatePost || state == FloorStateFree) {
+        for (entry = getFMEEnd(); entry; ) {
+            prevEntry = entry->getPrev();
+            if ((entry->getGroupID() == groupID || !entry->isBlock()) &&
+                (type == FLOOR_MODULE_TYPE_ALL || entry->getType() == type)) {
+                entry->exec(state, floorID, enterMode);
+            }
+            if (entry->getPrev()) {
+                entry = entry->getPrev();
+            } else {
+                entry = prevEntry;
+            }
+        }
+    } else {
+        for (entry = mHead; entry; ) {
+            nextEntry = entry->getNext();
+            if ((entry->getGroupID() == groupID || !entry->isBlock()) &&
+                (type == FLOOR_MODULE_TYPE_ALL || entry->getType() == type)) {
+                entry->exec(state, floorID, enterMode);
+            }
+            if (entry->getNext()) {
+                entry = entry->getNext();
+            } else {
+                entry = nextEntry;
+            }
+        }
+    }
+}
+
+void FloorModuleList::restorePopState(void* state, FloorStateMode mode, bool freeState)
+{
+    FloorModuleInterface* interface;
+    unsigned char* cursor;
+    unsigned char* buffer;
+    unsigned long* header = (unsigned long*)state;
+    FloorModuleEntry* entry;
+    unsigned char* end;
+    unsigned long uid;
+    unsigned long size;
+    unsigned long* words;
+
+    if (!header) {
+        return;
+    }
+    dumpModule();
+    buffer = (unsigned char*)header;
+    words = header;
+    unsigned long magic = *words++;
+    unsigned long total = *words++;
+    cursor = (unsigned char*)words;
+    end = buffer + total;
+    if (magic != FLOOR_PUSH_MAGIC) {
+        return;
+    }
+
+    while (cursor < end) {
+        words = (unsigned long*)cursor;
+        uid = *words++;
+        size = *words++;
+        cursor = (unsigned char*)words;
+        for (entry = mHead; entry; entry = entry->getNext()) {
+            interface = entry->getModuleInterface();
+            if (!interface || !interface->getStateSize) {
+                continue;
+            }
+            if (interface->getUID() == uid) {
+                interface->restoreStateData(mode, cursor, size - sizeof(FloorPushModuleHeader));
+                cursor += size - sizeof(FloorPushModuleHeader);
+                break;
+            }
+        }
+    }
+    if (freeState) {
+        GSmemFree(buffer);
+    }
+}
+
 void* FloorModuleList::makePushState(FloorStateMode mode)
 {
     FloorModuleInterface* interface;
