@@ -552,15 +552,15 @@ extern "C" s32 menuFightOpenPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *out
 
             if (battleSelection != 0 && (num >= 2 || fightTypeDataBiosGetTrainerNum(fightTypeDataBiosGetPtr(fightType)) == 2)) {
                 FightOutPokemon *p = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_FIRST_POKEMON, outgoing, fightType);
-                param.mTargets[0].mMenuId =
-                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : 0;
+                param.mTargets[MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT].mMenuId =
+                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : FIGHT_STATUS_MENU_NONE;
                 p = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_SECOND_POKEMON, outgoing, fightType);
-                param.mTargets[1].mMenuId =
-                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : 0;
+                param.mTargets[MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT].mMenuId =
+                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : FIGHT_STATUS_MENU_NONE;
                 p = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OTHER_POKEMON_ON_SIDE, outgoing, fightType);
-                param.mTargets[2].mMenuId =
-                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : 0;
-                param.mTargets[3].mMenuId = 0;
+                param.mTargets[MENU_FIGHT_TARGET_SLOT_PARTNER].mMenuId =
+                    fightOutPokemonCheckFightOut(p) == 1 ? fightMenuGetFightOutPokemonPtrToStatusMenuId(p, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+                param.mTargets[MENU_FIGHT_TARGET_SLOT_UNUSED].mMenuId = FIGHT_STATUS_MENU_NONE;
                 param.mMode = flag;
                 s32 sel = menuFightOpenTarget(&param, 0, 1);
                 menuFightCloseTarget(1);
@@ -611,7 +611,7 @@ extern "C" s32 menuFightOpenTarget(FightTargetSelectParam *param, s32 *result, b
             menuItemBiosSetSelectFlag(MENU_ID_FIGHT_TARGET_SELECT, BT_ITEM_TARGET_CURSOR_UP, 0);
             menuItemBiosSetSelectFlag(MENU_ID_FIGHT_TARGET_SELECT, BT_ITEM_TARGET_CURSOR_RIGHT, 0);
 
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
                 switch (param->mTargets[i].mMenuId) {
                 case MENU_ID_FIGHT_STATUS_UPPER_LEFT: value = BT_ITEM_TARGET_CURSOR_LEFT; break;
                 case MENU_ID_FIGHT_STATUS_LOWER_LEFT: value = BT_ITEM_TARGET_CURSOR_DOWN; break;
@@ -639,7 +639,7 @@ extern "C" s32 menuFightOpenTarget(FightTargetSelectParam *param, s32 *result, b
             default: value = -1; break;
             }
             ret = -1;
-            for (j = 0; j < 4; j++) {
+            for (j = 0; j < MENU_FIGHT_TARGET_SLOT_COUNT; j++) {
                 if (value == param->mTargets[j].mMenuId) {
                     ret = j;
                     if (fightKind_CheckFightKind(FIGHT_BATTLE_KIND_BATTLE_DISK))
@@ -1662,7 +1662,7 @@ extern "C" void menuFightButtonIwaza1p(tagWINDOW_WORK *window)
             }
         }
         if (selectedIndex >= 0) {
-            for (s32 i = 0; i < 4; i++) {
+            for (s32 i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
                 s32 direction;
                 switch (entries[i].mMenuId) {
                 case MENU_ID_FIGHT_STATUS_UPPER_LEFT: direction = 0; break;
@@ -1700,7 +1700,7 @@ extern "C" void menuFightButtonIwaza1p(tagWINDOW_WORK *window)
             }
         }
         if (selectedIndex >= 0) {
-            for (s32 i = 0; i < 4; i++) {
+            for (s32 i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
                 s32 direction;
                 switch (entries[i].mMenuId) {
                 case MENU_ID_FIGHT_STATUS_UPPER_LEFT: direction = 3; break;
@@ -2488,7 +2488,7 @@ extern "C" void menuFightDrawTargetI(tagWINDOW_WORK *window, tagSPRITE_WORK *spr
     s32 selector;
     u32 color = menuSubCalcColor(window, sprite);
 
-    for (s32 i = 0; i < 4; i++) {
+    for (s32 i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
         switch (data[i].mMenuId) {
         case MENU_ID_FIGHT_STATUS_UPPER_LEFT:
             switch (window->mMenuID) {
@@ -3013,7 +3013,7 @@ extern "C" void menuFightButtonTargetSecret(tagWINDOW_WORK *window)
         window->mCursorIndex = -1;
     }
     if (dir >= 0) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
             switch (entry[i].mMenuId) {
             case MENU_ID_FIGHT_STATUS_UPPER_LEFT:  row = 2; break;
             case MENU_ID_FIGHT_STATUS_LOWER_LEFT:  row = 3; break;
@@ -3040,7 +3040,7 @@ extern "C" void menuFightDrawTargetSecret(tagWINDOW_WORK *window, tagSPRITE_WORK
     s32 itemID;
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MENU_FIGHT_TARGET_SLOT_COUNT; i++) {
         switch (target[i].mMenuId) {
         case MENU_ID_FIGHT_STATUS_UPPER_LEFT:
             itemID = BT_ITEM_TARGET_SECRET_MARKER_LEFT;

@@ -68,11 +68,19 @@ enum MenuFightTargetMode {
     MENU_FIGHT_TARGET_MODE_SUB
 };
 
+enum MenuFightTargetSlot {
+    MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT,
+    MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT,
+    MENU_FIGHT_TARGET_SLOT_PARTNER,
+    MENU_FIGHT_TARGET_SLOT_UNUSED,
+    MENU_FIGHT_TARGET_SLOT_COUNT
+};
+
 struct FightTargetSelectParam {
-    MENU_FIGHT_TARGET_SLOT mTargets[4];
-    u8 mUnused30;
+    MENU_FIGHT_TARGET_SLOT mTargets[MENU_FIGHT_TARGET_SLOT_COUNT];
+    u8 mTargetCount;
     u8 mMode;
-    u16 mPadding32;
+    u16 mPadding;
     FightOutPokemon *mOutgoing;
 };
 

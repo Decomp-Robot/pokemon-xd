@@ -1,6 +1,7 @@
 #include <dbgMenuFight.h>
 #include <fightFloor.h>
 #include <fightMenu.h>
+#include <fightPokemon.h>
 #include <fightSeq.h>
 #include <fightSide.h>
 #include <fightTarget.h>
@@ -18,6 +19,63 @@ void _fightMenuFightOutPokemonOpenStatusMenuSub(FightOutPokemon *pokemon,
 namespace {
 // Parent ID for a top-level panel.
 const s32 MENU_PARENT_NONE = -1;
+const u8 WAZA_TARGET_SLOT_COUNT = MENU_FIGHT_TARGET_SLOT_PARTNER + 1;
+}
+
+u8 wazaNigeruFlag;
+u8 wazaTargetMenuRequested;
+
+FightOutPokemon *_fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon(
+    FightOutPokemon *pokemon, u16 wazaId, u16 fightType)
+{
+    FightOutPokemon *target;
+
+    while (true) {
+        FightTargetSelectParam param;
+        s32 selected;
+
+        target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_FIRST_POKEMON,
+                                                      pokemon, fightType);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT].mMenuId = fightOutPokemonCheckFightOut(target) == 1 ?
+            fightMenuGetFightOutPokemonPtrToStatusMenuId(target, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT].mNickname = fightOutPokemonGetNicknamePtr(target);
+        target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_SECOND_POKEMON,
+                                                      pokemon, fightType);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT].mMenuId = fightOutPokemonCheckFightOut(target) == 1 ?
+            fightMenuGetFightOutPokemonPtrToStatusMenuId(target, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT].mNickname = fightOutPokemonGetNicknamePtr(target);
+        target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OTHER_POKEMON_ON_SIDE,
+                                                      pokemon, fightType);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_PARTNER].mMenuId = fightOutPokemonCheckFightOut(target) == 1 ?
+            fightMenuGetFightOutPokemonPtrToStatusMenuId(target, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_PARTNER].mNickname = fightOutPokemonGetNicknamePtr(target);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_UNUSED].mMenuId = FIGHT_STATUS_MENU_NONE;
+        param.mTargetCount = WAZA_TARGET_SLOT_COUNT;
+        param.mMode = fightFloorIsNowEncountTuusinTaisen(NULL);
+        param.mOutgoing = pokemon;
+        selected = menuFightOpenTarget(&param, NULL, true);
+        wazaTargetMenuRequested = 1;
+        if (selected < 0) {
+            menuFightCloseTarget(true);
+            return NULL;
+        }
+        if (selected == MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT) {
+            target = (FightOutPokemon *)fightTargetGetPtr(
+                FIGHT_TARGET_ID_OPPOSING_SIDE_FIRST_POKEMON, pokemon, fightType);
+        } else if (selected == MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT) {
+            target = (FightOutPokemon *)fightTargetGetPtr(
+                FIGHT_TARGET_ID_OPPOSING_SIDE_SECOND_POKEMON, pokemon, fightType);
+        } else if (selected == MENU_FIGHT_TARGET_SLOT_PARTNER) {
+            target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OTHER_POKEMON_ON_SIDE,
+                                                          pokemon, fightType);
+        } else {
+            continue;
+        }
+        if (fightOutPokemonCheckFightOut(target)) {
+            menuFightCloseTarget(true);
+            return target;
+        }
+    }
 }
 
 void fightMenuFightOutPokemonCloseStatusMenuAnotherMine(u32 statusMenuId,
