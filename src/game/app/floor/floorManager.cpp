@@ -121,7 +121,7 @@ GSthread* floorCreateThread(s32 priority, u32 stackSize, s32 terminateOnExit, GS
         return 0;
     }
     if (!stackSize) {
-        stackSize = 16384;
+        stackSize = FLOOR_DEFAULT_THREAD_STACK_SIZE;
     }
     return GSthreadCreate(priority, floorGetCurrentFloorGroupID(), stackSize, 1, terminateOnExit, entry);
 }

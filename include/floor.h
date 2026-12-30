@@ -10,6 +10,7 @@ struct GStexture;
 // Alignment of the resource allocations the reader makes for the archives of a
 // stage; the length of an archive is rounded up to it.
 #define FLOOR_READ_ALIGN 0x20
+#define FLOOR_DEFAULT_THREAD_STACK_SIZE (16 * 1024)
 
 enum FloorMapResourceKind {
     FLOOR_MAP_RESOURCE_MODEL = 1,
