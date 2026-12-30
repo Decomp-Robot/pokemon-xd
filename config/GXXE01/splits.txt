@@ -320,8 +320,12 @@ game/menuSaveLoad.cpp:
 game/menuPda.cpp:
 	.text       start:0x80038104 end:0x8003AA1C
 	.rodata     start:0x802EAA18 end:0x802EAA58
-	.bss        start:0x80429900 end:0x8042990C
+	.data       start:0x8032E508 end:0x8032E548
+	.bss        start:0x80429900 end:0x80429978
+	.sdata      start:0x804E7F00 end:0x804E7F28
+	.sbss       start:0x804EA7D0 end:0x804EA7F0
 	.sdata2     start:0x804EC1D0 end:0x804EC23C
+	.sbss2      start:0x804EFCB0 end:0x804EFCB8
 
 game/menuReliveHall.cpp:
 	.text       start:0x8003AA1C end:0x80041C3C
@@ -496,6 +500,9 @@ game/menuShop.cpp:
 	.sbss       start:0x804EA8F8 end:0x804EA928
 	.sdata2     start:0x804EC588 end:0x804EC5C0
 	.sbss2      start:0x804EFCC0 end:0x804EFCC8
+
+game/menuItemPDA.cpp:
+	.data       start:0x803C25E0 end:0x803C58A0
 
 game/menuPocketCologne.cpp:
 	.text       start:0x80063560 end:0x80063D1C

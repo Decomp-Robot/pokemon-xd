@@ -5,6 +5,7 @@
 #include "types.h"
 #include <menuIds.h>
 #include "winSprite.h"
+#include <dolphin/mtx.h>
 
 // Ids of the PDA top menu entries. The rows currently shown are listed in
 // _cursor_index; the entries open:
@@ -36,16 +37,15 @@ struct MenuPdaWork {
         mScaleX = mScaleY = scale;
     }
 
-
     PDATOP_MENU_RES mRes;  // 0x00: top menu entry to open; script mode for the PDA script.
     s32 mSubmenuFlag;      // 0x04: set while a submenu is open.
     s32 mPreviousRes;      // 0x08: previous top-menu entry.
     u8 _0C[8];
-    GSvec mPosition;      // 0x14
+    Vec mPosition;        // 0x14
     f32 mScaleX;          // 0x20
     f32 mScaleY;          // 0x24
     GSvec2 mMenuPosition; // 0x28
-    GSvec mExitPosition;  // 0x30
+    Vec mExitPosition;    // 0x30
     s32 mUnk3C;           // 0x3C
     u8 mFadeOutDone;       // 0x40: set once the fade-out wait is done.
     u8 mExitFlag;          // 0x41: set by the top menu to leave the PDA screen.
@@ -84,8 +84,6 @@ extern u8 menuPdaCursorInit;
 extern void *_menuPdaFlashBuffer;
 extern void *_menuPdaTextureBuffer;
 
-extern GSgfxLayerID menuPdaEventLayer[2];
-
 bool _checkAddFunc(tagWINDOW_WORK *window);
 void _SelectCursorCalcAngle(s8 select);
 
@@ -96,6 +94,12 @@ void _menuPdaSetMenuItemScript(u8 mode);
 void _menuPdaSelectAnimeSet(long page);
 
 extern "C" {
+s32 menuPdaDrawTitle(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
+s32 menuPdaBackDrawTitleText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
+s32 menuPdaBackDrawBackXD(void);
+s32 menuPdaSeatcherHook(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
+long menuPdaDPMCallBack(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
+long menuPdaDPMListCallBack(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuPdaScript(u8 mode);
 void menuPdaModelVisibility(u32 res, bool visible);
 void menuPdaAddFunc(void);

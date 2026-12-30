@@ -3040,6 +3040,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/menuItemPDA.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/menuSaveLoad.cpp"
 completed = true
 
@@ -3061,7 +3066,7 @@ completed = true
 
 [[lib.object]]
 name = "game/menuPda.cpp"
-completed = false
+completed = true
 
 
 [[lib.object]]

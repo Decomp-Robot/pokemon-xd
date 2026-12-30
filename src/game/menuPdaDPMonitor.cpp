@@ -1,9 +1,9 @@
 #include <menuPdaDPM.h>
+#include <menuPda.h>
 
 extern menuPdaDPM *_pDPM;
 
 
-extern "C" long menuPdaDPMCallBack(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 extern "C" void menuPdaDPMButton(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMCursor(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMCtrl(tagWINDOW_WORK *window);

@@ -22,6 +22,8 @@
 #include "GSres.h"
 #include "menuItemBios.h"
 #include "menuPda.h"
+#include <flagIds.h>
+#include <menuItemPDA.h>
 #include <menuPdaMemoXD.h>
 #include "menuOffScreen.h"
 #include "menuSub.h"
@@ -31,6 +33,43 @@
 enum { PDA_OPEN_SOUND = 0x44E };
 
 static s16 _cursor_index[5];
+MenuPdaWork _menuPdaStatus;
+
+u8 menuPdaCursorInit = 1;
+GSvec2 menuPdaCursorCenterOuter = { 206.0f, 238.0f };
+f32 _r1 = 180.0f;
+GSvec2 menuPdaCursorCenterInner = { 459.0f, 238.0f };
+f32 _r2 = 150.0f;
+f32 _next_height = 36.0f;
+u8 menuPdaSoundEnable = 1;
+f32 _pdaScriptTime = 1.5f;
+
+void *_menuPdaFlashBuffer;
+void *_menuPdaTextureBuffer;
+u8 menuPdaMode;
+bool menuPdaPageDisp;
+s16 _cursor_index_max;
+void *_pModel;
+s32 TitleMsgID;
+s32 LineAnimTime;
+f32 _pdaScriptAddFrame;
+
+struct PdaItemEntry {
+    s32 flag;
+    PDAMenuItemID item;
+};
+// Indexed by PDATOP_MENU_RES: gate flag (0 = always shown) and menu item id.
+PdaItemEntry pdaitemtable[5] = {
+    { GSFLAG_PDA_DARK_POKEMON_MONITOR_ENABLED, PDA_ITEM_DP_MON },
+    { 0, PDA_ITEM_MEMO },
+    { 0, PDA_ITEM_MAIL },
+    { GSFLAG_PDA_POKE_SPOT_MONITOR_ENABLED, PDA_ITEM_SEARCHER },
+    { 0, PDA_ITEM_EXIT },
+};
+// Menu item id of each top menu row, indexed by cursor row.
+PDAMenuItemID _SelectLabel[6] = {
+    PDA_ITEM_DP_MON, PDA_ITEM_MEMO, PDA_ITEM_MAIL, PDA_ITEM_SEARCHER, PDA_ITEM_EXIT, PDA_ITEM_UNK_0
+};
 
 // PDA front end. The PDA script (menuPdaScript) and the PDA screen (menuPda)
 // share the fade in _pdaScriptAddFrame and the PDA frame menu; the helpers behind
@@ -87,11 +126,9 @@ u32 pokecoloGetPlayTimeValue(void);
 extern "C" {
 void menuPdaScript(u8 mode);
 s32 menuPdaCursorCtrl(tagWINDOW_WORK *window);
-s32 menuPdaDrawTitle(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 void menuPdaButton(tagWINDOW_WORK *window);
 void menuPdaInit(void);
 void menuPdaMain(void);
-s32 menuPdaBackDrawBackXD(void);
 }
 
 PDATOP_MENU_RES topMenu(PDATOP_MENU_RES res);
@@ -458,7 +495,7 @@ void menuPda(void)
     scriptLightSetDisp(0x17CF1600, 0);
     scriptLightSetDisp(0x17CF1601, 0);
     if (pokecoloGetRomVersion() == 1) {
-        GSflagOn(0x3F2);
+        GSflagOn(GSFLAG_PDA_DARK_POKEMON_MONITOR_ENABLED);
     }
     FlashSystemSetLoopFlag(0x1FBD3000, 1);
     FlashSystemSetLoopFlag(0x20543000, 0);
@@ -556,6 +593,7 @@ void _menuPdaSelectAnimeSet(long res)
     FlashSystemSetNowFrameLabel(0x20543000, label);
 }
 
+// Reset the PDA work transform to its default pose.
 void menuPdaReset(void)
 {
     _menuPdaStatus.ResetTransform();
@@ -588,10 +626,10 @@ __declspec(export) void menuPdaInit(void)
 // play its intro motion and start the floor talk bgm.
 void _menuPdaStartEvent(void)
 {
-    GSgfxLayerID layer = menuPdaEventLayer[0];
+    GSgfxLayerID layer[1] = { GSGFX_LAYER_BASE };
     _GSmodel *model = (_GSmodel*)GSresGetResourceAllGroup(0x17CF1000);
 
-    GSmodelSetRenderLayer(model, 1, &layer);
+    GSmodelSetRenderLayer(model, 1, layer);
     cameraPlayAnime(0x17, 0x17CF1800, 0.0f, 0);
     GSmodelSetRenderCamera(model, (_GScamera*)GSresGetResource(0x17, 0x17CF1800));
     GSmodelSetVisibility(model, 1);
@@ -634,7 +672,7 @@ s32 _getMenuIndex(PDATOP_MENU_RES res)
     return 0;
 }
 
-extern "C" s32 menuPdaBackDrawTitleText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
+s32 menuPdaBackDrawTitleText(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
 {
     bool added = _checkAddFunc(window);
     switch (sprite->mItemID) {
@@ -812,7 +850,6 @@ s32 _SelectCursorCalcPositon(GSvec2 *vertices)
     return count;
 }
 
-extern s32 _SelectLabel[];
 void _SelectCursorCalcAngle(s8 select)
 {
     tagMENU_ITEM_DATA *item = menuItemBiosGetPtr(0x6B, _SelectLabel[select]);
@@ -861,8 +898,6 @@ s32 _SelectCursorPositionCheck(void)
     return done;
 }
 
-struct PdaItemEntry { s32 flag; s32 item; };
-extern PdaItemEntry pdaitemtable[5];
 void _menuPdaSetMenuItem(void)
 {
     PdaItemEntry *entry = pdaitemtable;

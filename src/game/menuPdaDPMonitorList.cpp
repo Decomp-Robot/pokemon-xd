@@ -149,7 +149,6 @@ menuPdaDPMList *pDPMList;
 
 extern "C" void menuDrawReliveUpdate(void);
 extern "C" u16 mballBiosGetSpriteID(u8 ball);
-extern "C" long menuPdaDPMListCallBack(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite);
 extern "C" void menuPdaDPMListButton(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMListCursor(tagWINDOW_WORK *window);
 extern "C" long menuPdaDPMListCtrl(tagWINDOW_WORK *window);
