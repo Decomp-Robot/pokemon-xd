@@ -1,4 +1,5 @@
 #include <hsd/cobj.h>
+#include <hsd/cobjanim.h>
 #include <hsd/mtx.h>
 #include <dolphin/os.h>
 #include <dolphin/gx/GXTransform.h>
@@ -96,6 +97,122 @@ static inline BOOL isViewDirty(_HSD_CObj *camera)
     return (camera->flags & HSD_COBJ_VIEW_MATRIX_DIRTY) ||
            (camera->eyepos && (camera->eyepos->flags & WOBJ_POSITION_DIRTY)) ||
            (camera->interest && (camera->interest->flags & WOBJ_POSITION_DIRTY));
+}
+
+static inline void CObjRemoveAnim(_HSD_CObj *camera)
+{
+    if (camera != NULL) {
+        HSD_AObjRemove(camera->mAObj);
+        camera->mAObj = NULL;
+        HSD_WObjRemoveAnim(getEye(camera));
+        HSD_WObjRemoveAnim(getInterest(camera));
+    }
+}
+
+void HSD_CObjRemoveAnim(_HSD_CObj *camera)
+{
+    if (camera == NULL) {
+        return;
+    }
+    CObjRemoveAnim(camera);
+}
+
+void HSD_CObjAddAnim(_HSD_CObj *camera, _HSD_CameraAnim *animation)
+{
+    if (camera == NULL) {
+        return;
+    }
+    if (animation == NULL) {
+        return;
+    }
+    if (camera->mAObj != NULL) {
+        HSD_AObjRemove(camera->mAObj);
+    }
+    camera->mAObj = HSD_AObjLoadDesc(animation->aobjdesc);
+    HSD_WObjAddAnim(getEye(camera), animation->eyepos_anim);
+    HSD_WObjAddAnim(getInterest(camera), animation->interest_anim);
+}
+
+void CObjUpdateFunc(void *object, u32 channel, HSD_ObjData *value)
+{
+    _HSD_CObj *camera = object;
+    Vec position;
+
+    if (camera == NULL) {
+        return;
+    }
+    switch (channel) {
+    case HSD_A_C_EYE_X:
+        HSD_CObjGetEyePosition(camera, &position);
+        position.x = value->scalar;
+        HSD_CObjSetEyePosition(camera, &position);
+        break;
+    case HSD_A_C_EYE_Y:
+        HSD_CObjGetEyePosition(camera, &position);
+        position.y = value->scalar;
+        HSD_CObjSetEyePosition(camera, &position);
+        break;
+    case HSD_A_C_EYE_Z:
+        HSD_CObjGetEyePosition(camera, &position);
+        position.z = value->scalar;
+        HSD_CObjSetEyePosition(camera, &position);
+        break;
+    case HSD_A_C_INTEREST_X:
+        HSD_CObjGetInterest(camera, &position);
+        position.x = value->scalar;
+        HSD_CObjSetInterest(camera, &position);
+        break;
+    case HSD_A_C_INTEREST_Y:
+        HSD_CObjGetInterest(camera, &position);
+        position.x = value->scalar;
+        HSD_CObjSetInterest(camera, &position);
+        break;
+    case HSD_A_C_INTEREST_Z:
+        HSD_CObjGetInterest(camera, &position);
+        position.x = value->scalar;
+        HSD_CObjSetInterest(camera, &position);
+        break;
+    case HSD_A_C_ROLL:
+        HSD_CObjSetRoll(camera, value->scalar);
+        break;
+    case HSD_A_C_FOV:
+        HSD_CObjSetFov(camera, value->scalar);
+        break;
+    case HSD_A_C_NEAR:
+        HSD_CObjSetNear(camera, value->scalar);
+        break;
+    case HSD_A_C_FAR:
+        HSD_CObjSetFar(camera, value->scalar);
+        break;
+    }
+}
+
+void HSD_CObjAnim(_HSD_CObj *camera)
+{
+    if (camera == NULL) {
+        return;
+    }
+    HSD_AObjInterpretAnim(camera->mAObj, camera,
+                          ((_HSD_CObjInfo *)camera->classInfo)->update);
+    HSD_WObjInterpretAnim(camera->eyepos);
+    HSD_WObjInterpretAnim(camera->interest);
+}
+
+static inline void CObjReqAnim(_HSD_CObj *camera, f32 frame)
+{
+    if (camera != NULL) {
+        HSD_AObjReqAnim(camera->mAObj, frame);
+        HSD_WObjReqAnim(camera->eyepos, frame);
+        HSD_WObjReqAnim(camera->interest, frame);
+    }
+}
+
+void HSD_CObjReqAnim(_HSD_CObj *camera, f32 frame)
+{
+    if (camera == NULL) {
+        return;
+    }
+    CObjReqAnim(camera, frame);
 }
 
 int HSD_CObjMakeProjectionMtx(_HSD_CObj *camera, Mtx44 matrix)
