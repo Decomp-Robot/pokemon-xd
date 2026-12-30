@@ -4,11 +4,7 @@
 #include <dolphin/os.h>
 #include <dolphin/gx/GXEnum.h>
 
-static const int PS_ALPHA_COMPARE_SHIFT = 3;
-static const int PS_ALPHA_OP_SHIFT = 6;
 static const int PS_DEFAULT_SORT_ORDER = 4;
-static const u8 PS_PALETTE_AUTO = 255;
-static const u8 PS_COLOR_MAX = 255;
 static const u8 PS_ALPHA_NONZERO = 1;
 static const int PS_POINT_JOBJ_CLEAR = 0;
 

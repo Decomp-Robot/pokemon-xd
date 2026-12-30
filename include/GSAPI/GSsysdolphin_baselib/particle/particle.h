@@ -11,6 +11,7 @@ typedef struct GSvec GSvec;
 #include <GSgfx.h>
 #include <GScamera.h>
 #endif
+struct GSgfxProjectionState;
 struct _GScamera;
 typedef struct _GScamera _GScamera;
 struct _HSD_CObj;
@@ -22,16 +23,29 @@ static const int PS_NUM_BANK = 64;
 static const int PS_NUM_LINK = 16;
 static const int PS_NUM_PARTICLE_LINK = 8;
 static const int PS_NUM_POINT_JOBJ = 8;
+static const int PS_ALPHA_COMPARE_SHIFT = 3;
+static const int PS_ALPHA_OP_SHIFT = 6;
+static const u8 PS_PALETTE_AUTO = 255;
+static const u8 PS_COLOR_MAX = 255;
 
 enum psParticleFlags {
     PS_FLAG_TORNADO_MOTION = 0x00000004U,
     PS_FLAG_Z_WRITE = 0x00000008U,
     PS_FLAG_SHARED_PALETTE = 0x00000010U,
+    PS_FLAG_TEX_MIRROR_S = 0x00000020U,
+    PS_FLAG_TEX_MIRROR_T = 0x00000040U,
     PS_FLAG_TEV_TEXTURE_BLEND = 0x00000080U,
+    PS_FLAG_TEX_NEAREST = 0x00000200U,
     PS_FLAG_TEV_TEXTURE = 0x00000400U,
     PS_FLAG_POINT_JOBJ = 0x00008000U,
+    PS_FLAG_FORM_FLIP_U = 0x00040000U,
+    PS_FLAG_FORM_FLIP_V = 0x00080000U,
     PS_FLAG_TEV_RASTER_COLOR = 0x00100000U,
+    PS_FLAG_ALIGN_VELOCITY = 0x00200000U,
+    PS_FLAG_FOG = 0x01000000U,
+    PS_FLAG_NO_Z_TEST = 0x10000000U,
     PS_FLAG_HIDDEN = 0x20000000U,
+    PS_FLAG_DRAW_POINT = 0x40000000U,
     PS_FLAG_TEV_C2 = 0x80000000U
 };
 
@@ -177,7 +191,20 @@ typedef struct _psTexGroup {
     void *mEntries[1];
 } _psTexGroup;
 
-typedef struct _psForm _psForm;
+typedef struct _psFormPrimitive {
+    u8 primitive;
+    u8 numVertices;
+    u8 unused[2];
+} _psFormPrimitive;
+
+typedef struct _psFormUV {
+    f32 u;
+    f32 v;
+} _psFormUV;
+
+typedef struct _psForm {
+    u32 numPrimitives;
+} _psForm;
 
 typedef struct _psFormGroup {
     u32 mNumEntries;
@@ -356,6 +383,9 @@ void psInterpretParticles(u32 listGroupMask);
 void psExecGenerator(u32 listGroupMask);
 void psDispBeginFrame(void);
 s32 psDispHasRenderData(u32 group);
+void psSetupTev(_psParticle *particle);
+void psSetupTevInvalidState(void);
+void psSetupTevCommon(void);
 void setupTevReg(_psParticle *particle);
 void setupChanReg(_psParticle *particle);
 extern GXColor prevColorMat;
@@ -373,8 +403,8 @@ enum GSParticleDispMode {
     GS_PARTICLE_DISP_MODE_Z = 1,
     GS_PARTICLE_DISP_MODE_PLAIN = 2,
 };
-void psDispSetProjection(void *projection);
-void psDispParticles(u32 group, u32 mode, _GScamera *camera);
+void psDispSetProjection(const struct GSgfxProjectionState *projection);
+void psDispParticles(u32 group, enum GSParticleDispMode mode, _GScamera *camera);
 void psSetToken(u16 token);
 void psSetPointJObjNodup(_HSD_JObj *jobj, int id);
 void psSetPointJObj(int id, _HSD_JObj *jobj);

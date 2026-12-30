@@ -324,7 +324,7 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
             layer->mPassState[1].mFlags |= GS_GFX_DIRTY_RASTER;
             GScameraLoadProjection(camera, layer);
             layer->FlushState();
-            psDispSetProjection(&layer->mRenderState.mProjectionState.mType);
+            psDispSetProjection(&layer->mRenderState.mProjectionState);
             psSetBillboardCamera(camera->mCObj);
             psDispParticles(group, GS_PARTICLE_DISP_MODE_Z, 0);
             psDispParticles(group, GS_PARTICLE_DISP_MODE_PLAIN, 0);
@@ -336,7 +336,7 @@ void _particleRender(GSgfxLayer *layer, GSgfxLayerPass pass)
                 rendered = true;
                 GScameraLoadProjection(cam, layer);
                 layer->FlushState();
-                psDispSetProjection(&layer->mRenderState.mProjectionState.mType);
+                psDispSetProjection(&layer->mRenderState.mProjectionState);
                 psSetBillboardCamera(cam->mCObj);
                 psDispParticles(group, GS_PARTICLE_DISP_MODE_Z, cam);
                 psDispParticles(group, GS_PARTICLE_DISP_MODE_PLAIN, cam);

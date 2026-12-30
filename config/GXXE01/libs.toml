@@ -4510,11 +4510,6 @@ progress_category = "game"
 cflags_extra = ["-inline noauto", "-str reuse,readonly"]
 
 [[lib.object]]
-name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisp.c"
-completed = true
-
-
-[[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c"
 completed = true
 
@@ -5631,6 +5626,11 @@ cflags_extra = ["-str reuse,readonly", "-inline auto,deferred"]
 
 [[lib.object]]
 name = "game/GSAPI/GSsysdolphin_baselib/particle/pslist.c"
+completed = true
+
+
+[[lib.object]]
+name = "game/GSAPI/GSsysdolphin_baselib/particle/psdisp.c"
 completed = true
 
 

@@ -3350,9 +3350,13 @@ game/GSAPI/GSsysdolphin_baselib/particle/psappsrt.c:
 	.sdata2     start:0x804EDFD8 end:0x804EDFE0
 
 game/GSAPI/GSsysdolphin_baselib/particle/psdisp.c:
-	.text       start:0x8018E9C0 end:0x8018F0FC
+	.text       start:0x8018ADB8 end:0x8018F0FC
+	.rodata     start:0x802F3FA8 end:0x802F4058
+	.data       start:0x8040B020 end:0x8040B040
+	.bss        start:0x804754A0 end:0x80475580
 	.sdata      start:0x804E84A0 end:0x804E84A8
-	.sbss       start:0x804EB570 end:0x804EB584
+	.sbss       start:0x804EB568 end:0x804EB5B0
+	.sdata2     start:0x804EDFE0 end:0x804EE040
 
 game/GSAPI/GSsysdolphin_baselib/particle/psdisptev.c:
 	.text       start:0x8018F0FC end:0x8018F910
