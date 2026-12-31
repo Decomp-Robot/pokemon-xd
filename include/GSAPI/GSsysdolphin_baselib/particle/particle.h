@@ -5,6 +5,9 @@
 #include <GSvec.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
+
+#define PS_PI 3.14159265358979323846
+
 typedef struct GSvec GSvec;
 
 #ifdef __cplusplus
@@ -27,8 +30,11 @@ static const int PS_ALPHA_COMPARE_SHIFT = 3;
 static const int PS_ALPHA_OP_SHIFT = 6;
 static const u8 PS_PALETTE_AUTO = 255;
 static const u8 PS_COLOR_MAX = 255;
+static const int PS_COLOR_DELTA_SCALE = 2;
 
 enum psParticleFlags {
+    PS_FLAG_GRAVITY = 0x00000001U,
+    PS_FLAG_VELOCITY_MULTIPLIER = 0x00000002U,
     PS_FLAG_TORNADO_MOTION = 0x00000004U,
     PS_FLAG_Z_WRITE = 0x00000008U,
     PS_FLAG_SHARED_PALETTE = 0x00000010U,
@@ -37,6 +43,7 @@ enum psParticleFlags {
     PS_FLAG_TEV_TEXTURE_BLEND = 0x00000080U,
     PS_FLAG_TEX_NEAREST = 0x00000200U,
     PS_FLAG_TEV_TEXTURE = 0x00000400U,
+    PS_FLAG_PAUSED = 0x00000800U,
     PS_FLAG_POINT_JOBJ = 0x00008000U,
     PS_FLAG_FORM_FLIP_U = 0x00040000U,
     PS_FLAG_FORM_FLIP_V = 0x00080000U,
@@ -55,6 +62,8 @@ static const int PS_POINT_JOBJ_INDEX_SHIFT = 12;
 static const u32 PS_SORT_ORDER_MASK = 0x0E000000U;
 static const int PS_SORT_ORDER_SHIFT = 25;
 static const int PS_SORT_ORDER_COUNT = 8;
+static const int PS_GENERATOR_LIST_GROUP_SHIFT = 16;
+static const int PS_INTERP_FRAC_BITS = 16;
 
 enum psBlendMode {
     PS_BLEND_ALPHA,
@@ -310,7 +319,10 @@ enum psGeneratorTypeFlags {
     PS_EMISSION_SHAPE_MASK = 0xF,
     PS_TYPE_KILL_CHILDREN = 0x0080,
     PS_TYPE_CREATE_APPSRT = 0x0800,
-    PS_TYPE_APPSRT_MASK = 0x3800
+    PS_TYPE_GEN_POS_UPDATE_LATCHED = 0x1000,
+    PS_TYPE_APPSRT_CAMERA_RELATIVE_DISABLED = 0x2000,
+    PS_TYPE_APPSRT_MASK = PS_TYPE_CREATE_APPSRT | PS_TYPE_GEN_POS_UPDATE_LATCHED |
+                          PS_TYPE_APPSRT_CAMERA_RELATIVE_DISABLED
 };
 
 #ifdef __cplusplus

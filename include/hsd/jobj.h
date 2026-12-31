@@ -324,6 +324,27 @@ static inline void HSD_JObjSetRotationZ(_HSD_JObj *jobj, f32 value)
     if (!(jobj->flags & HSD_JOBJ_FLAG_MTX_INDEP_SRT)) HSD_JObjSetMtxDirty(jobj);
 }
 
+inline void HSD_JObjAddTx(_HSD_JObj *jobj, f32 value)
+{
+    HSD_ASSERTLINE(1109, jobj);
+    jobj->mTrans[0] += value;
+    if (!(jobj->flags & HSD_JOBJ_FLAG_MTX_INDEP_SRT)) HSD_JObjSetMtxDirty(jobj);
+}
+
+inline void HSD_JObjAddTy(_HSD_JObj *jobj, f32 value)
+{
+    HSD_ASSERTLINE(1120, jobj);
+    jobj->mTrans[1] += value;
+    if (!(jobj->flags & HSD_JOBJ_FLAG_MTX_INDEP_SRT)) HSD_JObjSetMtxDirty(jobj);
+}
+
+inline void HSD_JObjAddTz(_HSD_JObj *jobj, f32 value)
+{
+    HSD_ASSERTLINE(1131, jobj);
+    jobj->mTrans[2] += value;
+    if (!(jobj->flags & HSD_JOBJ_FLAG_MTX_INDEP_SRT)) HSD_JObjSetMtxDirty(jobj);
+}
+
 static inline void HSD_JObjSetupMatrix(_HSD_JObj *jobj)
 {
     if (!jobj || HSD_JObjMtxIsDirty(jobj) == 0) return;

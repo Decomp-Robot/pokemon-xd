@@ -109,7 +109,6 @@ typedef enum PSBillboardTexIndex {
 
 #define PS_BILLBOARD_UV_MASK (PS_FLAG_FORM_FLIP_U | PS_FLAG_FORM_FLIP_V)
 #define PS_BILLBOARD_FLIP_SHIFT 18
-#define PS_COLOR_FRAC_BITS 16
 #define PS_COLOR_CHANNEL_BITS 8
 #define PS_RGBA4_CHANNEL_BITS 4
 #define PS_RGBA4_NIBBLE_MASK ((1 << PS_RGBA4_CHANNEL_BITS) - 1)
@@ -148,7 +147,7 @@ static inline void psBillboardUV(_psParticle *p, PSBillboardCorner corner)
 }
 
 #define psInterpolateColor(target, color, fraction) \
-    ((((target) << PS_COLOR_FRAC_BITS) + (fraction) * ((color) - (target))) >> PS_COLOR_FRAC_BITS)
+    ((((target) << PS_INTERP_FRAC_BITS) + (fraction) * ((color) - (target))) >> PS_INTERP_FRAC_BITS)
 
 static const f64 PS_BILLBOARD_ROTATION_EPSILON = 0.01;
 
@@ -283,7 +282,7 @@ static inline void getTrailColor(const _psParticle *p, GXColor *color)
     case 0:
     case PS_FLAG_TEV_C2:
         if (p->mColorDuration != 0) {
-            s32 fraction = (p->mColorFrames << PS_COLOR_FRAC_BITS) / p->mColorDuration;
+            s32 fraction = (p->mColorFrames << PS_INTERP_FRAC_BITS) / p->mColorDuration;
             color->r = psInterpolateColor(p->mTargetColor.r, p->mColor.r, fraction);
             color->g = psInterpolateColor(p->mTargetColor.g, p->mColor.g, fraction);
             color->b = psInterpolateColor(p->mTargetColor.b, p->mColor.b, fraction);
@@ -379,10 +378,10 @@ void setupChanReg(_psParticle *particle)
     if (particle->mChannelBlendDuration != 0) {
         amb.r = amb.g = amb.b = psInterpolateColor(particle->mTargetChannelBlend.intensity,
                                                    particle->mChannelBlend.intensity,
-                                                   (particle->mChannelBlendFrames << PS_COLOR_FRAC_BITS) / particle->mChannelBlendDuration);
+                                                   (particle->mChannelBlendFrames << PS_INTERP_FRAC_BITS) / particle->mChannelBlendDuration);
         amb.a = psInterpolateColor(particle->mTargetChannelBlend.alpha,
                                    particle->mChannelBlend.alpha,
-                                   (particle->mChannelBlendFrames << PS_COLOR_FRAC_BITS) / particle->mChannelBlendDuration);
+                                   (particle->mChannelBlendFrames << PS_INTERP_FRAC_BITS) / particle->mChannelBlendDuration);
     } else {
         amb.r = amb.g = amb.b = particle->mChannelBlend.intensity;
         amb.a = particle->mChannelBlend.alpha;
@@ -392,10 +391,10 @@ void setupChanReg(_psParticle *particle)
         mat.r = mat.g = mat.b = PS_COLOR_MAX;
     } else {
         if (particle->mColorDuration != 0) {
-            mat.r = psInterpolateColor(particle->mTargetColor.r, particle->mColor.r, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-            mat.g = psInterpolateColor(particle->mTargetColor.g, particle->mColor.g, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-            mat.b = psInterpolateColor(particle->mTargetColor.b, particle->mColor.b, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-            mat.a = psInterpolateColor(particle->mTargetColor.a, particle->mColor.a, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
+            mat.r = psInterpolateColor(particle->mTargetColor.r, particle->mColor.r, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+            mat.g = psInterpolateColor(particle->mTargetColor.g, particle->mColor.g, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+            mat.b = psInterpolateColor(particle->mTargetColor.b, particle->mColor.b, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+            mat.a = psInterpolateColor(particle->mTargetColor.a, particle->mColor.a, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
         } else {
             mat = particle->mColor;
         }
@@ -432,19 +431,19 @@ void setupTevReg(_psParticle *particle)
     GXColor colorMat;
 
     if (particle->mColorDuration != 0) {
-        colorPrim.r = psInterpolateColor(particle->mTargetColor.r, particle->mColor.r, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-        colorPrim.g = psInterpolateColor(particle->mTargetColor.g, particle->mColor.g, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-        colorPrim.b = psInterpolateColor(particle->mTargetColor.b, particle->mColor.b, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
-        colorPrim.a = psInterpolateColor(particle->mTargetColor.a, particle->mColor.a, (particle->mColorFrames << PS_COLOR_FRAC_BITS) / particle->mColorDuration);
+        colorPrim.r = psInterpolateColor(particle->mTargetColor.r, particle->mColor.r, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+        colorPrim.g = psInterpolateColor(particle->mTargetColor.g, particle->mColor.g, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+        colorPrim.b = psInterpolateColor(particle->mTargetColor.b, particle->mColor.b, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
+        colorPrim.a = psInterpolateColor(particle->mTargetColor.a, particle->mColor.a, (particle->mColorFrames << PS_INTERP_FRAC_BITS) / particle->mColorDuration);
     } else {
         colorPrim = particle->mColor;
     }
 
     if (particle->mEnvColorDuration != 0) {
-        colorEnv.r = psInterpolateColor(particle->mTargetEnvColor.r, particle->mEnvColor.r, (particle->mEnvColorFrames << PS_COLOR_FRAC_BITS) / particle->mEnvColorDuration);
-        colorEnv.g = psInterpolateColor(particle->mTargetEnvColor.g, particle->mEnvColor.g, (particle->mEnvColorFrames << PS_COLOR_FRAC_BITS) / particle->mEnvColorDuration);
-        colorEnv.b = psInterpolateColor(particle->mTargetEnvColor.b, particle->mEnvColor.b, (particle->mEnvColorFrames << PS_COLOR_FRAC_BITS) / particle->mEnvColorDuration);
-        colorEnv.a = psInterpolateColor(particle->mTargetEnvColor.a, particle->mEnvColor.a, (particle->mEnvColorFrames << PS_COLOR_FRAC_BITS) / particle->mEnvColorDuration);
+        colorEnv.r = psInterpolateColor(particle->mTargetEnvColor.r, particle->mEnvColor.r, (particle->mEnvColorFrames << PS_INTERP_FRAC_BITS) / particle->mEnvColorDuration);
+        colorEnv.g = psInterpolateColor(particle->mTargetEnvColor.g, particle->mEnvColor.g, (particle->mEnvColorFrames << PS_INTERP_FRAC_BITS) / particle->mEnvColorDuration);
+        colorEnv.b = psInterpolateColor(particle->mTargetEnvColor.b, particle->mEnvColor.b, (particle->mEnvColorFrames << PS_INTERP_FRAC_BITS) / particle->mEnvColorDuration);
+        colorEnv.a = psInterpolateColor(particle->mTargetEnvColor.a, particle->mEnvColor.a, (particle->mEnvColorFrames << PS_INTERP_FRAC_BITS) / particle->mEnvColorDuration);
     } else {
         colorEnv = particle->mEnvColor;
     }
@@ -478,10 +477,10 @@ void setupTevReg(_psParticle *particle)
     if (particle->mTevBlendDuration != 0) {
         colorMat.r = colorMat.g = colorMat.b = psInterpolateColor(particle->mTargetTevBlend.intensity,
                                                                   particle->mTevBlend.intensity,
-                                                                  (particle->mTevBlendFrames << PS_COLOR_FRAC_BITS) / particle->mTevBlendDuration);
+                                                                  (particle->mTevBlendFrames << PS_INTERP_FRAC_BITS) / particle->mTevBlendDuration);
         colorMat.a = psInterpolateColor(particle->mTargetTevBlend.alpha,
                                         particle->mTevBlend.alpha,
-                                        (particle->mTevBlendFrames << PS_COLOR_FRAC_BITS) / particle->mTevBlendDuration);
+                                        (particle->mTevBlendFrames << PS_INTERP_FRAC_BITS) / particle->mTevBlendDuration);
     } else {
         colorMat.r = colorMat.g = colorMat.b = particle->mTevBlend.intensity;
         colorMat.a = particle->mTevBlend.alpha;
@@ -822,7 +821,7 @@ void psDispSubMakePolygon(_psParticle *p, u8 *formCursor,
         case 0:
         case PS_FLAG_TEV_C2:
             if (p->mColorDuration != 0) {
-                s32 fraction = (p->mColorFrames << PS_COLOR_FRAC_BITS) / p->mColorDuration;
+                s32 fraction = (p->mColorFrames << PS_INTERP_FRAC_BITS) / p->mColorDuration;
                 s32 targetB = p->mTargetColor.b;
                 s32 currentB = p->mColor.b;
                 s32 targetA = p->mTargetColor.a;
@@ -1401,7 +1400,7 @@ void _psDispParticlesSub(u32 group, enum GSParticleDispMode mode, _psGenerator *
             }
 
             if (p->mAlphaDuration != 0) {
-                s32 weight = (p->mAlphaFrames << PS_COLOR_FRAC_BITS) / p->mAlphaDuration;
+                s32 weight = (p->mAlphaFrames << PS_INTERP_FRAC_BITS) / p->mAlphaDuration;
                 ref0 = psInterpolateColor(p->mTargetAlphaRef[0], p->mAlphaRef0, weight);
                 ref1 = psInterpolateColor(p->mTargetAlphaRef[1], p->mAlphaRef1, weight);
             } else {

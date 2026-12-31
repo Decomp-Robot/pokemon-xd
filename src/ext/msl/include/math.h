@@ -15,10 +15,6 @@ double exp(double x);
 double log(double x);
 double sqrt(double value);
 
-#if defined(__MWERKS__) && !defined(MSL_MATH_IMPLEMENTATION)
-#pragma cplusplus on
-#endif
-
 #ifndef MSL_MATH_IMPLEMENTATION
 extern inline float sqrtf(float value)
 {
@@ -49,10 +45,6 @@ float sqrtf(float value);
 
 #if defined(__MWERKS__)
 #define fabsf(x) __fabsf(x)
-#endif
-
-#if defined(__MWERKS__) && !defined(MSL_MATH_IMPLEMENTATION)
-#pragma cplusplus reset
 #endif
 
 #ifdef __cplusplus

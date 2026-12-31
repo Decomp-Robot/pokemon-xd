@@ -15,11 +15,9 @@
 static const f32 PS_PARTICLE_CREDIT = 1.0f;
 static const u32 PS_RESERVED_SPAWN_ARG = 0;
 static const f32 PS_BOX_CENTER = 0.5f;
-static const f64 PS_PI = 3.14159265358979323846;
 static const u16 PS_GENERATOR_NO_EXPIRATION = 0;
 static const u16 PS_GENERATOR_RETIRE_RETRY_FRAMES = 1;
 static const u16 PS_FIRST_DYNAMIC_FAMILY_ID = 256;
-static const int PS_GENERATOR_LIST_GROUP_SHIFT = 16;
 
 enum psBoxFaceAxes {
     PS_BOX_INTERIOR = 0,
