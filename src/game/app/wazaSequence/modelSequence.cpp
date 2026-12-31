@@ -88,3 +88,33 @@ bool ModelSequence_Load(u8 *data, u32 group, u32 res)
 {
     return ModelSequence::Load(data, group, res);
 }
+
+ModelSequence *New_ModelSequence(u16 pkxDataId, u32 rnd, bool shiny)
+{
+    ModelSequence *sequence = new ModelSequence(pkxDataId, rnd, shiny);
+    if (sequence == NULL) {
+        return NULL;
+    }
+    sequence->next = g_Sequences;
+    g_Sequences = sequence;
+    if (sequence->loadFailed) {
+        delete sequence;
+        return NULL;
+    }
+    return sequence;
+}
+
+ModelSequence *New_ModelSequence(u16 trainerDataId)
+{
+    ModelSequence *sequence = new ModelSequence(trainerDataId);
+    if (sequence == NULL) {
+        return NULL;
+    }
+    sequence->next = g_Sequences;
+    g_Sequences = sequence;
+    if (sequence->loadFailed) {
+        delete sequence;
+        return NULL;
+    }
+    return sequence;
+}

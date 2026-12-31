@@ -109,8 +109,8 @@ public:
     u8 _A0[28];
 };
 
-ModelSequence *New_ModelSequence(u16 species, u32 rnd, bool shiny);
-ModelSequence *New_ModelSequence(u16 species);
+ModelSequence *New_ModelSequence(u16 pkxDataId, u32 rnd, bool shiny);
+ModelSequence *New_ModelSequence(u16 trainerDataId);
 
 extern "C" bool ModelSequence_Load(u8 *data, u32 group, u32 res);
 

@@ -3615,7 +3615,7 @@ game/app/wazaSequence/wazaSequenceSys.cpp:
 	.sdata2     start:0x804EE818 end:0x804EE838
 
 game/app/wazaSequence/modelSequence.cpp:
-	.text       start:0x801D9370 end:0x801D9510
+	.text       start:0x801D9370 end:0x801D9660
 
 game/app/wazaSequence/nullSequence.cpp:
 	.text       start:0x801D9DFC end:0x801DA28C
