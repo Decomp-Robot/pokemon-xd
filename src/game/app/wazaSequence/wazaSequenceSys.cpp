@@ -1,4 +1,5 @@
 #include <ModelSequence.h>
+#include <app/wazaSequence/partAnimData.h>
 #include <NullSequence.h>
 #include <sequence.h>
 #include <wazaSequence.h>
@@ -719,20 +720,10 @@ f32 wazaSequenceSysGetWazaTime(ModelSequence *sequence, WazaSequence *waza, u8 t
     return 0.0f;
 }
 
-// Part animation command block: a kind selector, then the part and texture
-// indices it addresses.
-struct PartAnimData {
-    u8 kind;
-    u8 count;
-    u8 partIndices[8];
-    u8 textureIndices[8];
-    u8 animIndex;
-};
-
 void wazaSequenceSysPartAnimationStart(GSmodel *model, PartAnimData *data)
 {
     switch (data->kind) {
-    case 1:
+    case PART_ANIM_KIND_MODEL_TEXTURE:
         GSmodelLinkTexAnimToAnim(model, 0);
         GSmodelSetTexAnimIndex(model, data->animIndex);
         GSmodelSetTexAnimRate(model, 0.5f);
@@ -740,7 +731,7 @@ void wazaSequenceSysPartAnimationStart(GSmodel *model, PartAnimData *data)
         GSmodelSetTexAnimFrame(model, 0.0f);
         GSmodelStartTexAnimation(model);
         break;
-    case 2: {
+    case PART_ANIM_KIND_PART_TARGETS: {
         u8 i;
         u8 count = data->count;
         u8 *partIndices = data->partIndices;

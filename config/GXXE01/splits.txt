@@ -3607,6 +3607,9 @@ game/app/wazaSequence/wazaSequenceSys.cpp:
 	.sbss       start:0x804EB725 end:0x804EB728 skip
 	.sdata2     start:0x804EE818 end:0x804EE838
 
+game/app/wazaSequence/modelSequence.cpp:
+	.text       start:0x801D9370 end:0x801D9510
+
 game/app/wazaSequence/nullSequence.cpp:
 	.text       start:0x801D9DFC end:0x801DA28C
 	.data       start:0x804100C0 end:0x804100F0

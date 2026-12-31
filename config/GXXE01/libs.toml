@@ -4850,6 +4850,11 @@ completed = true
 
 
 [[lib.object]]
+name = "game/app/wazaSequence/modelSequence.cpp"
+completed = true
+
+
+[[lib.object]]
 name = "game/app/wazaSequence/wazaSequenceEntry.cpp"
 completed = true
 
