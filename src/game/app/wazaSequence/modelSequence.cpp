@@ -11,6 +11,10 @@
 static const u16 MODEL_SEQUENCE_DATA_TYPE = 12;
 static const u32 MODEL_SEQUENCE_MOTION_RECORD_SIZE = 208;
 
+void _sequenceModelAnimEndedCallback(_GSmodel *model, _GSmodelAnimCBData *data);
+void _eyeAnimEnded(_GSmodel *model, _GSmodelAnimCBData *data);
+void _mouthAnimEnded(_GSmodel *model, _GSmodelAnimCBData *data);
+
 struct ModelSequenceData {
     s32 archiveSize;
     HSD_Archive *archive;
@@ -117,4 +121,11 @@ ModelSequence *New_ModelSequence(u16 trainerDataId)
         return NULL;
     }
     return sequence;
+}
+
+void sequenceAnimEndCallback(_GSmodel *model, _GSmodelAnimCBData *data)
+{
+    _sequenceModelAnimEndedCallback(model, data);
+    _eyeAnimEnded(model, data);
+    _mouthAnimEnded(model, data);
 }
