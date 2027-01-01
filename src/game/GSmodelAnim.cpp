@@ -156,7 +156,7 @@ extern "C" u8 GSmodelCanAnimate(_GSmodel *model)
     return (model->mFlags & MODEL_FLAG_ANIM_PRESENT) != 0;
 }
 
-extern "C" u8 GSmodelHasTexAnimationEnded(_GSmodel *model)
+extern "C" bool GSmodelHasTexAnimationEnded(_GSmodel *model)
 {
     return (model->mFlags & MODEL_FLAG_TEXANIM_ENDED) != 0;
 }
@@ -376,7 +376,7 @@ extern "C" void GSmodelAllPauseAnimation(void)
     model->mFlags |= MODEL_FLAG_ANIM_PAUSED;
 }
 
-extern "C" u8 GSmodelHasAnimationEnded(_GSmodel *model)
+extern "C" bool GSmodelHasAnimationEnded(_GSmodel *model)
 {
     return (model->mFlags & MODEL_FLAG_ANIM_ENDED) != 0;
 }

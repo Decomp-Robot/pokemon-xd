@@ -1,3 +1,4 @@
+#include <app/wazaSequence/effectRecords.h>
 #include <app/wazaSequence/billboard.h>
 #include <app/wazaSequence/wazaSequenceSys.h>
 #include <app/camera/camera.h>
@@ -11,15 +12,6 @@
 namespace {
 const u32 billboardResourceGroup = 20000;
 
-struct BillboardParameters {
-    u32 archiveSize;
-    void* modelArchive;
-    u8 unusedHeaderFields[8];
-    u32 animationIndex;
-    u32 generatorIndex;
-    GSmodelAnimType animationMode;
-    u8 unusedTail[4];
-};
 }
 
 inline void billboardEffect::ShowModel()
@@ -128,8 +120,8 @@ bool billboardEffect::_start()
 
 billboardEffect::billboardEffect(u8** stream)
 {
-    void* modelArchive;
-    BillboardParameters* parameters = (BillboardParameters*)*stream;
+    HSD_Archive* modelArchive;
+    BillboardEffectParameters* parameters = (BillboardEffectParameters*)*stream;
     mAnimationIndex = parameters->animationIndex;
     switch (parameters->animationMode) {
     case GS_MODEL_ANIM_ONCE:
@@ -140,7 +132,7 @@ billboardEffect::billboardEffect(u8** stream)
         break;
     }
     mGeneratorIndex = parameters->generatorIndex;
-    *stream += sizeof(BillboardParameters);
+    *stream += sizeof(BillboardEffectParameters);
     *stream = (u8*)OSRoundUp32B(*stream);
     mModel = 0;
     mParticleBank = 0;

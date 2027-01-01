@@ -1,3 +1,4 @@
+#include <app/wazaSequence/effectRecords.h>
 #include <app/wazaSequence/wazaSequenceEntry.h>
 #include <app/wazaSequence/boneFill.h>
 #include <app/effects/blur.h>
@@ -7,47 +8,18 @@
 
 namespace {
 
-struct BoneFillEffectParameters {
-    enumNullJointName startJoint;
-    enumNullJointName endJoint;
-    f32 baseLength;
-    u32 archiveSize;
-    _GSparticleBank* particleBank;
-    u32 reserved;
-};
-
-struct BlurEffectParameters {
-    u32 recordCount;
-    u32 reserved;
-    u32 framebuffer;
-};
-
-struct EnvMapEffectParameters {
-    s32 mode;
-    s32 type;
-    u32 recordCount;
-    u32 reserved;
-};
-
 const s32 FILTER_FLAG_OVERRIDE_PE = 1;
-
-struct FilterEffectParameters {
-    FilterMode mode;
-    u32 recordCount;
-    u32 reserved;
-    s32 flags;
-};
 
 }
 
 void EffectEntry::boneFillEffectLoad(u8** stream)
 {
-    BoneFillEffectParameters* parameters = (BoneFillEffectParameters*)*stream;
+    BoneFillEffectRecord* parameters = (BoneFillEffectRecord*)*stream;
     _GSparticleBank* particleBank = 0;
 
-    *stream += sizeof(BoneFillEffectParameters);
+    *stream += sizeof(BoneFillEffectRecord);
     *stream = (u8*)OSRoundUp32B(*stream);
-    *stream += OSRoundUp32B(parameters->archiveSize);
+    *stream += OSRoundUp32B(parameters->dataSize);
 
     if (refEntryID != 0) {
         EffectEntry* linkedEntry = (EffectEntry*)sequence->GetEntryFromID(refEntryID);
@@ -55,7 +27,7 @@ void EffectEntry::boneFillEffectLoad(u8** stream)
             particleBank = ((boneFillEffect*)linkedEntry->effect)->mParticleBank;
         }
     } else {
-        particleBank = parameters->particleBank;
+        particleBank = parameters->bank;
     }
 
     effect = new boneFillEffect(particleBank, parameters->startJoint, parameters->endJoint,
@@ -64,30 +36,30 @@ void EffectEntry::boneFillEffectLoad(u8** stream)
 
 void EffectEntry::blurEffectLoad(u8** stream)
 {
-    BlurEffectParameters* parameters = (BlurEffectParameters*)*stream;
+    BlurEffectRecord* parameters = (BlurEffectRecord*)*stream;
 
-    *stream += sizeof(BlurEffectParameters);
+    *stream += sizeof(BlurEffectRecord);
     hasTimeTable = true;
-    timeTable = *stream;
+    timeTable = (EffectTimeRecord *)*stream;
     recordCount = parameters->recordCount;
     recordTime = 0.0f;
     recordIndex = 0;
-    *stream += recordCount * TIME_TABLE_RECORD_SIZE;
+    *stream += recordCount * sizeof(EffectTimeRecord);
 
     effect = new blurEffect(parameters->framebuffer != 0);
 }
 
 void EffectEntry::envMapEffectLoad(u8** stream)
 {
-    EnvMapEffectParameters* parameters = (EnvMapEffectParameters*)*stream;
+    EnvMapEffectRecord* parameters = (EnvMapEffectRecord*)*stream;
 
-    *stream += sizeof(EnvMapEffectParameters);
+    *stream += sizeof(EnvMapEffectRecord);
     hasTimeTable = true;
-    timeTable = *stream;
+    timeTable = (EffectTimeRecord *)*stream;
     recordCount = parameters->recordCount;
     recordTime = 0.0f;
     recordIndex = 0;
-    *stream += recordCount * TIME_TABLE_RECORD_SIZE;
+    *stream += recordCount * sizeof(EffectTimeRecord);
 
     effect = new envMapEffect(parameters->mode, parameters->type);
 }
@@ -96,15 +68,15 @@ void EffectEntry::filterEffectLoad(u8** stream)
 {
     bool overridePE = false;
     bool floorFilter = false;
-    FilterEffectParameters* parameters = (FilterEffectParameters*)*stream;
+    FilterEffectRecord* parameters = (FilterEffectRecord*)*stream;
 
-    *stream += sizeof(FilterEffectParameters);
+    *stream += sizeof(FilterEffectRecord);
     hasTimeTable = true;
-    timeTable = *stream;
+    timeTable = (EffectTimeRecord *)*stream;
     recordCount = parameters->recordCount;
     recordTime = 0.0f;
     recordIndex = 0;
-    *stream += recordCount * TIME_TABLE_RECORD_SIZE;
+    *stream += recordCount * sizeof(EffectTimeRecord);
 
     switch (parameters->mode) {
     case FILTER_MODE_SCREEN_FILTER:

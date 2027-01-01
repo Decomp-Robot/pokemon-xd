@@ -125,7 +125,7 @@ struct tagPeopleWork {
     void setAnimBlend(int baseIndex, int blendIndex);
     void setAnimIndex(int index);
     void setAnimRate(float rate, bool scaleByPlaySpeed);
-    u8 isAnimLast() const;
+    bool isAnimLast() const;
     unsigned long getFlags() const;
     u8 checkFlags(unsigned long flags) const;
     bool isWalkStartMotion() const;

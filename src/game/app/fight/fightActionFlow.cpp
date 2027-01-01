@@ -283,13 +283,10 @@ extern "C" u8 fightActionFlowSyuuryou(FIGHT_ACTION *action)
                 Sequence_LoadWaza(sequence, defeatWazaId, WAZA_SEQUENCE_CATEGORY_GENERIC, 0);
                 wasSimpleCamera = battleCameraIsSimple();
                 fightMsgctrlSetValue(MSGCTRL_VALUE_SOUND_ID, 0);
-                const s32 meThreadPriority = 21;
-                const u32 meThreadStackSize = 8192;
-                const s32 meThreadArgCount = 3;
-                _gSoundThread = GSthreadCreate(meThreadPriority, floorGetCurrentGroupID(), meThreadStackSize,
+                _gSoundThread = GSthreadCreate(SOUND_ME_THREAD_PRIORITY, floorGetCurrentGroupID(), SOUND_ME_THREAD_STACK_SIZE,
                                                true, true, (GSthreadEntry)soundOpenPlayME);
                 if (_gSoundThread != 0) {
-                    GSthreadSetArgs(_gSoundThread, meThreadArgCount, SOUND_ME_WIN, 0, SOUND_VOLUME_MAX);
+                    GSthreadSetArgs(_gSoundThread, SOUND_ME_THREAD_ARG_COUNT, SOUND_ME_WIN, 0, SOUND_VOLUME_MAX);
                     GSthreadSetName(_gSoundThread, "fightME");
                 }
                 if (fightFloor_GetEnvSndId(0) != 0) {

@@ -79,7 +79,7 @@ void tagPeopleWork::setAnimRate(float rate, bool scaleByPlaySpeed)
     GSmodelSetAnimRate(model, rate);
 }
 
-u8 tagPeopleWork::isAnimLast() const
+bool tagPeopleWork::isAnimLast() const
 {
     if (model == NULL)
         return 0;

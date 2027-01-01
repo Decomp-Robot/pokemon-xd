@@ -13,6 +13,7 @@ protected:
     friend void _effectFastRender(void);
     friend void _effectRender(GSgfxLayer* layer, GSgfxLayerPass pass);
     friend void _effectUpdate(f32 delta);
+    friend class EffectEntry;
 
 public:
     GSeffect();

@@ -1,3 +1,4 @@
+#include <app/wazaSequence/wazaSequenceSys.h>
 #include <ModelSequence.h>
 #include <app/wazaSequence/partAnimData.h>
 #include <NullSequence.h>
@@ -28,8 +29,8 @@ NullSequence *g_Sequences;
 // Move that was started most recently, read back by the impact-point check.
 WazaSequence *g_LastStartedWaza;
 
-GSmodel *gCameraShakeModels[9] = { NULL };
-void *_modelShadowList[16];
+GSmodel *gCameraShakeModels[CAMERA_SHAKE_MODEL_COUNT] = { NULL };
+_GSmodel *_modelShadowList[16];
 _GSparticleBank *g_IceParticle;
 _GSparticleBank *g_SleepParticle;
 u32 _resource_id_count;
@@ -822,7 +823,7 @@ void wazaSequenceSysFreeAllWaza(void)
 
 static inline void _wazaSequenceSysCameraShakeRelease(void)
 {
-    for (int i = 0; i < 9; i++) {
+    for (int i = 0; i < CAMERA_SHAKE_MODEL_COUNT; i++) {
         if (gCameraShakeModels[i] != NULL) {
             GSmodelFree(gCameraShakeModels[i]);
             gCameraShakeModels[i] = NULL;
@@ -855,7 +856,7 @@ void wazaSequenceSysRelease(void)
 
     _modelShadowCount = 0;
     _modelShadowLight = NULL;
-    memset(_modelShadowList, 0, _modelShadowCount * sizeof(void *));
+    memset(_modelShadowList, 0, _modelShadowCount * sizeof(*_modelShadowList));
 
     if (g_SoundListener != NULL) {
         GSsndFreeListener(g_SoundListener);
@@ -922,7 +923,7 @@ extern "C" void wazaSequenceSysInit(void)
 
     _modelShadowCount = 0;
     _modelShadowLight = NULL;
-    memset(_modelShadowList, 0, _modelShadowCount * sizeof(void *));
+    memset(_modelShadowList, 0, _modelShadowCount * sizeof(*_modelShadowList));
 
     if (g_SoundListener != NULL) {
         GSsndFreeListener(g_SoundListener);
@@ -960,7 +961,7 @@ extern "C" void wazaSequenceSysInit(void)
     for (j = 0; j < shadowCount; j++) {
         resource = GSresGetResource(group, floorDataBiosGetShadowReciveID(floor, j));
         if (resource != NULL) {
-            _modelShadowList[_modelShadowCount++] = resource;
+            _modelShadowList[_modelShadowCount++] = (_GSmodel *)resource;
         }
     }
 
@@ -1174,10 +1175,10 @@ void wazaSequenceSysFreeSequenceResource(ModelSequence *sequence)
 
 void wazaSequenceSysFreeWazaResource(WazaSequence *waza)
 {
-    if (waza->resourceID == 0) {
+    if (waza->resourceGroupID == 0) {
         return;
     }
-    u16 group = waza->resourceID;
+    u16 group = waza->resourceGroupID;
 
     NullSequence *stage = g_Sequences;
     WazaSequence *other;
@@ -1185,7 +1186,7 @@ void wazaSequenceSysFreeWazaResource(WazaSequence *waza)
     while (stage != NULL) {
         other = stage->waza;
         while (other != NULL) {
-            if (group == other->resourceID) {
+            if (group == other->resourceGroupID) {
                 count++;
             }
             other = other->next;
@@ -1212,7 +1213,7 @@ u32 wazaSequenceSysGetModelShadowCount(void)
     return _modelShadowCount;
 }
 
-void **wazaSequenceSysGetModelShadowList(void)
+_GSmodel **wazaSequenceSysGetModelShadowList(void)
 {
     return &_modelShadowList[0];
 }

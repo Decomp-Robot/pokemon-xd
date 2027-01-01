@@ -8,6 +8,10 @@
 
 static const u32 SND_ID_NONE = 0xFFFFFFFFUL;
 
+static const s32 SOUND_ME_THREAD_PRIORITY = 21;
+static const u32 SOUND_ME_THREAD_STACK_SIZE = 8192;
+static const s32 SOUND_ME_THREAD_ARG_COUNT = 3;
+
 enum {
     SOUND_VOLUME_MAX = 255
 };

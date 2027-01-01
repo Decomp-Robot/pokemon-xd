@@ -1,3 +1,4 @@
+#include <app/wazaSequence/effectRecords.h>
 #include <leaffx.h>
 #include <GSbezier.h>
 #include <GSgfxVideo.h>
@@ -13,25 +14,6 @@
 namespace {
 const u32 leafResourceGroup = 20000;
 const u32 maxLeaves = 32;
-
-struct LeafParameters {
-    f32 scale;
-    f32 scaleRandom;
-    f32 distance;
-    f32 distanceRandom;
-    f32 controlDistance;
-    f32 controlDistanceRandom;
-    f32 fall;
-    f32 speed;
-    f32 initialDistance;
-    f32 initialDistanceRandom;
-    u32 leafCount;
-    f32 fadeTime;
-    u32 reserved;
-    u32 modelSize;
-    void* modelArchive;
-    u32 reservedTail;
-};
 
 inline void randomRotation(Quaternion* rotation)
 {
@@ -176,7 +158,7 @@ leafEffect::leafEffect(u8** data, f32 duration)
     mTime = 0.0f;
     mDuration = duration;
     mPosition.set(0.0f, 0.0f, 0.0f);
-    LeafParameters* parameters = (LeafParameters*)*data;
+    LeafEffectParameters* parameters = (LeafEffectParameters*)*data;
     mLeaves = 0;
     mLeafScale = parameters->scale;
     mLeafScaleRandom = parameters->scaleRandom;
@@ -190,10 +172,10 @@ leafEffect::leafEffect(u8** data, f32 duration)
     mInitialDistanceRandom = parameters->initialDistanceRandom;
     mLeafCount = (u16)parameters->leafCount;
     mFadeTime = parameters->fadeTime;
-    *data += sizeof(LeafParameters);
+    *data += sizeof(LeafEffectParameters);
     *data = (u8*)(((u32)*data + 31) & ~31);
     mResourceID = 0;
-    void* modelArchive = parameters->modelArchive;
+    HSD_Archive* modelArchive = parameters->modelArchive;
     if (modelArchive) {
         mResourceID = wazaSequenceSysGetResID();
         loadModel(modelArchive, leafResourceGroup, 0, mResourceID);

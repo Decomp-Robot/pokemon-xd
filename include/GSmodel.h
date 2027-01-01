@@ -230,7 +230,7 @@ void GSmodelParse(_GSmodel *model, bool buildMatrixPalette, GSmodelParseCb callb
 u8 GSmodelCanShapeAnimate(_GSmodel *model);
 u8 GSmodelCanTexAnimate(_GSmodel *model);
 u8 GSmodelCanAnimate(_GSmodel *model);
-u8 GSmodelHasTexAnimationEnded(_GSmodel *model);
+bool GSmodelHasTexAnimationEnded(_GSmodel *model);
 void GSmodelStopTexAnimation(_GSmodel *model);
 void GSmodelStartTexAnimation(_GSmodel *model);
 void GSmodelSetTexAnimType(_GSmodel *model, s32 type);
@@ -249,7 +249,7 @@ void GSmodelSetBlendAnimIndex(_GSmodel *model, u32 fromIndex, u32 toIndex);
 void GSmodelSetBlendAnimFrameForce(_GSmodel *model, f32 fromFrame, f32 toFrame);
 void GSmodelAllUnpauseAnimation(void);
 void GSmodelAllPauseAnimation(void);
-u8 GSmodelHasAnimationEnded(_GSmodel *model);
+bool GSmodelHasAnimationEnded(_GSmodel *model);
 u8 GSmodelIsAnimating(_GSmodel *model);
 void GSmodelStopAnimation(_GSmodel *model);
 void GSmodelSetAnimType(_GSmodel *model, s32 type);

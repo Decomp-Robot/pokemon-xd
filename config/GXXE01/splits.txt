@@ -3602,8 +3602,10 @@ game/app/mail/mail.cpp:
 	.text       start:0x801CFCA8 end:0x801D0230
 
 game/app/wazaSequence/wazaSequence.cpp:
-	.text       start:0x801D1770 end:0x801D1AD4
-	.data       start:0x8040FFC8 end:0x80410008
+	.text       start:0x801D0230 end:0x801D1AD4
+	.data       start:0x8040FF90 end:0x80410008
+	.sdata2     start:0x804EE7F8 end:0x804EE814
+	.sdata2     start:0x804EE814 end:0x804EE818 skip
 
 game/app/wazaSequence/wazaSequenceSys.cpp:
 	.text       start:0x801D1AD4 end:0x801D42C4
@@ -3622,6 +3624,14 @@ game/app/wazaSequence/nullSequence.cpp:
 	.data       start:0x804100C0 end:0x804100F0
 	.sdata2     start:0x804EE890 end:0x804EE898
 
+game/app/wazaSequence/wazaSequenceEntry.cpp:
+	.text       start:0x801DA28C end:0x801DE268
+	.rodata     start:0x802F87F8 end:0x802F8818
+	.data       start:0x80412CA8 end:0x80412F60
+	.sbss       start:0x804EB728 end:0x804EB72C
+	.sbss       start:0x804EB72C end:0x804EB730 skip
+	.sdata2     start:0x804EE898 end:0x804EE8C8
+
 game/app/wazaSequence/deoxyspokemonPKXData.cpp:
 	.data       start:0x80412F60 end:0x80412F80
 	.sdata      start:0x804E8520 end:0x804E8528
@@ -3629,12 +3639,6 @@ game/app/wazaSequence/deoxyspokemonPKXData.cpp:
 game/app/wazaSequence/rareDeoxysPokemonPKXData.cpp:
 	.data       start:0x80412F80 end:0x80412FA0
 	.sdata      start:0x804E8528 end:0x804E8530
-
-game/app/wazaSequence/wazaSequenceEntry.cpp:
-	.text       start:0x801DA3CC end:0x801DA8A8
-	.sbss       start:0x804EB728 end:0x804EB72C
-	.sbss       start:0x804EB72C end:0x804EB730 skip
-	.sdata2     start:0x804EE898 end:0x804EE8C8
 
 game/app/wazaSequence/pachiru.cpp:
 	.text       start:0x801DE268 end:0x801DE698

@@ -3,6 +3,9 @@
 
 #include <NullSequence.h>
 #include <GSmodel.h>
+#include <app/wazaSequence/nullJointName.h>
+
+struct GSpart;
 
 enum TemplateExpFlags {
     TEMPLATE_EXP_LOCK_TARGET_HEIGHT = 0x10,
@@ -11,6 +14,7 @@ enum TemplateExpFlags {
 
 enum ModelWazaCameraFlag {
     MODEL_WAZA_CAMERA_ROOT_OFFSET_Y = 0x01,
+    MODEL_WAZA_CAMERA_MOTION_INACTIVE = 0x04,
     MODEL_WAZA_CAMERA_UP = 0x08,
     MODEL_WAZA_CAMERA_DOWN = 0x10
 };
@@ -68,6 +72,9 @@ public:
 
     void DoModelAnimation(int animation);
     void DoDefaultAnimation(GSmodelAnimType animationType, bool resetStatus);
+    void DestroyParticles(bool killFamily, bool resetAnimation);
+    void LinkWithWazaSequence(WazaSequence *waza);
+    void ModelMotionStart();
     void Talk();
     void CopyState(ModelSequence *other);
     void SetFlags(u8 flags);
@@ -76,6 +83,16 @@ public:
     void SetStatus(u8 status);
 
     f32 GetModelScale(bool useRootScale) const;
+    GSpart *GetPart(enumNullJointName joint);
+    void Sleep();
+    void WakeUp();
+    void Fly(bool useVelocity);
+    void Land();
+    void Freeze();
+    void UnFreeze();
+    void ResetPosition();
+    void ResetRotation();
+    void ResetScale();
 
     // Hand the data of the model the sequence was read from back to the systems
     // that own its parts once the resource it was read into is released.
@@ -87,14 +104,15 @@ public:
     u16 resourceKey;            // 0x44: selected model resource key.
     u8 _46[10];
     s8 modelSize;
-    u8 _51;
+    u8 maxMotionType;
     u8 motionType;
     u8 _53;
     u8 wazaCameraFlags;
     bool flipWazaCameraYaw;
     u8 useExtendedWazaCameraShots;
     bool shiny;                 // 0x57: shiny state supplied when creating the model.
-    u8 _58[0x06];               // 0x58: other model-sequence state.
+    bool partAttached;
+    u8 _59[5];
     bool colorSwapEnabled;      // 0x5E: enable model color swapping.
     bool modulationEnabled;     // 0x5F: enable model modulation.
     bool colorStateApplied;     // 0x60: model color settings are applied.
@@ -104,7 +122,7 @@ public:
     ModelSequence *lookWatcher;
     u8 opaqueFields[20];
     _GSmodel *model;            // 0x94: engine model used for transforms.
-    u8 _98[4];
+    _GSparticleBank *particleBank;
     TemplateExpFileHeader *templates;
     u8 _A0[28];
 };
