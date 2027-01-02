@@ -4006,7 +4006,7 @@ game/app/fight/fightGSfloor.cpp:
 	.text       start:0x80236240 end:0x80236A04
 
 game/app/fight/fightMenu.cpp:
-	.text       start:0x80238D24 end:0x80239504
+	.text       start:0x802387C8 end:0x80239504
 	.sbss       start:0x804EB9B0 end:0x804EB9B8
 	.sdata2     start:0x804EEC38 end:0x804EEC3C
 

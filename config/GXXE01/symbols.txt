@@ -10719,7 +10719,7 @@ _fightMenuFightTrainerGcHeroOpenMenuSubIrekae__FP13FIGHT_TRAINERP15FightOutPokem
 fightMenuFightTrainerGcHeroSelectIrekaeFightPokemon = .text:0x802380AC; // type:function size:0x284
 zz_0238330_ = .text:0x80238330; // type:function size:0x498
 _fightMenuFightTrainerGcHeroOpenMenuSubBallSelectTargetPokemon__FP15FightOutPokemonUsUs = .text:0x802387C8; // type:function size:0x1B0
-zz_select_move = .text:0x80238978; // type:function size:0x3AC
+_fightMenuFightTrainerGcHeroOpenMenuSubWaza__FP13FIGHT_TRAINERP15FightOutPokemonUs = .text:0x80238978; // type:function size:0x3AC
 _fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon__FP15FightOutPokemonUsUs = .text:0x80238D24; // type:function size:0x1D4
 fightMenuFightOutPokemonCloseStatusMenuAnotherMine = .text:0x80238EF8; // type:function size:0xC0
 fightMenuFightOutPokemonCloseStatusMenu = .text:0x80238FB8; // type:function size:0x24

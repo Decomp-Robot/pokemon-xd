@@ -3,6 +3,8 @@
 
 #include <types.h>
 
+static const s32 WAZA_CURSOR_KOUSAN = 5;
+
 enum MenuFightMessage {
     MSG_FIGHT_MOVE_INFO = 15402,
     MSG_FIGHT_POKEMON_INFO,
@@ -49,6 +51,7 @@ enum MenuFightMessage {
     MSG_FIGHT_CHANGE_FIGHT_OUT = 20425,
     MSG_FIGHT_CHANGE_REFUSED = 20426,
     MSG_FIGHT_CHANGE_CANNOT_FIGHT = 20427,
+    MSG_FIGHT_INVALID_BALL_TARGET = 20481,
 };
 
 struct FIGHT_TRAINER;
@@ -119,7 +122,7 @@ u8 menuPokemonCheckPokemonChange(FightOutPokemon *outgoing, FIGHT_TRAINER *train
 
 s32 menuFightOpenTarget(FightTargetSelectParam *param, s32 *result, bool wait);
 s32 menuFightOpenTop(FIGHT_TRAINER *trainer, FightMenuTopParam *param, s32 *result, bool wait);
-s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *result, bool wait);
+s32 menuFightOpenWaza(FIGHT_TRAINER *trainer, MENU_WAZA_STATUS *status, s32 *cursor, bool wait);
 s32 menuFightOpenPokemon(FIGHT_TRAINER *trainer, FightOutPokemon *outgoing, u16 fightType, u8 battleSelection, u8 flag);
 long menuFightOpenGBAIrekae(u32 channel, FIGHT_TRAINER *trainer, u32 slot, u16 fightType);
 long menuFightOpenGBAMain(u32 channel, FIGHT_TRAINER *trainer, u32 slot, u16 fightType);

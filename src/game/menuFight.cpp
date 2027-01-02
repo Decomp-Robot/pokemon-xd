@@ -70,10 +70,6 @@ enum MenuFightKindIcon {
 
 u32 menuFightStatus;
 
-enum MenuFightWazaCursor {
-    WAZA_CURSOR_KOUSAN = 5,
-};
-
 static const s32 MENU_FIGHT_CURSOR_NONE = 127;
 
 s32 menuPokemonMoveSelectXAdjustment = 60;
@@ -416,7 +412,7 @@ s32 chkWazaNew(MENU_WAZA_STATUS *status, u8 wazaIndex)
     return -1;
 }
 
-extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *result, bool wait)
+extern "C" s32 menuFightOpenWaza(FIGHT_TRAINER *trainer, MENU_WAZA_STATUS *status, s32 *cursor, bool wait)
 {
     bool retry = true;
     s32 ret;
@@ -426,11 +422,11 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *re
     u32 waza;
     s32 i;
 
-    switch (status->reserved2[0]) {
+    switch (status->mCommandKind) {
     case MENU_FIGHT_COMMAND_KIND_NORMAL:
         if (isImasugu()) {
             ret = menuCB_GetBattleController2P();
-            if (fightTargetIsHostSide(target, (u16)fightFloor_GetFightType(0))) {
+            if (fightTargetIsHostSide(trainer, (u16)fightFloor_GetFightType(0))) {
                 menuId = MENU_ID_FIGHT_WAZA_1P;
                 msgId = MENU_ID_FIGHT_CONFIRM_1P;
                 subMenuId = MENU_ID_FIGHT_WAZA_DETAIL_2P;
@@ -456,7 +452,7 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *re
             if (subMenuId != 0)
                 menuOpen(subMenuId, 0);
             while (retry) {
-                ret = menuOpenCustom(menuId, 0, result, 0, wait, 1, status);
+                ret = menuOpenCustom(menuId, 0, cursor, 0, wait, 1, status);
                 if (ret != -1)
                     menuCloseCustom(menuId, WINDOW_CLOSE_KEEP_CHILDREN, wait);
                 if (ret == WAZA_CURSOR_KOUSAN) {
@@ -472,7 +468,7 @@ extern "C" s32 menuFightOpenWaza(void *target, MENU_WAZA_STATUS *status, s32 *re
                 break;
         }
         else {
-            ret = menuOpenCustom(menuId, 0, result, 0, wait, 1, status);
+            ret = menuOpenCustom(menuId, 0, cursor, 0, wait, 1, status);
             if (menuId == MENU_ID_FIGHT_WAZA_GBA)
                 menuClose(menuId);
         }

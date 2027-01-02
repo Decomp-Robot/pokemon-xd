@@ -1,4 +1,10 @@
+#include <GSmsg.h>
+#include <FightResult.h>
+#include <app/fight/fightKind.h>
+#include <app/fight/fightType.h>
 #include <dbgMenuFight.h>
+#include <fight.h>
+#include <fightAction.h>
 #include <fightFloor.h>
 #include <fightMenu.h>
 #include <fightPokemon.h>
@@ -9,21 +15,186 @@
 #include <menuFight.h>
 #include <menuFightStatus.h>
 #include <menuPokemon.h>
+#include <menuWazaStatus.h>
+#include <msgctrl.h>
+#include <Pokemon.h>
+#include <relglobal.h>
+#include <waza.h>
 #include <window.h>
 
 void _fightMenuFightOutPokemonCloseStatusMenuSub(FightOutPokemon *pokemon,
     u16 fightType, bool unused, bool unusedLookupFlag);
 void _fightMenuFightOutPokemonOpenStatusMenuSub(FightOutPokemon *pokemon,
     u16 fightType, bool showDarkStatus, bool unusedLookupFlag, bool hideLevelInfo);
+FightOutPokemon *_fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon(
+    FightOutPokemon *pokemon, u16 wazaId, u16 fightType);
 
 namespace {
 // Parent ID for a top-level panel.
 const s32 MENU_PARENT_NONE = -1;
 const u8 WAZA_TARGET_SLOT_COUNT = MENU_FIGHT_TARGET_SLOT_PARTNER + 1;
+const s32 FIGHT_COMMAND_MESSAGE_FRAMES = 64;
 }
 
 u8 wazaNigeruFlag;
 u8 wazaTargetMenuRequested;
+
+FightOutPokemon *_fightMenuFightTrainerGcHeroOpenMenuSubBallSelectTargetPokemon(
+    FightOutPokemon *pokemon, u16 itemDataId, u16 fightType)
+{
+    FightOutPokemon *target;
+    FightTargetSelectParam param;
+    s32 selected;
+
+    while (true) {
+        target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_FIRST_POKEMON,
+                                                      pokemon, fightType);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT].mMenuId = fightOutPokemonCheckFightOut(target) == 1 ?
+            fightMenuGetFightOutPokemonPtrToStatusMenuId(target, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT].mNickname = fightOutPokemonGetNicknamePtr(target);
+        target = (FightOutPokemon *)fightTargetGetPtr(FIGHT_TARGET_ID_OPPOSING_SIDE_SECOND_POKEMON,
+                                                      pokemon, fightType);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT].mMenuId = fightOutPokemonCheckFightOut(target) == 1 ?
+            fightMenuGetFightOutPokemonPtrToStatusMenuId(target, fightType, 0) : FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT].mNickname = fightOutPokemonGetNicknamePtr(target);
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_PARTNER].mMenuId = FIGHT_STATUS_MENU_NONE;
+        param.mTargets[MENU_FIGHT_TARGET_SLOT_UNUSED].mMenuId = FIGHT_STATUS_MENU_NONE;
+        param.mTargetCount = MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT + 1;
+        param.mMode = fightFloorIsNowEncountTuusinTaisen(NULL);
+        param.mOutgoing = pokemon;
+        selected = menuFightOpenTarget(&param, NULL, true);
+        if (selected < 0) {
+            menuFightCloseTarget(true);
+            return NULL;
+        }
+        if (selected == MENU_FIGHT_TARGET_SLOT_FIRST_OPPONENT) {
+            target = (FightOutPokemon *)fightTargetGetPtr(
+                FIGHT_TARGET_ID_OPPOSING_SIDE_FIRST_POKEMON, pokemon, fightType);
+        } else if (selected == MENU_FIGHT_TARGET_SLOT_SECOND_OPPONENT) {
+            target = (FightOutPokemon *)fightTargetGetPtr(
+                FIGHT_TARGET_ID_OPPOSING_SIDE_SECOND_POKEMON, pokemon, fightType);
+        } else {
+            continue;
+        }
+        if (!fightOutPokemonCheckFightOut(target)) {
+            continue;
+        }
+        if (!pokemonIsDarkPokemon(fightOutPokemonGetPokemonPtr(target))
+            && (u8)fightFloor_GetFightKind(NULL) != FIGHT_KIND_ID_WILD_POKEMON
+            && (u8)fightFloor_GetFightKind(NULL) != FIGHT_KIND_ID_BATTLE_BINGO) {
+            fightMenuOpenMsg(MSG_FIGHT_INVALID_BALL_TARGET);
+            fightMenuCloseMsg();
+            continue;
+        }
+        menuFightCloseTarget(true);
+        return target;
+    }
+}
+
+u8 _fightMenuFightTrainerGcHeroOpenMenuSubWaza(
+    FIGHT_TRAINER *trainer, FightOutPokemon *pokemon, u16 fightType)
+{
+    MENU_WAZA_STATUS status;
+    u16 forcedWazaId;
+    s32 selected;
+    u8 check;
+    u16 wazaId;
+    MenuFightMessage msgId;
+    u16 pokemonNum;
+    FightOutPokemon *target;
+    u16 targetId;
+    s32 *wazaCursor;
+    u16 itemId;
+
+    pokemonNum = fightTypeDataBiosGetFightoutPokemonNum(fightTypeDataBiosGetPtr(fightType));
+    while (true) {
+        Pokemon *partyPokemon;
+        fightOutPokemonToMenuWazaStatus(pokemon, &status);
+        status.mCommandKind = fightFloorIsNowEncountTuusinTaisen(NULL);
+        partyPokemon = fightOutPokemonGetPokemonPtr(pokemon);
+        wazaCursor = (s32 *)pokemonGetStatus(pokemon, 0, POKEMON_STATUS_FIELD_WAZA_CURSOR, 0);
+        selected = menuFightOpenWaza(trainer, &status, wazaCursor, true);
+        if (selected < 0) {
+            menuFightCloseWaza(true);
+            return 0;
+        }
+        if (selected > WAZA_CURSOR_KOUSAN - 1) {
+            if ((bool)fightFloorGetStatus(NULL, 0, FIGHT_FLOOR_STATUS_FIGHT_KIND_NIGERU_FLAG, 0) == 1) {
+                fightOutPokemonCreateFightAction(pokemon, NULL,
+                    FIGHT_ACTION_KIND_FIGHT_NIGERU, 0, fight_action_data_turn, 0);
+                wazaNigeruFlag = 1;
+                if (fightGetFightResultId() == kFightResultUndecided) {
+                    if (fightTargetIsHostSide(pokemon, fightType) == 1) {
+                        fightSetFightResultId(kFightResultLoseWin);
+                    } else {
+                        fightSetFightResultId(kFightResultWinLose);
+                    }
+                }
+            }
+            return 0;
+        }
+        check = fightOutPokemonCheckCanOutOkWazaBanme(pokemon, selected,
+            FIGHT_WAZA_CHECK_RESET_JOUTAI_KEEP, &forcedWazaId);
+        wazaId = pokemonGetStatus(partyPokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, selected);
+        if (check != FIGHT_WAZA_USE_ALLOWED) {
+            fightMsgctrlSetValue(MSGCTRL_VALUE_CLIENT_MONS, (unsigned long)pokemon);
+            fightMsgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME,
+                (unsigned long)GSmsgGetStringPtr(wazaGetStatus(NULL, wazaId, WAZA_FIELD_NAME, 0)));
+            itemId = fightOutPokemonGetSoubiItemDataId(pokemon);
+            fightFloorSetStatus(NULL, 0, FIGHT_FLOOR_STATUS_APPOINT_ITEM_DATA_ID, 0,
+                itemId);
+        }
+        if (check == FIGHT_WAZA_USE_SLOT_UNAVAILABLE) {
+            msgId = MSG_FIGHT_WAZA_BAN_SLOT_UNAVAILABLE;
+        } else if (check == FIGHT_WAZA_USE_CHOICE_LOCKED) {
+            fightMsgctrlSetValue(MSGCTRL_VALUE_WAZA_NAME,
+                (unsigned long)GSmsgGetStringPtr(wazaGetStatus(NULL, forcedWazaId, WAZA_FIELD_NAME, 0)));
+            msgId = MSG_FIGHT_WAZA_BAN_FORCED_WAZA;
+        } else if (check == FIGHT_WAZA_USE_IMPRISONED) {
+            msgId = MSG_FIGHT_WAZA_BAN_IMPRISONED;
+        } else if (check == FIGHT_WAZA_USE_TAUNT) {
+            msgId = MSG_FIGHT_WAZA_BAN_TAUNT;
+        } else if (check == FIGHT_WAZA_USE_TORMENT) {
+            msgId = MSG_FIGHT_WAZA_BAN_TORMENT;
+        } else if (check == FIGHT_WAZA_USE_DISABLED) {
+            msgId = MSG_FIGHT_WAZA_BAN_DISABLED;
+        }
+        if (check != FIGHT_WAZA_USE_ALLOWED) {
+            fightMenuOpenMsg(msgId);
+            fightMainWaitFrame(FIGHT_COMMAND_MESSAGE_FRAMES);
+            fightMenuCloseMsg();
+            continue;
+        }
+        wazaId = pokemonGetStatus(partyPokemon, 0, POKEMON_STATUS_FIELD_WAZA_ID, selected);
+        if (wazaId == WAZA_DATA_ID_NONE || wazaId >= *waza_data_number || wazaId == WAZA_DATA_ID_SHADOW_SPECIAL) {
+            continue;
+        }
+        wazaTargetMenuRequested = 0;
+        target = fightSeqSelectDefensePokemonPtr(pokemon, wazaId, fightType,
+            _fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon,
+            FIGHT_WAZA_TARGET_SELECT, 0, FIGHT_WAZA_RANGE_DEFAULT);
+        if (fightFloorIsNowEncountTuusinTaisen(NULL) == 1
+            || fightKind_CheckFightKind(FIGHT_KIND_ID_VS_DISTINCT_TRAINERS) != 0
+            || fightKind_CheckFightKind(FIGHT_KIND_ID_VS_FIGHT) != 0) {
+            if (wazaTargetMenuRequested == 0
+                && (pokemonNum >= 2
+                    || fightTypeDataBiosGetTrainerNum(fightTypeDataBiosGetPtr(fightType)) == 2)
+                && _fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon(
+                    pokemon, wazaId, fightType) == NULL) {
+                continue;
+            }
+        }
+        if (target == NULL) {
+            continue;
+        }
+        targetId = fightTargetGetTragetPtrToRelativeHostSideFightTargetId(target, fightType);
+        menuFightCloseWaza(true);
+        fightOutPokemonCreateFightActionAttackWaza(pokemon, NULL,
+            FIGHT_ACTION_KIND_FIGHT_OUT_POKEMON_WAZA, 0, fight_action_data_waza,
+            wazaId, targetId, selected, 0);
+        return 1;
+    }
+}
 
 FightOutPokemon *_fightMenuFightTrainerGcHeroOpenMenuSubWazaSelectDefensePokemon(
     FightOutPokemon *pokemon, u16 wazaId, u16 fightType)
