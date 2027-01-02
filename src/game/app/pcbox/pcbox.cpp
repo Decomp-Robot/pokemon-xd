@@ -25,7 +25,7 @@ inline void PCBOX::initBoxes()
         pokemonInitAry(pokemonBox->pokemon, PokemonPerBox);
     }
     itemInitAry(mStorage.items, ItemSlotCount);
-    mStorage.reserved = 0;
+    mStorage.selectedBox = 0;
 }
 
 static inline PCStorageRecord* pcboxGetStorage(PCStorageRecord* storage)
@@ -160,7 +160,7 @@ static inline void pcboxInitialize(PCStorageRecord* storage)
         pokemonInitAry(pokemonBox->pokemon, PCBOX::PokemonPerBox);
     }
     itemInitAry(storage->items, PCBOX_ITEM_SLOT_COUNT);
-    storage->reserved = 0;
+    storage->selectedBox = 0;
 }
 
 extern "C" void pcboxInit(PCStorageRecord* storage)
@@ -174,7 +174,7 @@ extern "C" void pcboxInit(PCStorageRecord* storage)
         pokemonInitAry(pokemonBox->pokemon, PCBOX::PokemonPerBox);
     }
     itemInitAry(storage->items, PCBOX_ITEM_SLOT_COUNT);
-    storage->reserved = 0;
+    storage->selectedBox = 0;
 }
 
 extern "C" s32 pcboxAddPokemon(PCStorageRecord* storage, Pokemon* pokemon, s8 box)

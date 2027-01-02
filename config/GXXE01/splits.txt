@@ -461,7 +461,10 @@ game/menuPdaMemoListXD.cpp:
 	.sdata2     start:0x804EC4A8 end:0x804EC4C0
 
 game/menuPcBoxPokemon.cpp:
-	.text       start:0x80057240 end:0x80057C44
+	.text       start:0x80056FF8 end:0x8005B3D8
+	.data       start:0x8032ECE8 end:0x8032EE80
+	.sbss       start:0x804EA870 end:0x804EA878
+	.sdata2     start:0x804EC4C0 end:0x804EC4F8
 
 game/menuField.cpp:
 	.text       start:0x8005B3D8 end:0x8005C060

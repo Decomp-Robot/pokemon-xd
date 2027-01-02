@@ -178,7 +178,7 @@ void winSpriteDraw(tagWINDOW_WORK *window, tagSPRITE_WORK *sprite)
         spriteSetOffset(layerID, window->mScrollX + sprite->mX,
                         window->mScrollY + sprite->mY);
         spriteSetEnv(layerID);
-        ((s32 (*)(tagWINDOW_WORK *, tagSPRITE_WORK *))sprite->mHookFunction)(window, sprite);
+        ((void (*)(tagWINDOW_WORK *, tagSPRITE_WORK *))sprite->mHookFunction)(window, sprite);
         spriteSetOffset(layerID, window->mScrollX, window->mScrollY);
         spriteSetEnv(layerID);
         _spriteSetAlphaMode(layer, sprite->mAlphaMode);

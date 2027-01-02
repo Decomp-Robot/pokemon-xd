@@ -9,6 +9,8 @@
 
 class CMenuGlobalState;
 
+static const float UseDefaultSystemFadeTime = -1.0f;
+
 extern "C" long menuMetaDefaults[];
 
 #pragma pack(push, 4)

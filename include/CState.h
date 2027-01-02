@@ -5,6 +5,8 @@
 
 class CState {
 public:
+    static const long NoTransition = -1;
+
     void init();
     void update();
     void addTime();

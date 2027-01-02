@@ -19,7 +19,7 @@ struct PCStorageRecord {
 
     PCStorageBox boxes[BoxCount];
     ItemSlot items[ItemSlotCount];
-    u32 reserved;
+    u32 selectedBox;
     u32 spare[16];
 };
 

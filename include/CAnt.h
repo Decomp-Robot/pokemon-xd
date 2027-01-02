@@ -7,6 +7,11 @@
 
 struct AntData;
 
+enum AntPokemonAnimation {
+    ANT_POKEMON_ANIM_DEFAULT,
+    ANT_POKEMON_ANIM_RELIVE_DANCE
+};
+
 // Use state of a registry slot, stored in CAntCacheEntry::useCount.
 enum AntUseState {
     ANT_USE_FREE,

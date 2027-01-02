@@ -2,6 +2,8 @@
 #define GS_MSG_H
 #include <GSgfxTypes.h>
 #include <bool.h>
+
+static const int GSmsgMessageSizeWidthShift = 16;
 #ifdef __cplusplus
 class GSgfxLayer;
 extern "C" {

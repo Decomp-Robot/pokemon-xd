@@ -3015,11 +3015,6 @@ completed = true
 
 
 [[lib.object]]
-name = "game/menuPcBoxPokemon.cpp"
-completed = false
-
-
-[[lib.object]]
 name = "game/dbgMenuMenu.cpp"
 completed = true
 
@@ -6223,3 +6218,15 @@ name = "game/dbgMenuSubPartner.cpp"
 completed = true
 
 
+
+
+[[lib]]
+name = "menuPcBoxPokemon"
+mw_version = "GC/2.6"
+cflags_preset = "game"
+progress_category = "game"
+cflags_extra = ["-opt nopeephole", "-inline noauto,deferred", "-str reuse,readonly"]
+
+[[lib.object]]
+name = "game/menuPcBoxPokemon.cpp"
+completed = true

@@ -27,7 +27,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         104, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEMOCHI_ROW_2, 0,
     },
     // XD_ITEM_ORRE_TEMOCHI_ROW_2
@@ -37,7 +37,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         160, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEMOCHI_ROW_3, 0,
     },
     // XD_ITEM_ORRE_TEMOCHI_ROW_3
@@ -47,7 +47,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         216, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEMOCHI_ROW_4, 0,
     },
     // XD_ITEM_ORRE_TEMOCHI_ROW_4
@@ -57,7 +57,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         272, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEMOCHI_ROW_5, 0,
     },
     // XD_ITEM_ORRE_TEMOCHI_ROW_5
@@ -67,7 +67,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         328, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEMOCHI_ROW_6, 0,
     },
     // XD_ITEM_ORRE_TEMOCHI_ROW_6
@@ -77,7 +77,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         384, 234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_1, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_1
@@ -87,7 +87,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         104, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_2, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_2
@@ -97,7 +97,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         160, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_3, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_3
@@ -107,7 +107,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         216, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_4, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_4
@@ -117,7 +117,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         272, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_5, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_5
@@ -127,7 +127,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         328, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_DECK_ROW_6, 0,
     },
     // XD_ITEM_ORRE_DECK_ROW_6
@@ -137,7 +137,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         384, -234,
         54, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_1, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_1
@@ -147,7 +147,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         101, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_2, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_2
@@ -157,7 +157,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         157, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_3, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_3
@@ -167,7 +167,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         213, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_4, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_4
@@ -177,7 +177,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         270, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_5, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_5
@@ -187,7 +187,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         326, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_SELECTION_CURSOR_6, 0,
     },
     // XD_ITEM_ORRE_SELECTION_CURSOR_6
@@ -197,7 +197,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         382, 240,
         60, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_1, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_1
@@ -207,7 +207,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         132, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_2, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_2
@@ -217,7 +217,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         188, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_3, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_3
@@ -227,7 +227,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         244, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_4, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_4
@@ -237,7 +237,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         300, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_5, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_5
@@ -247,7 +247,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         356, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SLOT_NUMBER_6, 0,
     },
     // XD_ITEM_ORRE_TEAM_SLOT_NUMBER_6
@@ -257,7 +257,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         412, 26,
         26, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_PLAYER_CAPTION, 0,
     },
     // XD_ITEM_ORRE_PLAYER_CAPTION
@@ -267,7 +267,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         75, 189,
         18, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_OPPONENT_CAPTION, 0,
     },
     // XD_ITEM_ORRE_OPPONENT_CAPTION
@@ -277,7 +277,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         75, 189,
         18, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuOrreMenuHook,
+        menuOrreMenuHook,
         XD_ITEM_ORRE_TEAM_SELECT_HEADER, 0,
     },
     // XD_ITEM_ORRE_TEAM_SELECT_HEADER
@@ -447,7 +447,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         328, 480,
         96, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuMewWazaDraw,
+        menuMewWazaDraw,
         XD_ITEM_MEW_MOVE_NAME_1, 0,
     },
     // XD_ITEM_MEW_MOVE_NAME_1
@@ -457,7 +457,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         365, 480,
         96, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuMewWazaDraw,
+        menuMewWazaDraw,
         XD_ITEM_MEW_MOVE_NAME_2, 0,
     },
     // XD_ITEM_MEW_MOVE_NAME_2
@@ -467,7 +467,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         365, 480,
         96, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuMewWazaDraw,
+        menuMewWazaDraw,
         XD_ITEM_MEW_MOVE_NAME_3, 0,
     },
     // XD_ITEM_MEW_MOVE_NAME_3
@@ -477,7 +477,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         402, 480,
         96, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuMewWazaDraw,
+        menuMewWazaDraw,
         XD_ITEM_MEW_MOVE_NAME_4, 0,
     },
     // XD_ITEM_MEW_MOVE_NAME_4
@@ -487,7 +487,7 @@ tagMENU_ITEM_DATA _menu_item_xd[166] = {
         402, 480,
         96, TOOL_SPRITE_NONE,
         0,
-        (MenuItemDrawHook)menuMewWazaDraw,
+        menuMewWazaDraw,
         XD_ITEM_NINTENDO_WARNING_BACKGROUND, 0,
     },
     // XD_ITEM_NINTENDO_WARNING_MESSAGE

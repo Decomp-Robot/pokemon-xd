@@ -41,6 +41,7 @@ public:
         return NULL;
     }
     CAnt *getAntPointer() { return &mAnt; }
+    CAnt *getBeforAnt() { return &mBeforAnt; }
 
 private:
     bool mDraw;
